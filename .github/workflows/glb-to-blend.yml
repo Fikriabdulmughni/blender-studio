@@ -1,0 +1,42 @@
+name: GLB ke .blend (Blender 5.0)
+
+on:
+  push:
+    paths:
+      - "inbox/**.glb"
+  workflow_dispatch:
+
+jobs:
+  convert:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unduh Blender 5.0 (headless)
+        run: |
+          curl -fL -o blender.tar.xz https://download.blender.org/release/Blender5.0/blender-5.0.0-linux-x64.tar.xz
+          mkdir -p "$HOME/blender"
+          tar -xJf blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version
+
+      - name: Konversi semua GLB di inbox
+        run: |
+          mkdir -p out
+          status=0
+          for glb in inbox/*.glb; do
+            [ -e "$glb" ] || continue
+            name=$(basename "$glb" .glb)
+            echo "== $name"
+            "$HOME/blender/blender" -b --factory-startup --python tools/glb_to_blend.py -- \
+              "$glb" "out/$name.blend" "out/$name.report.json" || status=1
+          done
+          exit $status
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-blend
+          path: out/
+          if-no-files-found: warn
+          
