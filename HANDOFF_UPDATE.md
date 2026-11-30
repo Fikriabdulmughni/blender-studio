@@ -50,7 +50,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Ortho di Camera View masih berupa pendekatan.
 - Rig dan armature dari `.blend` belum didukung.
 - Shortcut H (sembunyikan objek) belum ada fungsinya di app. Cek dulu sebelum menambahkan tombol.
-- Bridge Edge Loops: fungsi inti sudah dibuat dan diuji di Node (dua loop kubus jadi kubus tertutup, normal keluar). Belum masuk `split/`. Perlu: `bridgeLoops` dan `findSelectedLoops` ditambahkan ke `app_polylib/01.js`, lalu menu Edge > Bridge Edge Loops di `app_main`.
+- Bridge Edge Loops: fungsi inti ada di `split/blocks/app_custom/02_bridge.js` sebagai `window.PolyBridge` (bridgeLoops, findSelectedLoops), sudah diuji di Node. Belum ada menu Edge > Bridge Edge Loops dan operasi di `app_main`, dan belum di-build. Langkah berikutnya (butuh persetujuan pengguna karena boros token): tambah operasi di `app_main` dan pemanggilan `syncPolyToGeometry`, lalu build dan commit.
 - Perbaikan rig FBX (cluster untuk tulang tanpa bobot, dedupe tulang saat impor): belum ada di repo. Dokumen dari sesi lain yang mencatat perbaikan ini tidak sesuai dengan kode repo. Kerjakan ulang dari awal, dan tunda sampai pengguna setuju.
 - Bagian 10 berisi status terbaru; daftar pekerjaan ada di sini.
 
@@ -75,11 +75,11 @@ Pengguna tidak ingin mengingatkan lagi. Jadi setiap kali ia minta 3 file inti (a
 4. Commit dan push otomatis (lihat bagian 3). Pesan commit menjelaskan perubahan status.
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`. Zip dibuat ulang dari folder `split/` dan `tests/`.
 
-## 10. Status terbaru (diperbarui 01 Des 2026, 20:12 WIB)
+## 10. Status terbaru (diperbarui 01 Des 2026, 20:20 WIB)
 - Commit `0882841`: aturan jeda dan kuota ditambahkan ke bagian 3b.
 - Commit `1a9b29e`: prompt sesi berikutnya disimpan sebagai `PROMPT_SESI_BERIKUTNYA.md`.
-- Commit ini: aturan baru di bagian 3, setiap commit dan push wajib memperbarui bagian 10.
-- Bridge Edge Loops: fungsi inti sudah diuji di Node, belum masuk `split/`. Tugas berikutnya jika pengguna minta.
+- Commit `3d8f2ec`: setiap commit dan push wajib memperbarui bagian 10.
+- Commit ini: modul `split/blocks/app_custom/02_bridge.js` (window.PolyBridge: bridgeLoops, findSelectedLoops) ditambahkan. Belum ada menu dan operasi di app_main, dan belum di-build. Pengguna setuju langkah kecil ini saja.
 - Tidak ada tes yang dijalankan di sesi ini.
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
 - Selesai: nama objek FBX asli dikembalikan saat impor (7bd5270); round-trip FBX diuji (nama, vertex, transform sama).
