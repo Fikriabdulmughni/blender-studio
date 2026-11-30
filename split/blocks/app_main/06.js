@@ -566,7 +566,8 @@
             if (!vmap.has(v)) { vmap.set(v, verts.length); verts.push(poly.verts[v].slice()); }
             return vmap.get(v);
           }));
-          const out = { verts, faces };
+          const out = new PL.PolyMesh();
+          out.verts = verts; out.faces = faces;
           Object.keys(poly).forEach(k => {
             if (k === 'verts' || k === 'faces' || k === 'skinInf') return;
             const val = poly[k];
