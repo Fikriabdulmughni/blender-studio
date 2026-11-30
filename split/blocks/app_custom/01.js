@@ -123,3 +123,39 @@
   }
   requestAnimationFrame(loop);
 })();
+
+// ----------------------------------------------------------------------
+// MENU IMPORT: satu item "Import ›" di menu File, daftar format muncul sebagai flyout.
+// Flyout memakai position: fixed agar tidak terpotong overflow panel menu.
+// ----------------------------------------------------------------------
+(function () {
+  const parent = document.getElementById('menu-import-sub');
+  if (!parent) return;
+  const sub = parent.querySelector('.dropdown-sub');
+
+  const css = document.createElement('style');
+  css.textContent =
+    '.dropdown-item.has-sub::after{content:"\\203A";margin-left:auto;padding-left:16px;}' +
+    '.dropdown-sub{display:none;position:fixed;background-color:#242424;border:1px solid #111;border-radius:6px;' +
+    'box-shadow:0 10px 28px rgba(0,0,0,0.75);min-width:215px;padding:4px;z-index:130;}' +
+    '.dropdown-sub.open{display:block;}';
+  document.head.appendChild(css);
+
+  function placeSub() {
+    const r = parent.getBoundingClientRect();
+    sub.style.left = (r.right - 2) + 'px';
+    sub.style.top = (r.top - 5) + 'px';
+  }
+  function openSub() { placeSub(); sub.classList.add('open'); }
+  function closeSub() { sub.classList.remove('open'); }
+
+  parent.addEventListener('mouseenter', openSub);
+  parent.addEventListener('mouseleave', closeSub);
+  parent.addEventListener('click', (e) => {
+    if (e.target.closest('.dropdown-sub')) return; // klik item format: biarkan dispatch aksi berjalan
+    e.stopPropagation(); // jangan tutup panel File saat submenu dibuka (untuk layar sentuh)
+    if (sub.classList.contains('open')) closeSub(); else openSub();
+  });
+  // Saat panel File ditutup, tutup juga flyout-nya
+  document.addEventListener('click', (e) => { if (!parent.contains(e.target)) closeSub(); });
+})();
