@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 13:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 14:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -110,6 +110,10 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
   - Jeda 4 (desktop, LULUS): Separate (P) lewat menu popup. By Selection: 1 face dipisah dari 6 (5 + 1). By Loose Parts: 2 bagian 6 + 6. By Material: 2 bagian 3 + 3. Tidak ada error.
   - Jeda 5 (desktop, LULUS sebagian): DOF Blades 6, Rotation 30, Ratio 0.5, dan DOF on tersimpan di data kamera (`camera.dof`). Tidak ada error. Efek visual pada bokeh belum diverifikasi, karena sulit dibaca dari skrip headless.
   - Tetap di luar tes (HP): sampai pengguna mengizinkan.
+- Cek nama GLB (diselidiki, belum diperbaiki):
+  - Titik hilang (`72b…fbx` jadi `72b…fbx` tanpa titik): terjadi di IMPOR. Three.js r128 (GLTFLoader) memakai `PropertyBinding.sanitizeNodeName`, yang menghapus `[ ] . : /`. Titik adalah pemisah path animasi, jadi mengubah sanitasi ini berisiko merusak animasi. Perlu keputusan terpisah.
+  - Underscore awal hilang (`_rootJoint` jadi `rootJoint`): terjadi di EXPORT. `sanitizeExportName` (`app_main/07.js`) memotong `_` di awal dan akhir (`/^_+|_+$/`). Perbaikan aman: hapus pemotongan underscore, fallback tetap untuk nama kosong. Belum diterapkan.
+  - Perilaku Blender untuk kedua hal ini belum diverifikasi.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
 - GLB, jeda 1 (KOREKSI): sebelumnya dilaporkan "diperbaiki ke 2280 segitiga". Itu SALAH. Perbaikan di salinan tidak mengubah hasil (tetap 2232). Penyebab sebenarnya: 48 segitiga luas nol di `hair_blonde` punya dua vertex dengan posisi persis sama. `PL.PolyMesh.fromTriangleSoup` (`app_polylib`) menggabungkan vertex berposisi sama (welding), sehingga segitiga itu punya indeks ganda dan dibuang. Perubahan di repo sudah dibatalkan. Perlu keputusan: (a) terima sebagai perbedaan dari Blender (segitiga luas nol tidak terlihat), atau (b) ubah welding (berisiko untuk topologi).
