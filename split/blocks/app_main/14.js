@@ -1003,7 +1003,7 @@
           else if (type === 'number') { inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.value = p[key]; }
           else if (type === 'text') { inp = document.createElement('input'); inp.type = 'text'; inp.value = p[key]; }
           else if (type === 'check') { inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!p[key]; }
-          else { inp = document.createElement('select'); opts.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; inp.appendChild(op); }); inp.value = p[key]; }
+          else { inp = document.createElement('select'); (opts || min).forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; inp.appendChild(op); }); inp.value = p[key]; }
           inp.dataset.key = key;
           row.append(span, inp);
           selPanel.appendChild(row);
