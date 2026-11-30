@@ -23991,6 +23991,34 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         refreshUndoHistoryPanel();
       }
 
+      // ===== MODUL: INGAT POSISI GULIR PANEL PROPERTI SAAT UNDO/REDO =====
+      // Undo/redo membangun ulang panel, jadi gulir kembali ke atas. Modul ini menyimpan posisi gulir
+      // tab yang aktif sebelum aksi, lalu mengembalikannya sesudah aksi (jika tab yang aktif masih sama).
+      // Untuk menambah aksi lain yang membangun ulang panel, tambahkan namanya di daftar PROP_SCROLL_ACTIONS.
+      const PROP_SCROLL_ACTIONS = ['undoAction', 'redoAction'];
+      function propScrollerEl() { return document.querySelector('#properties-panel .prop-content-area'); }
+      function propActiveTab() { const b = document.querySelector('.prop-tab-btn.active'); return b ? b.dataset.proptab : null; }
+      function keepPropScroll(fn) {
+        const el = propScrollerEl();
+        const tab = propActiveTab();
+        const top = el ? el.scrollTop : 0;
+        const result = fn();
+        const apply = () => {
+          const e2 = propScrollerEl();
+          if (e2 && propActiveTab() === tab) e2.scrollTop = top;
+        };
+        apply();
+        requestAnimationFrame(apply);
+        setTimeout(apply, 80);
+        setTimeout(apply, 250);
+        return result;
+      }
+      PROP_SCROLL_ACTIONS.forEach(name => {
+        const orig = { undoAction, redoAction }[name];
+        const wrapped = function () { return keepPropScroll(() => orig.apply(this, arguments)); };
+        if (name === 'undoAction') undoAction = wrapped; else if (name === 'redoAction') redoAction = wrapped;
+      });
+
       // Panel riwayat: daftar langkah (terlama di atas), tanda "Now", lalu langkah redo.
       // Klik langkah = melompat ke keadaan sebelum langkah itu (undo/redo berulang).
       function refreshUndoHistoryPanel() {
