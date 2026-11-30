@@ -11,8 +11,9 @@ Dibuat 02 Des 2026. Sumber: manual resmi Blender, `docs.blender.org/manual/en/de
 - **Opsi Smooth di app tidak ada di Blender.** Akan diganti dengan Blend Path dan Blend Surface begitu rumusnya jelas.
 
 ## Pemanggilan `bridgeLoops` di app_main (BELUM KETEMU)
-- **Sudah dibaca, tidak ada pemanggilan bridge:** `app_main/08.js` (ekspor/impor, skin), `09.js` (impor file, menu konteks pie, outliner), `10.js` (UV editor, render, material, tombol panel), `11.js` (dock, pivot, frame, timeline, graph editor), `12.js` (graph editor, menu konteks, executeAction), `13.js` (shortcut keyboard, navigasi view, outliner, Quick Search, modifier), `14.js` (video sequencer, area layout, Select, API `window.studio`).
-- **Belum dibaca:** `app_main/02.js`, `03.js`, `04.js`, `06.js`, `07.js`. Fungsi `onEditOp` dan `runEditSubElementOperation` (yang memanggil bridge dari tombol `data-editop="bridge"`) belum ditemukan di file yang sudah dibaca, jadi kemungkinan ada di salah satu dari lima file itu.
+- **Sudah dibaca, tidak ada pemanggilan bridge:** `app_main/06.js`, `08.js`, `09.js`, `10.js`, `11.js`, `12.js`, `13.js`, `14.js`, dan `05.js` (dibaca sebelumnya, tidak diperiksa khusus).
+- **Petunjuk penting dari 06.js:** `runEditSubElementOperation(op)` memanggil `polyOperation(o, op)` untuk op `'bridge'` (daftar op: subdivide, merge-dist, loopcut, knife, fill, duplicate, flip, bridge). Jadi cabang bridge yang sebenarnya kemungkinan ada di **`polyOperation`**.
+- **Belum dibaca:** `app_main/02.js`, `03.js`, `04.js`, `07.js`. `polyOperation` belum ditemukan. Kemungkinan besar di `07.js` (karena file itu memuat `sanitizeExportName` dan operasi lain), atau `04.js`.
 - Catatan: `window.studio` di `14.js` mengekspos `runSelect`, `pushHistory`, `syncPolyToGeometry`, dan `getPoly`. Itu cukup untuk dipakai dari `app_custom` jika nanti diperlukan.
 
 ## Yang belum bisa dikerjakan tanpa referensi
@@ -27,17 +28,18 @@ Dibuat 02 Des 2026. Sumber: manual resmi Blender, `docs.blender.org/manual/en/de
 - Tes: `tests/bridge_edge_test.js` (Node, 7 kasus, lulus untuk perilaku sebelum Merge).
 
 ## Yang perlu dicek (belum dilakukan)
-- Pemanggilan tombol Bridge dan opsi `state.bridgeOpts` (lihat bagian di atas).
+- Pemanggilan `bridgeLoops` di `polyOperation`, dan apakah opsi `state.bridgeOpts` (termasuk Merge) diteruskan.
 - Tes Node untuk Merge: belum ada. Tambahkan setelah pengguna setuju.
 - Tes browser untuk Merge: butuh izin pengguna.
 - Perilaku face terpilih: manual menulis bahwa face terpilih dihapus sebelum face baru dibuat. Pastikan app juga melakukan itu.
 - Reverse: tidak tercantum di daftar opsi manual yang saya baca. Pastikan perilakunya sama dengan Blender.
 
 ## Langkah berikutnya (urut)
-1. Baca `app_main/06.js` dan `07.js` (kemungkinan tempat `onEditOp`), lalu `02.js`, `03.js`, `04.js` jika perlu. Cari pemanggilan `PolyBridge.bridgeLoops` dan `state.bridgeOpts`.
-2. Minta izin pengguna untuk tes Merge di browser atau Node.
-3. Minta referensi perilaku Blend Path, Blend Surface, dan Profile dari screenshot Blender.
-4. Tanyakan rincian kekurangan Bridge yang dilihat pengguna di HP.
+1. Baca `app_main/07.js` dan cari `polyOperation`. Jika tidak ada, baca `04.js`, lalu `02.js` dan `03.js`.
+2. Pastikan opsi bridge (termasuk Merge) diteruskan dari `polyOperation` ke `bridgeLoops`.
+3. Minta izin pengguna untuk tes Merge di browser atau Node.
+4. Minta referensi perilaku Blend Path, Blend Surface, dan Profile dari screenshot Blender.
+5. Tanyakan rincian kekurangan Bridge yang dilihat pengguna di HP.
 
 ## Jangan dilakukan
 - Jangan mengarang rumus Blend Path, Blend Surface, atau Profile tanpa referensi.
