@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 10:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 11:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -114,7 +114,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
 - GLB, jeda 1 (KOREKSI): sebelumnya dilaporkan "diperbaiki ke 2280 segitiga". Itu SALAH. Perbaikan di salinan tidak mengubah hasil (tetap 2232). Penyebab sebenarnya: 48 segitiga luas nol di `hair_blonde` punya dua vertex dengan posisi persis sama. `PL.PolyMesh.fromTriangleSoup` (`app_polylib`) menggabungkan vertex berposisi sama (welding), sehingga segitiga itu punya indeks ganda dan dibuang. Perubahan di repo sudah dibatalkan. Perlu keputusan: (a) terima sebagai perbedaan dari Blender (segitiga luas nol tidak terlihat), atau (b) ubah welding (berisiko untuk topologi).
 - GLB, tes round-trip (dijalankan, pengguna setuju): hasil BERBEDA. Export 3556 segitiga (asli 3592 = 3544 + 12 Cube), 1 skin (asli 2), 4 mesh (asli 3, termasuk Cube). Skin turun ke 1 karena Rok, Object_7, dan hair_blonde punya daftar tulang yang sama. Blender kemungkinan juga begitu, tapi belum bisa dipastikan.
-- GLB, jeda 3 (pilihan pengguna: b, tapi sempit): `app_polylib/01.js` `fromTriangleSoup`: segitiga yang indeksnya jadi ganda karena posisi sama sekarang diberi vertex salinan, bukan dibuang. Welding normal tidak berubah. Tes Node (disetujui): LULUS. `hair_blonde` 2280 segitiga (asli 2280). Face 2004 (sebelumnya 1957). Round-trip: belum dijalankan ulang.
+- GLB, jeda 3 (pilihan pengguna: b, tapi sempit): `app_polylib/01.js` `fromTriangleSoup`: segitiga yang indeksnya jadi ganda karena posisi sama sekarang diberi vertex salinan, bukan dibuang. Welding normal tidak berubah. Tes Node (disetujui): LULUS. `hair_blonde` 2280 segitiga (asli 2280). Face 2004 (sebelumnya 1957). Round-trip (disetujui, dijalankan): segitiga 3604 = 3592 asli + 12 Cube bawaan, jadi TIDAK ADA lagi segitiga yang hilang. Skin 1 vs 2: file asli punya dua skin dengan daftar tulang IDENTIK (48 tulang), jadi itu duplikasi, dan 1 skin per armature sudah sesuai. Tes masih berstatus BERBEDA karena membandingkan jumlah skin mentah dan ikut menghitung Cube bawaan. Usul: ubah tes agar membandingkan skin per daftar tulang unik dan mengabaikan Cube. Menunggu persetujuan pengguna.
 - GLB, jeda 2 (dibuat sebelumnya): export membagi skin per armature. Sebelumnya tiap mesh membuat skinnya sendiri (3 skin). Sekarang mesh dengan daftar tulang yang sama memakai satu skin (`app_main/07.js`, `skinByJoints`). Sudah build dan cek sintaks. Tes round-trip (`tests/glb_roundtrip_test.py`) menunggu persetujuan pengguna. Target: skin 2 (tidak 3), segitiga tetap 3556 incl. Cube.
 - Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
