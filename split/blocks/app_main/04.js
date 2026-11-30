@@ -183,7 +183,7 @@
 
       // Operasi edit lanjutan: loop cut, knife, subdivide, fill, duplicate, flip normal, merge by distance
       function polyExtraOp(obj, op) {
-        const NEW_OPS = ['loopcut', 'knife', 'subdivide', 'fill', 'duplicate', 'flip', 'merge-dist', 'bevel'];
+        const NEW_OPS = ['loopcut', 'knife', 'subdivide', 'fill', 'duplicate', 'flip', 'merge-dist', 'bevel', 'bridge'];
         if (!NEW_OPS.includes(op)) return false;
         const poly = getPoly(obj);
         const sel = state.editSelection;
@@ -259,6 +259,14 @@
           if (!pairs.length) { showToast('Bevel: pilih edge dulu (mode Edge)'); return true; }
           pushHistory('Bevel');
           res = PL.bevelEdges(poly, pairs, state.bevelWidth || 0.1, state.bevelSegs || 1);
+        } else if (op === 'bridge') {
+          // Bridge Edge Loops: pilih dua loop edge (seperti Bridge Edge Loops di Blender)
+          const loops = window.PolyBridge ? window.PolyBridge.findSelectedLoops(poly, selVerts) : [];
+          if (loops.length !== 2) { showToast('Bridge: pilih tepat dua loop edge dulu'); return true; }
+          if (loops[0].verts.length !== loops[1].verts.length) { showToast('Bridge: dua loop harus punya jumlah titik sama'); return true; }
+          if (loops[0].closed !== loops[1].closed) { showToast('Bridge: kedua loop harus sama-sama tertutup atau terbuka'); return true; }
+          pushHistory('Bridge Edge Loops');
+          res = window.PolyBridge.bridgeLoops(poly, loops[0].verts, loops[1].verts, loops[0].closed);
         } else if (op === 'merge-dist') {
           pushHistory('Merge by Distance');
           res = PL.mergeByDistance(poly, polySize(poly) * 1e-4);

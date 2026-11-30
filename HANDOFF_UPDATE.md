@@ -78,12 +78,15 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 01 Des 2026, 21:30 WIB)
+## 10. Status terbaru (diperbarui 01 Des 2026, 22:10 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`. Tugas: Bridge Edge Loops.
-- Langkah 1 bagian 6 (dikerjakan sekarang): `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio` di `app_main/14.js`. Fungsi ini sudah ada di `03.js`.
-- Modul bridge sudah ada di `app_custom/02_bridge.js` (`window.PolyBridge`). Prompt sesi menyebut `app_polylib/01.js`, tapi itu duplikasi dan tidak dipakai.
-- Belum ada menu Edge di menu atas dan belum ada operasi bridge. Langkah 2 dan 3 bagian 6 menunggu keputusan pengguna: menu Edge ditaruh di mana (menu atas, atau tombol di bar edit mode seperti "Loop Cut").
-- Temuan GLB (belum masuk repo, belum dites di browser): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di salinan Node: jumlah segitiga kembali 2280. Perlu diterapkan ke repo.
+- Langkah 1 (commit e95131a): `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
+- Langkah 2 dan 3 (commit ini): operasi `bridge` ditambahkan di `polyExtraOp` (`app_main/04.js`), dengan daftar op di `app_main/06.js`. Tombol "Bridge Edge Loops" dipasang di bar edit mode setelah "Loop Cut" (`template.html`). Atas pilihan pengguna: tombol di bar, bukan menu Edge di menu atas.
+- Pesan jumlah titik: "Bridge: dua loop harus punya jumlah titik sama". Pengecekan dilakukan sebelum undo dibuat.
+- Modul bridge tetap di `app_custom/02_bridge.js` (`window.PolyBridge`). Prompt sesi menyebut `app_polylib/01.js`, tapi itu duplikasi dan tidak dipakai.
+- Belum dites. Tes harus disetujui pengguna dulu.
+- Menu Edge di menu atas belum ada (pilihan pengguna: tombol di bar).
+- Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.
 - Temuan GLB kedua (belum diperbaiki): export membuat satu skin per mesh, sehingga 3 skin. File asli punya 2 skin yang dipakai bersama (`Object_7` dan `hair_blonde` memakai skin 1). Blender memakai satu skin per armature.
 - Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
 - Tes: tidak ada tes di sesi ini. Tes kecil yang sudah dijalankan: diagnosa segitiga setelah impor (baca state saja) dan uji `fromTriangleSoup` di Node.
