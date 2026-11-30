@@ -465,6 +465,8 @@
           obj.vertPoints.geometry.dispose();
           obj.vertPoints.geometry = obj.mesh.geometry.clone();
         }
+        // Outline kuning dibangun dari geometri; bangun ulang agar ikut bergeser saat origin/geometri berubah
+        if (typeof refreshSelectionOutlines === 'function') refreshSelectionOutlines();
       }
 
       function buildBoneGeometry(length, dir) {
