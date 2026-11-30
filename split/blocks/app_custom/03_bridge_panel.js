@@ -73,6 +73,7 @@ function readOpts() {
 function redo() {
   if (!cur) return;
   const { obj, poly, snap, A, B, closed } = cur;
+  if (!window.studio.state.objects.includes(obj)) { close(); return; }
   restore(poly, snap);
   const res = root.PolyBridge.bridgeLoops(poly, A, B, closed, window.studio.state.bridgeOpts || {});
   window.studio.syncPolyToGeometry(obj);
@@ -103,7 +104,7 @@ function close() {
 
 // Tutup panel kalau mesh sudah berubah karena operasi lain atau undo
 function watch() {
-  if (cur && (cur.obj.poly !== cur.poly || cur.poly.faces.length !== cur.expectedFaces)) close();
+  if (cur && (!window.studio.state.objects.includes(cur.obj) || cur.obj.poly !== cur.poly || cur.poly.faces.length !== cur.expectedFaces)) close();
   requestAnimationFrame(watch);
 }
 requestAnimationFrame(watch);

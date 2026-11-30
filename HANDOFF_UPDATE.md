@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 02:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 03:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -94,7 +94,8 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
   - Skin: vertex baru punya bobot total 1: lulus (memakai PolyMesh asli).
   - Tombol Bridge di jalur asli: menambah 4 face dan membuka panel: lulus.
   - Panel: Number of Cuts 1 menghasilkan 14 face, 12 vertex. Close menutup panel. Perubahan mesh dari luar menutup panel: lulus.
-- BUG UNDO (belum diperbaiki, sudah ada sebelum bridge): Ctrl+Z menampilkan toast "Undo: ..." tapi geometri poly tidak kembali. Terbukti pada Subdivide (24 face tetap 24) dan Bridge (10 face tetap 10). Snapshot `captureSceneSnapshot` / `restoreSceneSnapshot` (`app_main/06.js`) tidak memulihkan data poly dengan benar. Perlu investigasi terpisah dan izin pengguna.
+- KOREKSI UNDO: sebelumnya dilaporkan sebagai bug. Ternyata kesalahan tes: undo membuat ulang objek, jadi referensi objek lama tidak diperbarui. Setelah dicari ulang by name, undo berjalan benar untuk Subdivide (24 -> 6) dan Bridge (10 -> 6).
+- Perbaikan panel Bridge (jeda ini, belum dites ulang di browser): panel tertutup otomatis kalau objek sudah tidak ada di scene (mis. setelah undo). Sebelumnya panel tetap terbuka setelah undo. Redo juga dijaga agar tidak jalan ke objek yang sudah terlepas.
 - Risiko deteksi loop: `findSelectedLoops` hanya melihat vertex terpilih. Dua loop yang terhubung oleh edge lain yang juga terpilih (misalnya sisi vertikal kubus) bisa salah dideteksi. Tes sukses karena kebetulan. Perlu dicek dengan seleksi edge yang sebenarnya.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
