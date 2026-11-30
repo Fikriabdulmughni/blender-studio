@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 04:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 05:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -100,7 +100,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Pekerjaan edge (sedang berjalan, dengan jeda):
   - Jeda 1 (commit ini): pemilihan edge di mode edge (`app_main/03.js`) menyimpan pasangan edge di `state.editSelection.edges`. Alt+klik menyimpan seluruh loop. Multi-select menggabungkan edge sebelumnya. Di luar mode edge, `edges` tidak diisi.
   - Jeda 2 (commit ini): `findSelectedLoops(mesh, selVerts, edges)` memakai hanya edge yang terpilih bila `edges` ada. Tanpa `edges`, cadangan lama dipakai. Bridge meneruskan `editSelection.edges`.
-  - Jeda 3 (menunggu persetujuan pengguna): tes Node untuk seleksi edge (cincin atas dan bawah tanpa sisi tegak harus jadi 2 loop of 4), lalu cek di browser. Belum dijalankan.
+  - Jeda 3 (tes Node, disetujui pengguna, LULUS semua): (1) cincin atas+bawah hanya edge: 2 loop of 4 tertutup; (2) satu cincin: 1 loop; (3) tanpa edge (cadangan): tetap berjalan; (4) edge duplikat tidak menggandakan loop; (5) bridge dari edge: 4 face. Belum dites di browser dan di HP.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
 - Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.
