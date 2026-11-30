@@ -29,7 +29,8 @@ Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event k
 Update dini hari (basis: split, branch blend-multiversion-reader):
 - Import/export stabil: impor glTF dengan file pendamping (.gltf + .bin/tekstur) sudah diperbaiki (commit 93c74b6).
 - Ekspor FBX (ASCII, FBX 7.4) berjalan; round-trip impor kembali menghasilkan 2 mesh tanpa error konsol.
-- BELUM SELESAI, FBX: nama objek berubah saat impor. Penyebab: FBXLoader memanggil PropertyBinding.sanitizeNodeName yang membuang titik ("Cube.001" jadi "Cube001"). Penamaan bentrok di uniqueBlenderName (blocks/app_main/03.js) menambah ".NNN" bila nama sudah ada. Rencana perbaikan: baca nama mentah dari teks FBX (baris "Model::...") di blocks/app_main/09.js dan cocokkan dengan node hasil loader sebelum importLoadedGroupWithTransforms dipanggil.
+- SELESAI (commit 7bd5270), FBX: nama objek asli dikembalikan saat impor (restoreFbxRawNames di blocks/app_main/09.js membaca baris Model::... dari teks FBX ASCII). Tes round-trip: nama, jumlah vertex, dan vertex dunia sama sebelum dan sesudah (selisih 0).
+- Panel Adjust Last Operation Select: diverifikasi (Random, Pattern, More) di Chrome desktop, tanpa error.
 - BELUM SELESAI, FBX: verifikasi geometri (jumlah vertex, posisi, bounding box) dan transform setelah round-trip belum dibandingkan.
 - Adjust Last Operation untuk Select: kode sudah ada, tes belum selesai.
 - Belum dikerjakan: impor OBJ .mtl dan tekstur eksternal (OBJ/FBX/DAE), impor multi-file.
