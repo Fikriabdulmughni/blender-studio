@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 07:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 08:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -107,7 +107,8 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
   - Jeda 1 (desktop, bukan HP, LULUS): Reverse dan Twist di browser mengubah pasangan. Menu Import berisi 7 format (FBX, Collada, glTF, USD, OBJ, PLY, STL). Item "Import Image" muncul di dua tempat (menu File dan tab Material), bukan duplikat.
   - Jeda 2 (desktop, LULUS, dikoreksi): Camera View sebelumnya dikira bermasalah. Penyebabnya kesalahan tes: `selectObject` menerima id, bukan objek. Setelah dikoreksi: Camera View aktif (overlay tampil), Safe Areas menampilkan 2 kotak, Show Sensor menambah outline dan label "Sensor 36 mm (auto)". Tidak ada error halaman. Alt+klik dengan mouse: lulus (jeda 3).
   - Jeda 3 (desktop, LULUS): Alt+klik dengan mouse pada edge kubus: masuk mode edit dan edge, lalu seleksi berisi 4 edge dan 8 vertex. Itu wajar: loop edge pada kubus adalah 4 edge sejajar.
-  - Jeda 4 (belum): Separate mode P (By Selection, By Loose Parts, By Material) dan DOF Blades/Rotation/Ratio di browser.
+  - Jeda 4 (desktop, LULUS): Separate (P) lewat menu popup. By Selection: 1 face dipisah dari 6 (5 + 1). By Loose Parts: 2 bagian 6 + 6. By Material: 2 bagian 3 + 3. Tidak ada error.
+  - Jeda 5 (belum): DOF Blades, Rotation, dan Ratio di browser.
   - Tetap di luar tes (HP): sampai pengguna mengizinkan.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
