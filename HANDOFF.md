@@ -25,7 +25,15 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (30 Nov 2026, 20:06 WIB)
+# STATUS TERAKHIR (01 Des 2026, 01:43 WIB)
+Update dini hari (basis: split, branch blend-multiversion-reader):
+- Import/export stabil: impor glTF dengan file pendamping (.gltf + .bin/tekstur) sudah diperbaiki (commit 93c74b6).
+- Ekspor FBX (ASCII, FBX 7.4) berjalan; round-trip impor kembali menghasilkan 2 mesh tanpa error konsol.
+- BELUM SELESAI, FBX: nama objek berubah saat impor. Penyebab: FBXLoader memanggil PropertyBinding.sanitizeNodeName yang membuang titik ("Cube.001" jadi "Cube001"). Penamaan bentrok di uniqueBlenderName (blocks/app_main/03.js) menambah ".NNN" bila nama sudah ada. Rencana perbaikan: baca nama mentah dari teks FBX (baris "Model::...") di blocks/app_main/09.js dan cocokkan dengan node hasil loader sebelum importLoadedGroupWithTransforms dipanggil.
+- BELUM SELESAI, FBX: verifikasi geometri (jumlah vertex, posisi, bounding box) dan transform setelah round-trip belum dibandingkan.
+- Adjust Last Operation untuk Select: kode sudah ada, tes belum selesai.
+- Belum dikerjakan: impor OBJ .mtl dan tekstur eksternal (OBJ/FBX/DAE), impor multi-file.
+
 Update malam (basis: split, commit terbaru di branch blend-multiversion-reader):
 - Bar keyboard: filter grup (Semua, Objek, Edit, Lihat, Umum, Custom), tombol seragam, tambah 1, 2, 3, Num . (Frame Selected), Num 0 (Camera View).
 - Menu Select: tombol tersusun vertikal dan rata.
