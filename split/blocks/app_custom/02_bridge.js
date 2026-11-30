@@ -14,8 +14,10 @@ function bridgeLoops(mesh, A, B, closed, opts) {
   const mod = (x, n) => ((x % n) + n) % n;
 
   // Reverse membalik urutan loop B. Twist memutar titik awal B.
-  const Bl = o.reverse ? B.slice().reverse() : B.slice();
-  const nA = A.length, nB = Bl.length;
+  const nA = A.length;
+  // Reverse untuk jumlah titik berbeda: balik urutan B. Untuk jumlah sama dipakai arah pasangan yang berlawanan (di bawah).
+  const Bl = (o.reverse && nA !== B.length) ? B.slice().reverse() : B.slice();
+  const nB = Bl.length;
 
   // Zipper: untuk jumlah titik berbeda, maju di salah satu loop dengan sambungan terpendek.
   const zipper = (sa, sb) => {
@@ -37,12 +39,14 @@ function bridgeLoops(mesh, A, B, closed, opts) {
   if (nA === nB) {
     // Jumlah sama: pasangkan per indeks dengan pergeseran dan arah terbaik (hasilnya quad)
     const n = nA;
-    let best = null, bestCost = Infinity;
+    const bestOf = { 1: null, '-1': null };
     for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
       let cost = 0;
       for (let i = 0; i < n; i++) cost += d2(A[i], Bl[mod(s + dir * i, n)]);
-      if (cost < bestCost) { bestCost = cost; best = { s, dir }; }
+      if (!bestOf[dir] || cost < bestOf[dir].cost) bestOf[dir] = { s, dir, cost };
     }
+    const bestAny = bestOf[1].cost <= bestOf[-1].cost ? bestOf[1] : bestOf[-1];
+    const best = o.reverse ? (bestAny.dir === 1 ? bestOf[-1] : bestOf[1]) : bestAny;
     const s0 = mod(best.s + o.twist, n);
     path = [];
     for (let i = 0; i < n; i++) path.push([A[i], Bl[mod(s0 + best.dir * i, n)]]);

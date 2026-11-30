@@ -78,23 +78,29 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 01:30 WIB)
-- Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (lihat di bawah).
-- Langkah 1 (e95131a): `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
-- Langkah 2 dan 3 (a9c1035): operasi `bridge` di `polyExtraOp` (`app_main/04.js`), daftar op di `06.js`, tombol "Bridge Edge Loops" di bar edit mode (`template.html`), setelah Loop Cut.
-- Bridge seperti Blender (d38462a): `app_custom/02_bridge.js` untuk jumlah titik berbeda (segitiga, metode zipper), Number of Cuts, Interpolation (Linear dan Smooth), Reverse, Twist. Pesan "dua loop harus punya jumlah titik sama" DIHAPUS. Itu menyimpang dari prompt sesi, sesuai perintah pengguna "seperti Blender".
-- Commit ini: panel opsi "Bridge Edge Loops" (`app_custom/03_bridge_panel.js`, `window.BridgePanel`). Muncul setelah bridge dijalankan. Perubahan nilai mengembalikan mesh ke kondisi sebelum bridge (snapshot), lalu menjalankan ulang bridge. Panel tertutup otomatis kalau mesh berubah karena operasi lain atau undo. Nilai terakhir disimpan di `state.bridgeOpts`.
-- Commit ini juga: vertex hasil interpolasi mewarisi bobot skin dari dua titik asal (lewat parent di `addVertex`), supaya bridge di mesh ber-skin tidak kehilangan bobot.
-- Yang belum ada:
-  - Smoothness dan Remove Faces dari Blender.
-  - Menu Edge di menu atas (pengguna memilih tombol di bar).
-  - Interpolation hanya Linear dan Smooth. Pilihan lain di Blender belum dicek.
-- Tes kecil browser (disetujui pengguna): panel Bridge pada Cube. Menemukan bug: bridge selalu menambah satu lapisan ekstra (K minimal 2). Sudah diperbaiki di commit ini. Tes ulang dijalankan setelah perbaikan.
-- Belum dites: sisa perilaku Bridge (lihat di bawah). Perilaku belum dicocokkan dengan Blender sungguhan. Tes harus disetujui pengguna dulu.
+## 10. Status terbaru (diperbarui 02 Des 2026, 02:30 WIB)
+- Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
+- Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
+  - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
+  - Commit a9c1035: operasi `bridge` di `polyExtraOp` (`app_main/04.js`), daftar op di `06.js`, tombol di `template.html`.
+  - Commit d38462a dan 38b072b: `app_custom/02_bridge.js` untuk jumlah titik berbeda (zipper, segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist. Bug satu lapisan ekstra sudah diperbaiki (38b072b).
+  - Commit 9bc3e8c: panel opsi `app_custom/03_bridge_panel.js` (`window.BridgePanel`). Muncul setelah bridge. Perubahan nilai mengulang bridge dari snapshot. Tutup otomatis saat mesh berubah dari luar.
+  - Commit ini: Reverse untuk jumlah titik sama memilih pasangan arah yang berlawanan. Sebelumnya tidak mengubah apa pun (bug).
+- Tes browser headless (disetujui pengguna, hanya membaca dan mengubah state sesi, repo tidak diubah):
+  - Smooth beda dari Linear (cuts 2): lulus.
+  - Jumlah titik berbeda 4 vs 3: 7 segitiga, tanpa face cacat: lulus.
+  - Twist mengubah pasangan: lulus. Reverse: diperbaiki, belum diuji ulang di browser.
+  - Loop terbuka 3 vs 3: 2 quad: lulus.
+  - Skin: vertex baru punya bobot total 1: lulus (memakai PolyMesh asli).
+  - Tombol Bridge di jalur asli: menambah 4 face dan membuka panel: lulus.
+  - Panel: Number of Cuts 1 menghasilkan 14 face, 12 vertex. Close menutup panel. Perubahan mesh dari luar menutup panel: lulus.
+- BUG UNDO (belum diperbaiki, sudah ada sebelum bridge): Ctrl+Z menampilkan toast "Undo: ..." tapi geometri poly tidak kembali. Terbukti pada Subdivide (24 face tetap 24) dan Bridge (10 face tetap 10). Snapshot `captureSceneSnapshot` / `restoreSceneSnapshot` (`app_main/06.js`) tidak memulihkan data poly dengan benar. Perlu investigasi terpisah dan izin pengguna.
+- Risiko deteksi loop: `findSelectedLoops` hanya melihat vertex terpilih. Dua loop yang terhubung oleh edge lain yang juga terpilih (misalnya sisi vertikal kubus) bisa salah dideteksi. Tes sukses karena kebetulan. Perlu dicek dengan seleksi edge yang sebenarnya.
+- Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
+- Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
 - Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.
 - Temuan GLB kedua (belum diperbaiki): export membuat satu skin per mesh, sehingga 3 skin. File asli punya 2 skin yang dipakai bersama (`Object_7` dan `hair_blonde` memakai skin 1). Blender memakai satu skin per armature.
 - Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
-- Tes yang sudah dijalankan (disetujui pengguna): diagnosa segitiga setelah impor (baca state saja), uji `fromTriangleSoup` di Node, dan uji fungsi bridge di Node (dua persegi menghasilkan 4 quad).
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
 - Selesai: nama objek FBX asli dikembalikan saat impor (7bd5270); round-trip FBX diuji (nama, vertex, transform sama).
 - Selesai, belum dites di browser: DOF Blades/Rotation/Ratio memengaruhi bokeh (b21475e); Separate mode edit P: By Selection, By Loose Parts, By Material (ad52bcf).
