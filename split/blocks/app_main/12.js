@@ -334,6 +334,10 @@
           case 'obj-duplicate': duplicateSelectedObject(); break;
           case 'apply-transforms': applyAllTransforms(); break;
           case 'origin-to-geo': setOriginToGeometry(); break;
+          case 'origin-geo-to-origin': setGeometryToOrigin(); break;
+          case 'origin-to-cursor': setOriginTo3DCursor(); break;
+          case 'origin-com-surface': setOriginToCenterOfMass(false); break;
+          case 'origin-com-volume': setOriginToCenterOfMass(true); break;
           case 'clear-transforms': {
             const o = getSelectedObject();
             if (o) { pushHistory('Clear Transforms'); o.mesh.position.set(0, 0, 0); setRotFromPanelDeg(o, [0, 0, 0]); o.mesh.scale.set(1, 1, 1); syncPropertiesFromSelected(); }
@@ -378,6 +382,10 @@
         { label: 'Frame Selected', act: () => document.getElementById('btn-frame-selected').click() },
         { label: 'Apply Transforms', act: () => applyAllTransforms() },
         { label: 'Origin to Geometry', act: () => setOriginToGeometry() },
+        { label: 'Geometry to Origin', act: () => setGeometryToOrigin() },
+        { label: 'Origin to 3D Cursor', act: () => setOriginTo3DCursor() },
+        { label: 'Origin to Center of Mass (Surface)', act: () => setOriginToCenterOfMass(false) },
+        { label: 'Origin to Center of Mass (Volume)', act: () => setOriginToCenterOfMass(true) },
         { label: 'Shade Smooth', act: () => executeAction('shade-smooth') },
         { label: 'Shade Flat', act: () => executeAction('shade-flat') },
         { label: 'Join Meshes', act: () => joinVisibleMeshes() },

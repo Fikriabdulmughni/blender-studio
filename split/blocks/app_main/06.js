@@ -498,6 +498,68 @@
         showToast('Origin Set to Geometry');
       }
 
+      // Set Origin tambahan (seperti Blender): Geometry to Origin, Origin to 3D Cursor, Center of Mass (Surface / Volume)
+      // Semua memakai satu jalur: geometri digeser di ruang lokal, lalu posisi objek dihitung ulang agar dunia tidak bergeser.
+      function originShiftTo(obj, Lg) {
+        obj.mesh.updateMatrixWorld(true);
+        const newWorld = obj.mesh.localToWorld(Lg.clone());
+        obj.mesh.geometry.translate(-Lg.x, -Lg.y, -Lg.z);
+        const p = obj.mesh.parent ? obj.mesh.parent.worldToLocal(newWorld.clone()) : newWorld;
+        obj.mesh.position.copy(p);
+        syncGeometryToPoly(obj);
+        refreshWireAndVertHelpers(obj);
+        syncPropertiesFromSelected();
+      }
+      function setGeometryToOrigin() {
+        const obj = getSelectedObject();
+        if (!obj || obj.isLight || obj.isEmpty || obj.isArmature) return;
+        pushHistory();
+        obj.mesh.geometry.computeBoundingBox();
+        const c = new THREE.Vector3();
+        obj.mesh.geometry.boundingBox.getCenter(c);
+        obj.mesh.geometry.translate(-c.x, -c.y, -c.z);
+        syncGeometryToPoly(obj);
+        refreshWireAndVertHelpers(obj);
+        syncPropertiesFromSelected();
+        showToast('Geometry Moved to Origin');
+      }
+      function setOriginTo3DCursor() {
+        const obj = getSelectedObject();
+        if (!obj || obj.isLight || obj.isEmpty || obj.isArmature) return;
+        pushHistory();
+        obj.mesh.updateMatrixWorld(true);
+        const L = obj.mesh.worldToLocal(cursorState.pos.clone());
+        originShiftTo(obj, L);
+        showToast('Origin Set to 3D Cursor');
+      }
+      function centerOfMassLocal(geo, volume) {
+        const pos = geo.attributes.position, idx = geo.index;
+        const n = idx ? idx.count : pos.count;
+        let sx = 0, sy = 0, sz = 0, sw = 0;
+        const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+        for (let i = 0; i + 2 < n; i += 3) {
+          const ia = idx ? idx.getX(i) : i, ib = idx ? idx.getX(i + 1) : i + 1, ic = idx ? idx.getX(i + 2) : i + 2;
+          a.fromBufferAttribute(pos, ia); b.fromBufferAttribute(pos, ib); c.fromBufferAttribute(pos, ic);
+          let w;
+          if (volume) w = a.dot(b.clone().cross(c)) / 6;
+          else w = b.clone().sub(a).cross(c.clone().sub(a)).length() / 2;
+          const k = volume ? 4 : 3;
+          sx += w * (a.x + b.x + c.x) / k; sy += w * (a.y + b.y + c.y) / k; sz += w * (a.z + b.z + c.z) / k;
+          sw += w;
+        }
+        if (Math.abs(sw) < 1e-12) return null;
+        return new THREE.Vector3(sx / sw, sy / sw, sz / sw);
+      }
+      function setOriginToCenterOfMass(volume) {
+        const obj = getSelectedObject();
+        if (!obj || obj.isLight || obj.isEmpty || obj.isArmature) return;
+        const c = centerOfMassLocal(obj.mesh.geometry, volume);
+        if (!c) { showToast('Mesh kosong, origin tidak diubah'); return; }
+        pushHistory();
+        originShiftTo(obj, c);
+        showToast(volume ? 'Origin Set to Center of Mass (Volume)' : 'Origin Set to Center of Mass (Surface)');
+      }
+
       // ----------------------------------------------------------------------
       // UNDO / REDO HISTORY (seluruh scene)
       // ----------------------------------------------------------------------
