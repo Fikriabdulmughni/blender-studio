@@ -6,7 +6,7 @@ File ini untuk AI berikutnya. Baca bagian yang diperlukan saja. Bagian 10 adalah
 - Basis resmi adalah folder `split/` (source modular).
 - `blender_studio.html` di root adalah hasil build dari `split/`. Jangan edit HTML itu langsung.
 - Build: `cd split && python3 build.py ../blender_studio.html`
-- Build terbaru (02 Des 2026, 15:00 WIB): md5 `a0239714adfa1383c4c6aa026d483818`, 1912169 byte. Build berikutnya akan berbeda karena ada patch sementara di `build.py` (lihat `FBX_TUGAS.md`).
+- Build terbaru (02 Des 2026, 15:00 WIB): md5 `a0239714adfa1383c4c6aa026d483818`, 1912169 byte. Build berikutnya akan berbeda karena ada patch sementara di `build.py` (lihat `FBX_TUGAS.md`) dan perubahan Bridge (lihat bagian 10).
 - Blok `app_main` adalah potongan dari satu IIFE. Jangan jalankan `node --check` langsung ke file blok. Cek sintaks dari HTML hasil build (ambil `<script>` terbesar, tanpa `src=`).
 
 ## 2. Tiga file inti
@@ -41,13 +41,13 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Jangan menulis ulang file besar dari potongan. Ambil file utuh dulu, cek awal dan akhirnya, baru ubah.
 
 ## 5. Status fitur
-- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops dengan opsi Number of Cuts, Twist, Reverse, dan Interpolation Linear/Smooth (tombol di bar edit mode).
+- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops dengan opsi Number of Cuts, Twist, Reverse, Interpolation Linear/Smooth, dan Merge (baru, belum dites), tombol di bar edit mode.
 - Import/export GLB: round-trip SAMA di model `rok_smk_v16.glb` (lihat bagian 12).
 - Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat `FBX_TUGAS.md`).
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
 - **Rig FBX** (tulang tanpa bobot ikut diekspor, dedupe tulang saat impor): patch sementara ada di `build.py`, perubahan permanen di `08.js` belum. Detail di `FBX_TUGAS.md`. Tes butuh izin pengguna.
-- **Bridge Edge Loops sesuai Blender**: daftar lengkap dan urutan kerja ada di `BRIDGE_TUGAS.md`. Ringkasnya: menu Edge, Interpolation Blend Path dan Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops, Merge dan Merge Factor, Profile Factor dan Profile Shape, dan cek perilaku face terpilih serta Reverse. Pengguna menilai Bridge masih ada yang kurang. Rincian belum diketahui, tanyakan dulu.
+- **Bridge Edge Loops sesuai Blender**: daftar lengkap dan urutan kerja ada di `BRIDGE_TUGAS.md`. Yang belum ada: Blend Path, Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops untuk lebih dari dua loop, Profile Factor, Profile Shape, dan menu Edge. Dua item pertama dan Profile Shape butuh referensi perilaku Blender sebelum ditulis.
 - **Nama GLB saat round-trip**:
   - Underscore di awal hilang saat export (`_rootJoint` jadi `rootJoint`). Penyebab: `sanitizeExportName` di `app_main/07.js`. Perbaikan aman, belum diterapkan.
   - Titik hilang saat impor (`72b...fbx` jadi tanpa titik). Penyebab: Three.js r128 `PropertyBinding.sanitizeNodeName`. Titik itu pemisah path animasi, jadi mengubahnya berisiko. Perlu keputusan pengguna.
@@ -63,7 +63,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - **Tes di HP** (belum dilakukan, menunggu izin pengguna):
   - Menu Import (satu item "Import ›" yang dilipat).
   - Overlay Safe Areas dan Show Sensor.
-  - Bridge: pilih dua loop edge dengan sentuhan, tekan tombol, dan panel opsi.
+  - Bridge: pilih dua loop edge dengan sentuhan, tekan tombol, dan panel opsi (termasuk Merge).
   - Separate (P) dan DOF.
 
 ## 7. Catatan repo dan push
@@ -88,24 +88,27 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 
 ## 10. Status terbaru (diperbarui 02 Des 2026, 15:00 WIB)
 
-**Perubahan terakhir (sesi ini):**
-- **Bridge Edge Loops:** daftar kekurangan terhadap manual resmi Blender sudah dicatat di `BRIDGE_TUGAS.md` (commit `809ba8b`). Urutan kerjanya: tanya rincian kekurangan dari pengguna dulu, lalu kerjakan per jeda kecil.
-- **Prompt sesi berikutnya** sudah menunjuk ke `BRIDGE_TUGAS.md` (commit `594ec3e`).
-- Gizmo dinyatakan selesai oleh pengguna dan dihapus dari daftar yang belum dikerjakan.
-- Rig FBX: patch sementara di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Aturan penghapusan ada di `PROMPT_SESI_BERIKUTNYA.md`.
+**Langkah 1 Bridge: Merge dan Merge Factor (ditulis, BELUM DITES):**
+- `split/blocks/app_custom/02_bridge.js` (commit `f686e86`): fungsi `mergePairs` dipanggil dari `bridgeLoops` bila `opts.merge` aktif. Vertex pasangan A dan B digabung jadi satu vertex di posisi `lerp(A, B, factor)`. Face dipetakan ulang, face yang jadi tidak valid dibuang, vertex yang tidak dipakai dibuang dan bobot tulang dirapikan.
+- `split/blocks/app_custom/03_bridge_panel.js` (commit `eefb31d`): kontrol Merge (checkbox) dan Merge Factor (0 sampai 1) di panel.
+- Perilaku default (tanpa Merge) tidak berubah.
+- **Belum dicek:** apakah tombol Bridge di `app_main` meneruskan `state.bridgeOpts` ke `bridgeLoops`. Panel menyimpan opsi di sana, tapi pemanggilannya belum dibaca.
 
-**Temuan Bridge (dari manual resmi Blender):**
-- Ada di app: Number of Cuts, Twist, Reverse, dan Interpolation Linear/Smooth.
-- Belum ada: Connect Loops (Open, Closed, Loop Pairs), Merge dan Merge Factor, Blend Path, Blend Surface, Smoothness, Profile Factor, dan Profile Shape. Menu Edge juga belum ada.
-- Smooth di app tidak ada di Blender, jadi perlu diganti.
-- Manual juga menulis bahwa face terpilih dihapus sebelum face baru dibuat. Perlu dicek di app.
+**Temuan dari `app_polylib/01.js` (dibaca, tanpa perubahan):**
+- `PolyMesh` punya `addVertex(x,y,z,parents)`, `addFace`, `edges()`, `validate()`, dan operasi edit lain (extrude, inset, knife, loop cut, bevel, subdivide, dan lain-lain).
+- `window.PolyLib` mengekspor semua operasi itu. Blok `app_polylib` dimuat sebagai `<script>` terpisah.
 
-**Jeda FBX 5 (keputusan dan temuan):**
-- Keputusan pengguna: rig FBX harus seperti di Blender. Setiap tulang ditulis sebagai Cluster, termasuk tulang tanpa bobot.
-- Override dari `app_custom` tidak berlaku (`app_custom` adalah `<script>` terpisah di scope global).
-- Jalan permanen: ubah `exportFBX` di `split/blocks/app_main/08.js`. Hanya satu baris: hapus `|| perJoint[j].idx.length === 0` dari `if (!jo || !uidById.has(jo.id) ...) return;`. Lalu pastikan Cluster kosong valid lewat tes.
+**Langkah berikutnya (urut):**
+1. Baca pemanggilan `PolyBridge.bridgeLoops` di `app_main` untuk memastikan opsi Merge sampai ke fungsi.
+2. Tes Merge (Node atau browser) hanya setelah pengguna setuju.
+3. Blend Path, Blend Surface, Smoothness, Profile, dan Connect Loops menunggu referensi perilaku Blender.
+4. Menu Edge butuh cara menambah menu tanpa mengubah `template.html` besar secara penuh. Belum diputuskan.
 
-**Selesai dan dites:**
+**Rig FBX (tidak berubah):**
+- Keputusan pengguna: setiap tulang ditulis sebagai Cluster, termasuk tulang tanpa bobot.
+- Patch sementara ada di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Aturan penghapusan ada di `PROMPT_SESI_BERIKUTNYA.md`.
+
+**Selesai dan dites (sebelum sesi ini):**
 - Bridge Edge Loops: tombol di bar edit mode, operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node 7 kasus lulus (`tests/bridge_edge_test.js`). Tes browser lulus: tombol Bridge dengan edge (6 -> 10), undo kembali (6), panel tertutup.
 - Seleksi edge: mode edge menyimpan `editSelection.edges`. Alt+klik dengan mouse lulus di kubus (4 edge sejajar, wajar).
 - Separate (P): By Selection, By Loose Parts, By Material lulus di desktop.
@@ -123,7 +126,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
 
-**Pekerjaan terbuka** (lihat bagian 6): rig FBX, Bridge sesuai Blender, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
+**Pekerjaan terbuka** (lihat bagian 6): rig FBX, Bridge sesuai Blender (Merge sudah ditulis, belum dites), nama GLB (underscore aman; titik perlu keputusan), tes di HP.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
@@ -137,5 +140,5 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 
 ## 12. Tes yang tersedia (di repo)
 - `tests/glb_roundtrip_test.py <model.glb>`: impor GLB, export, impor ulang, bandingkan triangle, mesh, skin unik, dan node (tanpa Cube). Butuh Playwright dan Chromium. Model tidak disimpan di repo. Status terakhir: SAMA.
-- `tests/bridge_edge_test.js`: tes Node untuk Bridge dan seleksi edge. Jalankan dengan `node tests/bridge_edge_test.js`. Status terakhir: 7 kasus LULUS.
+- `tests/bridge_edge_test.js`: tes Node untuk Bridge dan seleksi edge. Jalankan dengan `node tests/bridge_edge_test.js`. Status terakhir: 7 kasus LULUS. Belum ada kasus untuk Merge.
 - Tes browser lain (panel Bridge, Separate, Camera View, Alt+klik, DOF, Import menu) belum disimpan di repo.
