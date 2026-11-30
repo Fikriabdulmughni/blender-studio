@@ -52,4 +52,9 @@
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', () => setTimeout(window.camOverlayRefresh, 0));
   });
+  // Bingkai kamera mengubah gaya canvas (transisi dan ukuran). Pantau itu supaya overlay ikut bergerak.
+  const cv0 = document.getElementById('viewport-canvas');
+  if (cv0 && window.MutationObserver) {
+    new MutationObserver(() => window.camOverlayRefresh()).observe(cv0, { attributes: true, attributeFilter: ['style'] });
+  }
 })();
