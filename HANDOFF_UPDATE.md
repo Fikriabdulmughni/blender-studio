@@ -22,6 +22,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - **Setiap commit dan push wajib memperbarui bagian 10 file ini.** Tidak ada pengecualian.
 - **Tes hanya dijalankan setelah pengguna setuju.** Jangan jalankan tes sendiri.
 - **Tes dengan jeda** (pengguna minta "tes dengan jeda" atau sejenisnya): bagi tes menjadi beberapa jeda kecil. Di **setiap jeda** wajib: (1) commit perubahan, (2) push, (3) perbarui bagian 10 dengan hasil jeda itu. Baru lanjut ke jeda berikutnya. Ini berlaku juga untuk pekerjaan dengan jeda, bukan hanya tes.
+- **Mode otomatis dengan jeda** (pengguna minta "lanjut otomatis"): kerjakan terus sampai selesai atau pengguna menghentikan. Checkpoint tetap wajib di setiap jeda.
 - **Operasi besar** (membangun HTML, menulis file besar) didahului catatan status singkat di bagian 10.
 - **Hemat token.** Jangan baca `vendor_*` kecuali perlu. Jangan kirim HTML utuh kalau tidak diminta.
 - Jawab dalam bahasa Indonesia sederhana. Di HP, tulis langkah satu per satu.
@@ -40,10 +41,10 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 ## 5. Status fitur
 - Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo, rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (tombol di bar edit mode, dengan panel opsi).
 - Import/export GLB: round-trip SAMA di model `rok_smk_v16.glb` (lihat bagian 12).
-- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum.**
+- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat bagian 10).
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
-- **Rig FBX** (cluster untuk tulang tanpa bobot, dedupe tulang saat impor): belum ada di repo. Tidak ada commit tentang ini di riwayat. Perlu dikerjakan ulang. Tunda sampai pengguna setuju.
+- **Rig FBX** (cluster untuk tulang tanpa bobot, dedupe tulang saat impor): belum ada di repo. Tunda sampai pengguna setuju.
 - **Bridge Edge Loops**:
   - Menu Edge di menu atas belum ada. Sekarang tombol ada di bar edit mode.
   - Smoothness dan Remove Faces dari Blender belum ada.
@@ -90,13 +91,15 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 
 ## 10. Status terbaru (diperbarui 02 Des 2026, 15:00 WIB)
 
-**Jeda FBX 2 (rig FBX, hanya membaca, belum ada perubahan kode):**
-- `split/blocks/app_main/09.js` sudah dibaca sebagian besar (sampai bagian UV Editor). Alur impor FBX ada di handler `importFileInput`: `new THREE.FBXLoader().parse(buf, '')`, lalu `restoreFbxRawNames(fbxGroup, buf)` (memulihkan nama asli dari baris `Model::` di FBX ASCII), lalu `importLoadedGroupWithTransforms`.
-- Tidak ditemukan logika cluster atau dedupe tulang di bagian `09.js` yang sudah dibaca. Kemungkinan ada di `importLoadedGroupWithTransforms` (diduga di `08.js`), atau memang belum ada.
-- Berikutnya (jeda 3): buka `importLoadedGroupWithTransforms` di `08.js` dan cek apakah ada penanganan skin/cluster atau dedupe tulang.
+**Jeda FBX 3 (rig FBX, hanya membaca, belum ada perubahan kode):**
+- `importLoadedGroupWithTransforms` di `split/blocks/app_main/08.js`: untuk mesh ber-skin, bobot dan tulang disimpan lewat `buildSkinRuntime` (`jointObjs`, `inverseBinds`). Tulang `RestPose` dilewati. Dedupe tulang saat impor **belum terlihat** di fungsi ini.
+- `exportFBX` di `08.js`: untuk mesh ber-skin dibuat satu Cluster per tulang, tapi tulang tanpa bobot (`perJoint[j].idx.length === 0`) **dilewati**, sehingga hilang saat round-trip. Ini penyebab "cluster untuk tulang tanpa bobot" yang tercatat di bagian 6. Tulang yang tidak ada di `uidById` juga dilewati.
+- Impor FBX (`09.js`) memakai `FBXLoader`, lalu `restoreFbxRawNames`, lalu `importLoadedGroupWithTransforms`.
+- Berikutnya (jeda 4): tentukan perbaikan ekspor (tulis Cluster kosong untuk tulang tanpa bobot), dan cek bagaimana `FBXLoader` membangun tulang dari Cluster kosong. Masih hanya membaca dulu.
 
-**Jeda FBX 1 (rig FBX, hanya membaca):**
-- Daftar `split/blocks/app_main` sudah dibaca: 14 file. Yang besar: `14.js` (63 KB), `08.js` (59 KB), `09.js` (53 KB).
+**Jeda FBX 2:** `09.js` dibaca sebagian besar (sampai bagian UV Editor). Alur impor FBX sudah dipetakan.
+
+**Jeda FBX 1:** daftar `split/blocks/app_main` sudah dibaca: 14 file. Yang besar: `14.js` (63 KB), `08.js` (59 KB), `09.js` (53 KB).
 
 **Selesai dan dites:**
 - Bridge Edge Loops: tombol di bar edit mode, operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node 7 kasus lulus (`tests/bridge_edge_test.js`). Tes browser lulus: tombol Bridge dengan edge (6 -> 10), undo kembali (6), panel tertutup.
@@ -116,7 +119,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
 
-**Pekerjaan terbuka** (lihat bagian 6): rig FBX (jeda 3 berikutnya), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
+**Pekerjaan terbuka** (lihat bagian 6): rig FBX (jeda 4 berikutnya), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
