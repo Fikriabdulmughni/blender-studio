@@ -127,7 +127,7 @@
         else if (k === 's') click('[data-tool="scale"]');
         else if (k === 'q') click('[data-tool="select"]');
         else if (k === 'n') click('#btn-toggle-dock');
-        else if (k === 'p') click('#btn-toggle-ortho');
+        else if (k === 'p') { if (inEdit) showSeparateMenu(); else click('#btn-toggle-ortho'); }
         else if (e.key === 'Delete') {
           if (state.interactionMode === 'edit' && state.editSelection && state.editSelection.poly) polyDeleteSelection('vertices');
           else deleteSelectedObject();

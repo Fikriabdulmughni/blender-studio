@@ -396,7 +396,6 @@
           { label: 'Origin to Center of Mass (Volume)', act: () => setOriginToCenterOfMass(true) }
         ]},
         { label: 'Join', sc: 'Ctrl J', act: () => joinVisibleMeshes() },
-        { label: 'Separate by Loose Parts', act: () => separateByLooseParts() },
         { label: 'Shade Smooth', act: () => executeAction('shade-smooth') },
         { label: 'Shade Flat', act: () => executeAction('shade-flat') }
       ];
