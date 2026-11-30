@@ -49,6 +49,28 @@
         reader.readAsDataURL(file);
       });
 
+      // FBXLoader memakai sanitizeNodeName (membuang titik: "Cube.001" jadi "Cube001").
+      // Nama asli dibaca dari baris Model::... pada FBX ASCII, lalu dicocokkan lewat nama tersanitasi.
+      function restoreFbxRawNames(group, buf) {
+        let text = '';
+        try { text = new TextDecoder('utf-8').decode(new Uint8Array(buf)); } catch (err) { return; }
+        if (!/^\s*;\s*FBX/.test(text)) return; // FBX biner: nama tidak diubah
+        const queues = new Map();
+        const re = /Model:\s*\d+\s*,\s*"Model::([^"]*)"/g;
+        let m;
+        while ((m = re.exec(text))) {
+          const raw = m[1];
+          const key = THREE.PropertyBinding.sanitizeNodeName(raw);
+          if (!queues.has(key)) queues.set(key, []);
+          queues.get(key).push(raw);
+        }
+        group.traverse(node => {
+          if (node === group || !node.name) return;
+          const q = queues.get(node.name);
+          if (q && q.length) node.name = q.shift();
+        });
+      }
+
       importFileInput.addEventListener('change', async (e) => {
         const files = Array.from(e.target.files || []);
         if (!files.length) return;
@@ -73,6 +95,7 @@
           } else if (ext === 'fbx') {
             const buf = await primary.arrayBuffer();
             const fbxGroup = new THREE.FBXLoader().parse(buf, '');
+            restoreFbxRawNames(fbxGroup, buf);
             importLoadedGroupWithTransforms(fbxGroup, primary.name);
           } else if (ext === 'dae') {
             const txt = await primary.text();
