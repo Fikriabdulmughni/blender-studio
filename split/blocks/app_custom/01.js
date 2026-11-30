@@ -37,3 +37,89 @@
     }
   });
 })();
+
+// ----------------------------------------------------------------------
+// OVERLAY CAMERA VIEW: Safe Areas dan Show Sensor.
+// Digambar sebagai elemen DOM di atas bingkai Camera View. Tidak mengubah render.
+//   - Safe Areas (cam-safe): dua kotak putus-putus, Action Safe (margin 5%) dan Title Safe (margin 10%).
+//   - Show Sensor (cam-sensorshow): garis putus-putus di tepi bingkai dan label ukuran sensor.
+// ----------------------------------------------------------------------
+(function () {
+  let box = null;
+  let lastKey = '';
+
+  function getBox() {
+    if (box && box.isConnected) return box;
+    const vp = document.getElementById('viewport-container');
+    if (!vp) return null;
+    box = document.createElement('div');
+    box.id = 'cam-overlay';
+    box.style.cssText = 'position:absolute;pointer-events:none;display:none;z-index:5;';
+    vp.appendChild(box);
+    return box;
+  }
+
+  function rectEl(parent, inset, color, label) {
+    const r = document.createElement('div');
+    r.style.cssText =
+      'position:absolute;box-sizing:border-box;border:1px dashed ' + color + ';' +
+      'left:' + inset + '%;top:' + inset + '%;right:' + inset + '%;bottom:' + inset + '%;';
+    if (label) {
+      const t = document.createElement('span');
+      t.textContent = label;
+      t.style.cssText = 'position:absolute;left:4px;top:2px;font:11px var(--font-sans, sans-serif);color:' + color + ';';
+      r.appendChild(t);
+    }
+    parent.appendChild(r);
+  }
+
+  function update() {
+    const b = getBox();
+    const s = window.studio;
+    const cv = document.querySelector('#viewport-container canvas');
+    if (!b || !s || !cv) return;
+
+    const obj = s.camView && s.camView();
+    const active = !!(obj && obj.camera) && cv.style.position === 'absolute';
+    if (!active) {
+      if (lastKey !== '') { b.style.display = 'none'; b.innerHTML = ''; lastKey = ''; }
+      return;
+    }
+
+    const cam = obj.camera;
+    const safe = !!cam.safe;
+    const sensor = !!(cam.vd && cam.vd.sensorShow);
+    const L = cv.style.left, T = cv.style.top, W = cv.style.width, H = cv.style.height;
+    const key = [L, T, W, H, safe, sensor, cam.sensor, cam.fit || 'AUTO'].join('|');
+    if (key === lastKey) return;
+    lastKey = key;
+
+    b.innerHTML = '';
+    b.style.display = 'block';
+    b.style.left = L; b.style.top = T; b.style.width = W; b.style.height = H;
+
+    if (safe) {
+      rectEl(b, 5, 'rgba(255,255,255,0.55)', '');
+      rectEl(b, 10, 'rgba(255,255,255,0.35)', '');
+    }
+    if (sensor) {
+      const fit = cam.fit || 'AUTO';
+      const note = 'Sensor ' + cam.sensor + ' mm (' + fit.toLowerCase() + ')';
+      const outline = document.createElement('div');
+      outline.style.cssText =
+        'position:absolute;box-sizing:border-box;inset:-1px;border:1px dashed rgba(255,170,60,0.9);';
+      const t = document.createElement('span');
+      t.textContent = note;
+      t.style.cssText =
+        'position:absolute;right:4px;bottom:2px;font:11px var(--font-sans, sans-serif);color:rgba(255,170,60,0.95);';
+      outline.appendChild(t);
+      b.appendChild(outline);
+    }
+  }
+
+  function loop() {
+    try { update(); } catch (e) { /* overlay tidak boleh menghentikan app */ }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();

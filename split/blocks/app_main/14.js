@@ -1075,7 +1075,8 @@
         syncPropertiesFromSelected,
         updateOutliner,
         updateViewportStats,
-        refreshSelectionOutlines
+        refreshSelectionOutlines,
+        camView: () => camViewObj
       };
       animateLoop();
     });
