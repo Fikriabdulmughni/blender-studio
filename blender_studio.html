@@ -1689,12 +1689,15 @@
 /* Panel Adjust Last Operation (Select) */
 .sel-panel { position: fixed; left: 8px; bottom: 46px; z-index: 9997; width: 240px; background: rgba(20,20,24,.85); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px; color: #cfcfcf; font: 12px/1.2 system-ui, sans-serif; }
 .sel-panel[hidden] { display: none; }
-.sel-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 4px; }
-.sel-x { min-width: 32px; min-height: 32px; background: rgba(255,255,255,.06); color: #ddd; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; }
-.sel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
-.sel-row input[type=text], .sel-row input[type=number], .sel-row select { width: 120px; min-height: 30px; background: #2a2a2e; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 4px 6px; }
-.sel-row input[type=checkbox] { width: 20px; height: 20px; }
-.sel-row input[type=range] { width: 120px; }
+.sel-head { display: flex; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 4px; padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.sel-title { flex: 1; }
+.sel-tri, .sel-x { min-width: 26px; min-height: 26px; background: transparent; color: #ddd; border: none; font-size: 13px; }
+.sel-body { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+.sel-body[hidden] { display: none; }
+.sel-row { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 8px; margin: 0; min-height: 26px; }
+.sel-row input[type=text], .sel-row input[type=number], .sel-row select { width: 100%; min-height: 26px; background: #2a2a2e; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 2px 6px; box-sizing: border-box; text-align: right; }
+.sel-row input[type=checkbox] { justify-self: end; width: 18px; height: 18px; }
+.sel-row input[type=range] { width: 100%; }
   </style>
   <footer id="timeline-bar">
     <div class="tl-hdr-wrap">
@@ -32006,6 +32009,7 @@ function writeGLTF(model, asBinary) {
         more: [['faceStep', 'Face Step', 'check']],
         less: [['faceStep', 'Face Step', 'check']]
       };
+      let selFolded = false;
       function selPanelRefresh() {
         const k = selLast.kind, p = selLast.params;
         const schema = k ? SEL_SCHEMA[k] : null;
@@ -32015,12 +32019,19 @@ function writeGLTF(model, asBinary) {
         selPanel.innerHTML = '';
         const head = document.createElement('div');
         head.className = 'sel-head';
+        const tri = document.createElement('button');
+        tri.className = 'sel-tri'; tri.textContent = selFolded ? '▸' : '▾'; tri.dataset.fold = '1';
         const title = document.createElement('span');
+        title.className = 'sel-title';
         title.textContent = 'Select ' + k.charAt(0).toUpperCase() + k.slice(1);
         const x = document.createElement('button');
         x.className = 'sel-x'; x.textContent = '×'; x.dataset.close = '1';
-        head.append(title, x);
+        head.append(tri, title, x);
         selPanel.appendChild(head);
+        const body = document.createElement('div');
+        body.className = 'sel-body';
+        body.hidden = selFolded;
+        selPanel.appendChild(body);
         schema.forEach(([key, label, type, min, max, step, opts]) => {
           const row = document.createElement('label');
           row.className = 'sel-row';
@@ -32033,11 +32044,19 @@ function writeGLTF(model, asBinary) {
           else { inp = document.createElement('select'); (opts || min).forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; inp.appendChild(op); }); inp.value = p[key]; }
           inp.dataset.key = key;
           row.append(span, inp);
-          selPanel.appendChild(row);
+          body.appendChild(row);
         });
         selPanel.hidden = false;
       }
-      selPanel.addEventListener('click', (e) => { if (e.target.dataset.close) selPanel.hidden = true; });
+      selPanel.addEventListener('click', (e) => {
+        if (e.target.dataset.close) { selPanel.hidden = true; return; }
+        if (e.target.dataset.fold) {
+          selFolded = !selFolded;
+          const body = selPanel.querySelector('.sel-body');
+          if (body) body.hidden = selFolded;
+          e.target.textContent = selFolded ? '▸' : '▾';
+        }
+      });
       selPanel.addEventListener('change', (e) => {
         const key = e.target.dataset && e.target.dataset.key;
         if (!key) return;

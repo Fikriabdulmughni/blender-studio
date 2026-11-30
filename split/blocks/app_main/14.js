@@ -979,6 +979,7 @@
         more: [['faceStep', 'Face Step', 'check']],
         less: [['faceStep', 'Face Step', 'check']]
       };
+      let selFolded = false;
       function selPanelRefresh() {
         const k = selLast.kind, p = selLast.params;
         const schema = k ? SEL_SCHEMA[k] : null;
@@ -988,12 +989,19 @@
         selPanel.innerHTML = '';
         const head = document.createElement('div');
         head.className = 'sel-head';
+        const tri = document.createElement('button');
+        tri.className = 'sel-tri'; tri.textContent = selFolded ? '▸' : '▾'; tri.dataset.fold = '1';
         const title = document.createElement('span');
+        title.className = 'sel-title';
         title.textContent = 'Select ' + k.charAt(0).toUpperCase() + k.slice(1);
         const x = document.createElement('button');
         x.className = 'sel-x'; x.textContent = '×'; x.dataset.close = '1';
-        head.append(title, x);
+        head.append(tri, title, x);
         selPanel.appendChild(head);
+        const body = document.createElement('div');
+        body.className = 'sel-body';
+        body.hidden = selFolded;
+        selPanel.appendChild(body);
         schema.forEach(([key, label, type, min, max, step, opts]) => {
           const row = document.createElement('label');
           row.className = 'sel-row';
@@ -1006,11 +1014,19 @@
           else { inp = document.createElement('select'); (opts || min).forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; inp.appendChild(op); }); inp.value = p[key]; }
           inp.dataset.key = key;
           row.append(span, inp);
-          selPanel.appendChild(row);
+          body.appendChild(row);
         });
         selPanel.hidden = false;
       }
-      selPanel.addEventListener('click', (e) => { if (e.target.dataset.close) selPanel.hidden = true; });
+      selPanel.addEventListener('click', (e) => {
+        if (e.target.dataset.close) { selPanel.hidden = true; return; }
+        if (e.target.dataset.fold) {
+          selFolded = !selFolded;
+          const body = selPanel.querySelector('.sel-body');
+          if (body) body.hidden = selFolded;
+          e.target.textContent = selFolded ? '▸' : '▾';
+        }
+      });
       selPanel.addEventListener('change', (e) => {
         const key = e.target.dataset && e.target.dataset.key;
         if (!key) return;
