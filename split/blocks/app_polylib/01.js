@@ -105,9 +105,11 @@ class PolyMesh {
         const key = q(x) + ',' + q(y) + ',' + q(z);
         let vi = keyToIdx.get(key);
         if (vi === undefined) { vi = m.addVertex(x, y, z); keyToIdx.set(key, vi); }
+        // Sudut kedua/ketiga yang jatuh di vertex yang sama (segitiga luas nol): beri vertex salinan sendiri,
+        // supaya segitiga tetap ada seperti di Blender. Welding normal tidak berubah.
+        if (tri.includes(vi)) { vi = m.addVertex(x, y, z); }
         tri.push(vi);
       }
-      if (tri[0] === tri[1] || tri[1] === tri[2] || tri[0] === tri[2]) continue; // segitiga degenerate
       triIdx.push(tri);
       if (uvs) {
         const b = (t / 9) * 6;
