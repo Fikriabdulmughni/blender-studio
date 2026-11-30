@@ -22,7 +22,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - **Setiap commit dan push wajib memperbarui bagian 10 file ini.** Tidak ada pengecualian.
 - **Tes hanya dijalankan setelah pengguna setuju.** Jangan jalankan tes sendiri.
 - **Tes dengan jeda** (pengguna minta "tes dengan jeda" atau sejenisnya): bagi tes menjadi beberapa jeda kecil. Di **setiap jeda** wajib: (1) commit perubahan, (2) push, (3) perbarui bagian 10 dengan hasil jeda itu. Baru lanjut ke jeda berikutnya. Ini berlaku juga untuk pekerjaan dengan jeda, bukan hanya tes.
-- **Mode otomatis dengan jeda** (pengguna minta "lanjut otomatis"): kerjakan terus sampai selesai atau pengguna menghentikan. Checkpoint tetap wajib di setiap jeda.
+- **Mode otomatis dengan jeda** (pengguna minta "lanjut otomatis"): kerjakan terus sampai selesai atau pengguna menghentikan. Checkpoint tetap wajib di setiap jeda, dan jangan berhenti untuk bertanya kecuali ada keputusan yang belum bisa diambil sendiri.
 - **Operasi besar** (membangun HTML, menulis file besar) didahului catatan status singkat di bagian 10.
 - **Hemat token.** Jangan baca `vendor_*` kecuali perlu. Jangan kirim HTML utuh kalau tidak diminta.
 - Jawab dalam bahasa Indonesia sederhana. Di HP, tulis langkah satu per satu.
@@ -31,9 +31,10 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 ## 3b. Kuota dan jeda
 - Peringatan kuota dari sistem adalah patokan utama. Begitu muncul, berhenti, catat kondisi di bagian 10, lalu beri tahu pengguna.
 - Langkah dibuat kecil dan bisa berhenti kapan saja. Jeda bukan kegagalan.
+- File besar (di atas sekitar 20 KB) tidak bisa diubah sebagian lewat konektor GitHub. Perubahan harus berupa file baru di `app_custom/` atau menulis ulang seluruh file. Pertimbangkan itu sebelum mulai.
 
 ## 4. Cara mengedit
-- Fitur baru ditulis di `split/blocks/app_custom/`, lalu build.
+- Fitur baru ditulis di `split/blocks/app_custom/`, lalu build. Build mengambil semua file di folder itu secara otomatis.
 - Perubahan di blok inti (`app_main`, `app_keys`, dll.) hanya bila perlu. Baca `split/README.md` dulu.
 - Setelah mengedit: build, cek sintaks dari HTML, commit, push. Jangan commit file yang tidak berubah.
 - Jangan menulis ulang file besar dari potongan. Ambil file utuh dulu, cek awal dan akhirnya, baru ubah.
@@ -91,15 +92,21 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 
 ## 10. Status terbaru (diperbarui 02 Des 2026, 15:00 WIB)
 
-**Jeda FBX 3 (rig FBX, hanya membaca, belum ada perubahan kode):**
-- `importLoadedGroupWithTransforms` di `split/blocks/app_main/08.js`: untuk mesh ber-skin, bobot dan tulang disimpan lewat `buildSkinRuntime` (`jointObjs`, `inverseBinds`). Tulang `RestPose` dilewati. Dedupe tulang saat impor **belum terlihat** di fungsi ini.
-- `exportFBX` di `08.js`: untuk mesh ber-skin dibuat satu Cluster per tulang, tapi tulang tanpa bobot (`perJoint[j].idx.length === 0`) **dilewati**, sehingga hilang saat round-trip. Ini penyebab "cluster untuk tulang tanpa bobot" yang tercatat di bagian 6. Tulang yang tidak ada di `uidById` juga dilewati.
+**Jeda FBX 4 (rig FBX, belum ada perubahan kode, ada hambatan):**
+- Rencana perbaikan: `exportFBX` di `split/blocks/app_main/08.js` harus menulis Cluster untuk setiap tulang, termasuk tulang tanpa bobot (dengan `Indexes` kosong). Saat ini tulang tanpa bobot dilewati (`perJoint[j].idx.length === 0`).
+- **Hambatan 1:** `08.js` berukuran 58 KB. Mengubahnya lewat konektor GitHub berarti menulis ulang seluruh file. Itu tidak aman dengan kuota yang tersisa.
+- **Hambatan 2:** override di `app_custom/` lebih kecil, tapi belum diketahui apakah blok `app_custom` berada di scope yang sama dengan `exportFBX`. Kalau tidak, override tidak berlaku dan tidak akan ketahuan tanpa tes.
+- **Hambatan 3:** belum diketahui apakah `FBXLoader` membangun ulang tulang dari Cluster kosong. Hanya bisa diketahui lewat tes round-trip FBX, dan tes itu belum disetujui pengguna.
+- Langkah berikutnya (jeda 5): baca `exportFBX` lagi, lalu putuskan antara override di `app_custom` atau penulisan ulang `08.js`. Setelah itu, minta izin pengguna untuk tes round-trip FBX dengan model yang memiliki tulang tanpa bobot.
+
+**Jeda FBX 3 (dibaca, belum ada perubahan):**
+- `importLoadedGroupWithTransforms` di `08.js`: untuk mesh ber-skin, bobot dan tulang disimpan lewat `buildSkinRuntime` (`jointObjs`, `inverseBinds`). Tulang `RestPose` dilewati. Dedupe tulang saat impor belum terlihat di fungsi ini.
+- `exportFBX` di `08.js`: untuk mesh ber-skin dibuat satu Cluster per tulang, tapi tulang tanpa bobot dilewati, sehingga hilang saat round-trip. Tulang yang tidak ada di `uidById` juga dilewati.
 - Impor FBX (`09.js`) memakai `FBXLoader`, lalu `restoreFbxRawNames`, lalu `importLoadedGroupWithTransforms`.
-- Berikutnya (jeda 4): tentukan perbaikan ekspor (tulis Cluster kosong untuk tulang tanpa bobot), dan cek bagaimana `FBXLoader` membangun tulang dari Cluster kosong. Masih hanya membaca dulu.
 
-**Jeda FBX 2:** `09.js` dibaca sebagian besar (sampai bagian UV Editor). Alur impor FBX sudah dipetakan.
+**Jeda FBX 2 (dibaca):** `09.js` dibaca sebagian besar (sampai bagian UV Editor). Alur impor FBX sudah dipetakan.
 
-**Jeda FBX 1:** daftar `split/blocks/app_main` sudah dibaca: 14 file. Yang besar: `14.js` (63 KB), `08.js` (59 KB), `09.js` (53 KB).
+**Jeda FBX 1 (dibaca):** daftar `split/blocks/app_main` sudah dibaca: 14 file. Yang besar: `14.js` (63 KB), `08.js` (59 KB), `09.js` (53 KB).
 
 **Selesai dan dites:**
 - Bridge Edge Loops: tombol di bar edit mode, operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node 7 kasus lulus (`tests/bridge_edge_test.js`). Tes browser lulus: tombol Bridge dengan edge (6 -> 10), undo kembali (6), panel tertutup.
@@ -119,7 +126,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
 
-**Pekerjaan terbuka** (lihat bagian 6): rig FBX (jeda 4 berikutnya), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
+**Pekerjaan terbuka** (lihat bagian 6): rig FBX (lihat jeda FBX 4 di atas), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
