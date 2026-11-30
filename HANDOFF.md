@@ -25,8 +25,10 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (30 Nov 2026, 20:01 WIB)
+# STATUS TERAKHIR (30 Nov 2026, 20:06 WIB)
 Update malam (basis: split, commit terbaru di branch blend-multiversion-reader):
+- Bar keyboard: filter grup (Semua, Objek, Edit, Lihat, Umum, Custom), tombol seragam, tambah 1, 2, 3, Num . (Frame Selected), Num 0 (Camera View).
+- Menu Select: tombol tersusun vertikal dan rata.
 - Panel Select (Random, Pattern, More/Less) tampil dan bisa diubah; tampilan dirapikan seperti Adjust Last Operation Blender.
 - Set Origin lengkap: Geometry to Origin, Origin to Geometry, Origin to 3D Cursor, Center of Mass (Surface dan Volume). Sudah dites untuk objek diputar dan diskalakan.
 - Menu klik kanan objek: hanya item Blender, Set Origin sebagai submenu, shortcut di kanan.

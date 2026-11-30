@@ -38,8 +38,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 - Custom Properties: masih placeholder.
 - Ortho di Camera View masih berupa pendekatan.
 - Rig dan armature dari `.blend` belum didukung.
-- Menu Select di HP: lebar tombol belum rata (Random 50%, Select Pattern, By Type).
-- Shortcut tambahan seperti Numpad . (Frame Selected) dan H (sembunyikan objek). Cek dulu apakah app sudah menanganinya sebelum menambahkan tombol.
+- Shortcut H (sembunyikan objek) belum ada fungsinya di app. Cek dulu sebelum menambahkan tombol.
 - Bagian 10 berisi status terbaru; daftar pekerjaan ada di sini.
 
 ## 7. Catatan repo
@@ -62,7 +61,7 @@ Pengguna tidak ingin mengingatkan lagi. Jadi setiap kali ia minta 3 file inti (a
 4. Commit dan push otomatis (lihat bagian 3). Pesan commit menjelaskan perubahan status.
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`. Zip dibuat ulang dari folder `split/` dan `tests/`.
 
-## 10. Status terbaru (diperbarui 30 Nov 2026, 20:01 WIB)
+## 10. Status terbaru (diperbarui 30 Nov 2026, 20:06 WIB)
 - Basis: split. `blender_studio.html` = hasil build terbaru.
 - Selesai dan sudah dicek: panel Select (Random, Pattern, More/Less) muncul dan bisa diubah; Set Origin lengkap (Geometry to Origin, Origin to Geometry, Origin to 3D Cursor, Center of Mass Surface/Volume) dan benar untuk objek diputar/diskalakan; menu klik kanan objek hanya berisi item Blender dengan submenu Set Origin; outline kuning ikut bergeser; titik origin untuk objek terpilih; bar keyboard dirapikan; Shift+D di grup Objek; Ctrl+J dan Ctrl+A ada di bar keyboard.
 - Tes kecil: Set Origin (lima operasi) dan tombol Ctrl+A dari bar sudah dicek di Chrome desktop. Tes tampilan HP belum.
