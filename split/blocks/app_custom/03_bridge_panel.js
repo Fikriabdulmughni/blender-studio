@@ -4,7 +4,7 @@
 // karena operasi lain atau undo.
 (function (root) {
 'use strict';
-const DEFAULTS = { cuts: 0, interp: 'linear', reverse: false, twist: 0 };
+const DEFAULTS = { cuts: 0, interp: 'linear', reverse: false, twist: 0, merge: false, mergeFactor: 0.5 };
 let box = null, cur = null;
 
 function snapshot(poly) {
@@ -46,9 +46,11 @@ function ensureBox() {
     '<div class="bp-row"><span>Interpolation</span><select id="bp-interp"><option value="linear">Linear</option><option value="smooth">Smooth</option></select></div>' +
     '<div class="bp-row"><span>Reverse</span><input id="bp-reverse" type="checkbox"></div>' +
     '<div class="bp-row"><span>Twist</span><input id="bp-twist" type="number" step="1"></div>' +
+    '<div class="bp-row"><span>Merge</span><input id="bp-merge" type="checkbox"></div>' +
+    '<div class="bp-row"><span>Merge Factor</span><input id="bp-mfactor" type="number" min="0" max="1" step="0.05"></div>' +
     '<button class="bp-close" id="bp-close">Close</button>';
   document.body.appendChild(box);
-  ['bp-cuts', 'bp-interp', 'bp-reverse', 'bp-twist'].forEach(id => box.querySelector('#' + id).addEventListener('change', onChange));
+  ['bp-cuts', 'bp-interp', 'bp-reverse', 'bp-twist', 'bp-merge', 'bp-mfactor'].forEach(id => box.querySelector('#' + id).addEventListener('change', onChange));
   box.querySelector('#bp-close').addEventListener('click', close);
   return box;
 }
@@ -58,15 +60,20 @@ function setInputs(o) {
   box.querySelector('#bp-interp').value = o.interp;
   box.querySelector('#bp-reverse').checked = !!o.reverse;
   box.querySelector('#bp-twist').value = o.twist;
+  box.querySelector('#bp-merge').checked = !!o.merge;
+  box.querySelector('#bp-mfactor').value = o.mergeFactor;
 }
 function readOpts() {
   const c = parseInt(box.querySelector('#bp-cuts').value, 10);
   const t = parseInt(box.querySelector('#bp-twist').value, 10);
+  const mf = parseFloat(box.querySelector('#bp-mfactor').value);
   return {
     cuts: isFinite(c) && c >= 0 ? Math.min(c, 50) : 0,
     interp: box.querySelector('#bp-interp').value === 'smooth' ? 'smooth' : 'linear',
     reverse: box.querySelector('#bp-reverse').checked,
-    twist: isFinite(t) ? t : 0
+    twist: isFinite(t) ? t : 0,
+    merge: box.querySelector('#bp-merge').checked,
+    mergeFactor: isFinite(mf) ? Math.min(1, Math.max(0, mf)) : 0.5
   };
 }
 
