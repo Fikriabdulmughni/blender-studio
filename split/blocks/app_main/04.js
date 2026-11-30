@@ -332,7 +332,7 @@
         if (!box) {
           box = document.createElement('div');
           box.id = 'bs-popup-menu';
-          box.style.cssText = 'position:fixed;z-index:10000;background:#1e1e1e;color:#eee;border:1px solid #444;border-radius:6px;padding:4px;min-width:190px;max-height:75vh;overflow-y:auto;font:13px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.6);display:none;';
+          box.style.cssText = 'position:fixed;z-index:10000;background:#1e1e1e;color:#eee;border:1px solid #444;border-radius:6px;padding:3px;min-width:175px;max-height:75vh;overflow-y:auto;font:12px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.6);display:none;';
           box.addEventListener('click', (ev) => {
             const row = ev.target.closest('.bs-pop-item');
             if (!row) return;
@@ -363,7 +363,7 @@
         box._title = title;
         box._items = items;
         box.innerHTML = `<div style="padding:4px 8px;color:#888;font-size:11px;">${escapeHtml(title)}</div>` +
-          items.map((it, i) => `<div class="bs-pop-item" data-i="${i}" style="padding:7px 10px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;">${escapeHtml(it.label)}${it.sub ? '<span style="color:#888">\u203A</span>' : ''}</div>`).join('');
+          items.map((it, i) => `<div class="bs-pop-item" data-i="${i}" style="padding:5px 9px;border-radius:3px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;white-space:nowrap;">${escapeHtml(it.label)}${it.sc ? '<span style="color:#8a8a8a;font-size:11px">' + escapeHtml(it.sc) + '</span>' : ''}${it.sub ? '<span style="color:#8a8a8a">\u203A</span>' : ''}</div>`).join('');
         box.style.left = Math.min(state.mousePos.x, window.innerWidth - 210) + 'px';
         box.style.top = Math.max(4, Math.min(state.mousePos.y, window.innerHeight - 60 - Math.min(items.length, 12) * 34)) + 'px';
       }

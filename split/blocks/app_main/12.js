@@ -376,24 +376,21 @@
       }
       rebuildPieItems();
 
+      // Menu klik kanan objek: hanya item yang ada di Blender (seperti Object Context Menu)
       const CTX_OBJECT = [
-        { label: 'Duplicate', act: () => duplicateSelectedObject() },
-        { label: 'Delete', act: () => deleteSelectedObject() },
-        { label: 'Frame Selected', act: () => document.getElementById('btn-frame-selected').click() },
-        { label: 'Apply Transforms', act: () => applyAllTransforms() },
-        { label: 'Origin to Geometry', act: () => setOriginToGeometry() },
-        { label: 'Geometry to Origin', act: () => setGeometryToOrigin() },
-        { label: 'Origin to 3D Cursor', act: () => setOriginTo3DCursor() },
-        { label: 'Origin to Center of Mass (Surface)', act: () => setOriginToCenterOfMass(false) },
-        { label: 'Origin to Center of Mass (Volume)', act: () => setOriginToCenterOfMass(true) },
+        { label: 'Duplicate Objects', sc: 'Shift D', act: () => duplicateSelectedObject() },
+        { label: 'Delete', sc: 'X', act: () => deleteSelectedObject() },
+        { label: 'Apply Transforms', sc: 'Ctrl A', act: () => applyAllTransforms() },
+        { label: 'Set Origin', sub: [
+          { label: 'Geometry to Origin', act: () => setGeometryToOrigin() },
+          { label: 'Origin to Geometry', act: () => setOriginToGeometry() },
+          { label: 'Origin to 3D Cursor', act: () => setOriginTo3DCursor() },
+          { label: 'Origin to Center of Mass (Surface)', act: () => setOriginToCenterOfMass(false) },
+          { label: 'Origin to Center of Mass (Volume)', act: () => setOriginToCenterOfMass(true) }
+        ]},
+        { label: 'Join', sc: 'Ctrl J', act: () => joinVisibleMeshes() },
         { label: 'Shade Smooth', act: () => executeAction('shade-smooth') },
-        { label: 'Shade Flat', act: () => executeAction('shade-flat') },
-        { label: 'Join Meshes', act: () => joinVisibleMeshes() },
-        { label: 'Edit Mode', act: () => setInteractionMode('edit') },
-        { label: 'Sculpt Mode', act: () => setInteractionMode('sculpt') },
-        { label: 'Weight Paint', act: () => setInteractionMode('weight') },
-        { label: 'Parent ke Sebelumnya', act: () => document.getElementById('btn-set-parent').click() },
-        { label: 'Lepas Parent', act: () => document.getElementById('btn-clear-parent').click() }
+        { label: 'Shade Flat', act: () => executeAction('shade-flat') }
       ];
       const CTX_EDIT = [
         { label: 'Select All', act: () => document.getElementById('btn-edit-select-all').click() },
@@ -475,8 +472,8 @@
       function openContextMenu(x, y) {
         const edit = state.interactionMode === 'edit';
         const obj = getSelectedObject();
-        const items = edit ? buildEditHoldMenu() : CTX_OBJECT.map(it => ({ label: it.label, act: it.act }));
-        items.push({ label: 'Cancel', act: null });
+        const items = edit ? buildEditHoldMenu() : CTX_OBJECT.map(it => ({ label: it.label, act: it.act, sub: it.sub, sc: it.sc }));
+        if (edit) items.push({ label: 'Cancel', act: null });
         if (navigator.vibrate) navigator.vibrate(12);
         state.mousePos = { x, y };
         showPopupMenu(edit ? 'Edit Mode' : (obj ? obj.name : 'Object'), items);

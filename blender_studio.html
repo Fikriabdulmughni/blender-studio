@@ -22825,7 +22825,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (!box) {
           box = document.createElement('div');
           box.id = 'bs-popup-menu';
-          box.style.cssText = 'position:fixed;z-index:10000;background:#1e1e1e;color:#eee;border:1px solid #444;border-radius:6px;padding:4px;min-width:190px;max-height:75vh;overflow-y:auto;font:13px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.6);display:none;';
+          box.style.cssText = 'position:fixed;z-index:10000;background:#1e1e1e;color:#eee;border:1px solid #444;border-radius:6px;padding:3px;min-width:175px;max-height:75vh;overflow-y:auto;font:12px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.6);display:none;';
           box.addEventListener('click', (ev) => {
             const row = ev.target.closest('.bs-pop-item');
             if (!row) return;
@@ -22856,7 +22856,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         box._title = title;
         box._items = items;
         box.innerHTML = `<div style="padding:4px 8px;color:#888;font-size:11px;">${escapeHtml(title)}</div>` +
-          items.map((it, i) => `<div class="bs-pop-item" data-i="${i}" style="padding:7px 10px;border-radius:4px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;">${escapeHtml(it.label)}${it.sub ? '<span style="color:#888">\u203A</span>' : ''}</div>`).join('');
+          items.map((it, i) => `<div class="bs-pop-item" data-i="${i}" style="padding:5px 9px;border-radius:3px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;white-space:nowrap;">${escapeHtml(it.label)}${it.sc ? '<span style="color:#8a8a8a;font-size:11px">' + escapeHtml(it.sc) + '</span>' : ''}${it.sub ? '<span style="color:#8a8a8a">\u203A</span>' : ''}</div>`).join('');
         box.style.left = Math.min(state.mousePos.x, window.innerWidth - 210) + 'px';
         box.style.top = Math.max(4, Math.min(state.mousePos.y, window.innerHeight - 60 - Math.min(items.length, 12) * 34)) + 'px';
       }
@@ -29832,24 +29832,21 @@ function writeGLTF(model, asBinary) {
       }
       rebuildPieItems();
 
+      // Menu klik kanan objek: hanya item yang ada di Blender (seperti Object Context Menu)
       const CTX_OBJECT = [
-        { label: 'Duplicate', act: () => duplicateSelectedObject() },
-        { label: 'Delete', act: () => deleteSelectedObject() },
-        { label: 'Frame Selected', act: () => document.getElementById('btn-frame-selected').click() },
-        { label: 'Apply Transforms', act: () => applyAllTransforms() },
-        { label: 'Origin to Geometry', act: () => setOriginToGeometry() },
-        { label: 'Geometry to Origin', act: () => setGeometryToOrigin() },
-        { label: 'Origin to 3D Cursor', act: () => setOriginTo3DCursor() },
-        { label: 'Origin to Center of Mass (Surface)', act: () => setOriginToCenterOfMass(false) },
-        { label: 'Origin to Center of Mass (Volume)', act: () => setOriginToCenterOfMass(true) },
+        { label: 'Duplicate Objects', sc: 'Shift D', act: () => duplicateSelectedObject() },
+        { label: 'Delete', sc: 'X', act: () => deleteSelectedObject() },
+        { label: 'Apply Transforms', sc: 'Ctrl A', act: () => applyAllTransforms() },
+        { label: 'Set Origin', sub: [
+          { label: 'Geometry to Origin', act: () => setGeometryToOrigin() },
+          { label: 'Origin to Geometry', act: () => setOriginToGeometry() },
+          { label: 'Origin to 3D Cursor', act: () => setOriginTo3DCursor() },
+          { label: 'Origin to Center of Mass (Surface)', act: () => setOriginToCenterOfMass(false) },
+          { label: 'Origin to Center of Mass (Volume)', act: () => setOriginToCenterOfMass(true) }
+        ]},
+        { label: 'Join', sc: 'Ctrl J', act: () => joinVisibleMeshes() },
         { label: 'Shade Smooth', act: () => executeAction('shade-smooth') },
-        { label: 'Shade Flat', act: () => executeAction('shade-flat') },
-        { label: 'Join Meshes', act: () => joinVisibleMeshes() },
-        { label: 'Edit Mode', act: () => setInteractionMode('edit') },
-        { label: 'Sculpt Mode', act: () => setInteractionMode('sculpt') },
-        { label: 'Weight Paint', act: () => setInteractionMode('weight') },
-        { label: 'Parent ke Sebelumnya', act: () => document.getElementById('btn-set-parent').click() },
-        { label: 'Lepas Parent', act: () => document.getElementById('btn-clear-parent').click() }
+        { label: 'Shade Flat', act: () => executeAction('shade-flat') }
       ];
       const CTX_EDIT = [
         { label: 'Select All', act: () => document.getElementById('btn-edit-select-all').click() },
@@ -29931,8 +29928,8 @@ function writeGLTF(model, asBinary) {
       function openContextMenu(x, y) {
         const edit = state.interactionMode === 'edit';
         const obj = getSelectedObject();
-        const items = edit ? buildEditHoldMenu() : CTX_OBJECT.map(it => ({ label: it.label, act: it.act }));
-        items.push({ label: 'Cancel', act: null });
+        const items = edit ? buildEditHoldMenu() : CTX_OBJECT.map(it => ({ label: it.label, act: it.act, sub: it.sub, sc: it.sc }));
+        if (edit) items.push({ label: 'Cancel', act: null });
         if (navigator.vibrate) navigator.vibrate(12);
         state.mousePos = { x, y };
         showPopupMenu(edit ? 'Edit Mode' : (obj ? obj.name : 'Object'), items);
