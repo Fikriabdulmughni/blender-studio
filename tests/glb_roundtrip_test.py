@@ -117,7 +117,8 @@ def main():
 
     ok = (s_src["triangles"] == s_out["triangles"]
           and s_src["skins_unik"] == s_out["skins_unik"]
-          and s_src["meshes"] == s_out["meshes"])
+          and s_src["meshes"] == s_out["meshes"]
+          and s_src["nodes"] == s_out["nodes"])
     print("HASIL:", "SAMA" if ok else "BERBEDA (cek segitiga, mesh, dan skin)")
     return 0 if ok and not errors else 1
 
