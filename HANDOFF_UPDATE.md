@@ -50,3 +50,17 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 3. Salin isi zip split ke `split/` di repo, salin tests ke `tests/`, dan salin HANDOFF.md ke root. Jika berisi perubahan dibanding repo, gabungkan dengan hati-hati.
 4. Bangun ulang `blender_studio.html`, lalu commit dan push otomatis sesuai aturan di bagian 3.
 5. Jangan jalankan tes. Jangan kirim HTML utuh kecuali diminta.
+
+## 9. Aturan otomatis: setiap kali pengguna minta "3 file inti"
+Pengguna tidak ingin mengingatkan lagi. Jadi setiap kali ia minta 3 file inti (atau kalimat serupa), lakukan semua langkah ini tanpa bertanya:
+1. Perbarui bagian "STATUS TERAKHIR" di `HANDOFF.md` dengan apa yang sudah dan belum selesai (tanggal, daftar fitur, bug yang sudah diperbaiki).
+2. Perbarui bagian 5 dan 6 di file ini agar sesuai dengan status terbaru.
+3. Build: `cd split && python3 build.py ../blender_studio.html`, lalu cek sintaks JS hasil build.
+4. Commit dan push otomatis (lihat bagian 3). Pesan commit menjelaskan perubahan status.
+5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`. Zip dibuat ulang dari folder `split/` dan `tests/`.
+
+## 10. Status terbaru (diperbarui 30 Nov 2026, malam)
+- Basis: split. `blender_studio.html` = hasil build terbaru.
+- Selesai dan sudah dicek: panel Select (Random, Pattern, More/Less) muncul dan bisa diubah; Set Origin lengkap (Geometry to Origin, Origin to Geometry, Origin to 3D Cursor, Center of Mass Surface/Volume) dan benar untuk objek diputar/diskalakan; menu klik kanan objek hanya berisi item Blender dengan submenu Set Origin; outline kuning ikut bergeser; titik origin untuk objek terpilih; bar keyboard dirapikan; Shift+D di grup Objek; Ctrl+J dan Ctrl+A ada di bar keyboard.
+- Tes kecil: Set Origin (lima operasi) dan tombol Ctrl+A dari bar sudah dicek di Chrome desktop. Tes tampilan HP belum.
+- Belum dikerjakan: tampilan menu Select yang lebarnya belum rata; shortcut tambahan seperti Numpad . dan H; Safe Areas, Show Mist, Show Sensor (tersimpan saja).
