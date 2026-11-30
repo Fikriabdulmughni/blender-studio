@@ -21,7 +21,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - **Commit dan push otomatis** setiap ada perubahan. Jangan tunggu diminta.
 - **Setiap commit dan push wajib memperbarui bagian 10 file ini.** Tidak ada pengecualian.
 - **Tes hanya dijalankan setelah pengguna setuju.** Jangan jalankan tes sendiri.
-- **Tes dengan jeda** (pengguna minta "tes dengan jeda" atau sejenisnya): bagi tes menjadi beberapa jeda kecil. Di **setiap jeda** wajib: (1) commit perubahan, (2) push, (3) perbarui bagian 10 dengan hasil jeda itu. Baru lanjut ke jeda berikutnya.
+- **Tes dengan jeda** (pengguna minta "tes dengan jeda" atau sejenisnya): bagi tes menjadi beberapa jeda kecil. Di **setiap jeda** wajib: (1) commit perubahan, (2) push, (3) perbarui bagian 10 dengan hasil jeda itu. Baru lanjut ke jeda berikutnya. Ini berlaku juga untuk pekerjaan dengan jeda, bukan hanya tes.
 - **Operasi besar** (membangun HTML, menulis file besar) didahului catatan status singkat di bagian 10.
 - **Hemat token.** Jangan baca `vendor_*` kecuali perlu. Jangan kirim HTML utuh kalau tidak diminta.
 - Jawab dalam bahasa Indonesia sederhana. Di HP, tulis langkah satu per satu.
@@ -40,19 +40,20 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 ## 5. Status fitur
 - Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo, rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (tombol di bar edit mode, dengan panel opsi).
 - Import/export GLB: round-trip SAMA di model `rok_smk_v16.glb` (lihat bagian 12).
-- Import/export FBX: round-trip diuji (nama, vertex, transform sama).
+- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum.**
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
+- **Rig FBX** (cluster untuk tulang tanpa bobot, dedupe tulang saat impor): belum ada di repo. Tidak ada commit tentang ini di riwayat. Perlu dikerjakan ulang. Tunda sampai pengguna setuju.
 - **Bridge Edge Loops**:
   - Menu Edge di menu atas belum ada. Sekarang tombol ada di bar edit mode.
   - Smoothness dan Remove Faces dari Blender belum ada.
   - Interpolation hanya Linear dan Smooth. Pilihan lain di Blender belum dicek.
   - Perilaku belum dibandingkan dengan Blender sungguhan.
 - **Nama GLB saat round-trip**:
-  - Underscore di awal hilang saat export (`_rootJoint` jadi `rootJoint`). Penyebab: `sanitizeExportName` di `app_main/07.js` memotong `_` di awal dan akhir. Perbaikan aman, belum diterapkan.
-  - Titik hilang saat impor (`72b...fbx` jadi tanpa titik). Penyebab: Three.js r128 `PropertyBinding.sanitizeNodeName` menghapus `[ ] . : /`. Titik itu pemisah path animasi, jadi mengubahnya berisiko. Perlu keputusan pengguna.
+  - Underscore di awal hilang saat export (`_rootJoint` jadi `rootJoint`). Penyebab: `sanitizeExportName` di `app_main/07.js`. Perbaikan aman, belum diterapkan.
+  - Titik hilang saat impor (`72b...fbx` jadi tanpa titik). Penyebab: Three.js r128 `PropertyBinding.sanitizeNodeName`. Titik itu pemisah path animasi, jadi mengubahnya berisiko. Perlu keputusan pengguna.
   - Perilaku Blender untuk kedua hal ini belum diverifikasi.
-- **Segitiga luas nol**: sudah dipertahankan saat impor (vertex salinan, welding normal tidak berubah). Di export, segitiga itu ikut. Blender juga perlu dicek.
+- **Segitiga luas nol**: dipertahankan saat impor (vertex salinan). Di export, ikut. Blender juga perlu dicek.
 - **Gizmo yang mirip Blender**: perlu screenshot referensi dari pengguna.
 - **Show Sensor**: kotak sensor masih berimpit dengan bingkai. Perlu screenshot referensi Blender.
 - **Background Images, Show Mist**: masih tersimpan saja, belum berpengaruh.
@@ -61,7 +62,6 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - **Ortho di Camera View**: masih berupa pendekatan.
 - **Rig dan armature dari `.blend`**: belum didukung.
 - **Shortcut H** (sembunyikan objek): belum ada fungsinya. Cek dulu sebelum menambah tombol.
-- **Rig FBX** (cluster untuk tulang tanpa bobot, dedupe tulang saat impor): belum ada di repo. Dokumen sesi lain yang mencatatnya tidak sesuai kode. Kerjakan ulang, tunda sampai pengguna setuju.
 - **Tes di HP** (belum dilakukan, menunggu izin pengguna):
   - Menu Import (satu item "Import ›" yang dilipat).
   - Overlay Safe Areas dan Show Sensor.
@@ -71,9 +71,8 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 ## 7. Catatan repo dan push
 - Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`.
 - Sebelum menyatakan "belum di-push", cek dengan `git fetch origin <branch>` lalu `git rev-list --count origin/<branch>..HEAD`.
-- Push memakai HTTPS dengan token yang diberikan pengguna. **Jangan simpan token di repo, `.git/config`, atau file mana pun.** Pakai token hanya di perintah push, lalu sembunyikan dari output.
-- **Token yang pernah dibagikan di chat dianggap bocor.** Minta token baru dari pengguna untuk push berikutnya, dan sarankan pengguna mencabut token lama.
-- Kalau push gagal dengan "failed to push some refs", cek dulu apakah remote punya commit yang tidak ada di lokal. Kalau tidak, coba lagi (sekali pernah gagal sementara lalu berhasil).
+- Token yang pernah dibagikan di chat dianggap bocor. Jangan dipakai, dan jangan disimpan di repo, `.git/config`, atau file mana pun. Minta token baru dari pengguna bila diperlukan, dan sarankan pengguna mencabut token lama.
+- Kalau push gagal dengan "failed to push some refs", cek dulu apakah remote punya commit yang tidak ada di lokal. Kalau tidak, coba lagi.
 - Prompt sesi berikutnya: `PROMPT_SESI_BERIKUTNYA.md`.
 
 ## 8. Jika pengguna hanya memberi tiga zip (tanpa akses repo)
@@ -90,6 +89,12 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 4. Kirim tiga file inti ke pengguna: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
 ## 10. Status terbaru (diperbarui 02 Des 2026, 15:00 WIB)
+
+**Jeda FBX 1 (rig FBX, hanya membaca, belum ada perubahan kode):**
+- Daftar `split/blocks/app_main` sudah dibaca: 14 file. Yang besar: `14.js` (63 KB), `08.js` (59 KB), `09.js` (53 KB).
+- Commit `095e197` menyebut `08.js` memuat `nodesToImport` untuk impor GLB. Impor FBX kemungkinan ada di `08.js` atau `09.js`, belum dipastikan.
+- Berikutnya (jeda 2): buka bagian impor FBX di `08.js` atau `09.js`, dan catat di mana cluster serta dedupe tulang ditangani. Tetap hanya membaca.
+
 **Selesai dan dites:**
 - Bridge Edge Loops: tombol di bar edit mode, operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node 7 kasus lulus (`tests/bridge_edge_test.js`). Tes browser lulus: tombol Bridge dengan edge (6 -> 10), undo kembali (6), panel tertutup.
 - Seleksi edge: mode edge menyimpan `editSelection.edges`. Alt+klik dengan mouse lulus di kubus (4 edge sejajar, wajar).
@@ -104,11 +109,11 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - DOF Blades, Rotation, Ratio: tersimpan di data kamera. Efek visual belum.
 
 **Koreksi yang sudah dilakukan (jangan diulang):**
-- Klaim "segitiga 2280 diperbaiki" sebelumnya salah. Penyebab yang benar: welding vertex berposisi sama. Sekarang sudah diatasi dengan vertex salinan (lulus tes Node).
+- Klaim "segitiga 2280 diperbaiki" sebelumnya salah. Penyebab yang benar: welding vertex berposisi sama. Sudah diatasi dengan vertex salinan (lulus tes Node).
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
 
-**Pekerjaan terbuka** (lihat bagian 6): menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
+**Pekerjaan terbuka** (lihat bagian 6): rig FBX (jeda 2 berikutnya), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
@@ -123,4 +128,4 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 ## 12. Tes yang tersedia (di repo)
 - `tests/glb_roundtrip_test.py <model.glb>`: impor GLB, export, impor ulang, bandingkan triangle, mesh, skin unik, dan node (tanpa Cube). Butuh Playwright dan Chromium. Model tidak disimpan di repo. Status terakhir: SAMA.
 - `tests/bridge_edge_test.js`: tes Node untuk Bridge dan seleksi edge. Jalankan dengan `node tests/bridge_edge_test.js`. Status terakhir: 7 kasus LULUS.
-- Tes browser lain (panel Bridge, Separate, Camera View, Alt+klik, DOF, Import menu) belum disimpan di repo. Skripnya ada di sesi kerja dan perlu disimpan jika ingin dipakai ulang.
+- Tes browser lain (panel Bridge, Separate, Camera View, Alt+klik, DOF, Import menu) belum disimpan di repo.
