@@ -32792,7 +32792,7 @@ function bridgeLoops(mesh, A, B, closed, opts) {
   }
 
   // Jumlah segmen antar loop = cuts + 1. Titik antara dihitung dengan interpolasi.
-  const K = Math.max(1, Math.floor(o.cuts) || 0) + 1;
+  const K = Math.max(0, Math.floor(o.cuts) || 0) + 1; // cuts 0 = satu segmen (langsung dari loop A ke B)
   const tOf = (c) => { const t = c / K; return o.interp === 'smooth' ? t * t * (3 - 2 * t) : t; };
   const addVert = (x, y, z, parents) => (mesh.addVertex ? mesh.addVertex(x, y, z, parents) : (mesh.verts.push([x, y, z]) - 1));
   const L = path.length;

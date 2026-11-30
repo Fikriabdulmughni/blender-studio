@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 00:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 01:30 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (lihat di bawah).
 - Langkah 1 (e95131a): `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
 - Langkah 2 dan 3 (a9c1035): operasi `bridge` di `polyExtraOp` (`app_main/04.js`), daftar op di `06.js`, tombol "Bridge Edge Loops" di bar edit mode (`template.html`), setelah Loop Cut.
@@ -89,7 +89,8 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
   - Smoothness dan Remove Faces dari Blender.
   - Menu Edge di menu atas (pengguna memilih tombol di bar).
   - Interpolation hanya Linear dan Smooth. Pilihan lain di Blender belum dicek.
-- Belum dites: tidak ada tes di sesi ini. Perilaku belum dicocokkan dengan Blender sungguhan. Tes harus disetujui pengguna dulu.
+- Tes kecil browser (disetujui pengguna): panel Bridge pada Cube. Menemukan bug: bridge selalu menambah satu lapisan ekstra (K minimal 2). Sudah diperbaiki di commit ini. Tes ulang dijalankan setelah perbaikan.
+- Belum dites: sisa perilaku Bridge (lihat di bawah). Perilaku belum dicocokkan dengan Blender sungguhan. Tes harus disetujui pengguna dulu.
 - Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.
 - Temuan GLB kedua (belum diperbaiki): export membuat satu skin per mesh, sehingga 3 skin. File asli punya 2 skin yang dipakai bersama (`Object_7` dan `hair_blonde` memakai skin 1). Blender memakai satu skin per armature.
 - Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
