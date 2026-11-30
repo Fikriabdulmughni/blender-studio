@@ -490,11 +490,8 @@
         obj.mesh.geometry.computeBoundingBox();
         const center = new THREE.Vector3();
         obj.mesh.geometry.boundingBox.getCenter(center);
-        obj.mesh.geometry.translate(-center.x, -center.y, -center.z);
-        syncGeometryToPoly(obj);
-        obj.mesh.position.add(center);
-        refreshWireAndVertHelpers(obj);
-        syncPropertiesFromSelected();
+        // Pakai jalur umum (originShiftTo) agar benar juga untuk objek yang diputar atau diskalakan
+        originShiftTo(obj, center);
         showToast('Origin Set to Geometry');
       }
 
