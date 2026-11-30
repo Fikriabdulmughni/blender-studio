@@ -4,68 +4,44 @@ Kamu melanjutkan proyek **Blender Web Studio** (satu aplikasi web, Three.js r128
 
 ## Langkah pertama (wajib)
 1. Buka repo `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`.
-2. Baca `HANDOFF_UPDATE.md` sampai habis. Itu sumber aturan kerja dan status utama. Bagian 10 adalah status terbaru.
+2. Baca `HANDOFF_UPDATE.md` sampai habis. Bagian 10 adalah status terbaru.
 3. **Tugas aktif (pilih sesuai permintaan pengguna):**
+   - Pemicu Bridge di HP: baca bagian 10 `HANDOFF_UPDATE.md` (bar Edit Mode tersembunyi, menu tahan layar tanpa Bridge).
    - Rig FBX: baca `FBX_TUGAS.md` sebelum menyentuh `08.js` atau `build.py`.
-   - Bridge Edge Loops: baca `BRIDGE_TUGAS.md` sebelum menyentuh bridge.
+   - Bridge sesuai Blender: baca `BRIDGE_TUGAS.md`.
 4. Abaikan `HANDOFF.md` kecuali bagian "PERINTAH CEPAT".
 5. Jangan pakai file HTML lama (v5, v11, v22, v25, v26, output_v3, dan sejenisnya) sebagai basis.
-6. Jangan membaca ulang file besar yang tidak diperlukan. Hemat token.
+6. Hemat token: jangan baca file besar yang tidak diperlukan.
 
-## Aturan inti (ringkas, detail ada di HANDOFF_UPDATE.md)
+## Aturan inti (detail ada di HANDOFF_UPDATE.md)
 - Basis resmi: folder `split/`. `blender_studio.html` adalah hasil build, jangan diedit langsung.
 - Commit dan push otomatis setiap ada perubahan. Setiap commit juga memperbarui bagian 10 `HANDOFF_UPDATE.md` dan file ini.
-- Mode otomatis dengan jeda: kalau pengguna minta lanjut tanpa jeda, kerjakan sampai selesai. Setiap jeda tetap wajib commit dan push, lalu update bagian 10.
-- Tes tidak dijalankan sendiri. Tanyakan dulu dengan perkiraan biayanya.
+- Tes dijalankan hanya setelah pengguna setuju. Tes browser bisa dijalankan di container (Playwright di `/opt/pw-browsers`, set `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`).
 - Perilaku harus sama dengan Blender. Ambil acuan dari manual resmi Blender atau screenshot dari pengguna. Jangan mengarang.
-- Hemat token: jangan baca `vendor_*`, jangan kirim HTML utuh.
-- Konektor GitHub hanya bisa menulis file utuh. File besar (di atas sekitar 20 KB) harus ditulis ulang seluruhnya, jadi pertimbangkan kuota dulu.
-- Kalau muncul peringatan kuota dari sistem, berhenti, catat kondisi di bagian 10 `HANDOFF_UPDATE.md`, lalu beri tahu pengguna.
+- File besar (di atas sekitar 20 KB) harus ditulis ulang seluruhnya lewat konektor GitHub. Pertimbangkan kuota dulu.
+- Kalau muncul peringatan kuota dari sistem, berhenti, catat kondisi di bagian 10, lalu beri tahu pengguna.
 - Jawab dalam bahasa Indonesia sederhana. Di HP, tulis langkah klik demi klik, satu langkah per pesan.
 - Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai, dan jangan disimpan di repo.
 
 ## Tugas yang terbuka (urutan prioritas)
-Status lengkap ada di `HANDOFF_UPDATE.md` bagian 10.
-
-1. **Rig FBX seperti Blender.** Patch sementara ada di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Tes round-trip butuh izin pengguna. Detail: `FBX_TUGAS.md`.
-2. **Bridge Edge Loops sesuai Blender.** Yang belum ada: menu Edge, Interpolation Blend Path dan Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops, Merge dan Merge Factor, Profile Factor dan Profile Shape. Tanya dulu rincian kekurangan yang dilihat pengguna. Detail: `BRIDGE_TUGAS.md`.
-3. **Tes di HP** (menunggu izin pengguna): menu Import, Safe Areas dan Show Sensor, Bridge, Separate (P), DOF.
-4. **Nama GLB**: underscore di awal hilang saat export (perbaikan aman, belum diterapkan). Titik hilang saat impor, perlu keputusan pengguna.
-
-Catatan: implementasi Bridge ada di `split/blocks/app_custom/02_bridge.js` dan `03_bridge_panel.js`, bukan di `app_polylib`.
+1. **Pemicu Bridge di HP.** Tombol Bridge ada di DOM tapi bar Edit Mode disembunyikan oleh `setInteractionMode` (`app_main/10.js`), dan menu tahan layar Edit Mode (`buildEditHoldMenu`, `app_main/12.js`) tidak punya item Bridge. Perbaiki agar Bridge bisa dipicu di HP, lalu tes browser.
+2. **Rig FBX seperti Blender.** Patch sementara di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Detail di `FBX_TUGAS.md`.
+3. **Bridge sesuai Blender.** Merge dan Merge Factor sudah lulus tes Node (13 kasus) dan tes browser end-to-end. Yang belum: Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, menu Edge. Blend Path, Blend Surface, dan Profile butuh screenshot Blender.
+4. **Tes di HP** (menunggu izin pengguna): menu Import, Safe Areas dan Show Sensor, Separate (P), DOF, Merge.
+5. **Nama GLB**: underscore di awal hilang saat export (perbaikan aman, belum diterapkan). Titik hilang saat impor, perlu keputusan pengguna.
 
 ## Aturan penghapusan setelah FBX selesai
-Jalankan **hanya** kalau semua syarat berikut terpenuhi:
-1. Tes round-trip FBX sudah disetujui pengguna dan lulus (tulang tanpa bobot tetap ada setelah impor ulang).
-2. Perubahan permanen sudah di-commit di `split/blocks/app_main/08.js`: baris `if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;` sudah berubah menjadi `if (!jo || !uidById.has(jo.id)) return;`.
-
-Kalau syarat itu terpenuhi, lakukan:
-1. Hapus blok `PATCHES` beserta komentarnya dari `split/build.py`. Pastikan build tetap berjalan.
-2. Hapus file `FBX_TUGAS.md` dari repo.
-3. Perbarui bagian 10 `HANDOFF_UPDATE.md` dan file ini: catat bahwa rig FBX selesai, dan hapus bagian rig FBX dari daftar tugas.
-4. Commit dan push semuanya dalam satu commit dengan pesan "Rig FBX selesai: hapus patch sementara dan catatan tugas".
-
-Kalau syarat belum terpenuhi, jangan hapus apa pun. Patch dan `FBX_TUGAS.md` harus tetap ada, karena tanpa patch, tulang tanpa bobot hilang lagi saat ekspor.
+Jalankan **hanya** kalau tes round-trip FBX sudah disetujui dan lulus, dan `08.js` sudah diubah permanen (`|| perJoint[j].idx.length === 0` dihapus). Lalu hapus blok `PATCHES` di `split/build.py`, hapus `FBX_TUGAS.md`, perbarui bagian 10 dan file ini, lalu commit dalam satu langkah. Kalau syarat belum terpenuhi, jangan hapus apa pun.
 
 ## Yang TIDAK dikerjakan tanpa perintah pengguna
-- Tes apa pun (termasuk round-trip FBX dan tes browser Bridge).
+- Tes apa pun di HP, dan tes round-trip FBX.
 - Bevel lanjutan di `split/`.
-- Daftar lengkap di `HANDOFF_UPDATE.md` bagian 6.
 
 ## Aturan pembaruan mandiri (setiap commit)
-File ini harus ikut diperbarui setiap kali ada commit. Tanpa menunggu perintah pengguna:
-1. Setiap commit: ubah bagian "Tugas yang terbuka" agar sesuai status terbaru di `HANDOFF_UPDATE.md` bagian 10. Hapus tugas yang sudah selesai, tambah tugas baru yang muncul.
-2. Ubah bagian "Yang TIDAK dikerjakan" bila ada perubahan.
-3. Masukkan perubahan file ini ke commit yang sama.
-4. Jangan mengubah aturan inti tanpa perintah pengguna.
-
-## Otomatis (tanpa perintah pengguna)
-Hanya dua hal yang boleh dikerjakan tanpa diminta:
-- Memperbarui `HANDOFF_UPDATE.md` bagian 10 dan file ini, sesuai aturan di atas.
-- Menulis commit untuk perubahan yang sudah disetujui pengguna.
-
-Semua hal lain menunggu perintah pengguna.
+1. Setiap commit: sesuaikan bagian "Tugas yang terbuka" dengan bagian 10 `HANDOFF_UPDATE.md`. Hapus tugas yang selesai, tambah tugas baru.
+2. Masukkan perubahan file ini ke commit yang sama.
+3. Jangan mengubah aturan inti tanpa perintah pengguna.
 
 ## Akhir sesi
-1. Pastikan bagian 10 `HANDOFF_UPDATE.md` dan file ini sudah sesuai dengan commit terakhir.
+1. Pastikan bagian 10 `HANDOFF_UPDATE.md` dan file ini sesuai dengan commit terakhir.
 2. Jelaskan ke pengguna apa yang selesai dan apa langkah berikutnya.
