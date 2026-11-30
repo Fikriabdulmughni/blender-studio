@@ -58,3 +58,7 @@
 .sel-row input[type=text], .sel-row input[type=number], .sel-row select { width: 100%; min-height: 26px; background: #2a2a2e; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 2px 6px; box-sizing: border-box; text-align: right; }
 .sel-row input[type=checkbox] { justify-self: end; width: 18px; height: 18px; }
 .sel-row input[type=range] { width: 100%; }
+
+/* Menu Select: tombol rata kiri-kanan dan tersusun vertikal (Object/Edit) */
+#select-menu .sel-obj-only, #select-menu .sel-edit-only { display: flex; flex-direction: column; gap: 4px; }
+#select-menu button { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; }

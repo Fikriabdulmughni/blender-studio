@@ -1702,6 +1702,10 @@
 .sel-row input[type=text], .sel-row input[type=number], .sel-row select { width: 100%; min-height: 26px; background: #2a2a2e; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 2px 6px; box-sizing: border-box; text-align: right; }
 .sel-row input[type=checkbox] { justify-self: end; width: 18px; height: 18px; }
 .sel-row input[type=range] { width: 100%; }
+
+/* Menu Select: tombol rata kiri-kanan dan tersusun vertikal (Object/Edit) */
+#select-menu .sel-obj-only, #select-menu .sel-edit-only { display: flex; flex-direction: column; gap: 4px; }
+#select-menu button { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center; }
   </style>
   <footer id="timeline-bar">
     <div class="tl-hdr-wrap">
@@ -30429,6 +30433,8 @@ function writeGLTF(model, asBinary) {
         else if (k === '1' && inEdit) click('[data-submode="vertex"]');
         else if (k === '2' && inEdit) click('[data-submode="edge"]');
         else if (k === '3' && inEdit) click('[data-submode="face"]');
+        else if (k === '.') click('#btn-frame-selected');
+        else if (k === '0') click('[data-action="cam-view"]');
       });
 
       // ----------------------------------------------------------------------
@@ -32209,7 +32215,8 @@ function writeGLTF(model, asBinary) {
   const MOD_NAMES = ['Ctrl', 'Shift', 'Alt'];
   const modState = { Ctrl: 0, Shift: 0, Alt: 0 }; // 0 mati, 1 sekali pakai, 2 terkunci
   const defs = [];
-  let panel = null, toggleBtn = null, modRow = null, listEl = null;
+  let panel = null, toggleBtn = null, modRow = null, listEl = null, filtersEl = null;
+  let filterGroup = 'Semua';
 
   function register(def) {
     if (!def || !def.id || (!def.key && typeof def.action !== 'function')) throw new Error('StudioKeys.register butuh id dan (key atau action)');
@@ -32262,9 +32269,18 @@ function writeGLTF(model, asBinary) {
   }
 
   function renderList() {
-    if (!listEl) return;
+    if (!listEl || !filtersEl) return;
+    const groups = ['Semua', ...new Set(defs.map(d => d.group))];
+    if (!groups.includes(filterGroup)) filterGroup = 'Semua';
+    filtersEl.innerHTML = '';
+    groups.forEach(g => {
+      const c = document.createElement('button');
+      c.className = 'sk-chip' + (g === filterGroup ? ' sk-chip-on' : '');
+      c.dataset.group = g; c.textContent = g;
+      filtersEl.appendChild(c);
+    });
     listEl.innerHTML = '';
-    defs.forEach(d => {
+    defs.filter(d => filterGroup === 'Semua' || d.group === filterGroup).forEach(d => {
       const b = document.createElement('button');
       b.className = 'sk-btn'; b.dataset.key = d.id; b.title = d.title || d.label; b.textContent = d.label;
       listEl.appendChild(b);
@@ -32281,7 +32297,11 @@ function writeGLTF(model, asBinary) {
       .sk-row::-webkit-scrollbar { display: none; }
       .sk-part { display: flex; gap: 4px; flex: 0 0 auto; }
       .sk-part + .sk-part { border-left: 1px solid rgba(255,255,255,.12); padding-left: 4px; }
-      .sk-btn { flex: 0 0 auto; min-width: 36px; min-height: 30px; padding: 4px 8px; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #d4d4d4; font-size: 12px; }
+      .sk-btn { flex: 0 0 auto; min-width: 44px; height: 32px; box-sizing: border-box; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #d4d4d4; font-size: 12px; line-height: 1; white-space: nowrap; }
+      .sk-filters { display: flex; gap: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; margin-bottom: 4px; }
+      .sk-filters::-webkit-scrollbar { display: none; }
+      .sk-chip { flex: 0 0 auto; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: transparent; color: #bdbdbd; font-size: 11px; line-height: 1; }
+      .sk-chip.sk-chip-on { background: #3d6fc4; border-color: #5b8ce0; color: #fff; }
       .sk-btn.sk-on { background: #3d6fc4; border-color: #5b8ce0; color: #fff; }
       .sk-btn.sk-lock { background: #b5581d; border-color: #e07a3a; color: #fff; }
       .sk-close { margin-left: auto; position: sticky; right: 0; }
@@ -32295,6 +32315,9 @@ function writeGLTF(model, asBinary) {
     panel = document.createElement('div');
     panel.className = 'sk-panel'; panel.hidden = true;
     panel.innerHTML = '<div class="sk-row"></div>';
+    filtersEl = document.createElement('div');
+    filtersEl.className = 'sk-filters';
+    panel.insertBefore(filtersEl, panel.firstChild);
     const head = panel.querySelector('.sk-row');
     modRow = document.createElement('div');
     modRow.className = 'sk-part';
@@ -32321,6 +32344,7 @@ function writeGLTF(model, asBinary) {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.close) { panel.hidden = true; return; }
+      if (b.dataset.group) { filterGroup = b.dataset.group; renderList(); return; }
       if (b.dataset.mod) {
         const m = b.dataset.mod;
         modState[m] = (modState[m] + 1) % 3; // 0 -> 1 (sekali) -> 2 (terkunci) -> 0
@@ -32362,7 +32386,12 @@ function writeGLTF(model, asBinary) {
     { id: 'home', label: 'Home', key: 'Home', group: 'Umum', title: 'Frame timeline' },
     { id: 'm', label: 'M', key: 'm', group: 'Umum', title: 'Marker' },
     { id: 'space', label: 'Space', key: ' ', group: 'Umum', title: 'Putar / berhenti' },
-    { id: 'f12', label: 'F12', key: 'F12', group: 'Umum', title: 'Render' }
+    { id: 'f12', label: 'F12', key: 'F12', group: 'Umum', title: 'Render' },
+    { id: 'k1', label: '1', key: '1', group: 'Edit', title: 'Vertex (Edit Mode)' },
+    { id: 'k2', label: '2', key: '2', group: 'Edit', title: 'Edge (Edit Mode)' },
+    { id: 'k3', label: '3', key: '3', group: 'Edit', title: 'Face (Edit Mode)' },
+    { id: 'num-dot', label: 'Num .', key: '.', group: 'Lihat', title: 'Frame Selected (Numpad .)' },
+    { id: 'num-0', label: 'Num 0', key: '0', group: 'Lihat', title: 'Camera View (Numpad 0)' }
   ].forEach(register);
 
   window.StudioKeys = { register, press, list, dispatch };

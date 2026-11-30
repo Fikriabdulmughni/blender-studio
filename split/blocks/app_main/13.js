@@ -146,6 +146,8 @@
         else if (k === '1' && inEdit) click('[data-submode="vertex"]');
         else if (k === '2' && inEdit) click('[data-submode="edge"]');
         else if (k === '3' && inEdit) click('[data-submode="face"]');
+        else if (k === '.') click('#btn-frame-selected');
+        else if (k === '0') click('[data-action="cam-view"]');
       });
 
       // ----------------------------------------------------------------------
