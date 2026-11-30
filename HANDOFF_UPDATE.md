@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 04:00 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 04:30 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -99,8 +99,8 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Risiko deteksi loop (dicek di Node, bukan tes browser): `findSelectedLoops` hanya melihat vertex terpilih, tanpa data edge. Untuk seleksi kubus top+bottom hasilnya benar (2 loop of 4), tapi itu karena urutan kebetulan: vertex berderajat 3 membuat hasilnya bergantung urutan. Perbaikan yang benar perlu menyimpan edge yang terpilih di mode edge (`state.editSelection`). Itu perubahan besar di model seleksi. Menunggu keputusan pengguna.
 - Pekerjaan edge (sedang berjalan, dengan jeda):
   - Jeda 1 (commit ini): pemilihan edge di mode edge (`app_main/03.js`) menyimpan pasangan edge di `state.editSelection.edges`. Alt+klik menyimpan seluruh loop. Multi-select menggabungkan edge sebelumnya. Di luar mode edge, `edges` tidak diisi.
-  - Jeda 2 (belum): Bridge memakai `edges` bila ada, dan `findSelectedLoops` hanya memakai edge itu.
-  - Jeda 3 (belum): tes Node untuk seleksi edge (perlu persetujuan), lalu cek di browser.
+  - Jeda 2 (commit ini): `findSelectedLoops(mesh, selVerts, edges)` memakai hanya edge yang terpilih bila `edges` ada. Tanpa `edges`, cadangan lama dipakai. Bridge meneruskan `editSelection.edges`.
+  - Jeda 3 (menunggu persetujuan pengguna): tes Node untuk seleksi edge (cincin atas dan bawah tanpa sisi tegak harus jadi 2 loop of 4), lalu cek di browser. Belum dijalankan.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
 - Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.

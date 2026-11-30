@@ -261,7 +261,7 @@
           res = PL.bevelEdges(poly, pairs, state.bevelWidth || 0.1, state.bevelSegs || 1);
         } else if (op === 'bridge') {
           // Bridge Edge Loops: pilih dua loop edge (seperti Bridge Edge Loops di Blender)
-          const loops = window.PolyBridge ? window.PolyBridge.findSelectedLoops(poly, selVerts) : [];
+          const loops = window.PolyBridge ? window.PolyBridge.findSelectedLoops(poly, selVerts, sel && sel.edges) : [];
           if (loops.length !== 2) { showToast('Bridge: pilih tepat dua loop edge dulu'); return true; }
           pushHistory('Bridge Edge Loops');
           // Jumlah titik boleh berbeda (seperti Blender): sisa titik diisi segitiga

@@ -110,15 +110,22 @@ function bridgeLoops(mesh, A, B, closed, opts) {
 
 // Cari loop dari edge yang terpilih: tiap titik berderajat 2 (loop tertutup) atau ujung rantai (terbuka).
 // Mengembalikan [{ verts: [...], closed: bool }].
-function findSelectedLoops(mesh, selVerts) {
-  const sel = new Set(selVerts);
+function findSelectedLoops(mesh, selVerts, edges) {
   const adj = new Map();
-  mesh.faces.forEach(f => f.forEach((v, i) => {
-    const w = f[(i + 1) % f.length];
-    if (!sel.has(v) || !sel.has(w)) return;
-    if (!adj.has(v)) adj.set(v, new Set()); if (!adj.has(w)) adj.set(w, new Set());
-    adj.get(v).add(w); adj.get(w).add(v);
-  }));
+  const link = (v, w) => { if (!adj.has(v)) adj.set(v, new Set()); if (!adj.has(w)) adj.set(w, new Set()); adj.get(v).add(w); adj.get(w).add(v); };
+  if (Array.isArray(edges) && edges.length) {
+    // Pakai hanya edge yang benar-benar terpilih (seperti Blender)
+    const seenE = new Set();
+    edges.forEach(([v, w]) => { const k = v < w ? v + ',' + w : w + ',' + v; if (seenE.has(k)) return; seenE.add(k); link(v, w); });
+  } else {
+    // Cadangan (seleksi tanpa data edge): pakai vertex terpilih
+    const sel = new Set(selVerts);
+    mesh.faces.forEach(f => f.forEach((v, i) => {
+      const w = f[(i + 1) % f.length];
+      if (!sel.has(v) || !sel.has(w)) return;
+      link(v, w);
+    }));
+  }
   const seen = new Set(), loops = [];
   const starts = [...adj.keys()].filter(v => adj.get(v).size === 1).concat([...adj.keys()]);
   for (const s of starts) {
