@@ -875,17 +875,13 @@
       <div class="dropdown-item" data-action="project-open"><span>Open Project (.json)</span></div>
       <div class="dropdown-item" id="btn-open-prefs"><span>Preferences...</span></div>
       <div class="dropdown-divider"></div>
-      <div class="dropdown-item has-sub" id="menu-import-sub"><span>Import</span>
-        <div class="dropdown-sub">
-          <div class="dropdown-item" data-action="import-fbx"><span>Autodesk FBX (.fbx)</span></div>
-          <div class="dropdown-item" data-action="import-dae"><span>Collada (.dae)</span></div>
-          <div class="dropdown-item" data-action="import-gltf"><span>glTF 2.0 (.glb/.gltf)</span></div>
-          <div class="dropdown-item" data-action="import-usd"><span>Universal Scene Desc (.usd/.usda)</span></div>
-          <div class="dropdown-item" data-action="import-obj"><span>Wavefront (.obj)</span></div>
-          <div class="dropdown-item" data-action="import-ply"><span>Stanford PLY (.ply)</span></div>
-          <div class="dropdown-item" data-action="import-stl"><span>Stereolithography (.stl)</span></div>
-        </div>
-      </div>
+      <div class="dropdown-item" data-action="import-fbx"><span>Import &rsaquo; Autodesk FBX (.fbx)</span></div>
+      <div class="dropdown-item" data-action="import-dae"><span>Import &rsaquo; Collada (.dae)</span></div>
+      <div class="dropdown-item" data-action="import-gltf"><span>Import &rsaquo; glTF 2.0 (.glb/.gltf)</span></div>
+      <div class="dropdown-item" data-action="import-usd"><span>Import &rsaquo; Universal Scene Desc (.usd/.usda)</span></div>
+      <div class="dropdown-item" data-action="import-obj"><span>Import &rsaquo; Wavefront (.obj)</span></div>
+      <div class="dropdown-item" data-action="import-ply"><span>Import &rsaquo; Stanford PLY (.ply)</span></div>
+      <div class="dropdown-item" data-action="import-stl"><span>Import &rsaquo; Stereolithography (.stl)</span></div>
       <div class="dropdown-item" data-action="import-image-tex"><span>Import Image &rsaquo; As Material UV Texture</span></div>
       <div class="dropdown-item" data-action="import-image-plane"><span>Import Image &rsaquo; As Reference Plane</span></div>
       <div class="dropdown-divider"></div>
@@ -32543,49 +32539,6 @@ function writeGLTF(model, asBinary) {
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-})();
-
-// ----------------------------------------------------------------------
-// MENU IMPORT: satu item "Import ›" di menu File, daftar format muncul sebagai flyout.
-// Flyout memakai position: fixed agar tidak terpotong overflow panel menu.
-// ----------------------------------------------------------------------
-(function () {
-  const parent = document.getElementById('menu-import-sub');
-  if (!parent) return;
-  const sub = parent.querySelector('.dropdown-sub');
-
-  const css = document.createElement('style');
-  css.textContent =
-    '.dropdown-item.has-sub::after{content:"\\203A";margin-left:auto;padding-left:16px;}' +
-    '.dropdown-sub{display:none;position:fixed;background-color:#242424;border:1px solid #111;border-radius:6px;' +
-    'box-shadow:0 10px 28px rgba(0,0,0,0.75);min-width:215px;padding:4px;z-index:130;}' +
-    '.dropdown-sub.open{display:block;}';
-  document.head.appendChild(css);
-
-  // Flyout di kanan item induk; kalau tidak muat di layar (HP), pindah ke kiri; lalu dijepit ke tepi layar
-  function placeSub() {
-    const r = parent.getBoundingClientRect();
-    const w = sub.offsetWidth || 215, h = sub.offsetHeight || 0, pad = 4;
-    let left = r.right - 2;
-    if (left + w > window.innerWidth - pad) left = r.left - w + 2;
-    left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
-    let top = r.top - 5;
-    if (top + h > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - h - pad);
-    sub.style.left = left + 'px';
-    sub.style.top = top + 'px';
-  }
-  function openSub() { sub.classList.add('open'); placeSub(); }
-  function closeSub() { sub.classList.remove('open'); }
-
-  parent.addEventListener('mouseenter', openSub);
-  parent.addEventListener('mouseleave', closeSub);
-  parent.addEventListener('click', (e) => {
-    if (e.target.closest('.dropdown-sub')) return; // klik item format: biarkan dispatch aksi berjalan
-    e.stopPropagation(); // jangan tutup panel File saat submenu dibuka (untuk layar sentuh)
-    if (sub.classList.contains('open')) closeSub(); else openSub();
-  });
-  // Saat panel File ditutup, tutup juga flyout-nya
-  document.addEventListener('click', (e) => { if (!parent.contains(e.target)) closeSub(); });
 })();
   </script>
 <div id="export-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
