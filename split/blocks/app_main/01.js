@@ -273,12 +273,12 @@
               'void main(){ vec2 v = texture2D(tVel, vUv).rg * shutter; vec3 acc = vec3(0.0); ' +
               'for (int i=0;i<12;i++){ float t = float(i)/11.0 - 0.5; acc += texture2D(tColor, vUv + v * t).rgb; } ' +
               'gl_FragColor = vec4(acc / 12.0, texture2D(tColor, vUv).a); }' }),
-          dof: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tColor: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, focus: { value: 10 }, aperture: { value: 0.02 }, near: { value: 0.1 }, far: { value: 1000 }, res: { value: new THREE.Vector2(1, 1) } },
-            fragmentShader: 'uniform sampler2D tColor; uniform sampler2D tDepth; uniform mat4 projInv; uniform float focus; uniform float aperture; uniform float near; uniform float far; uniform vec2 res; varying vec2 vUv; ' +
+          dof: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { blades: { value: 0 }, brot: { value: 0 }, bratio: { value: 1 }, tColor: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, focus: { value: 10 }, aperture: { value: 0.02 }, near: { value: 0.1 }, far: { value: 1000 }, res: { value: new THREE.Vector2(1, 1) } },
+            fragmentShader: 'uniform sampler2D tColor; uniform sampler2D tDepth; uniform mat4 projInv; uniform float focus; uniform float aperture; uniform float near; uniform float far; uniform vec2 res; varying vec2 vUv; uniform float blades; uniform float brot; uniform float bratio; float shapeR(float a){ if (blades < 3.0) return 1.0; float seg = 6.2831853/blades; float h = seg*0.5; float ap = mod(a - brot, seg) - h; return cos(h)/cos(ap); } ' +
               'vec3 viewPos(vec2 uv, float d){ vec4 p = projInv * vec4(uv*2.0-1.0, d*2.0-1.0, 1.0); return p.xyz/p.w; } ' +
               'void main(){ float d = texture2D(tDepth, vUv).r; float z = -viewPos(vUv, d).z; float coc = clamp(abs(z - focus) / max(z, 0.001) * aperture * 60.0, 0.0, 6.0); ' +
               '  vec3 acc = vec3(0.0); float wsum = 0.0; ' +
-              '  for (int i=0;i<24;i++){ float fi = float(i); float a = fi*2.39996; float r = sqrt((fi+0.5)/24.0) * coc; vec2 o = vec2(cos(a), sin(a)) * r / res; ' +
+              '  for (int i=0;i<24;i++){ float fi = float(i); float a = fi*2.39996; float r = sqrt((fi+0.5)/24.0) * coc; vec2 o = vec2(cos(a) * bratio, sin(a)) * r * shapeR(a) / res; ' +
               '    acc += texture2D(tColor, vUv + o).rgb; wsum += 1.0; } ' +
               '  gl_FragColor = vec4(acc / wsum, 1.0); }' }),
           final: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tColor: { value: null }, exposure: { value: 0.85 }, gam: { value: 2.2 }, bgCol: { value: new THREE.Vector3(0.1, 0.1, 0.1) } },
@@ -420,7 +420,7 @@
           const apertureVal = camDofOn ? 0.02 * 2.8 / Math.max(0.1, camD.fstop || 2.8) : 0.02;
           fx.mats.dof.uniforms.tColor.value = src.texture; fx.mats.dof.uniforms.tDepth.value = fx.rtN.depthTexture;
           fx.mats.dof.uniforms.projInv.value.copy(pInv); fx.mats.dof.uniforms.focus.value = focusVal;
-          fx.mats.dof.uniforms.aperture.value = apertureVal; fx.mats.dof.uniforms.near.value = cam.near; fx.mats.dof.uniforms.far.value = cam.far;
+          fx.mats.dof.uniforms.aperture.value = apertureVal; fx.mats.dof.uniforms.blades.value = camDofOn ? (camD.blades || 0) : 0; fx.mats.dof.uniforms.brot.value = camDofOn ? (camD.brot || 0) * Math.PI / 180 : 0; fx.mats.dof.uniforms.bratio.value = camDofOn ? Math.max(0.05, camD.bratio || 1) : 1; fx.mats.dof.uniforms.near.value = cam.near; fx.mats.dof.uniforms.far.value = cam.far;
           fx.mats.dof.uniforms.res.value.set(fx.w, fx.h);
           fxFullQuad(fx.mats.dof, fx.rtDof); src = fx.rtDof;
         }
