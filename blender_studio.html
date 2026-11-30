@@ -20329,15 +20329,44 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       const camViewCam = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
       let camViewObj = null;
       let sceneCamObj = null, savedView = null, camTween = null;
+      // Bingkai Camera View seperti Blender: rasio mengikuti Resolusi output; di luar bingkai gelap
+      function camFrameAspect() {
+        const x = parseFloat(document.getElementById('out-res-x').value) || 1920;
+        const y = parseFloat(document.getElementById('out-res-y').value) || 1080;
+        return x / Math.max(1, y);
+      }
+      function applyCamFrame(on) {
+        const cv = renderer.domElement;
+        const W = viewportContainer.clientWidth, H = Math.max(1, viewportContainer.clientHeight);
+        if (!on) {
+          cv.style.position = ''; cv.style.left = ''; cv.style.top = ''; cv.style.width = ''; cv.style.height = '';
+          viewportContainer.style.backgroundColor = '';
+          renderer.setSize(W, H);
+          return;
+        }
+        const A = camFrameAspect();
+        let fw = W, fh = W / A;
+        if (fh > H) { fh = H; fw = H * A; }
+        fw = Math.max(1, Math.round(fw)); fh = Math.max(1, Math.round(fh));
+        cv.style.position = 'absolute';
+        cv.style.left = Math.round((W - fw) / 2) + 'px';
+        cv.style.top = Math.round((H - fh) / 2) + 'px';
+        cv.style.width = fw + 'px';
+        cv.style.height = fh + 'px';
+        viewportContainer.style.backgroundColor = '#0b0b0b';
+        renderer.setSize(fw, fh, false);
+      }
       function updateCameraViewCam(target) {
         const obj = target || camViewObj;
         if (!obj) return;
         if (!state.objects.includes(obj)) { if (obj === camViewObj) exitCameraViewNow(); return; }
         const c = obj.camera || defaultCameraData();
-        const aspect = renderAspectOverride || (viewportContainer.clientWidth / Math.max(1, viewportContainer.clientHeight));
+        const aspect = renderAspectOverride || (obj === camViewObj ? camFrameAspect() : (viewportContainer.clientWidth / Math.max(1, viewportContainer.clientHeight)));
         const H = camHalf(c.ortho ? Object.assign({}, c, { ortho: false, lens: 50, fit: 'AUTO' }) : c, 1);
         camViewCam.aspect = aspect;
-        const vfov = c.fit === 'VERTICAL' && !c.ortho ? 2 * Math.atan(H.hh) : 2 * Math.atan(H.hw / aspect);
+        const sHalf = (c.sensor / 2) / (c.ortho ? 50 : c.lens);
+        const horiz = c.fit === 'HORIZONTAL' || (c.fit !== 'VERTICAL' && aspect >= 1);
+        const vfov = horiz ? 2 * Math.atan(sHalf / aspect) : 2 * Math.atan(sHalf);
         camViewCam.fov = THREE.MathUtils.radToDeg(vfov);
         camViewCam.near = c.clipStart;
         camViewCam.far = c.clipEnd;
@@ -20348,6 +20377,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         obj.mesh.matrixWorld.decompose(camViewCam.position, camViewCam.quaternion, camViewCam.scale);
         camViewCam.updateMatrixWorld(true);
         camViewCam.userData.dof = c.dof;
+        if (obj === camViewObj) obj.mesh.visible = false; // badan dan garis kamera tidak terlihat dari dalam (seperti Blender)
         if (c.ortho) {
           // Orthografis: kamera perspektif dengan FOV sangat sempit, mundur sejauh D (hampir paralel)
           const D = 200;
@@ -20406,6 +20436,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           updateCameraViewCam(obj);
           startCamTween(perspCamera, camViewCam.position, camViewCam.quaternion, camViewCam.fov, () => {
             activeCamera = camViewCam;
+            applyCamFrame(true);
             orbitControls.object = camViewCam;
             transformControls.camera = activeCamera;
             updateViewportStats();
@@ -20444,6 +20475,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         activeCamera = (back && back.isOrtho) ? orthoCamera : perspCamera;
         if (back) { perspCamera.position.copy(back.p); perspCamera.quaternion.copy(back.q); perspCamera.fov = back.fov; perspCamera.updateProjectionMatrix(); orbitControls.target.copy(back.target); }
         savedView = null;
+        applyCamFrame(false);
         orbitControls.object = activeCamera;
         orbitControls.enabled = true;
         transformControls.camera = activeCamera;
@@ -27396,6 +27428,7 @@ function writeGLTF(model, asBinary) {
       }
       initNumberScrub();
 
+      ['out-res-x', 'out-res-y'].forEach(id => document.getElementById(id).addEventListener('input', () => { if (camViewObj) { applyCamFrame(true); updateCameraViewCam(camViewObj); } }));
       // Panel Data Kamera: setiap isian diterapkan saat selesai diubah
       ['cam-type', 'cam-unit', 'cam-lens', 'cam-ortho', 'cam-shiftx', 'cam-shifty', 'cam-clip-s', 'cam-clip-e', 'cam-fit', 'cam-sensor', 'cam-safe', 'cam-bg', 'cam-dof', 'cam-focus', 'cam-dofdist', 'cam-fstop', 'cam-blades', 'cam-brot', 'cam-bratio', 'cam-limits', 'cam-mist', 'cam-sensorshow', 'cam-dispsize'].forEach(id => {
         const el = document.getElementById(id);
@@ -30487,7 +30520,7 @@ function writeGLTF(model, asBinary) {
         orthoCamera.left = -frustumSize * (w / h) / 2;
         orthoCamera.right = frustumSize * (w / h) / 2;
         orthoCamera.updateProjectionMatrix();
-        renderer.setSize(w, h);
+        if (camViewObj) applyCamFrame(true); else renderer.setSize(w, h);
       }
       window.addEventListener('resize', onWindowResize);
 
