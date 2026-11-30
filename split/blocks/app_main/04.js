@@ -265,7 +265,10 @@
           if (loops.length !== 2) { showToast('Bridge: pilih tepat dua loop edge dulu'); return true; }
           pushHistory('Bridge Edge Loops');
           // Jumlah titik boleh berbeda (seperti Blender): sisa titik diisi segitiga
-          res = window.PolyBridge.bridgeLoops(poly, loops[0].verts, loops[1].verts, loops[0].closed && loops[1].closed, state.bridgeOpts || {});
+          const bridgeClosed = loops[0].closed && loops[1].closed;
+          const bridgeSnap = window.BridgePanel.snapshot(poly);
+          res = window.PolyBridge.bridgeLoops(poly, loops[0].verts, loops[1].verts, bridgeClosed, state.bridgeOpts || {});
+          if (res && res.ok) window.BridgePanel.open({ obj, poly, snap: bridgeSnap, A: loops[0].verts, B: loops[1].verts, closed: bridgeClosed });
         } else if (op === 'merge-dist') {
           pushHistory('Merge by Distance');
           res = PL.mergeByDistance(poly, polySize(poly) * 1e-4);

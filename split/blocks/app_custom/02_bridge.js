@@ -61,14 +61,14 @@ function bridgeLoops(mesh, A, B, closed, opts) {
   // Jumlah segmen antar loop = cuts + 1. Titik antara dihitung dengan interpolasi.
   const K = Math.max(1, Math.floor(o.cuts) || 0) + 1;
   const tOf = (c) => { const t = c / K; return o.interp === 'smooth' ? t * t * (3 - 2 * t) : t; };
-  const addVert = (x, y, z) => (mesh.addVertex ? mesh.addVertex(x, y, z) : (mesh.verts.push([x, y, z]) - 1));
+  const addVert = (x, y, z, parents) => (mesh.addVertex ? mesh.addVertex(x, y, z, parents) : (mesh.verts.push([x, y, z]) - 1));
   const L = path.length;
   const grid = path.map(([a, b]) => {
     const row = [a];
     const pa = P(a), pb = P(b);
     for (let c = 1; c < K; c++) {
       const t = tOf(c);
-      row.push(addVert(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, pa[2] + (pb[2] - pa[2]) * t));
+      row.push(addVert(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, pa[2] + (pb[2] - pa[2]) * t, [[a, 1 - t], [b, t]]));
     }
     row.push(b);
     return row;
