@@ -32562,12 +32562,19 @@ function writeGLTF(model, asBinary) {
     '.dropdown-sub.open{display:block;}';
   document.head.appendChild(css);
 
+  // Flyout di kanan item induk; kalau tidak muat di layar (HP), pindah ke kiri; lalu dijepit ke tepi layar
   function placeSub() {
     const r = parent.getBoundingClientRect();
-    sub.style.left = (r.right - 2) + 'px';
-    sub.style.top = (r.top - 5) + 'px';
+    const w = sub.offsetWidth || 215, h = sub.offsetHeight || 0, pad = 4;
+    let left = r.right - 2;
+    if (left + w > window.innerWidth - pad) left = r.left - w + 2;
+    left = Math.max(pad, Math.min(left, window.innerWidth - w - pad));
+    let top = r.top - 5;
+    if (top + h > window.innerHeight - pad) top = Math.max(pad, window.innerHeight - h - pad);
+    sub.style.left = left + 'px';
+    sub.style.top = top + 'px';
   }
-  function openSub() { placeSub(); sub.classList.add('open'); }
+  function openSub() { sub.classList.add('open'); placeSub(); }
   function closeSub() { sub.classList.remove('open'); }
 
   parent.addEventListener('mouseenter', openSub);
