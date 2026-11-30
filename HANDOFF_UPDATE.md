@@ -6,7 +6,7 @@ File ini untuk AI berikutnya. Baca bagian yang diperlukan saja. Bagian 10 adalah
 - Basis resmi adalah folder `split/` (source modular).
 - `blender_studio.html` di root adalah hasil build dari `split/`. Jangan edit HTML itu langsung.
 - Build: `cd split && python3 build.py ../blender_studio.html`
-- Build terbaru (02 Des 2026, 15:00 WIB): md5 `a0239714adfa1383c4c6aa026d483818`, 1912169 byte.
+- Build terbaru (02 Des 2026, 15:00 WIB): md5 `a0239714adfa1383c4c6aa026d483818`, 1912169 byte. Build berikutnya akan berbeda karena ada patch sementara di `build.py` (lihat `FBX_TUGAS.md`).
 - Blok `app_main` adalah potongan dari satu IIFE. Jangan jalankan `node --check` langsung ke file blok. Cek sintaks dari HTML hasil build (ambil `<script>` terbesar, tanpa `src=`).
 
 ## 2. Tiga file inti
@@ -35,29 +35,29 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 
 ## 4. Cara mengedit
 - Fitur baru ditulis di `split/blocks/app_custom/`, lalu build. Build mengambil semua file di folder itu secara otomatis.
-- **Perhatian:** `app_custom` mungkin berada di scope berbeda dari `app_main`. Blok `app_custom/01.js` mengakses fungsi aplikasi lewat `window.studio`. Jadi jangan asumsikan fungsi di `app_main` bisa di-override dari `app_custom`.
+- **Perhatian:** `app_custom` adalah `<script>` terpisah di scope global, sedangkan `app_main` dan `app_keys` berada dalam satu IIFE. Fungsi di `app_main` tidak bisa di-override dari `app_custom`.
 - Perubahan di blok inti (`app_main`, `app_keys`, dll.) hanya bila perlu. Baca `split/README.md` dulu.
 - Setelah mengedit: build, cek sintaks dari HTML, commit, push. Jangan commit file yang tidak berubah.
 - Jangan menulis ulang file besar dari potongan. Ambil file utuh dulu, cek awal dan akhirnya, baru ubah.
 
 ## 5. Status fitur
-- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo, rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (tombol di bar edit mode, dengan panel opsi).
+- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (tombol di bar edit mode, dengan panel opsi).
 - Import/export GLB: round-trip SAMA di model `rok_smk_v16.glb` (lihat bagian 12).
-- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat bagian 10).
+- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat bagian 10 dan `FBX_TUGAS.md`).
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
-- **Rig FBX** (tulang tanpa bobot ikut diekspor, dedupe tulang saat impor): belum dikerjakan. Lihat bagian 10 untuk keputusan dan hambatannya.
+- **Rig FBX** (tulang tanpa bobot ikut diekspor, dedupe tulang saat impor): patch sementara ada di `build.py`, perubahan permanen di `08.js` belum. Detail di `FBX_TUGAS.md`. Tes butuh izin pengguna.
 - **Bridge Edge Loops**:
   - Menu Edge di menu atas belum ada. Sekarang tombol ada di bar edit mode.
   - Smoothness dan Remove Faces dari Blender belum ada.
   - Interpolation hanya Linear dan Smooth. Pilihan lain di Blender belum dicek.
   - Perilaku belum dibandingkan dengan Blender sungguhan.
+  - Pengguna menilai Bridge masih ada yang kurang. Rincian belum diketahui. Tanyakan dulu sebelum mengerjakan.
 - **Nama GLB saat round-trip**:
   - Underscore di awal hilang saat export (`_rootJoint` jadi `rootJoint`). Penyebab: `sanitizeExportName` di `app_main/07.js`. Perbaikan aman, belum diterapkan.
   - Titik hilang saat impor (`72b...fbx` jadi tanpa titik). Penyebab: Three.js r128 `PropertyBinding.sanitizeNodeName`. Titik itu pemisah path animasi, jadi mengubahnya berisiko. Perlu keputusan pengguna.
   - Perilaku Blender untuk kedua hal ini belum diverifikasi.
 - **Segitiga luas nol**: dipertahankan saat impor (vertex salinan). Di export, ikut. Blender juga perlu dicek.
-- **Gizmo yang mirip Blender**: perlu screenshot referensi dari pengguna.
 - **Show Sensor**: kotak sensor masih berimpit dengan bingkai. Perlu screenshot referensi Blender.
 - **Background Images, Show Mist**: masih tersimpan saja, belum berpengaruh.
 - **DOF**: Blades, Rotation, Ratio tersimpan dan dipakai di render. Efek visual pada bokeh belum diverifikasi.
@@ -93,23 +93,17 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 
 ## 10. Status terbaru (diperbarui 02 Des 2026, 15:00 WIB)
 
-**Jeda FBX 5 (keputusan dan temuan, belum ada perubahan kode):**
-- **Keputusan dari pengguna:** rig FBX harus seperti di Blender. Artinya setiap tulang ditulis sebagai Cluster di file FBX, termasuk tulang tanpa bobot (`Indexes` kosong).
-- **Temuan baru:** blok `app_custom/01.js` mengakses fungsi aplikasi lewat `window.studio`, bukan langsung. Jadi `app_custom` kemungkinan berada di scope berbeda dari `app_main`. Override `exportFBX` dari `app_custom` **kemungkinan tidak berlaku** untuk tombol Export.
-- **Jalan yang tersisa:** ubah `exportFBX` langsung di `split/blocks/app_main/08.js`. Ini butuh menulis ulang file 58 KB lewat GitHub. Sesi dengan kuota kecil tidak aman melakukannya.
-- **Yang perlu dilakukan sesi berikutnya** (jeda 6): cari dulu di mana `exportFBX` dipanggil dan di scope mana, lalu tulis ulang `08.js` dalam satu langkah dengan perubahan kecil: pada `exportFBX`, ganti `if (w > 0 && j < perJoint.length)` dan `if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;` agar tulang tanpa bobot tetap ditulis sebagai Cluster kosong. Tes round-trip FBX butuh izin pengguna dulu.
+**Perubahan terakhir (sesi ini):**
+- Gizmo dinyatakan selesai oleh pengguna dan dihapus dari daftar yang belum dikerjakan.
+- Bridge: pengguna menilai masih ada yang kurang. Rincian belum diketahui. Pengguna akan memberi tahu.
+- Rig FBX: patch sementara di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Ada aturan penghapusan di `PROMPT_SESI_BERIKUTNYA.md`.
 
-**Jeda FBX 4 (rencana, belum ada perubahan kode):**
-- Rencana: tulis Cluster untuk setiap tulang, termasuk tulang tanpa bobot.
-- Hambatan: file besar, scope `app_custom`, dan belum diketahui apakah `FBXLoader` membangun ulang tulang dari Cluster kosong.
+**Jeda FBX 5 (keputusan dan temuan):**
+- Keputusan pengguna: rig FBX harus seperti di Blender. Setiap tulang ditulis sebagai Cluster, termasuk tulang tanpa bobot.
+- Override dari `app_custom` tidak berlaku (`app_custom` adalah `<script>` terpisah di scope global).
+- Jalan yang tersisa: ubah `exportFBX` di `split/blocks/app_main/08.js`. Hanya dua bagian: hapus `|| perJoint[j].idx.length === 0` dari baris `if (!jo || !uidById.has(jo.id) ...) return;`, dan pastikan Cluster kosong valid lewat tes.
 
-**Jeda FBX 3 (dibaca):**
-- `importLoadedGroupWithTransforms` di `08.js`: untuk mesh ber-skin, bobot dan tulang disimpan lewat `buildSkinRuntime` (`jointObjs`, `inverseBinds`). Tulang `RestPose` dilewati. Dedupe tulang saat impor belum terlihat.
-- `exportFBX` di `08.js`: tulang tanpa bobot dilewati, sehingga hilang saat round-trip.
-
-**Jeda FBX 2 (dibaca):** `09.js` dibaca sebagian (sampai bagian UV Editor). Alur impor FBX: `FBXLoader`, lalu `restoreFbxRawNames`, lalu `importLoadedGroupWithTransforms`.
-
-**Jeda FBX 1 (dibaca):** daftar `split/blocks/app_main` sudah dibaca: 14 file. Yang besar: `14.js` (63 KB), `08.js` (59 KB), `09.js` (53 KB).
+**Jeda FBX 4 dan 3 (dibaca):** lihat `FBX_TUGAS.md`.
 
 **Selesai dan dites:**
 - Bridge Edge Loops: tombol di bar edit mode, operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node 7 kasus lulus (`tests/bridge_edge_test.js`). Tes browser lulus: tombol Bridge dengan edge (6 -> 10), undo kembali (6), panel tertutup.
@@ -129,7 +123,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
 
-**Pekerjaan terbuka** (lihat bagian 6): rig FBX (jeda FBX 5 di atas), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
+**Pekerjaan terbuka** (lihat bagian 6): rig FBX, menu Edge, Smoothness dan Remove Faces, rincian kekurangan Bridge (menunggu pengguna), nama GLB (underscore aman; titik perlu keputusan), tes di HP.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
