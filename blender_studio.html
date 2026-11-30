@@ -1280,6 +1280,17 @@
                   <input type="checkbox" id="cam-bg" /></div>
               </div>
               <div class="prop-section">
+                <div class="prop-section-title">Viewport Display</div>
+                <div class="prop-row"><span class="prop-label">Show Limits</span>
+                  <input type="checkbox" id="cam-limits" /></div>
+                <div class="prop-row"><span class="prop-label">Show Mist</span>
+                  <input type="checkbox" id="cam-mist" /></div>
+                <div class="prop-row"><span class="prop-label">Show Sensor</span>
+                  <input type="checkbox" id="cam-sensorshow" /></div>
+                <div class="prop-row"><span class="prop-label">Size</span>
+                  <input type="number" step="0.1" id="cam-dispsize" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
                 <div class="prop-section-title">Depth of Field</div>
                 <div class="prop-row"><span class="prop-label">Enable</span>
                   <input type="checkbox" id="cam-dof" /></div>
@@ -1287,6 +1298,7 @@
                   <select id="cam-focus" class="blender-input" style="font-family: var(--font-sans);"></select></div>
                 <div class="prop-row"><span class="prop-label">Distance</span>
                   <input type="number" step="0.1" id="cam-dofdist" class="blender-input" /></div>
+                <div style="font-size: 9px; color: #888; padding: 2px 0 0;">Aperture</div>
                 <div class="prop-row"><span class="prop-label">F-Stop</span>
                   <input type="number" step="0.1" id="cam-fstop" class="blender-input" /></div>
                 <div class="prop-row"><span class="prop-label">Blades</span>
@@ -1296,6 +1308,10 @@
                 <div class="prop-row"><span class="prop-label">Ratio</span>
                   <input type="number" step="0.01" id="cam-bratio" class="blender-input" /></div>
                 <div style="font-size: 9px; color: #888; padding: 2px 0 4px;">Nilai DOF disimpan, belum memengaruhi render.</div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Custom Properties</div>
+                <div style="font-size: 9px; color: #888; padding: 2px 0 4px;">Belum tersedia untuk kamera.</div>
               </div>
             </div>
             <div id="tab-meshdata" class="prop-tab-pane" style="display: none;">
@@ -20311,6 +20327,17 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         obj.mesh.updateMatrixWorld(true);
         obj.mesh.matrixWorld.decompose(camViewCam.position, camViewCam.quaternion, camViewCam.scale);
         camViewCam.updateMatrixWorld(true);
+        if (c.ortho) {
+          // Orthografis: kamera perspektif dengan FOV sangat sempit, mundur sejauh D (hampir paralel)
+          const D = 200;
+          const Hw = (c.orthoScale || 6) / 2;
+          camViewCam.fov = THREE.MathUtils.radToDeg(2 * Math.atan((Hw / aspect) / D));
+          camViewCam.position.add(new THREE.Vector3(0, 0, D).applyQuaternion(camViewCam.quaternion));
+          camViewCam.near = D - 150;
+          camViewCam.far = D + c.clipEnd;
+          camViewCam.updateProjectionMatrix();
+          camViewCam.updateMatrixWorld(true);
+        }
       }
 
       // Kamera untuk render (F12 dan Render Animation): kamera terakhir dari Camera View, atau kamera pertama di scene
@@ -22377,7 +22404,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
 
       // ----- Kamera & lampu: data default, gambar frustum, dan pengaturan dari file .blend -----
       function defaultCameraData() {
-        return { lens: 50, sensor: 36, clipStart: 0.1, clipEnd: 100, orthoScale: 6, ortho: false, shiftX: 0, shiftY: 0, fit: 'AUTO', unit: 'MM', safe: false, bg: false, dof: { on: false, focus: '', dist: 0, fstop: 2.8, blades: 0, brot: 0, bratio: 1 } };
+        return { lens: 50, sensor: 36, clipStart: 0.1, clipEnd: 100, orthoScale: 6, ortho: false, shiftX: 0, shiftY: 0, fit: 'AUTO', unit: 'MM', safe: false, bg: false, vd: { limits: true, mist: false, sensorShow: false, size: 1 }, dof: { on: false, focus: '', dist: 0, fstop: 2.8, blades: 0, brot: 0, bratio: 1 } };
       }
       // Garis frustum dari titik kamera ke bidang gambar (rasio 16:9, panjang 1 satuan)
       function buildCameraFrustum() {
@@ -22455,21 +22482,31 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         v('cam-blades', d.blades ?? 0);
         v('cam-brot', d.brot ?? 0);
         v('cam-bratio', d.bratio ?? 1);
+        const vd = c.vd || {};
+        ck('cam-limits', vd.limits !== false);
+        ck('cam-mist', vd.mist);
+        ck('cam-sensorshow', vd.sensorShow);
+        v('cam-dispsize', vd.size ?? 1);
       }
       // Terapkan satu isian Data Kamera ke objek kamera yang dipilih (satu perubahan = satu undo)
-      function applyCamField(id, el) {
+      function applyCamField(id, el, skipHist = false) {
         const obj = getSelectedObject();
         if (!obj || !obj.isCamera || !obj.camera) return;
         const c = obj.camera;
         const n = parseFloat(el.value);
         const num = Number.isFinite(n);
         const labelMap = { 'cam-lens': 'Focal Length', 'cam-ortho': 'Orthographic Scale', 'cam-shiftx': 'Shift X', 'cam-shifty': 'Shift Y', 'cam-clip-s': 'Clip Start', 'cam-clip-e': 'Clip End', 'cam-sensor': 'Sensor Size' };
-        pushHistory('Kamera: ' + (labelMap[id] || id));
+        if (!skipHist) pushHistory('Kamera: ' + (labelMap[id] || id));
         if (id === 'cam-type') c.ortho = el.value === 'ortho';
         else if (id === 'cam-unit') c.unit = el.value;
         else if (id === 'cam-fit') c.fit = el.value;
         else if (id === 'cam-safe') c.safe = el.checked;
         else if (id === 'cam-bg') c.bg = el.checked;
+        else if (id === 'cam-dof') c.dof = Object.assign({}, c.dof, { on: el.checked });
+        else if (id === 'cam-limits') c.vd = Object.assign({}, c.vd, { limits: el.checked });
+        else if (id === 'cam-mist') c.vd = Object.assign({}, c.vd, { mist: el.checked });
+        else if (id === 'cam-sensorshow') c.vd = Object.assign({}, c.vd, { sensorShow: el.checked });
+        else if (id === 'cam-dispsize') c.vd = Object.assign({}, c.vd, { size: Math.max(0.1, n) });
         else if (!num && !id.startsWith('cam-focus')) return;
         else if (id === 'cam-lens') {
           const lens = c.unit === 'FOV' ? (c.sensor / 2) / Math.tan(n * Math.PI / 360) : n;
@@ -22498,16 +22535,27 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         const lines = obj.mesh && obj.mesh.children.find(c => c.name === 'CameraFrustum');
         if (!lines || !obj.camera) return;
         const c = obj.camera;
-        const depth = 1.0;
+        const depth = (c.vd && c.vd.size) || 1.0;
         const { hw: halfW, hh: halfH } = camHalf(c, depth);
         const sx = (c.shiftX || 0) * 2 * halfW, sy = (c.shiftY || 0) * 2 * halfW;
         const z = -depth;
         const corners = [[-halfW + sx, -halfH + sy, z], [halfW + sx, -halfH + sy, z], [halfW + sx, halfH + sy, z], [-halfW + sx, halfH + sy, z]];
         const pts = [];
-        corners.forEach(p => pts.push(0, 0, 0, p[0], p[1], p[2]));
-        for (let i = 0; i < 4; i++) {
-          const a = corners[i], b = corners[(i + 1) % 4];
-          pts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+        if (!(c.vd && c.vd.limits === false)) {
+          if (c.ortho) {
+            const back = corners.map(p => [p[0], p[1], p[2] * 3]);
+            corners.forEach((p, i) => pts.push(p[0], p[1], p[2], back[i][0], back[i][1], back[i][2]));
+            for (let i = 0; i < 4; i++) {
+              const a = back[i], b = back[(i + 1) % 4];
+              pts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+            }
+          } else {
+            corners.forEach(p => pts.push(0, 0, 0, p[0], p[1], p[2]));
+            for (let i = 0; i < 4; i++) {
+              const a = corners[i], b = corners[(i + 1) % 4];
+              pts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+            }
+          }
         }
         lines.geometry.dispose();
         lines.geometry = new THREE.BufferGeometry();
@@ -23911,8 +23959,9 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       }
 
       // Riwayat undo ala Blender: setiap entri = { label, snap }, snap = keadaan SEBELUM aksi
+      let numScrubNoHist = false; // diset modul geser angka saat 'change' terakhir (satu geseran = satu undo)
       function pushHistory(label = 'Edit') {
-        if (isRestoringHistory) return;
+        if (isRestoringHistory || numScrubNoHist) return;
         undoStack.push({ label, snap: captureSceneSnapshot() });
         if (undoStack.length > 32) undoStack.shift();
         // Batasi total ukuran riwayat agar memori HP tidak habis
@@ -27242,10 +27291,57 @@ function writeGLTF(model, asBinary) {
         });
       });
 
+      // ===== MODUL: GESER ANGKA (seperti Blender) =====
+      // Tarik horizontal pada kolom angka untuk mengubah nilai. Tanpa digeser = ketik seperti biasa.
+      // Selama geser: event 'input' tiruan dikirim tiap gerak; 'change' dikirim sekali saat dilepas.
+      // Satu geseran = satu langkah undo (pushHistory dibungkam saat 'change' terakhir).
+      // Handler yang ingin live saat geser: dengarkan 'input' dan abaikan jika !e.isTrusted (lihat panel kamera).
+      // Konfigurasi di bawah bisa diubah tanpa menyentuh logika.
+      const NUM_SCRUB = { threshold: 4, speedRatio: 0.005, minSpeed: 0.5 };
+      function initNumberScrub() {
+        const st = document.createElement('style');
+        st.textContent = 'input[type="number"] { touch-action: none; }';
+        document.head.appendChild(st);
+        let d = null;
+        document.addEventListener('pointerdown', (e) => {
+          const el = e.target.closest && e.target.closest('input[type="number"]');
+          if (!el || el.disabled || el.readOnly || e.button !== 0) return;
+          d = { el, x: e.clientX, v: parseFloat(el.value) || 0, id: e.pointerId, moved: false, snap: false };
+        }, true);
+        document.addEventListener('pointermove', (e) => {
+          if (!d || e.pointerId !== d.id) return;
+          const dx = e.clientX - d.x;
+          if (!d.moved && Math.abs(dx) < NUM_SCRUB.threshold) return;
+          if (!d.moved) { d.moved = true; d.el.blur(); }
+          e.preventDefault();
+          if (!d.snap) { pushHistory('Geser ' + (d.el.id || 'angka')); d.snap = true; }
+          const step = parseFloat(d.el.step) || 0.1;
+          const speed = Math.max(Math.abs(d.v) * NUM_SCRUB.speedRatio, step * NUM_SCRUB.minSpeed);
+          const dec = Math.max(0, (String(step).split('.')[1] || '').length);
+          let nv = d.v + dx * speed;
+          if (d.el.min !== '') nv = Math.max(parseFloat(d.el.min), nv);
+          if (d.el.max !== '') nv = Math.min(parseFloat(d.el.max), nv);
+          d.el.value = nv.toFixed(dec);
+          d.el.dispatchEvent(new Event('input', { bubbles: true }));
+        }, { passive: false });
+        const end = (e) => {
+          if (!d || e.pointerId !== d.id) return;
+          const { el, moved } = d;
+          d = null;
+          if (!moved) return;
+          numScrubNoHist = true;
+          try { el.dispatchEvent(new Event('change', { bubbles: true })); } finally { numScrubNoHist = false; }
+        };
+        document.addEventListener('pointerup', end);
+        document.addEventListener('pointercancel', end);
+      }
+      initNumberScrub();
+
       // Panel Data Kamera: setiap isian diterapkan saat selesai diubah
-      ['cam-type', 'cam-unit', 'cam-lens', 'cam-ortho', 'cam-shiftx', 'cam-shifty', 'cam-clip-s', 'cam-clip-e', 'cam-fit', 'cam-sensor', 'cam-safe', 'cam-bg', 'cam-dof', 'cam-focus', 'cam-dofdist', 'cam-fstop', 'cam-blades', 'cam-brot', 'cam-bratio'].forEach(id => {
+      ['cam-type', 'cam-unit', 'cam-lens', 'cam-ortho', 'cam-shiftx', 'cam-shifty', 'cam-clip-s', 'cam-clip-e', 'cam-fit', 'cam-sensor', 'cam-safe', 'cam-bg', 'cam-dof', 'cam-focus', 'cam-dofdist', 'cam-fstop', 'cam-blades', 'cam-brot', 'cam-bratio', 'cam-limits', 'cam-mist', 'cam-sensorshow', 'cam-dispsize'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('change', () => applyCamField(id, el));
+        if (el && el.type === 'number') el.addEventListener('input', (e) => { if (!e.isTrusted) applyCamField(id, el, true); });
       });
 
       document.getElementById('prop-name').addEventListener('change', (e) => {
