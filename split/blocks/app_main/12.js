@@ -300,6 +300,13 @@
           case 'project-save': saveProjectJSON(); break;
           case 'project-open':
           case 'import-model': importFileInput.click(); break;
+          case 'import-fbx': importFileInput.accept = '.fbx'; importFileInput.click(); break;
+          case 'import-dae': importFileInput.accept = '.dae'; importFileInput.click(); break;
+          case 'import-gltf': importFileInput.accept = '.gltf,.glb'; importFileInput.click(); break;
+          case 'import-usd': importFileInput.accept = '.usd,.usda'; importFileInput.click(); break;
+          case 'import-obj': importFileInput.accept = '.obj,.mtl'; importFileInput.click(); break;
+          case 'import-ply': importFileInput.accept = '.ply'; importFileInput.click(); break;
+          case 'import-stl': importFileInput.accept = '.stl'; importFileInput.click(); break;
           case 'import-image-tex': imageImportMode = 'texture'; importImageInput.click(); break;
           case 'import-image-plane': imageImportMode = 'plane'; importImageInput.click(); break;
           case 'export-fbx': openExportDialog('fbx'); break;

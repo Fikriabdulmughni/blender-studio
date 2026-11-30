@@ -875,7 +875,13 @@
       <div class="dropdown-item" data-action="project-open"><span>Open Project (.json)</span></div>
       <div class="dropdown-item" id="btn-open-prefs"><span>Preferences...</span></div>
       <div class="dropdown-divider"></div>
-      <div class="dropdown-item" data-action="import-model"><span>Import 3D / Rig (.fbx/.usd/.dae/.gltf/.glb/.obj/.stl)</span></div>
+      <div class="dropdown-item" data-action="import-fbx"><span>Import &rsaquo; Autodesk FBX (.fbx)</span></div>
+      <div class="dropdown-item" data-action="import-dae"><span>Import &rsaquo; Collada (.dae)</span></div>
+      <div class="dropdown-item" data-action="import-gltf"><span>Import &rsaquo; glTF 2.0 (.glb/.gltf)</span></div>
+      <div class="dropdown-item" data-action="import-usd"><span>Import &rsaquo; Universal Scene Desc (.usd/.usda)</span></div>
+      <div class="dropdown-item" data-action="import-obj"><span>Import &rsaquo; Wavefront (.obj)</span></div>
+      <div class="dropdown-item" data-action="import-ply"><span>Import &rsaquo; Stanford PLY (.ply)</span></div>
+      <div class="dropdown-item" data-action="import-stl"><span>Import &rsaquo; Stereolithography (.stl)</span></div>
       <div class="dropdown-item" data-action="import-image-tex"><span>Import Image &rsaquo; As Material UV Texture</span></div>
       <div class="dropdown-item" data-action="import-image-plane"><span>Import Image &rsaquo; As Reference Plane</span></div>
       <div class="dropdown-divider"></div>
@@ -29776,6 +29782,13 @@ function writeGLTF(model, asBinary) {
           case 'project-save': saveProjectJSON(); break;
           case 'project-open':
           case 'import-model': importFileInput.click(); break;
+          case 'import-fbx': importFileInput.accept = '.fbx'; importFileInput.click(); break;
+          case 'import-dae': importFileInput.accept = '.dae'; importFileInput.click(); break;
+          case 'import-gltf': importFileInput.accept = '.gltf,.glb'; importFileInput.click(); break;
+          case 'import-usd': importFileInput.accept = '.usd,.usda'; importFileInput.click(); break;
+          case 'import-obj': importFileInput.accept = '.obj,.mtl'; importFileInput.click(); break;
+          case 'import-ply': importFileInput.accept = '.ply'; importFileInput.click(); break;
+          case 'import-stl': importFileInput.accept = '.stl'; importFileInput.click(); break;
           case 'import-image-tex': imageImportMode = 'texture'; importImageInput.click(); break;
           case 'import-image-plane': imageImportMode = 'plane'; importImageInput.click(); break;
           case 'export-fbx': openExportDialog('fbx'); break;
