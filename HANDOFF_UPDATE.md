@@ -41,18 +41,13 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Jangan menulis ulang file besar dari potongan. Ambil file utuh dulu, cek awal dan akhirnya, baru ubah.
 
 ## 5. Status fitur
-- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (tombol di bar edit mode, dengan panel opsi).
+- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops dengan opsi Number of Cuts, Twist, Reverse, dan Interpolation Linear/Smooth (tombol di bar edit mode).
 - Import/export GLB: round-trip SAMA di model `rok_smk_v16.glb` (lihat bagian 12).
-- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat bagian 10 dan `FBX_TUGAS.md`).
+- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat `FBX_TUGAS.md`).
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
 - **Rig FBX** (tulang tanpa bobot ikut diekspor, dedupe tulang saat impor): patch sementara ada di `build.py`, perubahan permanen di `08.js` belum. Detail di `FBX_TUGAS.md`. Tes butuh izin pengguna.
-- **Bridge Edge Loops**:
-  - Menu Edge di menu atas belum ada. Sekarang tombol ada di bar edit mode.
-  - Smoothness dan Remove Faces dari Blender belum ada.
-  - Interpolation hanya Linear dan Smooth. Pilihan lain di Blender belum dicek.
-  - Perilaku belum dibandingkan dengan Blender sungguhan.
-  - Pengguna menilai Bridge masih ada yang kurang. Rincian belum diketahui. Tanyakan dulu sebelum mengerjakan.
+- **Bridge Edge Loops sesuai Blender**: daftar lengkap dan urutan kerja ada di `BRIDGE_TUGAS.md`. Ringkasnya: menu Edge, Interpolation Blend Path dan Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops, Merge dan Merge Factor, Profile Factor dan Profile Shape, dan cek perilaku face terpilih serta Reverse. Pengguna menilai Bridge masih ada yang kurang. Rincian belum diketahui, tanyakan dulu.
 - **Nama GLB saat round-trip**:
   - Underscore di awal hilang saat export (`_rootJoint` jadi `rootJoint`). Penyebab: `sanitizeExportName` di `app_main/07.js`. Perbaikan aman, belum diterapkan.
   - Titik hilang saat impor (`72b...fbx` jadi tanpa titik). Penyebab: Three.js r128 `PropertyBinding.sanitizeNodeName`. Titik itu pemisah path animasi, jadi mengubahnya berisiko. Perlu keputusan pengguna.
@@ -94,16 +89,21 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 ## 10. Status terbaru (diperbarui 02 Des 2026, 15:00 WIB)
 
 **Perubahan terakhir (sesi ini):**
+- **Bridge Edge Loops:** daftar kekurangan terhadap manual resmi Blender sudah dicatat di `BRIDGE_TUGAS.md` (commit `809ba8b`). Urutan kerjanya: tanya rincian kekurangan dari pengguna dulu, lalu kerjakan per jeda kecil.
+- **Prompt sesi berikutnya** sudah menunjuk ke `BRIDGE_TUGAS.md` (commit `594ec3e`).
 - Gizmo dinyatakan selesai oleh pengguna dan dihapus dari daftar yang belum dikerjakan.
-- Bridge: pengguna menilai masih ada yang kurang. Rincian belum diketahui. Pengguna akan memberi tahu.
-- Rig FBX: patch sementara di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Ada aturan penghapusan di `PROMPT_SESI_BERIKUTNYA.md`.
+- Rig FBX: patch sementara di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Aturan penghapusan ada di `PROMPT_SESI_BERIKUTNYA.md`.
+
+**Temuan Bridge (dari manual resmi Blender):**
+- Ada di app: Number of Cuts, Twist, Reverse, dan Interpolation Linear/Smooth.
+- Belum ada: Connect Loops (Open, Closed, Loop Pairs), Merge dan Merge Factor, Blend Path, Blend Surface, Smoothness, Profile Factor, dan Profile Shape. Menu Edge juga belum ada.
+- Smooth di app tidak ada di Blender, jadi perlu diganti.
+- Manual juga menulis bahwa face terpilih dihapus sebelum face baru dibuat. Perlu dicek di app.
 
 **Jeda FBX 5 (keputusan dan temuan):**
 - Keputusan pengguna: rig FBX harus seperti di Blender. Setiap tulang ditulis sebagai Cluster, termasuk tulang tanpa bobot.
 - Override dari `app_custom` tidak berlaku (`app_custom` adalah `<script>` terpisah di scope global).
-- Jalan yang tersisa: ubah `exportFBX` di `split/blocks/app_main/08.js`. Hanya dua bagian: hapus `|| perJoint[j].idx.length === 0` dari baris `if (!jo || !uidById.has(jo.id) ...) return;`, dan pastikan Cluster kosong valid lewat tes.
-
-**Jeda FBX 4 dan 3 (dibaca):** lihat `FBX_TUGAS.md`.
+- Jalan permanen: ubah `exportFBX` di `split/blocks/app_main/08.js`. Hanya satu baris: hapus `|| perJoint[j].idx.length === 0` dari `if (!jo || !uidById.has(jo.id) ...) return;`. Lalu pastikan Cluster kosong valid lewat tes.
 
 **Selesai dan dites:**
 - Bridge Edge Loops: tombol di bar edit mode, operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node 7 kasus lulus (`tests/bridge_edge_test.js`). Tes browser lulus: tombol Bridge dengan edge (6 -> 10), undo kembali (6), panel tertutup.
@@ -123,7 +123,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
 
-**Pekerjaan terbuka** (lihat bagian 6): rig FBX, menu Edge, Smoothness dan Remove Faces, rincian kekurangan Bridge (menunggu pengguna), nama GLB (underscore aman; titik perlu keputusan), tes di HP.
+**Pekerjaan terbuka** (lihat bagian 6): rig FBX, Bridge sesuai Blender, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
