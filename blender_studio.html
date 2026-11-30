@@ -25747,8 +25747,15 @@ function writeGLTF(model, asBinary) {
         const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
         nodes.forEach(({ o, node, W }) => {
           const anc = ancestorOf(o);
-          const local = anc ? new THREE.Matrix4().copy(anc.W).invert().multiply(W) : W;
-          new THREE.Matrix4().multiplyMatrices(C, local).multiply(Ct).decompose(p, q, s);
+          // Kamera tidak punya geometri yang ikut dikonversi: frame-nya cukup C * W agar arah pandang sama dengan Blender.
+          // Objek lain memakai C * W * Ct karena vertex-nya sudah dikonversi.
+          const toThree = (M, n) => (n && n.userData && n.userData.blenderKind === 'camera')
+            ? new THREE.Matrix4().multiplyMatrices(C, M)
+            : new THREE.Matrix4().multiplyMatrices(C, M).multiply(Ct);
+          const W3 = toThree(W, node);
+          const P3 = anc ? toThree(anc.W, anc.node) : null;
+          const local = P3 ? new THREE.Matrix4().copy(P3).invert().multiply(W3) : W3;
+          local.decompose(p, q, s);
           node.position.copy(p);
           node.quaternion.copy(q);
           node.scale.copy(s);
