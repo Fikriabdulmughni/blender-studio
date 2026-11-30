@@ -41,7 +41,7 @@
 // ----------------------------------------------------------------------
 // OVERLAY CAMERA VIEW: Safe Areas dan Show Sensor.
 // Digambar sebagai elemen DOM di atas bingkai Camera View. Tidak mengubah render.
-//   - Safe Areas (cam-safe): dua kotak putus-putus, Action Safe (margin 5%) dan Title Safe (margin 10%).
+//   - Safe Areas (cam-safe): dua kotak putus-putus, Action Safe (margin 3.5%) dan Title Safe (margin 10%), sama seperti default Blender.
 //   - Show Sensor (cam-sensorshow): garis putus-putus di tepi bingkai dan label ukuran sensor.
 // ----------------------------------------------------------------------
 (function () {
@@ -99,7 +99,7 @@
     b.style.left = L; b.style.top = T; b.style.width = W; b.style.height = H;
 
     if (safe) {
-      rectEl(b, 5, 'rgba(255,255,255,0.55)', '');
+      rectEl(b, 3.5, 'rgba(255,255,255,0.55)', '');
       rectEl(b, 10, 'rgba(255,255,255,0.35)', '');
     }
     if (sensor) {

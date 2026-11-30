@@ -33,7 +33,9 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 
 ## 6. Yang belum dikerjakan (opsional, pilih sesuai permintaan pengguna)
 - Gizmo yang mirip Blender (perlu screenshot referensi dari pengguna).
-- Safe Areas, Background Images, Show Mist, Show Sensor: masih tersimpan saja, belum berpengaruh.
+- Safe Areas: sudah tampil sebagai overlay di Camera View (Action 3.5%, Title 10%). Belum dites di HP.
+- Show Sensor: overlay sudah ada, tetapi kotak sensor masih berimpit dengan bingkai frame. Perlu screenshot referensi Blender untuk perilaku yang benar.
+- Background Images, Show Mist: masih tersimpan saja, belum berpengaruh.
 - DOF Blades, Rotation, dan Ratio: masih tersimpan saja.
 - Custom Properties: masih placeholder.
 - Ortho di Camera View masih berupa pendekatan.
