@@ -78,11 +78,12 @@
     const st = document.createElement('style');
     st.textContent = `
       .sk-toggle { position: fixed; right: 6px; bottom: 6px; z-index: 10000; width: 34px; height: 34px; border-radius: 17px; background: rgba(30,30,34,.45); color: #bdbdbd; border: 1px solid rgba(255,255,255,.1); font-size: 15px; }
-      .sk-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; background: rgba(20,20,24,.72); border-top: 1px solid rgba(255,255,255,.08); padding: 4px 6px; font: 11px/1.2 system-ui, sans-serif; color: #cfcfcf; }
+      .sk-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; background: rgba(20,20,24,.72); border-top: 1px solid rgba(255,255,255,.08); padding: 4px 46px 4px 6px; font: 11px/1.2 system-ui, sans-serif; color: #cfcfcf; }
       .sk-panel[hidden] { display: none; }
       .sk-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
       .sk-row::-webkit-scrollbar { display: none; }
       .sk-part { display: flex; gap: 4px; flex: 0 0 auto; }
+      .sk-part + .sk-part { border-left: 1px solid rgba(255,255,255,.12); padding-left: 4px; }
       .sk-btn { flex: 0 0 auto; min-width: 36px; min-height: 30px; padding: 4px 8px; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #d4d4d4; font-size: 12px; }
       .sk-btn.sk-on { background: #3d6fc4; border-color: #5b8ce0; color: #fff; }
       .sk-btn.sk-lock { background: #b5581d; border-color: #e07a3a; color: #fff; }
