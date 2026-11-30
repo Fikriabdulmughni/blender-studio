@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 08:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 09:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -112,7 +112,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
   - Tetap di luar tes (HP): sampai pengguna mengizinkan.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
-- Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.
+- GLB, jeda 1 (KOREKSI): sebelumnya dilaporkan "diperbaiki ke 2280 segitiga". Itu SALAH. Perbaikan di salinan tidak mengubah hasil (tetap 2232). Penyebab sebenarnya: 48 segitiga luas nol di `hair_blonde` punya dua vertex dengan posisi persis sama. `PL.PolyMesh.fromTriangleSoup` (`app_polylib`) menggabungkan vertex berposisi sama (welding), sehingga segitiga itu punya indeks ganda dan dibuang. Perubahan di repo sudah dibatalkan. Perlu keputusan: (a) terima sebagai perbedaan dari Blender (segitiga luas nol tidak terlihat), atau (b) ubah welding (berisiko untuk topologi).
 - Temuan GLB kedua (belum diperbaiki): export membuat satu skin per mesh, sehingga 3 skin. File asli punya 2 skin yang dipakai bersama (`Object_7` dan `hair_blonde` memakai skin 1). Blender memakai satu skin per armature.
 - Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
