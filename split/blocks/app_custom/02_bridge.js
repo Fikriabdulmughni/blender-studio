@@ -3,11 +3,48 @@
 (function (root) {
 'use strict';
 
+// Merge (seperti Blender): loop digabung jadi satu, tanpa face baru.
+// path: pasangan [a, b] dari loop A dan loop B. factor 0 -> posisi di A, 1 -> posisi di B.
+// Vertex A dan B yang berpasangan diganti satu vertex baru, lalu face dipetakan ulang.
+// Face yang jadi tidak valid (titik berulang atau kurang dari 3 titik) dibuang.
+function mergePairs(mesh, path, factor) {
+  const f = Math.min(1, Math.max(0, Number(factor)));
+  const remap = new Map();
+  path.forEach(([a, b]) => {
+    if (a === b) return;
+    const pa = mesh.verts[a], pb = mesh.verts[b];
+    const x = pa[0] + (pb[0] - pa[0]) * f, y = pa[1] + (pb[1] - pa[1]) * f, z = pa[2] + (pb[2] - pa[2]) * f;
+    const nv = mesh.addVertex ? mesh.addVertex(x, y, z, [[a, 1 - f], [b, f]]) : (mesh.verts.push([x, y, z]) - 1);
+    remap.set(a, nv); remap.set(b, nv);
+  });
+  if (!remap.size) return { ok: false, msg: 'Merge: tidak ada pasangan titik' };
+  const keep = [], newFaces = [];
+  mesh.faces.forEach((face, fi) => {
+    let g = face.map(v => (remap.has(v) ? remap.get(v) : v));
+    g = g.filter((v, i, arr) => arr[(i - 1 + arr.length) % arr.length] !== v);
+    if (g.length >= 3 && new Set(g).size === g.length) { keep.push(fi); newFaces.push(g); }
+  });
+  const newUV = keep.map(fi => (mesh.faceUV ? mesh.faceUV[fi] : null));
+  if (mesh.faceMat) mesh.faceMat = keep.map(fi => mesh.faceMat[fi]);
+  if (mesh.faceOrigin) mesh.faceOrigin = keep.map(fi => mesh.faceOrigin[fi]);
+  mesh.faces = newFaces;
+  mesh.faceUV = newUV;
+  // Buang vertex yang tidak lagi dipakai (termasuk A dan B yang sudah diganti), rapikan indeks dan bobot tulang
+  const used = new Set();
+  mesh.faces.forEach(g => g.forEach(v => used.add(v)));
+  const remapIdx = new Map(), nvList = [], keptOld = [];
+  mesh.verts.forEach((p, i) => { if (used.has(i)) { remapIdx.set(i, nvList.length); nvList.push(p); keptOld.push(i); } });
+  if (mesh.skinInf) mesh.skinInf = keptOld.map(i => mesh.skinInf[i]);
+  mesh.verts = nvList;
+  mesh.faces = mesh.faces.map(g => g.map(v => remapIdx.get(v)));
+  return { ok: true, msg: 'Merge: ' + remap.size + ' titik digabung' };
+}
+
 // Bridge Edge Loops: sambungkan dua loop titik dengan face quad (atau segitiga kalau jumlah titik berbeda).
 // A dan B: array indeks vertex berurutan. closed: kedua loop tertutup (wrap).
-// opts: { cuts, interp: 'linear' | 'smooth', reverse, twist }
+// opts: { cuts, interp: 'linear' | 'smooth', reverse, twist, merge, mergeFactor }
 function bridgeLoops(mesh, A, B, closed, opts) {
-  const o = Object.assign({ cuts: 0, interp: 'linear', reverse: false, twist: 0 }, opts || {});
+  const o = Object.assign({ cuts: 0, interp: 'linear', reverse: false, twist: 0, merge: false, mergeFactor: 0.5 }, opts || {});
   if (A.length < 2 || B.length < 2) return { ok: false, msg: 'Bridge: loop harus punya minimal 2 titik' };
   const P = (v) => mesh.verts[v];
   const d2 = (a, b) => { const p = P(a), q = P(b); return (p[0]-q[0])**2 + (p[1]-q[1])**2 + (p[2]-q[2])**2; };
@@ -61,6 +98,9 @@ function bridgeLoops(mesh, A, B, closed, opts) {
     }
     path = zipper(best.sa, mod(best.sb + o.twist, nB)).pts;
   }
+
+  // Merge: loop digabung, tidak ada face baru yang dibuat
+  if (o.merge) return mergePairs(mesh, path, o.mergeFactor);
 
   // Jumlah segmen antar loop = cuts + 1. Titik antara dihitung dengan interpolasi.
   const K = Math.max(0, Math.floor(o.cuts) || 0) + 1; // cuts 0 = satu segmen (langsung dari loop A ke B)
