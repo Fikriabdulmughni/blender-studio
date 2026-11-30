@@ -332,6 +332,7 @@
         const local = obj.mesh.worldToLocal(hit.point.clone());
         const f = poly.faces[fi];
         let verts = [];
+        let edgesPicked = null; // pasangan edge yang dipilih di mode edge (null = bukan mode edge)
         if (state.editSubMode === 'vertex') {
           let best = f[0], bd = Infinity;
           f.forEach(vi => { const d = new THREE.Vector3(...poly.verts[vi]).distanceTo(local); if (d < bd) { bd = d; best = vi; } });
@@ -345,16 +346,19 @@
             if (d < bd) { bd = d; bestPair = [f[i], f[(i + 1) % f.length]]; }
           }
           verts = bestPair;
-          if (window.__altDown) verts = [...new Set(PL.edgeLoop(poly, bestPair[0], bestPair[1]).flat())];
+          edgesPicked = [bestPair];
+          if (window.__altDown) { const lp = PL.edgeLoop(poly, bestPair[0], bestPair[1]); edgesPicked = lp; verts = [...new Set(lp.flat())]; }
         } else {
           verts = f.slice();
         }
         const prev = (state.editMultiSelect && state.editSelection && state.editSelection.poly) ? state.editSelection : null;
         const vs = new Set(prev ? prev.vertIndices : []);
+        // Edge yang terpilih disimpan terpisah (dipakai Bridge agar hanya edge yang dipilih yang dihitung)
+        const edgesOut = state.editSubMode === 'edge' ? ((prev && prev.edges ? prev.edges : []).concat(edgesPicked || [])) : undefined;
         verts.forEach(v => vs.add(v));
         const fs = new Set(prev && prev.faceIndices ? prev.faceIndices : []);
         if (state.editSubMode === 'face') fs.add(fi);
-        state.editSelection = { objId: obj.id, vertIndices: [...vs], faceIndices: state.editSubMode === 'face' ? [...fs] : [], poly: true };
+        state.editSelection = { objId: obj.id, vertIndices: [...vs], faceIndices: state.editSubMode === 'face' ? [...fs] : [], poly: true, edges: edgesOut };
         attachGizmoToEditSelection();
       }
 
