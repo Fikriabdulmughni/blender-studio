@@ -1,42 +1,109 @@
-// ===== Bridge Edge Loops (modul terpisah, tidak bergantung pada PolyLib) =====
+// ===== Bridge Edge Loops (meniru perilaku Blender) =====
 // Diekspor sebagai window.PolyBridge = { bridgeLoops, findSelectedLoops }.
 (function (root) {
 'use strict';
-// Bridge Edge Loops: sambungkan dua loop titik dengan face quad (seperti Bridge Edge Loops di Blender).
-// A dan B: array indeks vertex berurutan. Jumlahnya harus sama. closed: loop tertutup (wrap).
-function bridgeLoops(mesh, A, B, closed) {
-  if (A.length < 2 || B.length !== A.length) return { ok: false, msg: 'Bridge: dua loop harus punya jumlah titik sama' };
-  const n = A.length;
+
+// Bridge Edge Loops: sambungkan dua loop titik dengan face quad (atau segitiga kalau jumlah titik berbeda).
+// A dan B: array indeks vertex berurutan. closed: kedua loop tertutup (wrap).
+// opts: { cuts, interp: 'linear' | 'smooth', reverse, twist }
+function bridgeLoops(mesh, A, B, closed, opts) {
+  const o = Object.assign({ cuts: 0, interp: 'linear', reverse: false, twist: 0 }, opts || {});
+  if (A.length < 2 || B.length < 2) return { ok: false, msg: 'Bridge: loop harus punya minimal 2 titik' };
   const P = (v) => mesh.verts[v];
   const d2 = (a, b) => { const p = P(a), q = P(b); return (p[0]-q[0])**2 + (p[1]-q[1])**2 + (p[2]-q[2])**2; };
-  // pilih pergeseran dan arah B yang memberi jarak total terkecil (menghindari bowtie)
-  let best = null, bestCost = Infinity;
-  for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
-    let cost = 0;
-    for (let i = 0; i < n; i++) cost += d2(A[i], B[((s + dir * i) % n + n) % n]);
-    if (cost < bestCost) { bestCost = cost; best = { s, dir }; }
+  const mod = (x, n) => ((x % n) + n) % n;
+
+  // Reverse membalik urutan loop B. Twist memutar titik awal B.
+  const Bl = o.reverse ? B.slice().reverse() : B.slice();
+  const nA = A.length, nB = Bl.length;
+
+  // Zipper: untuk jumlah titik berbeda, maju di salah satu loop dengan sambungan terpendek.
+  const zipper = (sa, sb) => {
+    const stepsA = closed ? nA : nA - 1, stepsB = closed ? nB : nB - 1;
+    let ia = 0, ib = 0, cost = 0;
+    const pts = [[A[sa], Bl[sb]]];
+    while (ia < stepsA || ib < stepsB) {
+      const ca = A[mod(sa + ia, nA)], cb = Bl[mod(sb + ib, nB)];
+      const costA = ia < stepsA ? d2(A[mod(sa + ia + 1, nA)], cb) : Infinity;
+      const costB = ib < stepsB ? d2(ca, Bl[mod(sb + ib + 1, nB)]) : Infinity;
+      if (costA <= costB) { ia++; cost += costA; } else { ib++; cost += costB; }
+      pts.push([A[mod(sa + ia, nA)], Bl[mod(sb + ib, nB)]]);
+    }
+    if (closed) pts.pop(); // titik terakhir sama dengan titik pertama
+    return { pts, cost };
+  };
+
+  let path;
+  if (nA === nB) {
+    // Jumlah sama: pasangkan per indeks dengan pergeseran dan arah terbaik (hasilnya quad)
+    const n = nA;
+    let best = null, bestCost = Infinity;
+    for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
+      let cost = 0;
+      for (let i = 0; i < n; i++) cost += d2(A[i], Bl[mod(s + dir * i, n)]);
+      if (cost < bestCost) { bestCost = cost; best = { s, dir }; }
+    }
+    const s0 = mod(best.s + o.twist, n);
+    path = [];
+    for (let i = 0; i < n; i++) path.push([A[i], Bl[mod(s0 + best.dir * i, n)]]);
+    if (!closed) path = path.slice(0, n); // loop terbuka: n titik, n-1 segmen
+  } else {
+    // Jumlah berbeda: cari titik awal terbaik, lalu geser B sesuai twist
+    let best = null;
+    const startsA = closed ? nA : 1, startsB = closed ? nB : 1;
+    for (let sa = 0; sa < startsA; sa++) for (let sb = 0; sb < startsB; sb++) {
+      const z = zipper(sa, sb);
+      if (!best || z.cost < best.cost) best = { cost: z.cost, sa, sb };
+    }
+    path = zipper(best.sa, mod(best.sb + o.twist, nB)).pts;
   }
-  const Bs = [];
-  for (let i = 0; i < n; i++) Bs.push(B[((best.s + best.dir * i) % n + n) % n]);
-  // pusat loop untuk menentukan orientasi quad (menghadap dari A ke B)
-  const center = (L) => { const c = [0,0,0]; L.forEach(v => { const p = P(v); c[0]+=p[0]; c[1]+=p[1]; c[2]+=p[2]; }); return c.map(x => x / L.length); };
-  const cA = center(A), cB = center(B);
-  const dirAB = [cB[0]-cA[0], cB[1]-cA[1], cB[2]-cA[2]];
+
+  // Jumlah segmen antar loop = cuts + 1. Titik antara dihitung dengan interpolasi.
+  const K = Math.max(1, Math.floor(o.cuts) || 0) + 1;
+  const tOf = (c) => { const t = c / K; return o.interp === 'smooth' ? t * t * (3 - 2 * t) : t; };
+  const addVert = (x, y, z) => (mesh.addVertex ? mesh.addVertex(x, y, z) : (mesh.verts.push([x, y, z]) - 1));
+  const L = path.length;
+  const grid = path.map(([a, b]) => {
+    const row = [a];
+    const pa = P(a), pb = P(b);
+    for (let c = 1; c < K; c++) {
+      const t = tOf(c);
+      row.push(addVert(pa[0] + (pb[0] - pa[0]) * t, pa[1] + (pb[1] - pa[1]) * t, pa[2] + (pb[2] - pa[2]) * t));
+    }
+    row.push(b);
+    return row;
+  });
+
+  // Face: tiap segmen path dipotong per lapisan. Titik berulang (ujung kipas) menjadi segitiga.
   const newFaces = [];
-  const m = closed ? n : n - 1;
-  for (let i = 0; i < m; i++) {
-    const a0 = A[i], a1 = A[(i + 1) % n], b0 = Bs[i], b1 = Bs[(i + 1) % n];
-    let q = [a0, a1, b1, b0];
-    const p0 = P(q[0]), p1 = P(q[1]), p2 = P(q[2]);
+  const steps = closed ? L : L - 1;
+  for (let p = 0; p < steps; p++) {
+    const q = (p + 1) % L;
+    for (let c = 0; c < K; c++) {
+      const raw = [grid[p][c], grid[q][c], grid[q][c + 1], grid[p][c + 1]];
+      const f = raw.filter((v, i) => v !== raw[(i + raw.length - 1) % raw.length]);
+      if (f.length >= 3) newFaces.push(f);
+    }
+  }
+
+  // Orientasi: normal menghadap dari loop A ke loop B
+  const center = (L2) => { const c = [0, 0, 0]; L2.forEach(v => { const p = P(v); c[0] += p[0]; c[1] += p[1]; c[2] += p[2]; }); return c.map(x => x / L2.length); };
+  const cA = center(A), cB = center(Bl);
+  const dirAB = [cB[0] - cA[0], cB[1] - cA[1], cB[2] - cA[2]];
+  newFaces.forEach((f) => {
+    const p0 = P(f[0]), p1 = P(f[1]), p2 = P(f[2]);
     const u = [p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]], w = [p2[0]-p0[0], p2[1]-p0[1], p2[2]-p0[2]];
     const nrm = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]];
-    if (nrm[0]*dirAB[0] + nrm[1]*dirAB[1] + nrm[2]*dirAB[2] < 0) q = q.reverse();
-    newFaces.push(q);
-  }
-  mesh.faces = mesh.faces.concat(newFaces);
-  mesh.faceUV = mesh.faceUV.concat(newFaces.map(() => null));
-  return { ok: true, msg: 'Bridge ' + m + ' quad' };
+    if (nrm[0]*dirAB[0] + nrm[1]*dirAB[1] + nrm[2]*dirAB[2] < 0) f.reverse();
+  });
+  newFaces.forEach((f) => {
+    if (mesh.addFace) mesh.addFace(f, null);
+    else { mesh.faces.push(f); mesh.faceUV.push(null); }
+  });
+  const tris = newFaces.filter(f => f.length === 3).length;
+  return { ok: true, msg: 'Bridge ' + newFaces.length + ' face' + (tris ? ' (' + tris + ' segitiga)' : '') };
 }
+
 // Cari loop dari edge yang terpilih: tiap titik berderajat 2 (loop tertutup) atau ujung rantai (terbuka).
 // Mengembalikan [{ verts: [...], closed: bool }].
 function findSelectedLoops(mesh, selVerts) {

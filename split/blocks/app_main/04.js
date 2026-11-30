@@ -263,10 +263,9 @@
           // Bridge Edge Loops: pilih dua loop edge (seperti Bridge Edge Loops di Blender)
           const loops = window.PolyBridge ? window.PolyBridge.findSelectedLoops(poly, selVerts) : [];
           if (loops.length !== 2) { showToast('Bridge: pilih tepat dua loop edge dulu'); return true; }
-          if (loops[0].verts.length !== loops[1].verts.length) { showToast('Bridge: dua loop harus punya jumlah titik sama'); return true; }
-          if (loops[0].closed !== loops[1].closed) { showToast('Bridge: kedua loop harus sama-sama tertutup atau terbuka'); return true; }
           pushHistory('Bridge Edge Loops');
-          res = window.PolyBridge.bridgeLoops(poly, loops[0].verts, loops[1].verts, loops[0].closed);
+          // Jumlah titik boleh berbeda (seperti Blender): sisa titik diisi segitiga
+          res = window.PolyBridge.bridgeLoops(poly, loops[0].verts, loops[1].verts, loops[0].closed && loops[1].closed, state.bridgeOpts || {});
         } else if (op === 'merge-dist') {
           pushHistory('Merge by Distance');
           res = PL.mergeByDistance(poly, polySize(poly) * 1e-4);

@@ -78,18 +78,23 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 01 Des 2026, 22:10 WIB)
-- Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`. Tugas: Bridge Edge Loops.
-- Langkah 1 (commit e95131a): `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
-- Langkah 2 dan 3 (commit ini): operasi `bridge` ditambahkan di `polyExtraOp` (`app_main/04.js`), dengan daftar op di `app_main/06.js`. Tombol "Bridge Edge Loops" dipasang di bar edit mode setelah "Loop Cut" (`template.html`). Atas pilihan pengguna: tombol di bar, bukan menu Edge di menu atas.
-- Pesan jumlah titik: "Bridge: dua loop harus punya jumlah titik sama". Pengecekan dilakukan sebelum undo dibuat.
-- Modul bridge tetap di `app_custom/02_bridge.js` (`window.PolyBridge`). Prompt sesi menyebut `app_polylib/01.js`, tapi itu duplikasi dan tidak dipakai.
-- Belum dites. Tes harus disetujui pengguna dulu.
-- Menu Edge di menu atas belum ada (pilihan pengguna: tombol di bar).
+## 10. Status terbaru (diperbarui 01 Des 2026, 23:00 WIB)
+- Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (lihat di bawah).
+- Langkah 1 (e95131a): `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
+- Langkah 2 dan 3 (a9c1035): operasi `bridge` di `polyExtraOp` (`app_main/04.js`), daftar op di `06.js`, tombol "Bridge Edge Loops" di bar edit mode (`template.html`), setelah Loop Cut.
+- Commit ini: `app_custom/02_bridge.js` ditulis ulang untuk perilaku Blender:
+  - Jumlah titik berbeda: dijembatani dengan segitiga (metode zipper, sambungan terpendek). Pesan "dua loop harus punya jumlah titik sama" DIHAPUS. Itu menyimpang dari prompt sesi, tapi sesuai perintah pengguna "seperti Blender".
+  - Number of Cuts, Interpolation (linear dan smooth), Reverse, dan Twist lewat `opts`, dibaca dari `state.bridgeOpts`.
+  - Jumlah titik sama tetap pakai pasangan per indeks dengan hasil quad.
+- Yang belum ada:
+  - Panel UI untuk Number of Cuts, Interpolation, Reverse, dan Twist. Sekarang nilainya hanya default, bisa diset lewat `state.bridgeOpts`.
+  - Smoothness dan Remove Faces dari Blender.
+  - Menu Edge di menu atas (pengguna memilih tombol di bar).
+- Belum dites: tidak ada tes di sesi ini. Perilaku belum dicocokkan dengan Blender sungguhan. Tes harus disetujui pengguna dulu.
 - Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.
 - Temuan GLB kedua (belum diperbaiki): export membuat satu skin per mesh, sehingga 3 skin. File asli punya 2 skin yang dipakai bersama (`Object_7` dan `hair_blonde` memakai skin 1). Blender memakai satu skin per armature.
 - Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
-- Tes: tidak ada tes di sesi ini. Tes kecil yang sudah dijalankan: diagnosa segitiga setelah impor (baca state saja) dan uji `fromTriangleSoup` di Node.
+- Tes yang sudah dijalankan (disetujui pengguna): diagnosa segitiga setelah impor (baca state saja), uji `fromTriangleSoup` di Node, dan uji fungsi bridge di Node (dua persegi menghasilkan 4 quad; jumlah titik berbeda ditolak dengan pesan lama, sekarang sudah tidak ditolak).
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
 - Selesai: nama objek FBX asli dikembalikan saat impor (7bd5270); round-trip FBX diuji (nama, vertex, transform sama).
 - Selesai, belum dites di browser: DOF Blades/Rotation/Ratio memengaruhi bokeh (b21475e); Separate mode edit P: By Selection, By Loose Parts, By Material (ad52bcf).
