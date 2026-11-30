@@ -43,3 +43,10 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 - Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`.
 - Config fetch remote sudah ditambahkan untuk branch ini, jadi upstream bisa dibaca dengan benar.
 - Sebelum menyatakan "belum dipush", cek dulu dengan `git rev-list --count @{u}..HEAD`.
+
+## 8. Jika pengguna hanya memberi tiga zip (tanpa akses repo)
+1. Ekstrak tiap zip ke folder baru yang kosong, misalnya `incoming/split`, `incoming/tests`, `incoming/handoff`.
+2. Pastikan repo bisa diakses dengan `add_repo` (`Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`). Jika gagal, beri tahu pengguna dan minta akses.
+3. Salin isi zip split ke `split/` di repo, salin tests ke `tests/`, dan salin HANDOFF.md ke root. Jika berisi perubahan dibanding repo, gabungkan dengan hati-hati.
+4. Bangun ulang `blender_studio.html`, lalu commit dan push otomatis sesuai aturan di bagian 3.
+5. Jangan jalankan tes. Jangan kirim HTML utuh kecuali diminta.
