@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 05:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 06:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -103,6 +103,11 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
   - Jeda 3 (tes Node, disetujui pengguna, LULUS semua): (1) cincin atas+bawah hanya edge: 2 loop of 4 tertutup; (2) satu cincin: 1 loop; (3) tanpa edge (cadangan): tetap berjalan; (4) edge duplikat tidak menggandakan loop; (5) bridge dari edge: 4 face. Belum dites di browser dan di HP.
   - Tes browser (disetujui pengguna, LULUS): tombol Bridge dengan data edge terpilih di kubus menambah 4 face (6 -> 10), panel terbuka. Undo mengembalikan ke 6 face dan panel tertutup. Tidak ada error halaman.
   - Batasan tes: Alt+klik dengan mouse sungguhan belum diuji. Data edge di tes dibuat langsung di state. Belum dites di HP.
+- Tes yang belum dites (disetujui pengguna, dikerjakan per jeda):
+  - Jeda 1 (desktop, bukan HP, LULUS): Reverse dan Twist di browser mengubah pasangan. Menu Import berisi 7 format (FBX, Collada, glTF, USD, OBJ, PLY, STL). Item "Import Image" muncul di dua tempat (menu File dan tab Material), bukan duplikat.
+  - Jeda 2 (belum): Alt+klik dengan mouse, dan Safe Areas serta Show Sensor di desktop.
+  - Jeda 3 (belum): Separate mode P (By Selection, By Loose Parts, By Material) dan DOF Blades/Rotation/Ratio di browser.
+  - Tetap di luar tes (HP): sampai pengguna mengizinkan.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
 - Temuan GLB (belum masuk repo): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di Node dan mengembalikan 2280 segitiga. Perlu diterapkan ke repo.
