@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Blender 5.0+ Web Studio</title>
+  <style>
+@@BLOCK app_css_main@@
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- TOP HEADER BAR -->
+    <header id="top-menubar">
+      <div class="menu-left-group">
+        <div class="blender-logo-btn" title="Blender 5.0+ Web Studio">
+          <span class="blender-dot"></span>
+          <span>Blender 5.0</span>
+        </div>
+        <button class="menu-btn" data-menu="file-menu">File</button>
+        <button class="menu-btn" data-menu="add-menu">Add</button>
+        <button class="menu-btn" data-menu="object-menu">Object</button>
+        <button class="menu-btn" data-menu="render-menu">Render</button>
+
+        <div class="workspace-tabs">
+          <button class="ws-tab active" data-ws="layout">Layout</button>
+          <button class="ws-tab" data-ws="modeling">Modeling</button>
+          <button class="ws-tab" data-ws="sculpting">Sculpting</button>
+          <button class="ws-tab" data-ws="uv">UV Editing</button>
+          <button class="ws-tab" data-ws="shading">Shading</button>
+          <button class="ws-tab" data-ws="animation">Animation</button>
+          <button class="ws-tab" data-ws="compositing">Compositing</button>
+          <button class="ws-tab" data-ws="video">Video Editing</button>
+        </div>
+      </div>
+
+      <div class="menu-right-group">
+        <button class="icon-action-btn" id="btn-quick-search" title="Operator Quick Search (F3)">F3</button>
+        <button class="icon-action-btn" id="btn-undo" title="Undo (Ctrl+Z)">&#8630;</button>
+          <button class="icon-action-btn" id="btn-undo-history" title="Undo History">&#9776;</button>
+        <button class="icon-action-btn" id="btn-redo" title="Redo (Ctrl+Y)">&#8631;</button>
+        <button class="icon-action-btn" id="btn-toggle-dock" title="Hide/Show Right Panel (N)">Dock</button>
+      </div>
+    </header>
+
+    <!-- DROPDOWN: FILE -->
+    <div id="file-menu" class="dropdown-panel">
+      <div class="dropdown-item" data-action="new-scene"><span>New General Scene</span><span class="dropdown-shortcut">Ctrl+N</span></div>
+      <div class="dropdown-item" data-action="reset-layout"><span>Reset Layout (Default)</span></div>
+      <div class="dropdown-item" data-action="show-area:timeline"><span>Panel: Timeline</span></div>
+      <div class="dropdown-item" data-action="show-area:outliner"><span>Panel: Outliner</span></div>
+      <div class="dropdown-item" data-action="show-area:properties"><span>Panel: Properties</span></div>
+      <div class="dropdown-item" data-action="show-area:uv"><span>Panel: UV Editor</span></div>
+      <div class="dropdown-item" data-action="show-area:shading"><span>Panel: Shading</span></div>
+      <div class="dropdown-item" data-action="show-area:compositing"><span>Panel: Compositing</span></div>
+      <div class="dropdown-item" data-action="project-save"><span>Save Project (.blend.json)</span><span class="dropdown-shortcut">Ctrl+S</span></div>
+      <div class="dropdown-item" data-action="project-open"><span>Open Project (.json)</span></div>
+      <div class="dropdown-item" id="btn-open-prefs"><span>Preferences...</span></div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-item" data-action="import-model"><span>Import 3D / Rig (.fbx/.usd/.dae/.gltf/.glb/.obj/.stl)</span></div>
+      <div class="dropdown-item" data-action="import-image-tex"><span>Import Image &rsaquo; As Material UV Texture</span></div>
+      <div class="dropdown-item" data-action="import-image-plane"><span>Import Image &rsaquo; As Reference Plane</span></div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-item" data-action="export-fbx"><span>Export &rsaquo; Autodesk FBX 7.4 (.fbx)</span></div>
+      <div class="dropdown-item" data-action="export-glb"><span>Export &rsaquo; glTF Binary + Rig (.glb)</span></div>
+      <div class="dropdown-item" data-action="export-gltf"><span>Export &rsaquo; glTF 2.0 JSON (.gltf)</span></div>
+      <div class="dropdown-item" data-action="export-usd"><span>Export &rsaquo; Universal Scene Desc (.usda)</span></div>
+      <div class="dropdown-item" data-action="export-dae"><span>Export &rsaquo; Collada (.dae)</span></div>
+      <div class="dropdown-item" data-action="export-obj"><span>Export &rsaquo; Wavefront (.obj)</span></div>
+      <div class="dropdown-item" data-action="export-stl"><span>Export &rsaquo; Stereolithography (.stl)</span></div>
+    </div>
+
+    <!-- DROPDOWN: ADD -->
+    <div id="add-menu" class="dropdown-panel">
+      <div class="dropdown-item" data-action="add-cube"><span>Mesh &rsaquo; Cube</span></div>
+      <div class="dropdown-item" data-action="add-sphere"><span>Mesh &rsaquo; UV Sphere</span></div>
+      <div class="dropdown-item" data-action="add-icosphere"><span>Mesh &rsaquo; Ico Sphere</span></div>
+      <div class="dropdown-item" data-action="add-cylinder"><span>Mesh &rsaquo; Cylinder</span></div>
+      <div class="dropdown-item" data-action="add-cone"><span>Mesh &rsaquo; Cone</span></div>
+      <div class="dropdown-item" data-action="add-torus"><span>Mesh &rsaquo; Torus</span></div>
+      <div class="dropdown-item" data-action="add-plane"><span>Mesh &rsaquo; Plane</span></div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-item" data-action="add-suzanne"><span>Complex &rsaquo; Suzanne (Monkey)</span></div>
+      <div class="dropdown-item" data-action="add-gear"><span>Complex &rsaquo; 3D Mechanical Gear</span></div>
+      <div class="dropdown-item" data-action="add-helix"><span>Complex &rsaquo; Spring Helix</span></div>
+      <div class="dropdown-item" data-action="add-arch"><span>Complex &rsaquo; Stone Arch</span></div>
+      <div class="dropdown-item" data-action="add-crystal"><span>Complex &rsaquo; Quartz Crystal</span></div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-item" data-action="add-armature"><span>Armature &rsaquo; Single Bone (Rig)</span></div>
+      <div class="dropdown-item" data-action="bind-rigging"><span>Rigging &rsaquo; Bind Mesh + Auto Weights</span></div>
+      <div class="dropdown-item" data-action="add-grease-pencil"><span>Grease Pencil &rsaquo; 3D Stroke</span></div>
+      <div class="dropdown-item" data-action="add-empty"><span>Empty &rsaquo; Plain Axes (Parent)</span></div>
+      <div class="dropdown-item" data-action="add-light"><span>Light &rsaquo; Point Light</span></div>
+      <div class="dropdown-item" data-action="add-spotlight"><span>Light &rsaquo; Spot Light</span></div>
+       <div class="dropdown-item" data-action="add-sun"><span>Light &rsaquo; Sun</span></div>
+       <div class="dropdown-item" data-action="add-area"><span>Light &rsaquo; Area</span></div>
+      <div class="dropdown-item" data-action="add-camera"><span>Camera</span></div>
+    </div>
+
+    <!-- DROPDOWN: OBJECT -->
+    <div id="object-menu" class="dropdown-panel">
+      <div class="dropdown-item" data-action="obj-duplicate"><span>Duplicate Objects</span><span class="dropdown-shortcut">Shift+D</span></div>
+      <div class="dropdown-item" data-action="apply-transforms"><span>Apply &rsaquo; All Transforms</span><span class="dropdown-shortcut">Ctrl+A</span></div>
+      <div class="dropdown-item" data-action="origin-to-geo"><span>Set Origin &rsaquo; Origin to Geometry</span></div>
+      <div class="dropdown-item" data-action="clear-transforms"><span>Clear &rsaquo; All Transforms</span></div>
+      <div class="dropdown-item" data-action="join-meshes"><span>Join Visible Meshes</span><span class="dropdown-shortcut">Ctrl+J</span></div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-item" data-action="shade-smooth"><span>Shade Smooth</span></div>
+      <div class="dropdown-item" data-action="shade-flat"><span>Shade Flat</span></div>
+      <div class="dropdown-divider"></div>
+      <div class="dropdown-item" data-action="cam-view"><span>Camera View (lihat lewat kamera)</span></div>
+      <div class="dropdown-item" data-action="obj-delete"><span>Delete Selected</span><span class="dropdown-shortcut">X</span></div>
+    </div>
+
+    <!-- DROPDOWN: RENDER -->
+    <div id="render-menu" class="dropdown-panel">
+      <div class="dropdown-item" data-action="render-image"><span>Render Image</span><span class="dropdown-shortcut">F12</span></div>
+      <div class="dropdown-item" data-action="render-animation"><span>Render Animation Sequence</span><span class="dropdown-shortcut">Ctrl+F12</span></div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div id="workspace-main">
+      <!-- 3D VIEWPORT -->
+      <div id="viewport-container">
+        <canvas id="viewport-canvas"></canvas>
+
+        <!-- VIEWPORT TOP CONTROLS -->
+        <div id="viewport-header-bar">
+          <div class="vp-pill-group">
+            <select class="mode-select" id="interaction-mode">
+              <option value="object">Object Mode</option>
+              <option value="edit">Edit Mode</option>
+              <option value="sculpt">Sculpt Mode</option>
+              <option value="weight">Weight Paint</option>
+              <option value="grease">Grease Pencil</option>
+            </select>
+
+            <div class="submode-group" id="edit-submode-group">
+              <button class="vp-btn active" data-submode="vertex" title="Vertex Select (1)">&#9679;</button>
+              <button class="vp-btn" data-submode="edge" title="Edge Select (2)">&#9585;</button>
+              <button class="vp-btn" data-submode="face" title="Face Select (3)">&#9632;</button>
+              <button class="vp-btn" id="btn-edit-multiselect" title="Multi-Select Toggle">+Multi</button>
+            </div>
+          </div>
+
+          <!-- VIEWPORT SHADING & OVERLAYS -->
+          <div class="vp-pill-group">
+            <button class="vp-btn" data-shading="wireframe" title="Wireframe Shading">&#9676;</button>
+            <button class="vp-btn active" data-shading="solid" title="Solid Shading">&#9679;</button>
+            <button class="vp-btn" data-shading="material" title="Material Preview">&#9680;</button>
+            <button class="vp-btn" data-shading="rendered" title="Rendered Preview">&#9728;</button>
+            <button class="vp-btn active" id="btn-toggle-grid" title="Toggle Floor Grid">&#9638;</button>
+            <button class="vp-btn" id="btn-pie" title="Pie Menu">&#9673;</button>
+          </div>
+        </div>
+
+        <!-- VIEWPORT STATS -->
+        <div id="viewport-hud-stats">
+          <div id="hud-view-label">User Perspective</div>
+          <div id="hud-active-obj">Active: Cube</div>
+          <div id="hud-mesh-stats">Verts: 36 | Tris: 12</div>
+          <div id="hud-skin-info" style="color:#fbbf24;"></div>
+        </div>
+
+        <!-- LEFT TOOL SHELF -->
+        <div id="left-toolshelf">
+          <button class="tool-btn" data-tool="select" title="Select Box (Q)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+          </button>
+          <button class="tool-btn active" data-tool="translate" title="Move Gizmo (G)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20M12 2v20"/></svg>
+          </button>
+          <button class="tool-btn" data-tool="rotate" title="Rotate Gizmo (R)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+          <button class="tool-btn" data-tool="scale" title="Scale Gizmo (S)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+          <button class="tool-btn" id="btn-toggle-snap" title="Increment Grid Snap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15V9a6 6 0 0 1 12 0v6"/><line x1="6" y1="15" x2="6" y2="19"/><line x1="18" y1="15" x2="18" y2="19"/></svg>
+          </button>
+          <button class="tool-btn" id="btn-pivot" title="Pivot Point">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          </button>
+          <button class="tool-btn" id="btn-tool-select" title="Select">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" stroke-dasharray="3 2"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="tool-btn" id="btn-tool-cursor" title="Cursor Tool: ketuk viewport untuk taruh 3D Cursor">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><line x1="12" y1="1" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="23"/><line x1="1" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="23" y2="12"/></svg>
+          </button>
+          <button class="tool-btn" id="btn-tool-delete" title="Delete Object (X)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>
+
+        <!-- MENU SELECT (seperti Blender) -->
+        <div id="select-menu" class="pivot-menu" hidden>
+          <button data-sel="all">All <span class="sk-hint">A</span></button>
+          <button data-sel="none">None <span class="sk-hint">Alt+A</span></button>
+          <button data-sel="invert">Invert <span class="sk-hint">Ctrl+I</span></button>
+          <button data-sel="random">Random 50%</button>
+          <div class="sel-edit-only">
+            <hr>
+            <button data-sel="more">More <span class="sk-hint">Ctrl++</span></button>
+            <button data-sel="less">Less <span class="sk-hint">Ctrl+-</span></button>
+            <button data-sel="linked">Select Linked <span class="sk-hint">Ctrl+L</span></button>
+          </div>
+          <div class="sel-obj-only">
+            <hr>
+            <button data-sel="pattern">Select Pattern</button>
+            <button data-sel="type-MESH">By Type: Mesh</button>
+            <button data-sel="type-LIGHT">By Type: Light</button>
+            <button data-sel="type-CAMERA">By Type: Camera</button>
+            <button data-sel="type-EMPTY">By Type: Empty</button>
+          </div>
+        </div>
+
+        <!-- MENU PIVOT POINT (seperti Blender) -->
+        <div id="pivot-menu" class="pivot-menu" hidden>
+          <button data-pivot="median">Median Point</button>
+          <button data-pivot="cursor">3D Cursor</button>
+          <button data-pivot="individual">Individual Origins</button>
+          <button data-pivot="active">Active Element</button>
+          <hr>
+          <button id="btn-cursor-selected">Cursor to Selected</button>
+          <button id="btn-cursor-reset">Reset Cursor</button>
+        </div>
+
+        <!-- RIGHT AXIS NAVIGATION GIZMO -->
+        <div id="axis-nav-widget">
+          <svg id="view-gizmo" width="92" height="92" style="touch-action:none;cursor:grab;"></svg>
+          <button class="axis-circle-btn" id="btn-toggle-ortho" title="Perspective / Orthographic">P</button>
+          <button class="axis-circle-btn" id="btn-frame-selected" title="Frame Selected (Numpad .)">&#8982;</button>
+        </div>
+
+        <!-- FLOATING EDIT MODE BAR -->
+        <div class="context-floating-bar" id="edit-mode-bar">
+          <button class="ctx-pill-btn" id="btn-edit-select-all">All (A)</button>
+          <button class="ctx-pill-btn" id="btn-edit-select-none">None</button>
+          <button class="ctx-pill-btn" data-editop="extrude">Extrude Region (E)</button>
+          <button class="ctx-pill-btn" data-editop="inset">Inset Region (I)</button>
+          <button class="ctx-pill-btn" data-editop="bevel">Bevel</button>
+          <button class="ctx-pill-btn" data-editop="subdivide">Subdivide</button>
+          <button class="ctx-pill-btn" data-editop="merge">Collapse (M)</button>
+          <button class="ctx-pill-btn" data-editop="delete-face">Del Face</button>
+          <button class="ctx-pill-btn" data-editop="loopcut" title="Loop cut pada edge terpilih">Loop Cut</button>
+          <button class="ctx-pill-btn" data-editop="knife" title="Knife: tap start point, then end point">Knife</button>
+          <button class="ctx-pill-btn" data-editop="fill">Fill</button>
+          <button class="ctx-pill-btn" data-editop="duplicate">Duplicate</button>
+          <button class="ctx-pill-btn" data-editop="flip">Flip Normal</button>
+          <button class="ctx-pill-btn" data-editop="merge-dist">Merge by Distance</button>
+        </div>
+
+        <!-- FLOATING SCULPT MODE BAR -->
+        <div class="context-floating-bar" id="sculpt-mode-bar">
+          <button class="ctx-pill-btn sculpt-brush-btn active" data-brush="draw">Draw</button>
+          <button class="ctx-pill-btn sculpt-brush-btn" data-brush="inflate">Inflate</button>
+          <button class="ctx-pill-btn sculpt-brush-btn" data-brush="crease">Crease</button>
+          <button class="ctx-pill-btn sculpt-brush-btn" data-brush="flatten">Flatten</button>
+          <span style="color: #aaa; font-size: 9.5px;">R:</span>
+          <input type="range" id="sculpt-radius" min="0.2" max="1.5" step="0.05" value="0.65" style="width: 48px;" />
+          <span style="color: #aaa; font-size: 9.5px;">S:</span>
+          <input type="range" id="sculpt-strength" min="0.05" max="0.5" step="0.02" value="0.18" style="width: 48px;" />
+        </div>
+
+        <!-- FLOATING WEIGHT PAINT BRUSH BAR -->
+        <div class="context-floating-bar" id="weight-mode-bar">
+          <button class="ctx-pill-btn weight-brush-btn active" data-wbrush="add">+ Weight</button>
+          <button class="ctx-pill-btn weight-brush-btn" data-wbrush="sub">- Weight</button>
+          <button class="ctx-pill-btn weight-brush-btn" data-wbrush="smooth">Smooth</button>
+          <span style="color: #aaa; font-size: 9.5px;">W:</span>
+          <input type="range" id="weight-brush-val" min="0" max="1" step="0.05" value="1.0" style="width: 44px;" />
+          <span style="color: #aaa; font-size: 9.5px;">R:</span>
+          <input type="range" id="weight-brush-rad" min="0.25" max="1.6" step="0.05" value="0.8" style="width: 44px;" />
+          <button class="ctx-pill-btn" id="btn-weight-normalize">Normalize</button>
+          <button class="ctx-pill-btn" id="btn-weight-save">Save Weights</button>
+        </div>
+
+        <!-- FLOATING GREASE PENCIL BAR -->
+        <div class="context-floating-bar" id="gp-mode-bar">
+          <span style="color: #38bdf8; font-weight: 600; font-size: 9.5px;">Grease Pencil:</span>
+          <input type="color" id="gp-color" value="#38bdf8" style="width: 22px; height: 20px; border: none; background: transparent;" />
+          <button class="ctx-pill-btn" id="btn-gp-convert">Convert to 3D Mesh</button>
+          <button class="ctx-pill-btn" id="btn-gp-clear">Clear Strokes</button>
+        </div>
+
+        <!-- SECONDARY WORKSPACE DRAWER (UV / SHADING / COMPOSITING) -->
+        <div id="secondary-editor-drawer">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+            <span id="drawer-title" style="font-weight: 700; font-size: 10px; color: #fff;">UV Editor</span>
+            <button id="btn-close-drawer" style="background: transparent; border: none; color: #aaa; cursor: pointer;">&#10005;</button>
+          </div>
+          <div id="drawer-uv-content">
+            <canvas id="uv-preview-canvas" style="background: #171717; border: 1px solid #333; border-radius: 4px; width: 100%; touch-action: none; display: block;"></canvas>
+            <div style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px;">
+              <button class="blender-btn" id="uv-mode-vert">Vertex</button>
+              <button class="blender-btn" id="uv-mode-face">Face</button>
+              <button class="blender-btn" id="uv-sel-all">All</button>
+              <button class="blender-btn" id="uv-sel-none">None</button>
+              <button class="blender-btn" id="uv-rot90">Rotate 90</button>
+              <button class="blender-btn" id="uv-flip-h">Flip H</button>
+              <button class="blender-btn" id="uv-flip-v">Flip V</button>
+              <button class="blender-btn" id="uv-scale-up">Scale +</button>
+              <button class="blender-btn" id="uv-scale-down">Scale -</button>
+              <button class="blender-btn" id="uv-fit">Fit</button>
+              <button class="blender-btn" id="uv-home">Reset View</button>
+              <button class="blender-btn" id="uv-seam-mark">Mark Seam</button>
+              <button class="blender-btn" id="uv-seam-clear">Clear Seam</button>
+              <button class="blender-btn" id="uv-stretch">Stretch</button>
+              <button class="blender-btn active" id="uv-sync">Sync</button>
+            </div>
+            <div style="font-size: 9px; color: #888; margin-top: 3px;">Tap to select, drag selection to move UV.</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; align-items: center;">
+              <button class="blender-btn" id="uv-bg-open">Open Image</button>
+              <button class="blender-btn" id="uv-bg-clear">Clear Image</button>
+              <button class="blender-btn" id="uv-bg-as-tex">Use as Texture</button>
+              <span style="font-size: 9px; color: #aaa;">Opacity</span>
+              <input type="range" id="uv-bg-alpha" min="0" max="1" step="0.05" value="0.5" style="width: 60px;" />
+            </div>
+            <input type="file" id="uv-bg-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;" />
+            <div style="display: flex; gap: 3px; margin-top: 4px;">
+              <button class="blender-btn" data-uvproj="smart">Smart UV</button>
+              <button class="blender-btn" data-uvproj="planar">Planar</button>
+              <button class="blender-btn" data-uvproj="cylinder">Cylindrical</button>
+              <button class="blender-btn" data-uvproj="sphere">Spherical</button>
+            </div>
+          </div>
+          <div id="drawer-shading-content" style="display: none; font-size: 9.5px; color: #ccc;">
+            <div style="background: #1b1b1b; padding: 5px; border-radius: 4px; border: 1px solid #333;">
+              <div style="color: #ea7600; font-weight: 700;">Principled BSDF Node</div>
+              <div style="margin-top: 3px;">Image/Procedural Texture &rarr; Base Color &rarr; Material Output</div>
+            </div>
+          </div>
+          <div id="drawer-comp-content" style="display: none; font-size: 9.5px;">
+            <div class="prop-row"><span class="prop-label">Bloom</span><input type="range" id="comp-bloom" min="0" max="1" step="0.05" value="0.2" class="blender-slider" /></div>
+            <div class="prop-row"><span class="prop-label">Contrast</span><input type="range" id="comp-contrast" min="0.5" max="1.6" step="0.05" value="1.05" class="blender-slider" /></div>
+            <div class="prop-row"><span class="prop-label">Vignette</span><input type="range" id="comp-vignette" min="0" max="0.8" step="0.05" value="0.15" class="blender-slider" /></div>
+          </div>
+        </div>
+
+        <!-- REOPEN RIGHT SIDEBAR TAB -->
+        <button id="reopen-dock-tab" title="Show Right Panel (N)">&#9664;</button>
+      </div>
+
+      <!-- RIGHT DOCKED SIDEBAR -->
+      <aside id="right-sidebar">
+        <!-- OUTLINER -->
+        <div id="outliner-panel">
+          <div class="panel-header-bar">
+            <span>Outliner</span>
+            <div style="display: flex; gap: 3px;">
+              <button class="tl-btn" id="btn-set-parent" title="Parent to Previous Object">+Parent</button>
+              <button class="tl-btn" id="btn-clear-parent" title="Lepas Parent">Unparent</button>
+              <button class="tl-btn" id="outliner-multi-btn" title="CTRL: hold to multi-select (each tap adds / removes)">CTRL</button>
+              <button class="tl-btn" id="btn-collapse-dock" title="Hide Panel">&#9656;</button>
+            </div>
+          </div>
+          <div id="outliner-tree"></div>
+        </div>
+
+        <!-- PROPERTIES -->
+        <div id="properties-panel">
+          <div id="prop-icon-strip">
+            <button class="prop-tab-btn active" data-proptab="object" title="Object Properties">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="camdata" title="Camera Data" style="display: none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="lightdata" title="Light Data" style="display: none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="modifiers" title="Modifiers">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="meshdata" title="Object Data (UV, Vertex Groups, Shape Keys)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><polygon points="12 3 21 19 3 19"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="material" title="Material Properties">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="render" title="Render Properties">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="output" title="Output Properties">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="world" title="World &amp; Grid Properties">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="physics" title="Physics Simulation">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="rigging" title="Armature Rigging &amp; Bone Weights">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><line x1="8.5" y1="8.5" x2="15.5" y2="15.5"/></svg>
+            </button>
+          </div>
+
+          <div class="prop-content-area">
+            <!-- TAB 1: OBJECT -->
+            <div id="tab-object" class="prop-tab-pane">
+              <div class="prop-section">
+                <div class="prop-section-title">Object Identity</div>
+                <div class="prop-row">
+                  <span class="prop-label">Name</span>
+                  <input type="text" id="prop-name" class="blender-input" style="font-family: var(--font-sans);" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Parent</span>
+                  <select id="prop-parent-select" class="blender-input" style="font-family: var(--font-sans);">
+                    <option value="">None (Root)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="prop-section-title">Transform</div>
+                <div class="prop-row">
+                  <span class="prop-label">Location</span>
+                  <div class="xyz-grid">
+                    <input type="number" step="0.1" id="pos-x" class="blender-input" />
+                    <input type="number" step="0.1" id="pos-y" class="blender-input" />
+                    <input type="number" step="0.1" id="pos-z" class="blender-input" />
+                  </div>
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Rotation</span>
+                  <div class="xyz-grid">
+                    <input type="number" step="5" id="rot-x" class="blender-input" />
+                    <input type="number" step="5" id="rot-y" class="blender-input" />
+                    <input type="number" step="5" id="rot-z" class="blender-input" />
+                  </div>
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Scale</span>
+                  <div class="xyz-grid">
+                    <input type="number" step="0.1" id="scl-x" class="blender-input" />
+                    <input type="number" step="0.1" id="scl-y" class="blender-input" />
+                    <input type="number" step="0.1" id="scl-z" class="blender-input" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="prop-section-title">Animation &amp; F-Curve</div>
+                <div style="display: flex; gap: 3px; margin-bottom: 5px;">
+                  <button class="blender-btn primary" id="btn-insert-kf">+ Keyframe</button>
+                  <button class="blender-btn danger" id="btn-delete-kf">- Del Key</button>
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Interp</span>
+                  <select id="kf-interp" class="blender-input" style="font-family: var(--font-sans);"><option value="bezier">Bezier</option><option value="linear">Linear</option><option value="constant">Constant</option><option value="sine">Sinusoidal</option><option value="quad">Quadratic</option><option value="cubic">Cubic</option><option value="quart">Quartic</option><option value="quint">Quintic</option><option value="expo">Exponential</option><option value="circ">Circular</option><option value="back">Back</option><option value="bounce">Bounce</option><option value="elastic">Elastic</option></select>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: MODIFIERS -->
+            <div id="tab-modifiers" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Modifier Stack</div>
+                <div id="mod-stack-list" style="font-size: 10px;"></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Add Non-Destructive Modifier</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px;">
+                  <button class="blender-btn" data-modifier="mirror">Mirror X</button>
+                  <button class="blender-btn" data-modifier="array">Array X</button>
+                  <button class="blender-btn" data-modifier="solidify">Solidify</button>
+                  <button class="blender-btn" data-modifier="subdivision">Subdivision</button>
+                </div>
+                <button class="blender-btn" id="mod-apply-all" style="width:100%; margin-top:6px;">Apply Stack (permanen)</button>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Generate &amp; Deform Modifiers</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px;">
+                  <button class="blender-btn" data-modifier="extrude">Extrude Faces</button>
+                  <button class="blender-btn" data-modifier="twist">Simple Twist</button>
+                  <button class="blender-btn" data-modifier="taper">Taper</button>
+                  <button class="blender-btn" data-modifier="wave">Wave Deform</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB: DATA LAMPU (muncul saat lampu dipilih) -->
+            <div id="tab-lightdata" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Light</div>
+                <div class="prop-row" style="gap: 4px;">
+                  <button class="blender-btn" data-lttype="point">Point</button>
+                  <button class="blender-btn" data-lttype="sun">Sun</button>
+                  <button class="blender-btn" data-lttype="spot">Spot</button>
+                  <button class="blender-btn" data-lttype="area">Area</button>
+                </div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Color &amp; Power</div>
+                <div class="prop-row"><span class="prop-label">Color</span>
+                  <input type="color" id="lt-color" class="blender-input" style="padding: 0; height: 26px;" /></div>
+                <div class="prop-row"><span class="prop-label" id="lt-power-label">Power (W)</span>
+                  <input type="number" step="10" min="0" id="lt-power" class="blender-input" /></div>
+              </div>
+              <div class="prop-section" id="lt-spot-row" style="display: none;">
+                <div class="prop-section-title">Spot Shape</div>
+                <div class="prop-row"><span class="prop-label">Size (deg)</span>
+                  <input type="number" step="1" min="1" max="180" id="lt-spot-size" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Blend</span>
+                  <input type="number" step="0.05" min="0" max="1" id="lt-spot-blend" class="blender-input" /></div>
+              </div>
+              <div class="prop-section" id="lt-area-row" style="display: none;">
+                <div class="prop-section-title">Area Shape</div>
+                <div class="prop-row"><span class="prop-label">Shape</span>
+                  <select class="blender-input" disabled style="font-family: var(--font-sans);"><option>Rectangle</option></select></div>
+                <div class="prop-row"><span class="prop-label">Size X</span>
+                  <input type="number" step="0.1" min="0.1" id="lt-area-x" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Size Y</span>
+                  <input type="number" step="0.1" min="0.1" id="lt-area-y" class="blender-input" /></div>
+              </div>
+              <div class="prop-section" id="lt-custom-sec">
+                <div class="prop-section-title">Custom Distance</div>
+                <div class="prop-row"><span class="prop-label">Use</span>
+                  <input type="checkbox" id="lt-custom" /></div>
+                <div class="prop-row"><span class="prop-label">Distance</span>
+                  <input type="number" step="0.5" min="0.1" id="lt-dist" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Shadow</div>
+                <div class="prop-row"><span class="prop-label">Cast Shadow</span>
+                  <input type="checkbox" id="lt-shadow" /></div>
+                <div class="prop-row"><span class="prop-label">Clip Start</span>
+                  <input type="number" step="0.01" min="0.01" id="lt-clip" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Bias</span>
+                  <input type="number" step="0.001" id="lt-bias" class="blender-input" /></div>
+              </div>
+            </div>
+
+            <!-- TAB 3: MESH DATA -->
+            <!-- TAB: DATA KAMERA (muncul saat kamera dipilih) -->
+            <div id="tab-camdata" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Lens</div>
+                <div class="prop-row"><span class="prop-label">Type</span>
+                  <select id="cam-type" class="blender-input" style="font-family: var(--font-sans);"><option value="persp">Perspective</option><option value="ortho">Orthographic</option></select></div>
+                <div class="prop-row"><span class="prop-label">Lens Unit</span>
+                  <select id="cam-unit" class="blender-input" style="font-family: var(--font-sans);"><option value="MM">Millimeters</option><option value="FOV">Field of View</option></select></div>
+                <div class="prop-row" id="cam-lens-row"><span class="prop-label" id="cam-lens-label">Focal Length</span>
+                  <input type="number" step="0.1" id="cam-lens" class="blender-input" /></div>
+                <div class="prop-row" id="cam-ortho-row" style="display: none;"><span class="prop-label">Orthographic Scale</span>
+                  <input type="number" step="0.1" id="cam-ortho" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Shift X</span>
+                  <input type="number" step="0.01" id="cam-shiftx" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Shift Y</span>
+                  <input type="number" step="0.01" id="cam-shifty" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Clip Start</span>
+                  <input type="number" step="0.01" id="cam-clip-s" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Clip End</span>
+                  <input type="number" step="1" id="cam-clip-e" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Camera</div>
+                <div class="prop-row"><span class="prop-label">Sensor Fit</span>
+                  <select id="cam-fit" class="blender-input" style="font-family: var(--font-sans);"><option value="AUTO">Auto</option><option value="HORIZONTAL">Horizontal</option><option value="VERTICAL">Vertical</option></select></div>
+                <div class="prop-row"><span class="prop-label">Sensor Size (mm)</span>
+                  <input type="number" step="0.5" id="cam-sensor" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Safe Areas</div>
+                <div class="prop-row"><span class="prop-label">Show Safe Areas</span>
+                  <input type="checkbox" id="cam-safe" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Background Images</div>
+                <div class="prop-row"><span class="prop-label">Show Background</span>
+                  <input type="checkbox" id="cam-bg" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Viewport Display</div>
+                <div class="prop-row"><span class="prop-label">Show Limits</span>
+                  <input type="checkbox" id="cam-limits" /></div>
+                <div class="prop-row"><span class="prop-label">Show Mist</span>
+                  <input type="checkbox" id="cam-mist" /></div>
+                <div class="prop-row"><span class="prop-label">Show Sensor</span>
+                  <input type="checkbox" id="cam-sensorshow" /></div>
+                <div class="prop-row"><span class="prop-label">Size</span>
+                  <input type="number" step="0.1" id="cam-dispsize" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Depth of Field</div>
+                <div class="prop-row"><span class="prop-label">Enable</span>
+                  <input type="checkbox" id="cam-dof" /></div>
+                <div class="prop-row"><span class="prop-label">Focus Object</span>
+                  <select id="cam-focus" class="blender-input" style="font-family: var(--font-sans);"></select></div>
+                <div class="prop-row"><span class="prop-label">Distance</span>
+                  <input type="number" step="0.1" id="cam-dofdist" class="blender-input" /></div>
+                <div style="font-size: 9px; color: #888; padding: 2px 0 0;">Aperture</div>
+                <div class="prop-row"><span class="prop-label">F-Stop</span>
+                  <input type="number" step="0.1" id="cam-fstop" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Blades</span>
+                  <input type="number" step="1" id="cam-blades" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Rotation</span>
+                  <input type="number" step="1" id="cam-brot" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Ratio</span>
+                  <input type="number" step="0.01" id="cam-bratio" class="blender-input" /></div>
+                <div style="font-size: 9px; color: #888; padding: 2px 0 4px;">Berlaku di Camera View dan render (Rendered dan F12).</div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Custom Properties</div>
+                <div style="font-size: 9px; color: #888; padding: 2px 0 4px;">Belum tersedia untuk kamera.</div>
+              </div>
+            </div>
+            <div id="tab-meshdata" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Vertex Groups &amp; Weights</div>
+                <div id="vgroup-info" style="font-size: 9.5px; color: #bbb; margin-bottom: 5px;">Group: BoneWeightGroup</div>
+                <div style="display: flex; gap: 4px;">
+                  <button class="blender-btn primary" id="btn-vgroup-paint">Weight Paint</button>
+                  <button class="blender-btn" id="btn-vgroup-assign">Assign 1.0</button>
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="prop-section-title">Shape Keys (Morph)</div>
+                <div style="display: flex; gap: 4px; margin-bottom: 5px;">
+                  <button class="blender-btn" id="btn-shapekey-add">+ Add Key 1</button>
+                  <button class="blender-btn" id="btn-shapekey-sculpt">Deform Key</button>
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Value</span>
+                  <input type="range" id="shapekey-val" class="blender-slider" min="0" max="1" step="0.02" value="0" />
+                </div>
+              </div>
+
+              <div class="prop-section">
+                <div class="prop-section-title">Normals &amp; UV Maps</div>
+                <div style="display: flex; gap: 4px;">
+                  <button class="blender-btn" data-action="shade-smooth">Smooth</button>
+                  <button class="blender-btn" data-action="shade-flat">Flat</button>
+                  <button class="blender-btn" id="btn-open-uv-tab">UV Editor</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: MATERIAL -->
+            <div id="tab-material" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Principled BSDF Surface</div>
+                <div class="prop-row">
+                  <span class="prop-label">Base Color</span>
+                  <input type="color" id="mat-color" value="#cccccc" style="width: 100%; height: 22px; border: none; background: transparent;" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Emission Color</span>
+                  <input type="color" id="mat-emission-color" value="#000000" style="width: 100%; height: 22px; border: none; background: transparent;" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Metallic</span>
+                  <input type="range" id="mat-metallic" class="blender-slider" min="0" max="1" step="0.02" value="0.1" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Roughness</span>
+                  <input type="range" id="mat-roughness" class="blender-slider" min="0.05" max="1" step="0.02" value="0.45" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Emission Strength</span>
+                  <input type="range" id="mat-emission" class="blender-slider" min="0" max="3" step="0.05" value="0" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Alpha</span>
+                  <input type="range" id="mat-alpha" class="blender-slider" min="0.1" max="1" step="0.05" value="1" />
+                </div>
+                <div id="mat-extra"></div>
+                <div class="prop-row">
+                  <span class="prop-label">Double Sided</span>
+                  <input type="checkbox" id="mat-doublesided" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Texture</span>
+                  <select id="mat-texture" class="blender-input" style="font-family: var(--font-sans);">
+                    <option value="none">None</option>
+                    <option value="checker">UV Checker</option>
+                    <option value="wood">Wood</option>
+                    <option value="metal">Brushed Metal</option>
+                    <option value="brick">Brick</option>
+                    <option value="marble">Marble</option>
+                  </select>
+                </div>
+                <div style="display: flex; gap: 4px; margin-top: 4px;">
+                  <button class="blender-btn primary" data-action="import-image-tex">Import Image Tex</button>
+                  <button class="blender-btn" data-action="import-image-plane">Image Plane</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: RENDER -->
+            <div id="tab-render" class="prop-tab-pane" style="display: none;">
+<div class="prop-section">
+<div class="prop-section-title">Render Engine</div>
+<div class="prop-row"><span class="prop-label">Engine</span><select id="eng-select" class="blender-input"><option value="eevee">Eevee</option><option value="studio">Studio</option><option value="workbench">Workbench</option></select></div>
+<div id="eng-sec-workbench" style="display:none;">
+<div class="prop-row"><span class="prop-label">Lighting</span><select id="wb-light" class="blender-input"><option value="flat">Flat</option><option value="studio">Studio</option></select></div>
+<div class="prop-row"><span class="prop-label">Color</span><select id="wb-color" class="blender-input"><option value="single">Single</option><option value="material">Material</option></select></div>
+</div>
+<div id="eng-sec-eevee">
+<div class="prop-row"><span class="prop-label">Exposure</span><input type="number" id="eng-exposure" step="0.05" min="0.1" max="4" value="0.6" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Bloom strength</span><input type="number" id="eng-bloom" step="0.05" min="0" max="3" value="0.25" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Bloom threshold</span><input type="number" id="eng-thresh" step="0.05" min="0" max="3" value="2" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Ambient Occlusion</span><input type="checkbox" id="eng-ao" checked /></div>
+<div class="prop-row"><span class="prop-label">AO strength</span><input type="number" id="eng-aos" step="0.05" min="0" max="2" value="0.8" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Screen Reflections (Eevee)</span><input type="checkbox" id="eng-ssr" checked /></div>
+<div class="prop-row"><span class="prop-label">Reflection strength</span><input type="number" id="eng-ssrs" step="0.05" min="0" max="2" value="0.6" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Depth of Field (F12 saja)</span><input type="checkbox" id="eng-dof" /></div>
+<div class="prop-row"><span class="prop-label">Motion Blur (F12 / animasi)</span><input type="checkbox" id="eng-mb" /></div>
+<div class="prop-row"><span class="prop-label">Shutter</span><input type="number" id="eng-shutter" step="0.05" min="0" max="1" value="0.5" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Focus distance</span><input type="number" id="eng-focus" step="0.1" min="0.1" max="200" value="10" class="blender-input" /></div>
+</div>
+<div class="prop-section-title" style="margin-top:8px;">Sampling</div>
+<div class="prop-row"><span class="prop-label">Render Samples</span><input type="number" disabled value="64" class="blender-input" title="Belum didukung" /></div>
+<div class="prop-row"><span class="prop-label">Viewport Samples</span><input type="number" disabled value="16" class="blender-input" title="Belum didukung" /></div>
+<div class="prop-section-title" style="margin-top:8px;">Film</div>
+<div class="prop-row"><span class="prop-label">Filter Size</span><input type="number" disabled value="1.5" class="blender-input" title="Belum didukung" /></div>
+<div class="prop-row"><span class="prop-label">Transparent</span><input type="checkbox" disabled title="Belum didukung" /></div>
+<div class="prop-section-title" style="margin-top:8px;">Shadows</div>
+<div class="prop-row"><span class="prop-label">Cube Size</span><select disabled class="blender-input" title="Belum didukung"><option>512</option></select></div>
+<div class="prop-row"><span class="prop-label">Soft Shadows</span><input type="checkbox" checked disabled title="Belum didukung" /></div>
+<div style="font-size:10px;opacity:.6;margin-top:4px;">Sampling, Film (Filter Size, Transparent), dan Shadows belum didukung pipeline ini. Ditampilkan nonaktif sebagai referensi.</div>
+<div class="prop-row"><span class="prop-label">Gamma</span><input type="number" id="eng-gamma" step="0.05" min="1" max="3" value="2.2" class="blender-input" /></div>
+<div style="font-size:10px;opacity:.6;margin-top:4px;">Eevee: AO, pantulan layar (SSR), bloom, tone mapping ACES. Studio: sama tanpa pantulan layar. DOF hanya untuk F12. Motion blur belum tersedia.</div>
+</div>
+</div>
+<div id="tab-output" class="prop-tab-pane" style="display: none;">
+<div class="prop-section">
+<div class="prop-section-title">Output Format</div>
+<div class="prop-row"><span class="prop-label">Resolusi X</span><input type="number" id="out-res-x" min="16" max="8192" value="1920" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Resolusi Y</span><input type="number" id="out-res-y" min="16" max="8192" value="1080" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Skala %</span><input type="number" id="out-scale" min="1" max="400" value="100" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Ukuran akhir</span><span id="out-size-info" class="prop-label">1920 × 1080</span></div>
+<div class="prop-row"><span class="prop-label">Format</span><select id="out-format" class="blender-input"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></div>
+<div class="prop-row"><span class="prop-label">Format video</span><select id="out-video" class="blender-input"><option value="webm">WebM (VP9 / VP8)</option><option value="mp4">MP4 (H.264, jika HP mendukung)</option><option value="ogv">OGV (Theora, untuk Godot)</option></select></div>
+<div style="font-size:10px;opacity:.6;margin:2px 0 6px;">OGV dibuat dengan ffmpeg di PC dari urutan PNG. Di HP, pilih OGV untuk mengunduh urutan frame dan perintah ffmpeg.</div>
+<div class="prop-row"><span class="prop-label">Background transparan</span><input type="checkbox" id="out-transparent" /></div>
+<div class="prop-row"><span class="prop-label">Nama file</span><input type="text" id="out-prefix" value="render" class="blender-input" /></div>
+</div>
+<div class="prop-section">
+<div class="prop-section-title">Frame &amp; Timing</div>
+<div class="prop-row"><span class="prop-label">Frame awal</span><input type="number" id="out-frame-start" min="0" value="1" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Frame akhir (0 = otomatis)</span><input type="number" id="out-frame-end" min="0" value="0" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">FPS</span><input type="number" id="out-fps" min="1" max="120" value="24" class="blender-input" /></div>
+</div>
+<div class="prop-section">
+<div class="prop-section-title">Render</div>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
+<button class="blender-btn primary" data-action="render-image">Render Image (F12)</button>
+<button class="blender-btn" data-action="render-animation">Render Animation (Ctrl+F12)</button>
+</div>
+</div>
+</div>
+
+<!-- TAB 6: WORLD & GRID -->
+            <div id="tab-world" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">World Environment &amp; Grid</div>
+                <div class="prop-row">
+                  <span class="prop-label">Sky Color</span>
+                  <input type="color" id="world-bg-color" value="#1a1a1a" style="width: 100%; height: 22px; border: none; background: transparent;" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Sun Power</span>
+                  <input type="range" id="world-sun" class="blender-slider" min="0" max="4" step="0.1" value="1.8" />
+                </div>
+                <div class="prop-row">
+                  <span class="prop-label">Grid Size</span>
+                  <select id="world-grid-size" class="blender-input" style="font-family: var(--font-sans);">
+                    <option value="50">50 x 50 m</option>
+                    <option value="100" selected>100 x 100 m (Wide)</option>
+                    <option value="200">200 x 200 m (Giant)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 7: PHYSICS -->
+            <div id="tab-physics" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Rigid Body Physics</div>
+                <div class="prop-row">
+                  <span class="prop-label">Type</span>
+                  <select id="phys-type" class="blender-input" style="font-family: var(--font-sans);">
+                    <option value="none">None</option>
+                    <option value="active">Active (Gravity)</option>
+                    <option value="passive">Passive (Floor)</option>
+                  </select>
+                </div>
+                <div style="display: flex; gap: 4px; margin-top: 5px;">
+                  <button class="blender-btn primary" id="btn-phys-play">Simulate (Play)</button>
+                  <button class="blender-btn" id="btn-phys-reset">Reset Pos</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 8: RIGGING & WEIGHTS -->
+            <div id="tab-rigging" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Armature &amp; Skinning</div>
+                <div style="display: flex; gap: 4px; margin-bottom: 5px;">
+                  <button class="blender-btn primary" data-action="add-armature">+ Add Bone</button>
+                  <button class="blender-btn" data-action="bind-rigging">Bind Rigging</button>
+                </div>
+                <div id="rig-status-info" style="font-size: 9.5px; color: #b5b5b5; margin-bottom: 5px;">
+                  Rig Status: Unbound (Pilih Mesh + Bone)
+                </div>
+                <div style="display: flex; gap: 4px;">
+                  <button class="blender-btn" id="btn-rig-weight-mode">Paint Bone Weights</button>
+                  <button class="blender-btn" id="btn-rig-export-weights">Export Weights (.json)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM TIMELINE -->
+    <style>
+@@BLOCK app_css_extra@@
+  </style>
+  <footer id="timeline-bar">
+    <div class="tl-hdr-wrap">
+    <button class="tl-scroll" id="tl-hdr-left" title="Scroll left">&#8249;</button>
+    <div class="tl-header" id="tl-header">
+      <div class="tl-controls">
+        <button class="tl-btn" id="btn-auto-key" title="Auto Keying">&#9679;</button>
+        <button class="tl-btn" id="tl-jump-start" title="Go to start frame (Shift+Left)">&#9198;</button>
+        <button class="tl-btn" id="tl-prev-key" title="Keyframe sebelumnya">&#9670;&#9664;</button>
+        <button class="tl-btn" id="tl-play-rev" title="Play reverse">&#9664;</button>
+        <button class="tl-btn" id="tl-play-pause" title="Play/Pause (Space)">&#9654;</button>
+        <button class="tl-btn" id="tl-next-key" title="Keyframe berikutnya">&#9654;&#9670;</button>
+        <button class="tl-btn" id="tl-jump-end" title="Go to end frame (Shift+Right)">&#9197;</button>
+        <button class="tl-btn" id="tl-insert-key" title="Insert Keyframe (I)">+Key</button>
+        <button class="tl-btn" id="tl-delete-key" title="Delete keyframe at this frame">-Key</button>
+        <button class="tl-btn active" id="tl-ch-pos" title="Location channel for +Key">Loc</button>
+        <button class="tl-btn active" id="tl-ch-rot" title="Rotation channel for +Key">Rot</button>
+        <button class="tl-btn active" id="tl-ch-scl" title="Scale channel for +Key">Scl</button>
+        <button class="tl-btn" id="tl-mark-add" title="Add / remove marker at this frame (M)">Mk</button>
+        <button class="tl-btn active" id="tl-only-sel" title="Only Show Selected">Sel</button>
+        <button class="tl-btn" id="tl-view-all" title="View all (Home)">Home</button>
+        <button class="tl-btn" id="tl-select-all" title="Select all keyframes (A)">All</button>
+        <button class="tl-btn" id="tl-copy-keys" title="Copy selected keyframes (Ctrl+C)">Copy</button>
+        <button class="tl-btn" id="tl-paste-keys" title="Paste at current frame (Ctrl+V)">Paste</button>
+        <button class="tl-btn" id="tl-grab-keys" title="Move selected keyframes (G), tap to finish">Grab</button>
+        <button class="tl-btn" id="tl-del-keys" title="Delete selected keyframes (Delete)">Del</button>
+        <button class="tl-btn" id="tl-menu-btn" title="Menu konteks (atau tahan layar di timeline)">Menu</button>
+        <button class="tl-btn" id="tl-graph-btn" title="Graph Editor (kurva interpolasi)">Graph</button>
+      </div>
+      <div class="tl-frame-box">
+        <label style="display:flex;align-items:center;gap:4px;color:var(--accent-orange,#ff8c1a);font-family:var(--font-mono,monospace);font-size:10px;white-space:nowrap;">Frame <input type="number" id="frame-display" min="-100000" max="100000" step="1" value="1" style="width:64px;background:#2a2a2a;color:#ffb84d;border:1px solid #444;border-radius:3px;padding:2px 4px;" /></label>
+        <label>Start <input type="number" id="tl-start" min="1" value="1" /></label>
+        <label>End <input type="number" id="tl-end" min="2" value="250" /></label>
+        <label>FPS <input type="number" id="tl-fps" min="1" value="24" /></label>
+        <label><input type="checkbox" id="tl-loop" checked /> Loop</label>
+        <label>Interp <select id="tl-interp"><option value="bezier">Bezier</option><option value="linear">Linear</option><option value="constant">Constant</option><option value="sine">Sinusoidal</option><option value="quad">Quadratic</option><option value="cubic">Cubic</option><option value="quart">Quartic</option><option value="quint">Quintic</option><option value="expo">Exponential</option><option value="circ">Circular</option><option value="back">Back</option><option value="bounce">Bounce</option><option value="elastic">Elastic</option></select></label>
+      </div>
+    </div>
+    <button class="tl-scroll" id="tl-hdr-right" title="Scroll right">&#8250;</button>
+    </div>
+    <div class="tl-body">
+      <div class="tl-channels" id="tl-channels"></div>
+      <div class="tl-main" id="tl-main">
+        <div class="tl-ruler" id="tl-ruler"></div>
+        <div class="tl-rows" id="tl-rows"></div>
+        <span class="tl-playhead" id="tl-playhead"></span>
+      </div>
+    </div>
+    <input type="range" id="timeline-slider" min="1" max="250" value="1" style="display:none" />
+  </footer>
+  </div>
+
+  <!-- RADIAL PIE MENU & CONTEXT MENU -->
+  <div id="radial-pie-overlay"></div>
+  <div id="context-floating-menu" class="dropdown-panel" style="min-width: 185px;"></div>
+  <div id="hold-ripple"></div>
+
+  <!-- OPERATOR QUICK SEARCH MODAL (F3) -->
+  <div id="quick-search-modal" class="modal-backdrop">
+    <div class="modal-card" style="width: 340px;">
+      <div class="panel-header-bar">
+        <span>Operator Search (F3)</span>
+        <button id="btn-close-qsearch" style="background: transparent; border: none; color: #fff; cursor: pointer;">&#10005;</button>
+      </div>
+      <div style="padding: 6px;">
+        <input type="text" id="qsearch-input" class="blender-input" placeholder="Ketik perintah (mis. FBX, Weight, Rig, Extrude, Image)..." style="font-family: var(--font-sans); padding: 6px;" />
+        <div id="qsearch-results" style="max-height: 220px; overflow-y: auto; margin-top: 6px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENDER OUTPUT MODAL -->
+  <div id="render-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="panel-header-bar">
+        <span id="render-modal-title">Blender Render Output</span>
+        <button id="btn-close-render" style="background: transparent; border: none; color: #fff; cursor: pointer;">&#10005;</button>
+      </div>
+      <div style="padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+        <img id="render-preview-img" alt="Rendered Output" style="max-width: 100%; max-height: 55vh; border-radius: 4px; border: 1px solid #111; background: #000;" />
+        <div id="render-anim-controls" style="display: none; align-items: center; gap: 6px; width: 100%;">
+          <button class="blender-btn" id="btn-anim-play-toggle">Pause</button>
+          <input type="range" id="anim-preview-scrubber" min="0" max="1" value="0" style="flex: 1;" />
+          <span id="anim-preview-label" style="font-family: var(--font-mono); font-size: 9.5px;">1/1</span>
+        </div>
+        <div style="display: flex; gap: 6px; width: 100%;">
+          <button class="blender-btn primary" id="btn-download-render">Download PNG</button>
+          <button class="blender-btn" id="btn-download-webm" style="display: none;">Download Video</button>
+<button class="blender-btn" id="btn-download-seq" style="display: none;">Download Frames (PNG)</button>
+<button class="blender-btn" id="btn-open-seq">Buka Sequencer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN FILE INPUTS -->
+  <input type="file" id="import-file-input" accept=".fbx,.usd,.usda,.dae,.obj,.stl,.gltf,.glb,.blend,.ply,.bin,.png,.jpg,.jpeg,.webp,.json" multiple style="display: none;" />
+  <input type="file" id="import-image-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;" />
+
+  <!-- PREFERENSI -->
+  <div id="prefs-modal" class="modal-backdrop">
+    <div class="modal-card" style="width: 320px;">
+      <div class="panel-header-bar">
+        <span>Preferences</span>
+        <button id="btn-close-prefs" style="background: transparent; border: none; color: #fff; cursor: pointer;">&#10005;</button>
+      </div>
+      <div style="padding: 8px; font-size: 11px;">
+        <div class="prop-section-title">Menu konteks (tahan jari)</div>
+        <label style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+          <input type="checkbox" id="pref-ctx-enable" />
+          Aktifkan tahan jari untuk membuka menu
+        </label>
+        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+          <input type="range" id="pref-ctx-hold" min="0.3" max="3" step="0.1" value="0.5" class="blender-slider" />
+          <span id="pref-ctx-hold-val" style="font-family: var(--font-mono); min-width: 44px;">0.5 s</span>
+        </div>
+        <div class="prop-section-title">Item pie menu (maks. 8)</div>
+        <div id="pref-pie-list" style="max-height: 50vh; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast-msg"></div>
+
+  <!-- THREE.JS & LOADERS/EXPORTERS -->
+  <script>
+@@BLOCK vendor_license_01@@
+</script>
+  <script>
+@@BLOCK vendor_orbitcontrols@@
+</script>
+  <script>
+@@BLOCK vendor_transformcontrols@@
+</script>
+  <script>
+@@BLOCK vendor_license_04@@
+</script>
+  <script>
+@@BLOCK vendor_parser_05@@
+</script>
+  <script>
+@@BLOCK vendor_06@@
+</script>
+  <script>
+@@BLOCK vendor_gltfloader@@
+</script>
+  <script>
+@@BLOCK vendor_08_loader@@
+</script>
+  <script>
+@@BLOCK vendor_collada@@
+</script>
+  <script>
+@@BLOCK vendor_gltfexporter@@
+</script>
+  <script>
+@@BLOCK app_polylib@@
+</script>
+
+  <script>
+@@BLOCK app_main@@
+  </script>
+  <script>
+@@BLOCK app_keys@@
+  </script>
+  <script>
+@@BLOCK app_custom@@
+  </script>
+<div id="export-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
+  <div style="background:#1e1e22;color:#eee;padding:16px;border-radius:10px;width:min(90vw,340px);font-family:sans-serif;">
+    <h3 style="margin:0 0 12px;font-size:18px;">Export</h3>
+    <label style="display:block;font-size:13px;">Format</label>
+    <select id="exp-format" style="width:100%;padding:8px;margin:4px 0 12px;"></select>
+    <label style="display:block;font-size:13px;">Nama file (tanpa ekstensi)</label>
+    <input id="exp-name" type="text" style="width:100%;padding:8px;margin:4px 0 6px;box-sizing:border-box;" />
+    <div id="exp-picker-note" style="font-size:12px;opacity:.7;margin-bottom:12px;"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;">
+      <button id="exp-cancel" style="padding:8px 14px;">Cancel</button>
+      <button id="exp-save" style="padding:8px 14px;">Save</button>
+    </div>
+  </div>
+</div>
+  <div id="graph-editor" style="display:none;position:fixed;inset:0;z-index:9000;background:#1d1d1d;flex-direction:column;">
+    <div class="ge-head">
+      <button class="tl-btn" id="ge-close">&#10005;</button>
+      <span id="ge-info" class="ge-info"></span>
+      <button class="tl-btn active" id="ge-ch-pos">Loc</button>
+      <button class="tl-btn active" id="ge-ch-rot">Rot</button>
+      <button class="tl-btn active" id="ge-ch-scl">Scl</button>
+      <button class="tl-btn" id="ge-home">Home</button>
+      <button class="tl-btn" id="ge-all">All</button>
+      <button class="tl-btn" id="ge-style">Keyframe &#9662;</button>
+      <button class="tl-btn" id="ge-del">Del</button>
+    </div>
+    <canvas id="ge-canvas" style="flex:1;width:100%;min-height:0;touch-action:none;display:block;"></canvas>
+  </div>
+</body>
+</html>

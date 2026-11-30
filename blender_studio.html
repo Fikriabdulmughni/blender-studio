@@ -812,6 +812,18 @@
     #btn-shapekey-sculpt, #shapekey-val, [data-modifier="extrude"], [data-modifier="solidify"],
     [data-editop="bevel"], [data-action="export-fbx"], [data-action="export-usd"],
     [data-action="export-dae"], option[value="grease"] { display: none !important; }
+      /* ----- Modul panel properti: bagian bisa dilipat ----- */
+    .mod-head { cursor: pointer; user-select: none; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 2px; border-radius: 4px; }
+    .mod-head:active { background: rgba(255,255,255,0.05); }
+    .mod-caret { font-size: 10px; opacity: 0.7; transition: transform 0.15s ease; display: inline-block; }
+    .mod-head.terlipat .mod-caret { transform: rotate(-90deg); }
+    .mod-body { margin-top: 2px; }
+      /* ----- Menu atas: item dikelompokkan per kategori yang bisa dilipat ----- */
+    .menu-grup-head { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; cursor: pointer; user-select: none; font-weight: 600; opacity: 0.95; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .menu-grup-head:active { background: rgba(255,255,255,0.06); }
+    .menu-grup-head .mod-caret { font-size: 10px; opacity: 0.7; transition: transform 0.15s ease; display: inline-block; }
+    .menu-grup-head.terlipat .mod-caret { transform: rotate(-90deg); }
+    .menu-grup-body .dropdown-item { padding-left: 22px; }
   </style>
 </head>
 <body>
@@ -898,6 +910,8 @@
       <div class="dropdown-item" data-action="add-empty"><span>Empty &rsaquo; Plain Axes (Parent)</span></div>
       <div class="dropdown-item" data-action="add-light"><span>Light &rsaquo; Point Light</span></div>
       <div class="dropdown-item" data-action="add-spotlight"><span>Light &rsaquo; Spot Light</span></div>
+       <div class="dropdown-item" data-action="add-sun"><span>Light &rsaquo; Sun</span></div>
+       <div class="dropdown-item" data-action="add-area"><span>Light &rsaquo; Area</span></div>
       <div class="dropdown-item" data-action="add-camera"><span>Camera</span></div>
     </div>
 
@@ -983,9 +997,51 @@
           <button class="tool-btn" id="btn-toggle-snap" title="Increment Grid Snap">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15V9a6 6 0 0 1 12 0v6"/><line x1="6" y1="15" x2="6" y2="19"/><line x1="18" y1="15" x2="18" y2="19"/></svg>
           </button>
+          <button class="tool-btn" id="btn-pivot" title="Pivot Point">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+          </button>
+          <button class="tool-btn" id="btn-tool-select" title="Select">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" stroke-dasharray="3 2"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button class="tool-btn" id="btn-tool-cursor" title="Cursor Tool: ketuk viewport untuk taruh 3D Cursor">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><line x1="12" y1="1" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="23"/><line x1="1" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="23" y2="12"/></svg>
+          </button>
           <button class="tool-btn" id="btn-tool-delete" title="Delete Object (X)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
           </button>
+        </div>
+
+        <!-- MENU SELECT (seperti Blender) -->
+        <div id="select-menu" class="pivot-menu" hidden>
+          <button data-sel="all">All <span class="sk-hint">A</span></button>
+          <button data-sel="none">None <span class="sk-hint">Alt+A</span></button>
+          <button data-sel="invert">Invert <span class="sk-hint">Ctrl+I</span></button>
+          <button data-sel="random">Random 50%</button>
+          <div class="sel-edit-only">
+            <hr>
+            <button data-sel="more">More <span class="sk-hint">Ctrl++</span></button>
+            <button data-sel="less">Less <span class="sk-hint">Ctrl+-</span></button>
+            <button data-sel="linked">Select Linked <span class="sk-hint">Ctrl+L</span></button>
+          </div>
+          <div class="sel-obj-only">
+            <hr>
+            <button data-sel="pattern">Select Pattern</button>
+            <button data-sel="type-MESH">By Type: Mesh</button>
+            <button data-sel="type-LIGHT">By Type: Light</button>
+            <button data-sel="type-CAMERA">By Type: Camera</button>
+            <button data-sel="type-EMPTY">By Type: Empty</button>
+          </div>
+        </div>
+
+        <!-- MENU PIVOT POINT (seperti Blender) -->
+        <div id="pivot-menu" class="pivot-menu" hidden>
+          <button data-pivot="median">Median Point</button>
+          <button data-pivot="cursor">3D Cursor</button>
+          <button data-pivot="individual">Individual Origins</button>
+          <button data-pivot="active">Active Element</button>
+          <hr>
+          <button id="btn-cursor-selected">Cursor to Selected</button>
+          <button id="btn-cursor-reset">Reset Cursor</button>
         </div>
 
         <!-- RIGHT AXIS NAVIGATION GIZMO -->
@@ -1129,6 +1185,9 @@
             <button class="prop-tab-btn" data-proptab="camdata" title="Camera Data" style="display: none;">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
             </button>
+            <button class="prop-tab-btn" data-proptab="lightdata" title="Light Data" style="display: none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+            </button>
             <button class="prop-tab-btn" data-proptab="modifiers" title="Modifiers">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </button>
@@ -1237,6 +1296,58 @@
                   <button class="blender-btn" data-modifier="taper">Taper</button>
                   <button class="blender-btn" data-modifier="wave">Wave Deform</button>
                 </div>
+              </div>
+            </div>
+
+            <!-- TAB: DATA LAMPU (muncul saat lampu dipilih) -->
+            <div id="tab-lightdata" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Light</div>
+                <div class="prop-row" style="gap: 4px;">
+                  <button class="blender-btn" data-lttype="point">Point</button>
+                  <button class="blender-btn" data-lttype="sun">Sun</button>
+                  <button class="blender-btn" data-lttype="spot">Spot</button>
+                  <button class="blender-btn" data-lttype="area">Area</button>
+                </div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Color &amp; Power</div>
+                <div class="prop-row"><span class="prop-label">Color</span>
+                  <input type="color" id="lt-color" class="blender-input" style="padding: 0; height: 26px;" /></div>
+                <div class="prop-row"><span class="prop-label" id="lt-power-label">Power (W)</span>
+                  <input type="number" step="10" min="0" id="lt-power" class="blender-input" /></div>
+              </div>
+              <div class="prop-section" id="lt-spot-row" style="display: none;">
+                <div class="prop-section-title">Spot Shape</div>
+                <div class="prop-row"><span class="prop-label">Size (deg)</span>
+                  <input type="number" step="1" min="1" max="180" id="lt-spot-size" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Blend</span>
+                  <input type="number" step="0.05" min="0" max="1" id="lt-spot-blend" class="blender-input" /></div>
+              </div>
+              <div class="prop-section" id="lt-area-row" style="display: none;">
+                <div class="prop-section-title">Area Shape</div>
+                <div class="prop-row"><span class="prop-label">Shape</span>
+                  <select class="blender-input" disabled style="font-family: var(--font-sans);"><option>Rectangle</option></select></div>
+                <div class="prop-row"><span class="prop-label">Size X</span>
+                  <input type="number" step="0.1" min="0.1" id="lt-area-x" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Size Y</span>
+                  <input type="number" step="0.1" min="0.1" id="lt-area-y" class="blender-input" /></div>
+              </div>
+              <div class="prop-section" id="lt-custom-sec">
+                <div class="prop-section-title">Custom Distance</div>
+                <div class="prop-row"><span class="prop-label">Use</span>
+                  <input type="checkbox" id="lt-custom" /></div>
+                <div class="prop-row"><span class="prop-label">Distance</span>
+                  <input type="number" step="0.5" min="0.1" id="lt-dist" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Shadow</div>
+                <div class="prop-row"><span class="prop-label">Cast Shadow</span>
+                  <input type="checkbox" id="lt-shadow" /></div>
+                <div class="prop-row"><span class="prop-label">Clip Start</span>
+                  <input type="number" step="0.01" min="0.01" id="lt-clip" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Bias</span>
+                  <input type="number" step="0.001" id="lt-bias" class="blender-input" /></div>
               </div>
             </div>
 
@@ -1561,6 +1672,29 @@
     .tl-dia-sel{background:#ff8c1a;border-color:#fff}
     .tl-boxsel{position:absolute;border:1px dashed #60a5fa;background:rgba(96,165,250,.15);pointer-events:none;z-index:4}
     .tl-grab-on{background:#ff8c1a !important;color:#000 !important}
+
+/* Menu pivot point */
+.pivot-menu { position: fixed; z-index: 9999; display: flex; flex-direction: column; gap: 4px; min-width: 180px; padding: 6px; background: #2b2b2b; border: 1px solid #111; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.5); }
+.pivot-menu[hidden] { display: none; }
+.pivot-menu button { text-align: left; background: #3a3a3a; color: #eee; border: 0; border-radius: 4px; padding: 8px 10px; font-size: 12px; }
+.pivot-menu button.active { background: #4a7bd6; }
+.pivot-menu hr { border: 0; border-top: 1px solid #444; margin: 2px 0; }
+
+/* Ramah sentuh: menu pivot dan tombol lebih besar */
+.pivot-menu { min-width: 230px; padding: 8px; gap: 6px; }
+.pivot-menu button { min-height: 46px; font-size: 15px; padding: 10px 14px; }
+
+.sk-hint { float: right; opacity: .55; font-size: 11px; margin-left: 12px; }
+
+/* Panel Adjust Last Operation (Select) */
+.sel-panel { position: fixed; left: 8px; bottom: 46px; z-index: 9997; width: 240px; background: rgba(20,20,24,.85); border: 1px solid rgba(255,255,255,.1); border-radius: 8px; padding: 8px; color: #cfcfcf; font: 12px/1.2 system-ui, sans-serif; }
+.sel-panel[hidden] { display: none; }
+.sel-head { display: flex; justify-content: space-between; align-items: center; font-weight: 600; margin-bottom: 4px; }
+.sel-x { min-width: 32px; min-height: 32px; background: rgba(255,255,255,.06); color: #ddd; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; }
+.sel-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
+.sel-row input[type=text], .sel-row input[type=number], .sel-row select { width: 120px; min-height: 30px; background: #2a2a2e; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 4px 6px; }
+.sel-row input[type=checkbox] { width: 20px; height: 20px; }
+.sel-row input[type=range] { width: 120px; }
   </style>
   <footer id="timeline-bar">
     <div class="tl-hdr-wrap">
@@ -19704,7 +19838,105 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
   return { ok: splits > 0, msg: splits > 0 ? `Knife: ${splits} face terbelah` : (inserted > 0 ? `Knife: ${inserted} edge dipotong` : 'Garis knife tidak memotong face') };
 }
 
-  window.PolyLib = { PolyMesh, extrudeFaces, insetFaces, deleteFaces, moveVertices, boundaryDirectedEdges, faceNormal, faceCentroid, edgeLoop, loopCut, loopCutPreview, compactPoly, knifePlane, subdivideCatmullClark, fillBoundaryLoop, duplicateFaces, flipFaces, mergeByDistance, buildEdgeFaces, knifeBand };
+// Bevel (chamfer) untuk edge terpisah (tidak berbagi vertex). w = lebar bevel dalam satuan dunia.
+// Sudut dipotong seperti Blender: vertex baru di tiap edge yang bersisian, segitiga/potongan di sudut.
+function bevelEdges(mesh, pairs, w, segs) {
+  segs = Math.max(1, Math.min(8, Math.round(segs || 1)));
+  const key = (a, b) => a < b ? a + ',' + b : b + ',' + a;
+  const deg = new Map();
+  for (const [a, b] of pairs) {
+    if (a === b) return { ok: false, msg: 'Bevel: edge tidak valid' };
+    deg.set(a, (deg.get(a) || 0) + 1); deg.set(b, (deg.get(b) || 0) + 1);
+  }
+  for (const c of deg.values()) if (c > 1) return { ok: false, msg: 'Bevel: pilih edge yang tidak berbagi titik sudut (sementara)' };
+  const ef = buildEdgeFaces(mesh);
+  const beveled = new Set(pairs.map(([a, b]) => key(a, b)));
+  const isB = (a, b) => beveled.has(key(a, b));
+  for (const [a, b] of pairs) {
+    const fl = ef.get(key(a, b)) || [];
+    if (fl.length !== 2) return { ok: false, msg: 'Bevel: edge harus berada di dalam mesh (bukan tepi)' };
+  }
+  const bevVerts = new Set(); pairs.forEach(([a, b]) => { bevVerts.add(a); bevVerts.add(b); });
+  const V = new Map();
+  const pos = (v) => mesh.verts[v];
+  const pt = (v, x) => {
+    const k = v + '>' + x;
+    if (!V.has(k)) {
+      const P = pos(v), Q = pos(x);
+      const len = Math.hypot(Q[0] - P[0], Q[1] - P[1], Q[2] - P[2]) || 1;
+      const t = Math.min(w, len * 0.5) / len;
+      const idx = mesh.addVertex(P[0] + (Q[0] - P[0]) * t, P[1] + (Q[1] - P[1]) * t, P[2] + (Q[2] - P[2]) * t, [[v, 1 - t], [x, t]]);
+      V.set(k, idx);
+    }
+    return V.get(k);
+  };
+  const nbOther = (f, v, w2) => { const i = f.indexOf(v), L = f.length; const n1 = f[(i + 1) % L], n2 = f[(i - 1 + L) % L]; return n1 === w2 ? n2 : n1; };
+  const origin = mesh.faces.map((_, i) => i);
+  // 1) Buat vertex lengkung (segmen 2..) lebih dulu, supaya face sudut bisa menyambung ke sana
+  const arcInt = new Map();     // 'v|pA|pB' -> vertex lengkung dari pt(v,pA) ke pt(v,pB)
+  const pairRows = [];          // baris strip per edge
+  const arcPts = (C, P0, P1) => {
+    const out = [];
+    for (let r = 1; r < segs; r++) {
+      const t = r / segs, u = 1 - t, c = pos(C), q0 = mesh.verts[P0], q1 = mesh.verts[P1];
+      const x = [0, 1, 2].map(k => u * u * q0[k] + 2 * u * t * c[k] + t * t * q1[k]);
+      out.push(mesh.addVertex(x[0], x[1], x[2]));
+    }
+    return out;
+  };
+  for (const [a, b] of pairs) {
+    const fl = ef.get(key(a, b));
+    const [F1, F2] = fl;
+    const p1 = nbOther(mesh.faces[F1], a, b), n1 = nbOther(mesh.faces[F1], b, a);
+    const p2 = nbOther(mesh.faces[F2], a, b), n2 = nbOther(mesh.faces[F2], b, a);
+    const A1 = pt(a, p1), A2 = pt(a, p2), B1 = pt(b, n1), B2 = pt(b, n2);
+    const iA = arcPts(a, A1, A2), iB = arcPts(b, B1, B2);
+    arcInt.set(`${a}|${p1}|${p2}`, iA); arcInt.set(`${a}|${p2}|${p1}`, iA.slice().reverse());
+    arcInt.set(`${b}|${n1}|${n2}`, iB); arcInt.set(`${b}|${n2}|${n1}`, iB.slice().reverse());
+    pairRows.push({ F1, A1, A2, B1, B2, iA, iB });
+  }
+  // 2) Face yang diubah: sudut bevel memakai vertex lengkung di antaranya
+  const newFaces = mesh.faces.map((f, fi) => {
+    const L = f.length, out = [];
+    for (let i = 0; i < L; i++) {
+      const v = f[i], p = f[(i - 1 + L) % L], n = f[(i + 1) % L];
+      const bN = isB(v, n), bP = isB(p, v);
+      if (bN && bP) return null;
+      if (bN) out.push(pt(v, p));
+      else if (bP) out.push(pt(v, n));
+      else if (bevVerts.has(v)) {
+        out.push(pt(v, p));
+        const mid = arcInt.get(`${v}|${p}|${n}`);
+        if (mid) mid.forEach(x => out.push(x));
+        out.push(pt(v, n));
+      }
+      else out.push(v);
+    }
+    return out;
+  });
+  if (newFaces.some(f => f === null)) return { ok: false, msg: 'Bevel: sudut tidak didukung' };
+  const faces = [];
+  newFaces.forEach((f) => { faces.push(f); });
+  const nrm = (f) => { const P = f.map(v => pos(v)); let x = 0, y = 0, z = 0; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length]; x += (A[1] - B[1]) * (A[2] + B[2]); y += (A[2] - B[2]) * (A[0] + B[0]); z += (A[0] - B[0]) * (A[1] + B[1]); } return [x, y, z]; };
+  for (const pr of pairRows) {
+    const rowA = [pr.A1, ...pr.iA, pr.A2], rowB = [pr.B1, ...pr.iB, pr.B2];
+    const nF = nrm(mesh.faces[pr.F1]);
+    for (let r = 0; r < segs; r++) {
+      let quad = [rowA[r], rowB[r], rowB[r + 1], rowA[r + 1]];
+      const nQv = nrm(quad);
+      if (nQv[0] * nF[0] + nQv[1] * nF[1] + nQv[2] * nF[2] < 0) quad = quad.reverse();
+      faces.push(quad);
+      origin.push(pr.F1);
+    }
+  }
+  mesh.faces = faces;
+  mesh.faceUV = faces.map(() => null);
+  mesh.faceOrigin = origin;
+  compactPoly(mesh);
+  return { ok: true, msg: 'Bevel ' + pairs.length + ' edge' };
+}
+
+  window.PolyLib = { bevelEdges, PolyMesh, extrudeFaces, insetFaces, deleteFaces, moveVertices, boundaryDirectedEdges, faceNormal, faceCentroid, edgeLoop, loopCut, loopCutPreview, compactPoly, knifePlane, subdivideCatmullClark, fillBoundaryLoop, duplicateFaces, flipFaces, mergeByDistance, buildEdgeFaces, knifeBand };
 })();
 
 </script>
@@ -19771,6 +20003,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         prevSelectedId: null,
         tool: 'translate',
         shadingMode: 'solid',
+        bevelWidth: 0.1,
         interactionMode: 'object', // 'object' | 'edit' | 'sculpt' | 'weight' | 'grease'
         editSubMode: 'vertex',
         editMultiSelect: false,
@@ -19780,6 +20013,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         weightBrush: 'add',
         isOrtho: false,
         snapEnabled: false,
+        pivot: 'median',
         gridVisible: true,
         isPlaying: false,
         autoKey: false,
@@ -20335,26 +20569,35 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         const y = parseFloat(document.getElementById('out-res-y').value) || 1080;
         return x / Math.max(1, y);
       }
+      function camFrameRect() {
+        const W = viewportContainer.clientWidth, H = Math.max(1, viewportContainer.clientHeight);
+        const A = camFrameAspect();
+        let fw = W, fh = W / A;
+        if (fh > H) { fh = H; fw = H * A; }
+        return { x: (W - fw) / 2, y: (H - fh) / 2, w: fw, h: fh };
+      }
+      // Canvas dibuat sebesar r; area di luar bingkai diredupkan dengan bayangan transparan
+      function applyCamRect(r, dim) {
+        const cv = renderer.domElement;
+        cv.style.position = 'absolute';
+        cv.style.left = r.x.toFixed(1) + 'px';
+        cv.style.top = r.y.toFixed(1) + 'px';
+        cv.style.width = r.w.toFixed(1) + 'px';
+        cv.style.height = r.h.toFixed(1) + 'px';
+        cv.style.boxShadow = dim > 0.001 ? `0 0 0 9999px rgba(0,0,0,${(0.45 * dim).toFixed(3)})` : '';
+        renderer.setSize(Math.max(1, Math.round(r.w)), Math.max(1, Math.round(r.h)), false);
+      }
       function applyCamFrame(on) {
         const cv = renderer.domElement;
         const W = viewportContainer.clientWidth, H = Math.max(1, viewportContainer.clientHeight);
         if (!on) {
-          cv.style.position = ''; cv.style.left = ''; cv.style.top = ''; cv.style.width = ''; cv.style.height = '';
-          viewportContainer.style.backgroundColor = '';
+          cv.style.position = ''; cv.style.left = ''; cv.style.top = ''; cv.style.width = ''; cv.style.height = ''; cv.style.boxShadow = '';
+          viewportContainer.style.overflow = '';
           renderer.setSize(W, H);
           return;
         }
-        const A = camFrameAspect();
-        let fw = W, fh = W / A;
-        if (fh > H) { fh = H; fw = H * A; }
-        fw = Math.max(1, Math.round(fw)); fh = Math.max(1, Math.round(fh));
-        cv.style.position = 'absolute';
-        cv.style.left = Math.round((W - fw) / 2) + 'px';
-        cv.style.top = Math.round((H - fh) / 2) + 'px';
-        cv.style.width = fw + 'px';
-        cv.style.height = fh + 'px';
-        viewportContainer.style.backgroundColor = '#0b0b0b';
-        renderer.setSize(fw, fh, false);
+        viewportContainer.style.overflow = 'hidden';
+        applyCamRect(camFrameRect(), 1);
       }
       function updateCameraViewCam(target) {
         const obj = target || camViewObj;
@@ -20403,8 +20646,8 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       }
 
       // Transisi halus seperti Blender: kamera perspektif bergerak dari pandangan awal ke tujuan
-      function startCamTween(fromCam, toP, toQ, toFov, onDone) {
-        camTween = { cam: fromCam, fromP: fromCam.position.clone(), fromQ: fromCam.quaternion.clone(), fromFov: fromCam.fov, toP: toP.clone(), toQ: toQ.clone(), toFov, t0: performance.now(), dur: 380, onDone };
+      function startCamTween(fromCam, toP, toQ, toFov, onDone, view) {
+        camTween = { cam: fromCam, fromP: fromCam.position.clone(), fromQ: fromCam.quaternion.clone(), fromFov: fromCam.fov, toP: toP.clone(), toQ: toQ.clone(), toFov, t0: performance.now(), dur: 480, onDone, view: view || null };
         activeCamera = fromCam;
         transformControls.camera = activeCamera;
       }
@@ -20416,11 +20659,18 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         tw.cam.position.lerpVectors(tw.fromP, tw.toP, ease);
         tw.cam.quaternion.copy(tw.fromQ).slerp(tw.toQ, ease);
         tw.cam.fov = tw.fromFov + (tw.toFov - tw.fromFov) * ease;
+        if (tw.view) {
+          const v = tw.view, L = (a, b) => a + (b - a) * ease;
+          const r = { x: L(v.from.x, v.to.x), y: L(v.from.y, v.to.y), w: L(v.from.w, v.to.w), h: L(v.from.h, v.to.h) };
+          applyCamRect(r, L(v.dimFrom, v.dimTo));
+          tw.cam.aspect = r.w / Math.max(1, r.h);
+        }
         tw.cam.updateProjectionMatrix();
         if (k >= 1) { camTween = null; tw.onDone(); }
       }
 
       function setCameraView(obj) {
+        const W = viewportContainer.clientWidth, H = Math.max(1, viewportContainer.clientHeight);
         if (obj) {
           camTween = null;
           if (!camViewObj) {
@@ -20431,29 +20681,35 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           if (camViewObj && camViewObj !== obj && camViewObj.mesh) camViewObj.mesh.visible = camViewObj.visible !== false;
           camViewObj = obj;
           sceneCamObj = obj;
-          obj.mesh.visible = false; // badan kamera tidak terlihat dari dalam
+          obj.mesh.visible = false;
           orbitControls.enabled = false;
           updateCameraViewCam(obj);
+          const full = { x: 0, y: 0, w: W, h: H };
           startCamTween(perspCamera, camViewCam.position, camViewCam.quaternion, camViewCam.fov, () => {
             activeCamera = camViewCam;
             applyCamFrame(true);
             orbitControls.object = camViewCam;
             transformControls.camera = activeCamera;
             updateViewportStats();
-          });
+          }, { from: full, to: camFrameRect(), dimFrom: 0, dimTo: 1 });
           updateViewportStats();
         } else {
           if (!camViewObj) return;
           const was = camViewObj, back = savedView;
           updateCameraViewCam(was);
+          const fr = camFrameRect();
           camViewObj = null;
           camTween = null;
           perspCamera.position.copy(camViewCam.position);
           perspCamera.quaternion.copy(camViewCam.quaternion);
           perspCamera.fov = camViewCam.fov;
+          perspCamera.aspect = fr.w / Math.max(1, fr.h);
           perspCamera.updateProjectionMatrix();
           startCamTween(perspCamera, back ? back.p : perspCamera.position, back ? back.q : perspCamera.quaternion, back ? back.fov : perspCamera.fov, () => {
             if (was.mesh) was.mesh.visible = was.visible !== false;
+            applyCamFrame(false);
+            perspCamera.aspect = W / H;
+            perspCamera.updateProjectionMatrix();
             activeCamera = (back && back.isOrtho) ? orthoCamera : perspCamera;
             if (back) orbitControls.target.copy(back.target);
             orbitControls.object = activeCamera;
@@ -20461,7 +20717,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             transformControls.camera = activeCamera;
             savedView = null;
             updateViewportStats();
-          });
+          }, { from: fr, to: { x: 0, y: 0, w: W, h: H }, dimFrom: 1, dimTo: 0 });
           updateViewportStats();
         }
       }
@@ -20626,9 +20882,10 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         }
         update() {
           if (!this.target) { this.group.visible = false; return; }
-          this.group.visible = this._visible;
+          // Saat digeser, visual gizmo disembunyikan (seperti Blender); pick tetap aktif
+          this.group.visible = this._visible && !this.dragging;
           this.target.updateMatrixWorld(true);
-          const wp = new THREE.Vector3().setFromMatrixPosition(this.target.matrixWorld);
+          const wp = this.pivotWorld ? this.pivotWorld() : new THREE.Vector3().setFromMatrixPosition(this.target.matrixWorld);
           this.group.position.copy(wp);
           this.group.quaternion.identity();
           if (this.trackHolder) {
@@ -20698,16 +20955,18 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         onDown(e) {
           // Saat extrude sedang berjalan, gizmo tidak boleh menangkap sentuhan (jari kedua pun)
           if (extr.on) return;
+          // Cursor Tool aktif: ketukan dipakai untuk menaruh 3D Cursor, bukan menyentuh gizmo
+          if (cursorToolOn) return;
           if (e.button !== 0 || !this.target || !this.group.visible) return;
           const pk = this.pick(e.clientX, e.clientY);
           if (!pk) return;
           e.stopImmediatePropagation();
           const t = this.target;
           t.updateMatrixWorld(true);
-          const origin = new THREE.Vector3().setFromMatrixPosition(t.matrixWorld);
+          const origin = this.pivotWorld ? this.pivotWorld() : new THREE.Vector3().setFromMatrixPosition(t.matrixWorld);
           this.drag = {
             pk, origin,
-            startWorldPos: origin.clone(),
+            startWorldPos: new THREE.Vector3().setFromMatrixPosition(t.matrixWorld),
             startWorldQuat: t.getWorldQuaternion(new THREE.Quaternion()),
             startScale: t.scale.clone(),
             s0: null, p0: null
@@ -20775,6 +21034,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           this.dragging = false;
           window.removeEventListener('pointermove', this._mv);
           window.removeEventListener('pointerup', this._up);
+          this.update();
           this.emit('dragging-changed', false);
         }
       }
@@ -20804,6 +21064,8 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
 
       transformControls.addEventListener('dragging-changed', (e) => {
         orbitControls.enabled = !e.value;
+        // Saat digeser, outline objek terpilih berubah putih (seperti yang diminta)
+        if (typeof refreshSelectionOutlines === 'function') refreshSelectionOutlines();
         if (e.value) {
           pushHistory(state.tool === 'rotate' ? 'Rotate' : state.tool === 'scale' ? 'Scale' : 'Move');
         } else {
@@ -20814,27 +21076,134 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
 
       // Transform banyak objek (Ctrl + pilih): objek aktif jadi acuan, semua objek terpilih ikut
       // mendapat transformasi yang sama (pivot = origin objek aktif). Hanya di Object Mode.
+      // ----------------------------------------------------------------------
+      // PIVOT POINT (seperti Blender) + 3D CURSOR
+      // Median Point, 3D Cursor, Individual Origins, Active Element
+      // ----------------------------------------------------------------------
       let multiXform = null;
+      const cursorState = { pos: new THREE.Vector3() };
+      function pivotObjects() {
+        const ids = new Set([...outlinerSel, state.selectedId]);
+        return state.objects.filter(o => ids.has(o.id) && o.mesh && !o.isArmature && o.visible);
+      }
+      function worldPosOf(o) { o.mesh.updateMatrixWorld(true); return new THREE.Vector3().setFromMatrixPosition(o.mesh.matrixWorld); }
+      function worldMatOf(o) { o.mesh.updateMatrixWorld(true); return o.mesh.matrixWorld.clone(); }
+      // Titik pivot untuk saat ini (dipakai posisi gizmo dan saat drag dimulai)
+      function computePivotNow() {
+        if (state.pivot === 'cursor') return cursorState.pos.clone();
+        const act = getSelectedObject();
+        if (!act || !act.mesh) return new THREE.Vector3();
+        const objs = pivotObjects();
+        if ((state.pivot === 'median' || state.pivot === 'individual') && objs.length > 1) {
+          const c = new THREE.Vector3();
+          objs.forEach(o => c.add(worldPosOf(o)));
+          return c.multiplyScalar(1 / objs.length);
+        }
+        return worldPosOf(act);
+      }
+      // Posisi gizmo: saat drag pakai pivot yang dikunci di awal drag
+      function gizmoPivotWorld() {
+        if (multiXform && multiXform.pivot) return multiXform.pivot.clone();
+        const t = transformControls.target;
+        if (state.interactionMode !== 'object' && t) { t.updateMatrixWorld(true); return new THREE.Vector3().setFromMatrixPosition(t.matrixWorld); }
+        return computePivotNow();
+      }
+      function buildCursorMarker() {
+        const g = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.02, 6, 48), new THREE.MeshBasicMaterial({ color: 0xff3344, depthTest: false, depthWrite: false, transparent: true }));
+        const pts = new Float32Array([-0.32,0,0, -0.12,0,0, 0.12,0,0, 0.32,0,0, 0,-0.32,0, 0,-0.12,0, 0,0.12,0, 0,0.32,0]);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+        const cross = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false, transparent: true }));
+        g.add(ring, cross);
+        g.traverse(o => { o.renderOrder = 1000; o.raycast = () => {}; });
+        scene.add(g);
+        return g;
+      }
+      const cursorMarker = buildCursorMarker();
+      function updateCursorMarker() {
+        cursorMarker.position.copy(cursorState.pos);
+        cursorMarker.quaternion.copy(activeCamera.quaternion);
+        const ch = Math.max(1, renderer.domElement.clientHeight);
+        let wpp;
+        if (activeCamera.isOrthographicCamera) wpp = (activeCamera.top - activeCamera.bottom) / ch;
+        else wpp = 2 * activeCamera.position.distanceTo(cursorState.pos) * Math.tan(THREE.MathUtils.degToRad(activeCamera.fov) / 2) / ch;
+        cursorMarker.scale.setScalar(Math.max(0.0001, wpp * 90));
+      }
+      function cursorToSelected() {
+        const objs = pivotObjects();
+        if (!objs.length) { showToast('Pilih objek dulu'); return; }
+        const c = new THREE.Vector3();
+        objs.forEach(o => c.add(worldPosOf(o)));
+        cursorState.pos.copy(c.multiplyScalar(1 / objs.length));
+        updateCursorMarker();
+      }
+      function cursorReset() { cursorState.pos.set(0, 0, 0); updateCursorMarker(); }
+
+      transformControls.pivotWorld = gizmoPivotWorld;
+
+      // Cursor Tool (untuk HP): saat aktif, ketuk viewport untuk menaruh 3D Cursor di permukaan objek atau lantai
+      let cursorToolOn = false;
+      const cursorTapRay = new THREE.Raycaster();
+      let cursorTapDown = null;
+      renderer.domElement.addEventListener('pointerdown', (e) => { cursorTapDown = e.button === 0 ? { x: e.clientX, y: e.clientY } : null; });
+      renderer.domElement.addEventListener('pointerup', (e) => {
+        if (!cursorToolOn || !cursorTapDown) return;
+        const d = Math.hypot(e.clientX - cursorTapDown.x, e.clientY - cursorTapDown.y);
+        cursorTapDown = null;
+        if (d <= 8) placeCursorAt(e.clientX, e.clientY);
+      });
+      function placeCursorAt(cx, cy) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+        cursorTapRay.setFromCamera(ndc, activeCamera);
+        const targets = state.objects.filter(o => o.mesh && o.visible && !o.isLight && !o.isEmpty).map(o => o.mesh);
+        const hit = cursorTapRay.intersectObjects(targets, false)[0];
+        let p = hit ? hit.point.clone() : null;
+        if (!p) p = cursorTapRay.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+        if (!p) { showToast('Ketuk objek atau lantai'); return; }
+        cursorState.pos.copy(p);
+        updateCursorMarker();
+      }
+
       transformControls.addEventListener('dragging-changed', (e) => {
         if (!e.value) { multiXform = null; return; }
         const act = getSelectedObject();
-        const targets = state.objects.filter(o => o.id !== state.selectedId && outlinerSel.has(o.id) && o.mesh && !o.isArmature && o.visible);
-        if (state.interactionMode !== 'object' || !act || !targets.length) { multiXform = null; return; }
-        act.mesh.updateMatrixWorld(true);
-        const a0 = act.mesh.matrixWorld.clone();
+        if (state.interactionMode !== 'object' || !act || !act.mesh) { multiXform = null; return; }
+        const objs = pivotObjects();
+        if (objs.length < 2 && state.pivot !== 'cursor') { multiXform = null; return; }
+        const a0 = worldMatOf(act);
+        const pivot = computePivotNow();
         multiXform = {
+          act,
           activeInv: a0.clone().invert(),
-          items: targets.map(o => { o.mesh.updateMatrixWorld(true); return { o, w0: o.mesh.matrixWorld.clone() }; })
+          o0: new THREE.Vector3().setFromMatrixPosition(a0),
+          pivot,
+          items: objs.map(o => ({
+            o,
+            w0: worldMatOf(o),
+            p: state.pivot === 'individual' ? worldPosOf(o) : pivot.clone()
+          }))
         };
       });
+      // Transformasi objek aktif dipakai ulang untuk semua objek terpilih, dihitung dari pivot yang dipilih
       transformControls.addEventListener('change', () => {
         if (!multiXform || !transformControls.dragging) return;
-        const act = getSelectedObject();
-        if (!act) return;
-        act.mesh.updateMatrixWorld(true);
-        const delta = act.mesh.matrixWorld.clone().multiply(multiXform.activeInv);
-        multiXform.items.forEach(({ o, w0 }) => {
-          const w = delta.clone().multiply(w0);
+        const m = multiXform;
+        const a1 = worldMatOf(m.act);
+        const o1 = new THREE.Vector3().setFromMatrixPosition(a1);
+        // Translasi hanya berasal dari gizmo saat menggeser (translate / plane). Saat rotate / scale,
+        // posisi objek aktif adalah hasil tulisan handler sebelumnya, jadi tidak boleh dibaca sebagai gerakan.
+        const dk = transformControls.drag && transformControls.drag.pk;
+        const movesAct = !!dk && (dk.type === 'translate' || dk.type === 'plane');
+        const T = movesAct ? o1.clone().sub(m.o0) : new THREE.Vector3();
+        const L = a1.clone().multiply(m.activeInv);
+        L.elements[12] = 0; L.elements[13] = 0; L.elements[14] = 0;
+        m.items.forEach(({ o, w0, p }) => {
+          const M = new THREE.Matrix4().makeTranslation(p.x + T.x, p.y + T.y, p.z + T.z)
+            .multiply(L)
+            .multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
+          const w = M.multiply(w0);
           const local = o.mesh.parent ? o.mesh.parent.matrixWorld.clone().invert().multiply(w) : w;
           local.decompose(o.mesh.position, o.mesh.quaternion, o.mesh.scale);
           o.mesh.updateMatrixWorld(true);
@@ -22004,6 +22373,141 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       }
       // Jari / pointer pertama = pengendali geser. Lepas jari itu = konfirmasi.
       // Pointer kedua (jari lain) yang disentuh = batal, seperti klik kanan di mouse.
+      // ----- Bevel interaktif (seperti Ctrl+B di Blender) -----
+      // PC: Ctrl+B, geser mouse ke kanan = lebar, Shift = halus, klik / Enter = konfirmasi, Esc / klik kanan = batal.
+      // HP: tahan layar > Bevel, geser jari ke kanan = lebar, lepas / tombol OK = konfirmasi (tanpa batal, sesuai permintaan).
+      const bvl = { on: false, obj: null, pairs: [], snap: null, sel: null, hist: 0, anchor: null, base: 0, width: 0.1, pid: null, hint: null, fine: false, ppx: 1 };
+      function bvlHintUpdate() {
+        if (!bvl.hint) {
+          const el = document.createElement('div');
+          el.id = 'bevel-hint';
+          el.style.cssText = 'position:absolute;top:44px;left:50%;transform:translateX(-50%);display:none;align-items:center;gap:6px;background:rgba(20,20,20,.9);color:#eee;padding:4px 8px;border-radius:6px;font:11px sans-serif;z-index:25;white-space:nowrap;';
+          el.innerHTML = '<span data-b="txt"></span><button data-b="ok" style="height:28px;padding:0 10px;font-size:11px;background:#4772b3;color:#fff;border:1px solid #111;border-radius:4px;touch-action:manipulation;">OK</button>';
+          el.querySelector('[data-b="ok"]').addEventListener('pointerdown', ev => ev.stopPropagation());
+          el.querySelector('[data-b="ok"]').addEventListener('click', ev => { ev.stopPropagation(); bvlConfirm(); });
+          [['-', -1], ['+', 1]].forEach(([lbl, d]) => {
+            const bt = document.createElement('button');
+            bt.textContent = lbl; bt.setAttribute('data-b', 'seg' + d);
+            bt.style.cssText = 'height:28px;width:34px;font-size:14px;background:#2b2b2b;color:#eee;border:1px solid #111;border-radius:4px;touch-action:manipulation;';
+            bt.addEventListener('pointerdown', ev => ev.stopPropagation());
+            bt.addEventListener('click', ev => { ev.stopPropagation(); bvlSetSegs((bvl.segs || 1) + d); });
+            el.insertBefore(bt, el.querySelector('[data-b="ok"]'));
+          });
+          viewportContainer.appendChild(el);
+          bvl.hint = el;
+        }
+        bvl.hint.style.display = bvl.on ? 'flex' : 'none';
+        bvl.hint.querySelector('[data-b="txt"]').textContent = 'Bevel: lebar ' + bvl.width.toFixed(3) + ' · seg ' + (bvl.segs || 1) + (bvl.fine ? ' (halus)' : '');
+      }
+      function bvlRestore() {
+        const poly = getPoly(bvl.obj);
+        poly.verts = JSON.parse(JSON.stringify(bvl.snap.verts));
+        poly.faces = JSON.parse(JSON.stringify(bvl.snap.faces));
+        poly.faceUV = JSON.parse(JSON.stringify(bvl.snap.faceUV));
+        poly.faceMat = bvl.snap.faceMat.slice();
+        poly.faceOrigin = null;
+      }
+      function bvlApply(w) {
+        const obj = bvl.obj;
+        bvlRestore();
+        const poly = getPoly(obj);
+        const res = PL.bevelEdges(poly, JSON.parse(JSON.stringify(bvl.pairs)), w, bvl.segs);
+        if (!res.ok) { showToast(res.msg); return; }
+        const origin = poly.faceOrigin || poly.faces.map((_, i) => i);
+        poly.faceMat = origin.map(o => bvl.snap.faceMat[o] || 0);
+        poly.faceOrigin = null;
+        bvl.width = w;
+        const newFirst = bvl.snap.faces.length;
+        const newFi = poly.faces.map((_, i) => i).filter(i => i >= newFirst);
+        state.editSelection = { objId: obj.id, vertIndices: [...new Set(newFi.flatMap(i => poly.faces[i]))], faceIndices: newFi, poly: true };
+        syncPolyToGeometry(obj);
+        attachGizmoToEditSelection();
+        bvlHintUpdate();
+      }
+      function bevelModalStart() {
+        const obj = getSelectedObject();
+        if (state.interactionMode !== 'edit' || !isPolyObj(obj)) { showToast('Bevel: masuk Edit Mode dan pilih mesh'); return; }
+        const sel = state.editSelection;
+        if (!sel || !sel.vertIndices || !sel.vertIndices.length) { showToast('Bevel: pilih edge dulu'); return; }
+        const poly = getPoly(obj);
+        const inSel = new Set(sel.vertIndices);
+        const seen = new Set(); const pairs = [];
+        poly.faces.forEach(f => f.forEach((v, i) => {
+          const w2 = f[(i + 1) % f.length];
+          if (!inSel.has(v) || !inSel.has(w2)) return;
+          const k = v < w2 ? v + ',' + w2 : w2 + ',' + v;
+          if (seen.has(k)) return;
+          seen.add(k); pairs.push([v, w2]);
+        }));
+        if (!pairs.length) { showToast('Bevel: pilih edge (dua titik)'); return; }
+        bvl.obj = obj; bvl.pairs = pairs;
+        bvl.snap = JSON.parse(JSON.stringify({ verts: poly.verts, faces: poly.faces, faceUV: poly.faceUV,
+          faceMat: (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : poly.faces.map(() => 0) }));
+        bvl.sel = state.editSelection ? JSON.parse(JSON.stringify(state.editSelection)) : null;
+        bvl.hist = undoStack.length;
+        pushHistory('Bevel');
+        // skala piksel -> satuan dunia di titik pusat edge yang dipilih
+        obj.mesh.updateMatrixWorld(true);
+        const rect = renderer.domElement.getBoundingClientRect();
+        const c = new THREE.Vector3();
+        pairs.forEach(([a, b]) => { c.add(new THREE.Vector3(...poly.verts[a])); c.add(new THREE.Vector3(...poly.verts[b])); });
+        c.divideScalar(pairs.length * 2).applyMatrix4(obj.mesh.matrixWorld);
+        const depth = c.distanceTo(activeCamera.position);
+        bvl.ppx = activeCamera.isOrthographicCamera
+          ? (activeCamera.top - activeCamera.bottom) / activeCamera.zoom / rect.height
+          : 2 * depth * Math.tan(THREE.MathUtils.degToRad(activeCamera.fov) / 2) / rect.height;
+        bvl.on = true; bvl.pid = null; bvl.base = 0.1; bvl.segs = state.bevelSegs || 1;
+        bvl.anchor = { x: state.mousePos.x, y: state.mousePos.y };
+        orbitControls.enabled = false;
+        bvlApply(0.1);
+      }
+      function bvlPointerDown(e) {
+        if (bvl.pid === null) {
+          if (e.button !== 0) return;
+          bvl.pid = e.pointerId;
+          bvl.anchor = { x: e.clientX, y: e.clientY };
+          bvl.base = bvl.width;
+        }
+      }
+      function bvlPointerMove(e) {
+        if (bvl.pid !== null && e.pointerId !== bvl.pid) return;
+        const dx = e.clientX - bvl.anchor.x;
+        const w = Math.max(0.001, bvl.base + dx * bvl.ppx * 0.3 * (bvl.fine ? 0.1 : 1));
+        bvl.fine = e.shiftKey;
+        bvlApply(w);
+      }
+      // Jumlah segmen bevel (1..8). Dipakai bersama tombol +/- di layar (HP) dan tombol +/- keyboard (PC).
+      function bvlSetSegs(n) {
+        if (!bvl.on) return;
+        bvl.segs = Math.max(1, Math.min(8, Math.round(n)));
+        state.bevelSegs = bvl.segs;
+        bvlApply(bvl.width);
+        bvlHintUpdate();
+      }
+      window.addEventListener('keydown', (e) => {
+        if (!bvl.on) return;
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); e.stopImmediatePropagation(); bvlSetSegs((bvl.segs || 1) + 1); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); e.stopImmediatePropagation(); bvlSetSegs((bvl.segs || 1) - 1); }
+      }, true);
+      function bvlConfirm() {
+        if (!bvl.on) return;
+        bvl.on = false; bvl.pid = null;
+        state.bevelWidth = bvl.width;
+        orbitControls.enabled = true;
+        bvlHintUpdate();
+        showToast('Bevel ' + bvl.width.toFixed(3));
+      }
+      function bvlCancel() {
+        if (!bvl.on) return;
+        bvl.on = false; bvl.pid = null;
+        bvlRestore();
+        syncPolyToGeometry(bvl.obj);
+        if (undoStack.length > bvl.hist) undoStack.length = bvl.hist;
+        state.editSelection = bvl.sel;
+        if (state.editSelection) attachGizmoToEditSelection(); else clearEditSelection();
+        orbitControls.enabled = true;
+        bvlHintUpdate();
+      }
       function extrPointerDown(e) {
         if (extr.pid === null) {
           if (e.button !== 0) return;
@@ -22165,7 +22669,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
 
       // Operasi edit lanjutan: loop cut, knife, subdivide, fill, duplicate, flip normal, merge by distance
       function polyExtraOp(obj, op) {
-        const NEW_OPS = ['loopcut', 'knife', 'subdivide', 'fill', 'duplicate', 'flip', 'merge-dist'];
+        const NEW_OPS = ['loopcut', 'knife', 'subdivide', 'fill', 'duplicate', 'flip', 'merge-dist', 'bevel'];
         if (!NEW_OPS.includes(op)) return false;
         const poly = getPoly(obj);
         const sel = state.editSelection;
@@ -22227,6 +22731,20 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           PL.flipFaces(poly, fs);
           res = { ok: true, msg: `Flip ${fs.length} face` };
           newSel = { vertIndices: [...new Set(fs.flatMap(fi => poly.faces[fi]))], faceIndices: fs };
+        } else if (op === 'bevel') {
+          // edge yang kedua titiknya terpilih (seperti Bevel di Edit Mode Blender)
+          const inSel = new Set(selVerts);
+          const seen = new Set(); const pairs = [];
+          poly.faces.forEach(f => f.forEach((v, i) => {
+            const w2 = f[(i + 1) % f.length];
+            if (!inSel.has(v) || !inSel.has(w2)) return;
+            const k = v < w2 ? v + ',' + w2 : w2 + ',' + v;
+            if (seen.has(k)) return;
+            seen.add(k); pairs.push([v, w2]);
+          }));
+          if (!pairs.length) { showToast('Bevel: pilih edge dulu (mode Edge)'); return true; }
+          pushHistory('Bevel');
+          res = PL.bevelEdges(poly, pairs, state.bevelWidth || 0.1, state.bevelSegs || 1);
         } else if (op === 'merge-dist') {
           pushHistory('Merge by Distance');
           res = PL.mergeByDistance(poly, polySize(poly) * 1e-4);
@@ -22455,6 +22973,22 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         return g;
       }
 
+      // Rotasi kamera & lampu dari .blend disimpan di ruang three (C × W). Panel menampilkan nilai Blender (XYZ).
+      const BL_C = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1);
+      const BL_Ct = BL_C.clone().transpose();
+      function panelRotDeg(obj) {
+        if (!obj.blendFrame) return [obj.mesh.rotation.x, obj.mesh.rotation.y, obj.mesh.rotation.z].map(r => THREE.MathUtils.radToDeg(r));
+        const R = new THREE.Matrix4().makeRotationFromQuaternion(obj.mesh.quaternion);
+        const e = new THREE.Euler().setFromRotationMatrix(new THREE.Matrix4().multiplyMatrices(BL_Ct, R), 'XYZ');
+        return [e.x, e.y, e.z].map(r => THREE.MathUtils.radToDeg(r));
+      }
+      function setRotFromPanelDeg(obj, degs) {
+        const rad = degs.map(d => THREE.MathUtils.degToRad(d));
+        if (!obj.blendFrame) { obj.mesh.rotation.order = 'ZYX'; obj.mesh.rotation.set(rad[0], rad[1], rad[2]); return; }
+        const Rb = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rad[0], rad[1], rad[2], 'XYZ'));
+        obj.mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().multiplyMatrices(BL_C, Rb));
+      }
+
       // ----- Kamera & lampu: data default, gambar frustum, dan pengaturan dari file .blend -----
       function defaultCameraData() {
         return { lens: 50, sensor: 36, clipStart: 0.1, clipEnd: 100, orthoScale: 6, ortho: false, shiftX: 0, shiftY: 0, fit: 'AUTO', unit: 'MM', safe: false, bg: false, vd: { limits: true, mist: false, sensorShow: false, size: 1 }, dof: { on: false, focus: '', dist: 0, fstop: 2.8, blades: 0, brot: 0, bratio: 1 } };
@@ -22483,27 +23017,44 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       }
       // Setengah lebar/tinggi bingkai pada kedalaman tertentu (dipakai gizmo dan Camera View)
       function camHalf(c, depth = 1) {
-        if (c.ortho) { const hw = (c.orthoScale || 6) / 2; return { hw, hh: hw * 9 / 16 }; }
-        if (c.fit === 'VERTICAL') { const hh = (c.sensor / 2) / c.lens * depth; return { hw: hh * 16 / 9, hh }; }
-        const hw = (c.sensor / 2) / c.lens * depth;
-        return { hw, hh: hw * 9 / 16 };
+        const A = camFrameAspect();
+        const s = c.ortho ? (c.orthoScale || 6) / 2 : (c.sensor / 2) / c.lens * depth;
+        const useV = c.fit === 'VERTICAL' || (c.fit !== 'HORIZONTAL' && A < 1);
+        if (useV) { const hh = s; return { hw: hh * A, hh }; }
+        const hw = s;
+        return { hw, hh: hw / A };
       }
       // Sinkron panel Data Kamera dengan kamera yang dipilih
       let camTabSelId = null;
-      function syncCamPanel() {
-        const btn = document.querySelector('.prop-tab-btn[data-proptab="camdata"]');
+      // ----- Framework modul properti: tab muncul sesuai jenis objek yang dipilih -----
+      // Tambah jenis objek baru cukup dengan satu entri di PROP_MODULES.
+      const PROP_MODULES = [
+        { tab: 'camdata', matches: (o) => !!(o && o.isCamera && o.camera), fill: (o) => syncCamFill(o), autoOpen: true },
+        { tab: 'lightdata', matches: (o) => !!(o && o.isLight && o.lightSource), fill: (o) => syncLightFill(o), autoOpen: true }
+      ];
+      function syncPropModules() {
         const obj = getSelectedObject();
-        if (!obj || !obj.isCamera || !obj.camera) {
-          if (btn) btn.style.display = 'none';
-          const act = document.querySelector('.prop-tab-btn.active');
-          if (act && act.dataset.proptab === 'camdata') document.querySelector('.prop-tab-btn[data-proptab="object"]').click();
-          camTabSelId = null;
-          return;
+        PROP_MODULES.forEach(m => {
+          const btn = document.querySelector(`.prop-tab-btn[data-proptab="${m.tab}"]`);
+          const on = m.matches(obj);
+          if (btn) btn.style.display = on ? '' : 'none';
+          if (on) m.fill(obj);
+          else if (camTabSelId && m.tab === 'camdata') camTabSelId = null;
+        });
+        const act = document.querySelector('.prop-tab-btn.active');
+        if (act && act.style.display === 'none') {
+          const ob = document.querySelector('.prop-tab-btn[data-proptab="object"]');
+          if (ob) ob.click();
         }
+      }
+      function syncCamPanel() { syncPropModules(); }
+
+      // Pengisi panel Data Kamera (dipanggil oleh registry modul)
+      function syncCamFill(obj) {
+        pasangModulPanel('tab-camdata');
         obj.camera = Object.assign(defaultCameraData(), obj.camera);
         const c = obj.camera;
-        if (btn) btn.style.display = '';
-        if (camTabSelId !== obj.id) { camTabSelId = obj.id; if (btn) btn.click(); }
+        if (camTabSelId !== obj.id) { camTabSelId = obj.id; const tb = document.querySelector('.prop-tab-btn[data-proptab="camdata"]'); if (tb) tb.click(); }
         const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
         const ck = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
         const isFov = c.unit === 'FOV';
@@ -22541,6 +23092,299 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         ck('cam-sensorshow', vd.sensorShow);
         v('cam-dispsize', vd.size ?? 1);
       }
+      // ----- Data Lampu (Point, Sun, Spot, Area) dan ikon lampu di viewport -----
+      // Satuan: Point/Spot/Area 1 W = 1/250 intensitas three.js; Sun Strength / 500. Kalibrasi belum final.
+      const LIGHT_W_TO_INTENSITY = 250;
+      const SUN_STRENGTH_TO_INTENSITY = 500;
+      let ltWired = false;
+
+      // Jenis lampu dibaca dari objek three.js-nya (bukan dari nama)
+      function lightKindOf(L) {
+        if (L.isDirectionalLight) return 'sun';
+        if (L.isSpotLight) return (L.userData && L.userData.areaSize) ? 'area' : 'spot';
+        return 'point';
+      }
+      // Sudut setengah kerucut dari ukuran area (perkiraan: area = spot lebar, jarak 2 m)
+      function areaAngle(size) {
+        const d = 2;
+        return Math.min(Math.PI * 0.44, Math.max(0.087, Math.atan(Math.max(size[0], size[1]) / 2 / d)));
+      }
+      // Membuat sumber cahaya three.js untuk satu jenis. Arah cahaya selalu -Z lokal.
+      function makeLightSource(kind, color = 0xfff4d6, intensity = 2.0) {
+        let L;
+        if (kind === 'sun') {
+          L = new THREE.DirectionalLight(color, intensity);
+          L.target.position.set(0, 0, -1);
+          L.add(L.target);
+          const sc = L.shadow.camera;
+          sc.left = -10; sc.right = 10; sc.top = 10; sc.bottom = -10; sc.near = 0.5; sc.far = 50;
+          sc.updateProjectionMatrix();
+          L.shadow.mapSize.set(1024, 1024);
+        } else if (kind === 'spot' || kind === 'area') {
+          L = new THREE.SpotLight(color, intensity, 30, Math.PI / 4, 0.35);
+          L.target.position.set(0, 0, -1);
+          L.add(L.target);
+        } else {
+          L = new THREE.PointLight(color, intensity, 24);
+        }
+        L.castShadow = true;
+        // Bias bayangan: tanpa ini muncul kotak dan garis artefak di permukaan objek
+        L.shadow.bias = -0.001; L.shadow.normalBias = 0.05; L.shadow.radius = 1;
+        if (kind === 'area') {
+          L.userData.areaSize = [2, 2];
+          L.penumbra = 1;
+          L.angle = areaAngle([2, 2]);
+        }
+        return L;
+      }
+      // Ikon lampu di viewport, gaya Blender: garis oranye (lingkaran, kerucut, kotak area, arah)
+      function buildLightIcon(L) {
+        const kind = lightKindOf(L);
+        const g = new THREE.Group();
+        g.name = 'lightIcon';
+        const pts = [];
+        const seg = (a, b) => pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+        const garis = (x1, y1, z1, x2, y2, z2) => seg(new THREE.Vector3(x1, y1, z1), new THREE.Vector3(x2, y2, z2));
+        const lingkaran = (r, bidang, n = 24) => {
+          let prev = null;
+          for (let i = 0; i <= n; i++) {
+            const t = i / n * Math.PI * 2, c = Math.cos(t) * r, s = Math.sin(t) * r;
+            const p = bidang === 'xy' ? new THREE.Vector3(c, s, 0) : bidang === 'xz' ? new THREE.Vector3(c, 0, s) : new THREE.Vector3(0, c, s);
+            if (prev) seg(prev, p);
+            prev = p;
+          }
+        };
+        const bola = (r) => { lingkaran(r, 'xy'); lingkaran(r, 'xz'); lingkaran(r, 'yz'); };
+        const PANJANG_ARAH = 1.6;
+        if (kind === 'point') {
+          bola(0.25);
+        } else if (kind === 'spot') {
+          bola(0.2);
+          const d = 2.0, rr = Math.tan(L.angle) * d;
+          const n = 16; let prev = null;
+          for (let i = 0; i <= n; i++) {
+            const t = i / n * Math.PI * 2;
+            const p = new THREE.Vector3(Math.cos(t) * rr, Math.sin(t) * rr, -d);
+            if (prev) seg(prev, p);
+            if (i % 4 === 0) seg(new THREE.Vector3(0, 0, 0), p);
+            prev = p;
+          }
+          garis(0, 0, 0, 0, 0, -d);
+        } else if (kind === 'sun') {
+          bola(0.22);
+          for (let i = 0; i < 8; i++) {
+            const t = i / 8 * Math.PI * 2;
+            garis(Math.cos(t) * 0.3, Math.sin(t) * 0.3, 0, Math.cos(t) * 0.45, Math.sin(t) * 0.45, 0);
+          }
+          garis(0, 0, 0, 0, 0, -PANJANG_ARAH);
+        } else if (kind === 'area') {
+          const sz = (L.userData && L.userData.areaSize) || [2, 2];
+          const hx = sz[0] / 2, hy = sz[1] / 2;
+          garis(-hx, -hy, 0, hx, -hy, 0); garis(hx, -hy, 0, hx, hy, 0);
+          garis(hx, hy, 0, -hx, hy, 0); garis(-hx, hy, 0, -hx, -hy, 0);
+          garis(0, 0, 0, 0, 0, -PANJANG_ARAH);
+          lingkaran(0.12, 'xy');
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xffa040 }));
+        lines.raycast = () => {};
+        g.add(lines);
+        return g;
+      }
+      // Membangun ulang ikon setelah bentuknya berubah (sudut spot, ukuran area, tipe)
+      function refreshLightIcon(obj) {
+        const mesh = obj.mesh, L = obj.lightSource;
+        if (!mesh || !L) return;
+        mesh.children.filter(c => c.name === 'lightIcon').forEach(c => {
+          mesh.remove(c);
+          c.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.material) n.material.dispose(); });
+        });
+        mesh.add(buildLightIcon(L));
+      }
+      // Ganti jenis lampu (Point/Sun/Spot/Area). Warna, daya, dan bayangan dibawa ke jenis baru.
+      function setLightType(obj, kind) {
+        const mesh = obj.mesh, old = obj.lightSource;
+        if (!mesh || !old || lightKindOf(old) === kind) return;
+        pushHistory('Tipe lampu: ' + kind);
+        const next = makeLightSource(kind, old.color.getHex(), old.intensity);
+        next.castShadow = old.castShadow;
+        if (kind !== 'sun' && old.distance !== undefined) next.distance = old.distance;
+        if (kind === 'area') next.userData.areaSize = [2, 2];
+        mesh.remove(old);
+        if (old.target && old.target.parent) old.target.parent.remove(old.target);
+        mesh.add(next);
+        obj.lightSource = next;
+        obj.type = kind === 'sun' ? 'sunlight' : kind === 'area' ? 'arealight' : kind === 'spot' ? 'spotlight' : 'light';
+        refreshLightIcon(obj);
+        syncLightFill(obj);
+      }
+      function wireLightFields() {
+        if (ltWired) return;
+        ltWired = true;
+        ['lt-color', 'lt-power', 'lt-custom', 'lt-dist', 'lt-shadow', 'lt-clip', 'lt-bias', 'lt-spot-size', 'lt-spot-blend', 'lt-area-x', 'lt-area-y'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener('change', () => applyLightField(id, el));
+          if (el.type === 'number') el.addEventListener('input', (e) => { if (!e.isTrusted) applyLightField(id, el, true); });
+        });
+        document.querySelectorAll('[data-lttype]').forEach(b => b.addEventListener('click', () => {
+          const o = getSelectedObject();
+          if (o && o.isLight) setLightType(o, b.dataset.lttype);
+        }));
+      }
+      // Pengisi panel Data Lampu dari objek yang dipilih
+      function syncLightFill(obj) {
+        pasangModulPanel('tab-lightdata');
+        wireLightFields();
+        const L = obj.lightSource;
+        if (!L) return;
+        const kind = lightKindOf(L);
+        const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        const ck = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+        const show = (id, on) => { const el = document.getElementById(id); if (el) el.style.display = on ? '' : 'none'; };
+        document.querySelectorAll('[data-lttype]').forEach(b => b.classList.toggle('active', b.dataset.lttype === kind));
+        v('lt-color', '#' + L.color.getHexString());
+        const isSun = kind === 'sun';
+        const lbl = document.getElementById('lt-power-label');
+        if (lbl) lbl.textContent = isSun ? 'Strength' : 'Power (W)';
+        v('lt-power', isSun ? Math.round(L.intensity * SUN_STRENGTH_TO_INTENSITY) : Math.round(L.intensity * LIGHT_W_TO_INTENSITY));
+        show('lt-custom-sec', !isSun);
+        if (!isSun) {
+          const pakaiJarak = L.distance > 0;
+          ck('lt-custom', pakaiJarak);
+          v('lt-dist', pakaiJarak ? L.distance : 10);
+        }
+        ck('lt-shadow', L.castShadow);
+        v('lt-clip', L.shadow.camera.near);
+        v('lt-bias', L.shadow.bias);
+        show('lt-spot-row', kind === 'spot');
+        show('lt-area-row', kind === 'area');
+        if (kind === 'spot') {
+          v('lt-spot-size', (L.angle * 180 / Math.PI).toFixed(1));
+          v('lt-spot-blend', L.penumbra);
+        }
+        if (kind === 'area') {
+          v('lt-area-x', L.userData.areaSize[0]);
+          v('lt-area-y', L.userData.areaSize[1]);
+        }
+      }
+      // Terapkan satu isian Data Lampu ke lampu yang dipilih (satu perubahan = satu undo)
+      function applyLightField(id, el, skipHist = false) {
+        const obj = getSelectedObject();
+        if (!obj || !obj.isLight || !obj.lightSource) return;
+        const L = obj.lightSource;
+        const kind = lightKindOf(L);
+        const n = parseFloat(el.value);
+        const num = Number.isFinite(n);
+        const labelMap = { 'lt-color': 'Color', 'lt-power': 'Power', 'lt-custom': 'Custom Distance', 'lt-dist': 'Distance', 'lt-shadow': 'Cast Shadow', 'lt-clip': 'Clip Start', 'lt-bias': 'Bias', 'lt-spot-size': 'Spot Size', 'lt-spot-blend': 'Spot Blend', 'lt-area-x': 'Size X', 'lt-area-y': 'Size Y' };
+        if (!skipHist) pushHistory('Lampu: ' + (labelMap[id] || id));
+        let bentukBerubah = false;
+        switch (id) {
+          case 'lt-color': L.color.set(el.value); break;
+          case 'lt-power': if (num) L.intensity = Math.max(0, n) / (kind === 'sun' ? SUN_STRENGTH_TO_INTENSITY : LIGHT_W_TO_INTENSITY); break;
+          case 'lt-custom':
+            if (kind !== 'sun') {
+              const d = parseFloat(document.getElementById('lt-dist').value);
+              L.distance = el.checked ? Math.max(0.1, Number.isFinite(d) ? d : 10) : 0;
+            }
+            break;
+          case 'lt-dist': if (num && kind !== 'sun' && document.getElementById('lt-custom').checked) L.distance = Math.max(0.1, n); break;
+          case 'lt-shadow': L.castShadow = el.checked; break;
+          case 'lt-clip': if (num) { L.shadow.camera.near = Math.max(0.01, n); L.shadow.camera.updateProjectionMatrix(); } break;
+          case 'lt-bias': if (num) L.shadow.bias = n; break;
+          case 'lt-spot-size': if (num && kind === 'spot') { L.angle = Math.min(Math.PI / 2, Math.max(0.01, n) * Math.PI / 180); bentukBerubah = true; } break;
+          case 'lt-spot-blend': if (num && kind === 'spot') L.penumbra = Math.min(1, Math.max(0, n)); break;
+          case 'lt-area-x':
+          case 'lt-area-y':
+            if (num && kind === 'area') {
+              const sz = L.userData.areaSize.slice();
+              if (id === 'lt-area-x') sz[0] = Math.max(0.1, n); else sz[1] = Math.max(0.1, n);
+              L.userData.areaSize = sz;
+              L.angle = areaAngle(sz);
+              bentukBerubah = true;
+            }
+            break;
+        }
+        if (bentukBerubah) refreshLightIcon(obj);
+      }
+      // ----- Modul panel properti: tiap bagian bisa dilipat, isi terkait tetap berkumpul -----
+      // Bagian yang dibuka hanya bagian pertama; sisanya terlipat kecuali pernah dibuka pengguna.
+      const MODUL_TERLIPAT_AWAL = new Set(['Custom Distance', 'Shadow', 'Depth of Field', 'Viewport Display', 'Motion Blur', 'Sensor']);
+      function pasangModulPanel(tabId) {
+        const pane = document.getElementById(tabId);
+        if (!pane || pane.dataset.modul === '1') return;
+        pane.dataset.modul = '1';
+        [...pane.querySelectorAll(':scope > .prop-section')].forEach((sec, idx) => {
+          const judul = sec.querySelector(':scope > .prop-section-title');
+          if (!judul) return;
+          const nama = judul.textContent.trim();
+          const kunci = 'bs_modul_' + tabId + '_' + nama;
+          const body = document.createElement('div');
+          body.className = 'mod-body';
+          [...sec.children].forEach(ch => { if (ch !== judul) body.appendChild(ch); });
+          sec.appendChild(body);
+          judul.classList.add('mod-head');
+          const caret = document.createElement('span');
+          caret.className = 'mod-caret';
+          caret.textContent = '▾';
+          judul.appendChild(caret);
+          const simpan = localStorage.getItem(kunci);
+          const terbuka = simpan !== null ? simpan === '1' : (idx === 0 || !MODUL_TERLIPAT_AWAL.has(nama));
+          const atur = (buka) => {
+            body.style.display = buka ? '' : 'none';
+            judul.classList.toggle('terlipat', !buka);
+          };
+          atur(terbuka);
+          judul.addEventListener('click', () => {
+            const buka = body.style.display === 'none';
+            atur(buka);
+            try { localStorage.setItem(kunci, buka ? '1' : '0'); } catch (e) {}
+          });
+        });
+      }
+      // ----- Menu atas (File, Add, Object, Render): item dikelompokkan per kategori, bisa dilipat -----
+      function pasangMenuModul() {
+        document.querySelectorAll('.dropdown-panel').forEach(panel => {
+          if (panel.dataset.modul === '1') return;
+          panel.dataset.modul = '1';
+          const items = [...panel.querySelectorAll(':scope > .dropdown-item')];
+          const grup = new Map();
+          items.forEach(it => {
+            const sp = it.querySelector('span');
+            if (!sp) return;
+            const bagian = sp.innerHTML.split(/&rsaquo;|›/);
+            if (bagian.length < 2) return;
+            const kepala = bagian[0].trim();
+            const sisa = bagian.slice(1).join('›').trim();
+            if (!grup.has(kepala)) grup.set(kepala, []);
+            grup.get(kepala).push({ it, sp, sisa });
+          });
+          grup.forEach((daftar, kepala) => {
+            const wadah = document.createElement('div');
+            wadah.className = 'menu-grup';
+            const judul = document.createElement('div');
+            judul.className = 'menu-grup-head terlipat';
+            judul.innerHTML = '<span></span><span class="mod-caret">▾</span>';
+            judul.firstChild.textContent = kepala;
+            const isi = document.createElement('div');
+            isi.className = 'menu-grup-body';
+            isi.style.display = 'none';
+            panel.insertBefore(wadah, daftar[0].it);
+            daftar.forEach(({ it, sp, sisa }) => { sp.innerHTML = sisa; isi.appendChild(it); });
+            wadah.appendChild(judul);
+            wadah.appendChild(isi);
+            judul.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const buka = isi.style.display === 'none';
+              isi.style.display = buka ? '' : 'none';
+              judul.classList.toggle('terlipat', !buka);
+            });
+          });
+        });
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasangMenuModul);
+      else pasangMenuModul();
       // Terapkan satu isian Data Kamera ke objek kamera yang dipilih (satu perubahan = satu undo)
       function applyCamField(id, el, skipHist = false) {
         const obj = getSelectedObject();
@@ -22635,7 +23479,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         if (!skipHistory) pushHistory('Add ' + type);
         objectCounter++;
         const id = 'obj_' + Date.now() + '_' + objectCounter;
-        const isLight = (type === 'light' || type === 'spotlight');
+        const isLight = (type === 'light' || type === 'spotlight' || type === 'sunlight' || type === 'arealight');
         const isCamera = (type === 'camera');
         const isEmpty = (type === 'empty') || isCamera;
         const isArmature = (type === 'armature');
@@ -22675,13 +23519,9 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           xrayMaterial = pbrMaterial;
           weightMaterial = pbrMaterial;
           mesh = new THREE.Mesh(geo, pbrMaterial);
-          lightSource = type === 'spotlight'
-            ? new THREE.SpotLight(0xfff4d6, 2.4, 30, Math.PI / 4, 0.35)
-            : new THREE.PointLight(0xfff4d6, 2.0, 24);
-          lightSource.castShadow = true;
-          // Bias bayangan lampu titik: tanpa ini muncul kotak dan garis artefak di permukaan objek
-          lightSource.shadow.bias = -0.001; lightSource.shadow.normalBias = 0.05; lightSource.shadow.radius = 1;
+          lightSource = makeLightSource(type === 'spotlight' ? 'spot' : type === 'sunlight' ? 'sun' : type === 'arealight' ? 'area' : 'point', 0xfff4d6, type === 'spotlight' ? 2.4 : 2.0);
           mesh.add(lightSource);
+          mesh.add(buildLightIcon(lightSource));
         } else {
           let geo = customGeo ? (customGeo.index ? customGeo.toNonIndexed() : customGeo) : buildComplexGeometry(type);
           if (!geo.attributes.normal) geo.computeVertexNormals();
@@ -22750,7 +23590,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           cube: 'Cube', sphere: 'Sphere', icosphere: 'Icosphere', cylinder: 'Cylinder',
           cone: 'Cone', torus: 'Torus', plane: 'Plane', suzanne: 'Suzanne',
           gear: 'Gear', helix: 'Helix', arch: 'Arch', crystal: 'Crystal',
-          armature: 'Armature', empty: 'Empty', light: 'Light', spotlight: 'Spot', camera: 'Camera', imported: 'Mesh'
+          armature: 'Armature', empty: 'Empty', light: 'Light', spotlight: 'Spot', sunlight: 'Sun', arealight: 'Area', camera: 'Camera', imported: 'Mesh'
         };
         // Semua nama (termasuk yang diberikan paksa) dicek keunikannya, seperti Blender: Cube, Cube.001, Cube.002
         const name = uniqueBlenderName(customName || labelMap[type] || 'Mesh');
@@ -22876,6 +23716,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           (obj.isLight || obj.isEmpty || obj.isArmature) ? '#ffdd55' : '#' + obj.pbrMaterial.color.getHexString()
         );
         dup.mesh.rotation.copy(obj.mesh.rotation);
+        dup.blendFrame = obj.blendFrame;
         dup.mesh.scale.copy(obj.mesh.scale);
         setObjShadeSmooth(dup, obj.shadeSmooth);
         showToast(`Duplicated ${dup.name}`);
@@ -25266,6 +26107,7 @@ function writeGLTF(model, asBinary) {
           if (bKind === 'camera') { created.camera = Object.assign(defaultCameraData(), node.userData.camera || {}); updateCameraGizmo(created); }
           if (bKind === 'light' && node.userData.lamp) applyLampData(created, node.userData.lamp);
           nodeToCreated.set(node, created);
+        if (node.userData && (node.userData.blenderKind === 'camera' || node.userData.blenderKind === 'light')) created.blendFrame = true;
         });
 
         nodesToImport.forEach(node => {
@@ -25829,9 +26671,9 @@ function writeGLTF(model, asBinary) {
         const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
         nodes.forEach(({ o, node, W }) => {
           const anc = ancestorOf(o);
-          // Kamera tidak punya geometri yang ikut dikonversi: frame-nya cukup C * W agar arah pandang sama dengan Blender.
+          // Kamera dan lampu tidak punya geometri yang ikut dikonversi: cukup C * W agar arah pandang/sinar sama dengan Blender.
           // Objek lain memakai C * W * Ct karena vertex-nya sudah dikonversi.
-          const toThree = (M, n) => (n && n.userData && n.userData.blenderKind === 'camera')
+          const toThree = (M, n) => (n && n.userData && (n.userData.blenderKind === 'camera' || n.userData.blenderKind === 'light'))
             ? new THREE.Matrix4().multiplyMatrices(C, M)
             : new THREE.Matrix4().multiplyMatrices(C, M).multiply(Ct);
           const W3 = toThree(W, node);
@@ -26044,10 +26886,11 @@ function writeGLTF(model, asBinary) {
         pointerDownPos = { x: e.clientX, y: e.clientY };
         if (ctxOpen) closeContextMenu();
         if (pieMenuOpen) return;
+        if (bvl.on) { bvlPointerDown(e); return; }
         if (extr.on) { extrPointerDown(e); return; }
         if (loopState.on) { loopPointerDown(e); return; }
 
-        if (e.button === 0 && prefs.ctxHoldEnabled && !loopState.on && !extr.on && !transformControls.dragging && state.interactionMode !== 'sculpt' && state.interactionMode !== 'weight') {
+        if (e.button === 0 && prefs.ctxHoldEnabled && !loopState.on && !extr.on && !bvl.on && !transformControls.dragging && state.interactionMode !== 'sculpt' && state.interactionMode !== 'weight') {
           holdRipple.style.left = e.clientX + 'px';
           holdRipple.style.top = e.clientY + 'px';
           holdRipple.style.display = 'block';
@@ -26073,6 +26916,7 @@ function writeGLTF(model, asBinary) {
 
       renderer.domElement.addEventListener('pointermove', (e) => {
         state.mousePos = { x: e.clientX, y: e.clientY };
+        if (bvl.on) { bvlPointerMove(e); return; }
         if (extr.on) { extrPointerMove(e); return; }
         if (loopState.on) { loopPointerMove(e); return; }
         if (pieMenuOpen) {
@@ -26091,6 +26935,7 @@ function writeGLTF(model, asBinary) {
       window.addEventListener('pointerup', (e) => {
         if (extr.swallow) return;
         clearLongPressTimer();
+        if (bvl.on) { if (e.target === renderer.domElement && e.pointerId === bvl.pid && e.button === 0) bvlConfirm(); return; }
         if (extr.on) { if (e.target === renderer.domElement && e.pointerId === extr.pid && e.button === 0) extrCommit(); return; }
         if (loopState.on) { if (e.target === renderer.domElement) loopPointerUp(e); return; }
         if (ctxJustOpened) { ctxJustOpened = false; return; }
@@ -26106,7 +26951,7 @@ function writeGLTF(model, asBinary) {
           return;
         }
         // Tap select object or Edit sub-element
-        if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 7 && e.target === renderer.domElement && !transformControls.dragging) {
+        if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) < 7 && e.target === renderer.domElement && !transformControls.dragging && !cursorToolOn) {
           if (state.interactionMode === 'edit') {
             pickEditSubElement(e.clientX, e.clientY);
           } else if (state.interactionMode === 'object') {
@@ -26417,9 +27262,7 @@ function writeGLTF(model, asBinary) {
         document.getElementById('pos-x').value = obj.mesh.position.x.toFixed(2);
         document.getElementById('pos-y').value = obj.mesh.position.y.toFixed(2);
         document.getElementById('pos-z').value = obj.mesh.position.z.toFixed(2);
-        document.getElementById('rot-x').value = Math.round(THREE.MathUtils.radToDeg(obj.mesh.rotation.x));
-        document.getElementById('rot-y').value = Math.round(THREE.MathUtils.radToDeg(obj.mesh.rotation.y));
-        document.getElementById('rot-z').value = Math.round(THREE.MathUtils.radToDeg(obj.mesh.rotation.z));
+        { const pr = panelRotDeg(obj); document.getElementById('rot-x').value = Math.round(pr[0]); document.getElementById('rot-y').value = Math.round(pr[1]); document.getElementById('rot-z').value = Math.round(pr[2]); }
         document.getElementById('scl-x').value = obj.mesh.scale.x.toFixed(2);
         document.getElementById('scl-y').value = obj.mesh.scale.y.toFixed(2);
         document.getElementById('scl-z').value = obj.mesh.scale.z.toFixed(2);
@@ -26455,7 +27298,7 @@ function writeGLTF(model, asBinary) {
           if (!isAct && !outlinerSel.has(o.id)) return;
           const line = new THREE.LineSegments(
             new THREE.EdgesGeometry(o.mesh.geometry, 30),
-            new THREE.LineBasicMaterial({ color: isAct ? 0xffaa33 : 0xc77a1f, depthTest: false, transparent: true })
+            new THREE.LineBasicMaterial({ color: (typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa33 : 0xc77a1f), depthTest: false, transparent: true })
           );
           line.renderOrder = 998;
           line.raycast = () => {};
@@ -27058,6 +27901,8 @@ function writeGLTF(model, asBinary) {
         const wasGrid = gridHelper.visible;
         const wasAxes = axesHelper.visible;
         const wasGizmo = transformControls.visible;
+        const wasCursor = cursorMarker.visible;
+        cursorMarker.visible = false;
         gridHelper.visible = false;
         axesHelper.visible = false;
         transformControls.visible = false;
@@ -27090,6 +27935,7 @@ function writeGLTF(model, asBinary) {
         gridHelper.visible = wasGrid;
         axesHelper.visible = wasAxes;
         transformControls.visible = wasGizmo;
+        cursorMarker.visible = wasCursor;
         state.objects.forEach(applyShadingToObject);
         return dataUrl;
       }
@@ -27273,13 +28119,7 @@ function writeGLTF(model, asBinary) {
         e.target.classList.toggle('active', state.editMultiSelect);
       });
 
-      document.getElementById('btn-edit-select-all').addEventListener('click', () => {
-        const obj = getSelectedObject();
-        if (!obj || obj.isLight || obj.isEmpty || obj.isArmature) return;
-        const count = obj.mesh.geometry.attributes.position.count;
-        state.editSelection = { objId: obj.id, vertIndices: Array.from({ length: count }, (_, i) => i) };
-        attachGizmoToEditSelection();
-      });
+      document.getElementById('btn-edit-select-all').addEventListener('click', () => editSelectAll());
 
       document.querySelectorAll('[data-editop]').forEach(btn => {
         btn.addEventListener('click', () => onEditOp(btn.dataset.editop));
@@ -27368,12 +28208,7 @@ function writeGLTF(model, asBinary) {
             parseFloat(document.getElementById('pos-z').value) || 0
           );
           // Urutan Euler seperti Blender (XYZ Blender = ZYX di three.js), supaya hasil rotasi sama
-          obj.mesh.rotation.order = 'ZYX';
-          obj.mesh.rotation.set(
-            THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-x').value) || 0),
-            THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-y').value) || 0),
-            THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-z').value) || 0)
-          );
+          setRotFromPanelDeg(obj, [parseFloat(document.getElementById('rot-x').value) || 0, parseFloat(document.getElementById('rot-y').value) || 0, parseFloat(document.getElementById('rot-z').value) || 0]);
           obj.mesh.scale.set(
             Math.max(0.01, parseFloat(document.getElementById('scl-x').value) || 1),
             Math.max(0.01, parseFloat(document.getElementById('scl-y').value) || 1),
@@ -27723,6 +28558,49 @@ function writeGLTF(model, asBinary) {
         transformControls.setRotationSnap(state.snapEnabled ? THREE.MathUtils.degToRad(15) : null);
         e.target.classList.toggle('active', state.snapEnabled);
       });
+
+      // Cursor Tool: tombol aktif/mati; klik tool lain mematikannya
+      const cursorToolBtn = document.getElementById('btn-tool-cursor');
+      cursorToolBtn.addEventListener('click', () => {
+        cursorToolOn = !cursorToolOn;
+        cursorToolBtn.classList.toggle('active', cursorToolOn);
+        pivotMenu.hidden = true;
+        showToast(cursorToolOn ? 'Ketuk viewport untuk taruh 3D Cursor' : 'Cursor Tool mati');
+      });
+      document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => {
+        cursorToolOn = false;
+        cursorToolBtn.classList.remove('active');
+      }));
+
+      // Pivot Point (seperti Blender) + menu 3D Cursor
+      const pivotBtn = document.getElementById('btn-pivot');
+      const pivotMenu = document.getElementById('pivot-menu');
+      const PIVOT_LABEL = { median: 'Median Point', cursor: '3D Cursor', individual: 'Individual Origins', active: 'Active Element' };
+      function refreshPivotMenu() {
+        pivotMenu.querySelectorAll('[data-pivot]').forEach(b => b.classList.toggle('active', b.dataset.pivot === state.pivot));
+      }
+      pivotBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = pivotBtn.getBoundingClientRect();
+        pivotMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
+        pivotMenu.style.top = Math.max(8, r.top) + 'px';
+        pivotMenu.hidden = !pivotMenu.hidden;
+        refreshPivotMenu();
+      });
+      pivotMenu.addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.dataset.pivot) {
+          state.pivot = b.dataset.pivot;
+          showToast('Pivot: ' + PIVOT_LABEL[state.pivot]);
+          refreshPivotMenu();
+          pivotMenu.hidden = true;
+        } else if (b.id === 'btn-cursor-selected') { cursorToSelected(); pivotMenu.hidden = true; }
+        else if (b.id === 'btn-cursor-reset') { cursorReset(); pivotMenu.hidden = true; }
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (!pivotMenu.hidden && !pivotMenu.contains(e.target) && e.target !== pivotBtn) pivotMenu.hidden = true;
+      }, true);
 
       document.getElementById('btn-tool-delete').addEventListener('click', () => {
         if (state.interactionMode === 'edit') showEditDeleteMenu(); else showObjectDeleteMenu();
@@ -28839,6 +29717,8 @@ function writeGLTF(model, asBinary) {
           case 'add-empty': createMeshObject('empty', { x: 0, y: 0.85, z: 0 }); break;
           case 'add-light': createMeshObject('light', { x: 2.5, y: 3.5, z: 2.5 }); break;
           case 'add-spotlight': createMeshObject('spotlight', { x: 0, y: 4.5, z: 0 }); break;
+          case 'add-sun': createMeshObject('sunlight', { x: 0, y: 4.5, z: 0 }); break;
+          case 'add-area': createMeshObject('arealight', { x: 0, y: 4.5, z: 0 }); break;
           case 'add-camera': createMeshObject('camera', { x: 0, y: 1.2, z: 5 }); break;
           case 'cam-view': toggleCameraView(); break;
           case 'obj-duplicate': duplicateSelectedObject(); break;
@@ -28846,7 +29726,7 @@ function writeGLTF(model, asBinary) {
           case 'origin-to-geo': setOriginToGeometry(); break;
           case 'clear-transforms': {
             const o = getSelectedObject();
-            if (o) { pushHistory('Clear Transforms'); o.mesh.position.set(0, 0, 0); o.mesh.rotation.set(0, 0, 0); o.mesh.scale.set(1, 1, 1); syncPropertiesFromSelected(); }
+            if (o) { pushHistory('Clear Transforms'); o.mesh.position.set(0, 0, 0); setRotFromPanelDeg(o, [0, 0, 0]); o.mesh.scale.set(1, 1, 1); syncPropertiesFromSelected(); }
             break;
           }
           case 'shade-smooth':
@@ -28966,6 +29846,7 @@ function writeGLTF(model, asBinary) {
             { label: 'Shade Flat', act: () => executeAction('shade-flat') }
           ]});
         }
+        items.push({ label: 'Bevel', act: () => bevelModalStart() });
         items.push({ label: 'Loop Cut', act: () => onEditOp('loopcut') });
         items.push({ label: 'Knife', act: () => onEditOp('knife') });
         items.push({ label: 'Object Mode (Tab)', act: () => setInteractionMode('object') });
@@ -28991,6 +29872,7 @@ function writeGLTF(model, asBinary) {
 
       renderer.domElement.addEventListener('contextmenu', (e) => {
         e.preventDefault();
+        if (bvl.on) { bvlCancel(); return; }
         if (extr.on) { extrCancel(); return; }
         if (loopState.on) { toggleLoopCut(false); return; }
         openContextMenu(e.clientX, e.clientY);
@@ -29390,6 +30272,7 @@ function writeGLTF(model, asBinary) {
         if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
         const k = e.key.toLowerCase();
         const inEdit = state.interactionMode === 'edit';
+        if (bvl.on) { if (k === 'escape') bvlCancel(); else if (k === 'enter') bvlConfirm(); return; }
         if (extr.on) { if (k === 'escape') extrCancel(); else if (k === 'enter') extrCommit(); return; }
         const click = (sel) => { const el = document.querySelector(sel); if (el) el.click(); };
         if (loopState.on) {
@@ -29397,6 +30280,18 @@ function writeGLTF(model, asBinary) {
           if (k === 'arrowup') { e.preventDefault(); loopSetCuts(loopState.cuts + 1); return; }
           if (k === 'arrowdown') { e.preventDefault(); loopSetCuts(loopState.cuts - 1); return; }
         }
+        // Select (seperti Blender): A = All, Alt+A = None, Ctrl+I = Invert (timeline punya seleksinya sendiri)
+        if (!tlHover) {
+          if (e.altKey && k === 'a') { e.preventDefault(); if (inEdit) editSelectNone(); else objSelectNone(); return; }
+          if ((e.ctrlKey || e.metaKey) && k === 'i') { e.preventDefault(); if (inEdit) editSelectInvert(); else objSelectInvert(); return; }
+          if (k === 'a' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); if (inEdit) editSelectAll(); else objSelectAll(); return; }
+          if (inEdit && (e.ctrlKey || e.metaKey)) {
+            if (e.key === '+' || e.key === '=') { e.preventDefault(); editSelectMoreLess(true); return; }
+            if (e.key === '-' || e.key === '_') { e.preventDefault(); editSelectMoreLess(false); return; }
+            if (k === 'l') { e.preventDefault(); editSelectLinked(); return; }
+          }
+        }
+        if ((e.ctrlKey || e.metaKey) && k === 'b' && inEdit) { e.preventDefault(); bevelModalStart(); return; }
         if ((e.ctrlKey || e.metaKey) && k === 'r' && inEdit) { e.preventDefault(); toggleLoopCut(true); return; }
         if (e.ctrlKey || e.metaKey) {
           if (k === 'z' && e.shiftKey) { e.preventDefault(); redoAction(); }
@@ -30511,6 +31406,8 @@ function writeGLTF(model, asBinary) {
         a.click();
       });
 
+      ['out-res-x', 'out-res-y', 'out-scale'].forEach(id => document.getElementById(id).addEventListener('input', () => { if (camViewObj && !camTween) applyCamFrame(true); }));
+
       // Resize Handler
       function onWindowResize() {
         const w = viewportContainer.clientWidth;
@@ -30520,9 +31417,10 @@ function writeGLTF(model, asBinary) {
         orthoCamera.left = -frustumSize * (w / h) / 2;
         orthoCamera.right = frustumSize * (w / h) / 2;
         orthoCamera.updateProjectionMatrix();
-        if (camViewObj) applyCamFrame(true); else renderer.setSize(w, h);
+        if (camViewObj && !camTween) applyCamFrame(true); else if (!camViewObj && !camTween) renderer.setSize(w, h);
       }
       window.addEventListener('resize', onWindowResize);
+      if (window.ResizeObserver) new ResizeObserver(() => onWindowResize()).observe(viewportContainer);
 
       // ---------- AREA LAYOUT: panel bisa di-dock, dibagi, dan diganti jenisnya seperti Blender ----------
       const AREA_TYPES = {
@@ -30891,14 +31789,522 @@ function writeGLTF(model, asBinary) {
         evaluateArmatureSkinning();
         stepCamTween();
         transformControls.update();
+        updateCursorMarker();
         updateViewGizmo();
         updateCameraViewCam();
         // Saat Camera View aktif, orientasi kamera dikunci ke objek kamera (OrbitControls akan lookAt ke titik orbit)
         if (!camTween && !camViewObj) orbitControls.update();
         renderWithEngine(activeCamera, state.shadingMode === 'solid' || state.shadingMode === 'wireframe');
       }
+      // ----------------------------------------------------------------------
+      // SELECT (seperti Blender) + panel "Adjust Last Operation"
+      // Object Mode: All, None, Invert, Random, Pattern, By Type
+      // Edit Mode:   All, None, Invert, Random, More, Less, Linked
+      // Setiap operasi menyimpan snapshot seleksi sebelumnya, jadi panel bisa menjalankan ulang dengan parameter baru.
+      // ----------------------------------------------------------------------
+      const SEL_DEFAULTS = {
+        random: { ratio: 50, seed: 0, action: 'select' },
+        pattern: { pattern: '*', caseSensitive: false, extend: true },
+        more: { faceStep: true },
+        less: { faceStep: true }
+      };
+      const selLast = { kind: null, params: null, snap: null };
+
+      function mulberry32(a) {
+        return function () {
+          let t = a += 0x6D2B79F5;
+          t = Math.imul(t ^ t >>> 15, t | 1);
+          t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+          return ((t ^ t >>> 14) >>> 0) / 4294967296;
+        };
+      }
+      function patternRegex(pat, cs) {
+        const esc = pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+        return new RegExp('^' + esc + '$', cs ? '' : 'i');
+      }
+
+      function objSelectApply(ids) {
+        const valid = new Set(state.objects.filter(o => o.visible && o.mesh && !o.isArmature).map(o => o.id));
+        const list = [...new Set(ids)].filter(id => valid.has(id));
+        if (!list.length) {
+          outlinerSel = new Set();
+          state.selectedId = null;
+          transformControls.detach();
+        } else {
+          const act = list.includes(state.selectedId) ? state.selectedId : list[0];
+          outlinerSelecting = true; selectObject(act); outlinerSelecting = false;
+          outlinerSel = new Set(list);
+        }
+        refreshSelectionOutlines();
+        updateOutliner();
+        updateViewportStats();
+      }
+      function objTypeOf(o) { return o.isLight ? 'LIGHT' : o.isEmpty ? 'EMPTY' : o.isArmature ? 'ARMATURE' : o.camera ? 'CAMERA' : 'MESH'; }
+
+      function editTarget() {
+        const obj = getSelectedObject();
+        if (!obj || !isPolyObj(obj)) return null;
+        return { obj, poly: getPoly(obj) };
+      }
+      function editApply(obj, vs, fs) {
+        if (!vs.length) { clearEditSelection(); return; }
+        state.editSelection = { objId: obj.id, vertIndices: [...vs], faceIndices: [...fs], poly: true };
+        attachGizmoToEditSelection();
+        updateViewportStats();
+      }
+      // Adjacency vertex dari face poly (dipakai More, Less, Linked)
+      function polyAdjacency(poly) {
+        const nb = poly.verts.map(() => new Set());
+        poly.faces.forEach(f => {
+          for (let i = 0; i < f.length; i++) { const a = f[i], b = f[(i + 1) % f.length]; nb[a].add(b); nb[b].add(a); }
+        });
+        return nb;
+      }
+
+      // Hitung hasil seleksi object mode dari seleksi dasar (base)
+      function objComputeIds(kind, p, base) {
+        const vis = state.objects.filter(o => o.visible && o.mesh && !o.isArmature);
+        const allIds = vis.map(o => o.id);
+        const byId = (id) => state.objects.find(o => o.id === id);
+        if (kind === 'all') return allIds;
+        if (kind === 'none') return [];
+        if (kind === 'invert') return allIds.filter(id => !base.has(id));
+        if (kind === 'random') {
+          const rnd = mulberry32(p.seed >>> 0);
+          const pick = new Set(allIds.filter(() => rnd() < p.ratio / 100));
+          return p.action === 'deselect' ? [...base].filter(id => !pick.has(id)) : [...new Set([...base, ...pick])];
+        }
+        if (kind === 'pattern') {
+          const re = patternRegex(p.pattern || '*', !!p.caseSensitive);
+          const hits = allIds.filter(id => re.test(byId(id).name));
+          return p.extend ? [...new Set([...base, ...hits])] : hits;
+        }
+        if (kind.startsWith('type-')) {
+          const k = kind.slice(5);
+          return allIds.filter(id => objTypeOf(byId(id)) === k);
+        }
+        return [...base];
+      }
+
+      // Hitung hasil seleksi edit mode (poly) dari seleksi dasar
+      function editComputeSel(kind, p, poly, base) {
+        const allV = poly.verts.map((_, i) => i), allF = poly.faces.map((_, i) => i);
+        const faceMode = state.editSubMode === 'face';
+        const bV = new Set(base.vs), bF = new Set(base.fs);
+        const faceSel = (vset) => faceMode ? allF.filter(i => poly.faces[i].every(v => vset.has(v))) : [];
+        if (kind === 'all') return { vs: allV, fs: faceMode ? allF : [] };
+        if (kind === 'none') return { vs: [], fs: [] };
+        if (kind === 'invert') return { vs: allV.filter(v => !bV.has(v)), fs: faceMode ? allF.filter(i => !bF.has(i)) : [] };
+        if (kind === 'random') {
+          const rnd = mulberry32(p.seed >>> 0);
+          const pv = new Set(allV.filter(() => rnd() < p.ratio / 100));
+          const pf = new Set(allF.filter(() => rnd() < p.ratio / 100));
+          if (p.action === 'deselect') return { vs: [...bV].filter(v => !pv.has(v)), fs: [...bF].filter(i => !pf.has(i)) };
+          return { vs: [...new Set([...bV, ...pv])], fs: [...new Set([...bF, ...pf])] };
+        }
+        if (kind === 'more' || kind === 'less') {
+          const nb = polyAdjacency(poly);
+          let out;
+          if (kind === 'more') {
+            out = new Set(bV);
+            if (p.faceStep) poly.faces.forEach(f => { if (f.some(v => bV.has(v))) f.forEach(v => out.add(v)); });
+            else bV.forEach(v => nb[v].forEach(n => out.add(n)));
+          } else {
+            if (p.faceStep) {
+              const bad = new Set();
+              poly.faces.forEach(f => { if (f.some(v => !bV.has(v))) f.forEach(v => bad.add(v)); });
+              out = new Set([...bV].filter(v => !bad.has(v)));
+            } else {
+              out = new Set([...bV].filter(v => [...nb[v]].every(n => bV.has(n))));
+            }
+          }
+          return { vs: [...out], fs: faceSel(out) };
+        }
+        if (kind === 'linked') {
+          const nb = polyAdjacency(poly);
+          const seen = new Set(bV);
+          const stack = [...bV];
+          while (stack.length) { const v = stack.pop(); nb[v].forEach(n => { if (!seen.has(n)) { seen.add(n); stack.push(n); } }); }
+          return { vs: [...seen], fs: faceSel(seen) };
+        }
+        return { vs: [...bV], fs: [...bF] };
+      }
+
+      function selSnapshot() {
+        if (state.interactionMode === 'edit') {
+          const es = state.editSelection && state.editSelection.poly ? state.editSelection : null;
+          return { mode: 'edit', vs: es ? [...es.vertIndices] : [], fs: es ? [...(es.faceIndices || [])] : [] };
+        }
+        return { mode: 'object', ids: [...outlinerSel], active: state.selectedId };
+      }
+      function selRestore(snap) {
+        if (snap.mode === 'edit') {
+          const obj = getSelectedObject();
+          if (!obj) return;
+          if (snap.vs.length) { state.editSelection = { objId: obj.id, vertIndices: [...snap.vs], faceIndices: [...snap.fs], poly: true }; attachGizmoToEditSelection(); }
+          else clearEditSelection();
+        } else {
+          state.selectedId = snap.active;
+          outlinerSel = new Set(snap.ids);
+          objSelectApply(snap.ids);
+        }
+      }
+      function selApply(kind, p) {
+        const snap = selLast.snap;
+        if (state.interactionMode === 'edit') {
+          const t = editTarget();
+          if (!t) {
+            // Objek non-poly: All memakai semua vertex geometry (perilaku lama)
+            if (kind === 'all') {
+              const obj = getSelectedObject();
+              if (!obj || obj.isLight || obj.isEmpty || obj.isArmature) return;
+              state.editSelection = { objId: obj.id, vertIndices: Array.from({ length: obj.mesh.geometry.attributes.position.count }, (_, i) => i) };
+              attachGizmoToEditSelection();
+            }
+            return;
+          }
+          const r = editComputeSel(kind, p, t.poly, { vs: snap.vs, fs: snap.fs });
+          editApply(t.obj, r.vs, r.fs);
+        } else {
+          const base = new Set([...snap.ids, snap.active].filter(Boolean));
+          objSelectApply(objComputeIds(kind, p, base));
+        }
+      }
+
+      // Jalur tunggal untuk menu, shortcut, dan panel
+      function runSelect(kind, params) {
+        const p = Object.assign({}, SEL_DEFAULTS[kind] || {}, params || {});
+        selLast.kind = kind; selLast.params = p; selLast.snap = selSnapshot();
+        selApply(kind, p);
+        selPanelRefresh();
+      }
+      // Panel: ubah parameter, lalu jalankan ulang dari snapshot
+      function selRedo(changes) {
+        if (!selLast.kind) return;
+        Object.assign(selLast.params, changes);
+        selRestore(selLast.snap);
+        selApply(selLast.kind, selLast.params);
+      }
+
+      // Wrapper untuk tombol dan shortcut yang sudah ada
+      function objSelectAll() { runSelect('all'); }
+      function objSelectNone() { runSelect('none'); }
+      function objSelectInvert() { runSelect('invert'); }
+      function editSelectAll() { runSelect('all'); }
+      function editSelectNone() { runSelect('none'); }
+      function editSelectInvert() { runSelect('invert'); }
+      function editSelectMoreLess(grow) { runSelect(grow ? 'more' : 'less'); }
+      function editSelectLinked() { runSelect('linked'); }
+
+      // Panel "Adjust Last Operation" (kiri bawah)
+      const selPanel = document.createElement('div');
+      selPanel.id = 'sel-panel'; selPanel.className = 'sel-panel'; selPanel.hidden = true;
+      document.body.appendChild(selPanel);
+      const SEL_SCHEMA = {
+        random: [['ratio', 'Ratio %', 'range', 0, 100, 1], ['seed', 'Seed', 'number'], ['action', 'Action', 'select', ['select', 'deselect']]],
+        pattern: [['pattern', 'Pattern', 'text'], ['caseSensitive', 'Case Sensitive', 'check'], ['extend', 'Extend', 'check']],
+        more: [['faceStep', 'Face Step', 'check']],
+        less: [['faceStep', 'Face Step', 'check']]
+      };
+      function selPanelRefresh() {
+        const k = selLast.kind, p = selLast.params;
+        const schema = k ? SEL_SCHEMA[k] : null;
+        const isEdit = state.interactionMode === 'edit';
+        const modeOk = (k === 'pattern') ? !isEdit : ((k === 'more' || k === 'less') ? isEdit : true);
+        if (!schema || !modeOk) { selPanel.hidden = true; return; }
+        selPanel.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'sel-head';
+        const title = document.createElement('span');
+        title.textContent = 'Select ' + k.charAt(0).toUpperCase() + k.slice(1);
+        const x = document.createElement('button');
+        x.className = 'sel-x'; x.textContent = '×'; x.dataset.close = '1';
+        head.append(title, x);
+        selPanel.appendChild(head);
+        schema.forEach(([key, label, type, min, max, step, opts]) => {
+          const row = document.createElement('label');
+          row.className = 'sel-row';
+          const span = document.createElement('span'); span.textContent = label;
+          let inp;
+          if (type === 'range') { inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = p[key]; }
+          else if (type === 'number') { inp = document.createElement('input'); inp.type = 'number'; inp.min = 0; inp.value = p[key]; }
+          else if (type === 'text') { inp = document.createElement('input'); inp.type = 'text'; inp.value = p[key]; }
+          else if (type === 'check') { inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!p[key]; }
+          else { inp = document.createElement('select'); opts.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; inp.appendChild(op); }); inp.value = p[key]; }
+          inp.dataset.key = key;
+          row.append(span, inp);
+          selPanel.appendChild(row);
+        });
+        selPanel.hidden = false;
+      }
+      selPanel.addEventListener('click', (e) => { if (e.target.dataset.close) selPanel.hidden = true; });
+      selPanel.addEventListener('change', (e) => {
+        const key = e.target.dataset && e.target.dataset.key;
+        if (!key) return;
+        let v;
+        if (e.target.type === 'checkbox') v = e.target.checked;
+        else if (e.target.type === 'range' || e.target.type === 'number') v = Number(e.target.value) || 0;
+        else v = e.target.value;
+        selRedo({ [key]: v });
+      });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Tab') setTimeout(selPanelRefresh, 0); }, true);
+
+      // Tombol Select di toolbar: menu muncul dulu
+      const selBtn = document.getElementById('btn-tool-select');
+      const selMenu = document.getElementById('select-menu');
+      selBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const r = selBtn.getBoundingClientRect();
+        selMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
+        selMenu.style.top = Math.max(8, r.top) + 'px';
+        selMenu.hidden = !selMenu.hidden;
+        const obj = state.interactionMode === 'object';
+        selMenu.querySelectorAll('.sel-obj-only').forEach(el => { el.style.display = obj ? '' : 'none'; });
+        selMenu.querySelectorAll('.sel-edit-only').forEach(el => { el.style.display = obj ? 'none' : ''; });
+      });
+      selMenu.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-sel]');
+        if (!b) return;
+        selMenu.hidden = true;
+        runSelect(b.dataset.sel);
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (!selMenu.hidden && !selMenu.contains(e.target) && e.target !== selBtn) selMenu.hidden = true;
+      }, true);
+
+      // API untuk fitur tambahan (blocks/app_custom): akses aman ke state dan fungsi app
+      window.studio = {
+        get state() { return state; },
+        get scene() { return scene; },
+        get camera() { return activeCamera; },
+        gizmo: transformControls,
+        toast: (m) => showToast(m),
+        getSelectedObject,
+        selectObject,
+        runSelect,
+        pushHistory,
+        syncPropertiesFromSelected,
+        updateOutliner,
+        updateViewportStats,
+        refreshSelectionOutlines
+      };
       animateLoop();
     });
+  </script>
+  <script>
+// ----------------------------------------------------------------------
+// STUDIO KEYS: tombol keyboard di layar untuk HP (Ctrl, Shift, Alt + tombol lain).
+// Modul ini hanya mengirim event keydown dan keyup ke window, jadi shortcut yang sudah ada ikut berjalan.
+// Menambah tombol dari luar (untuk AI lain). Lihat blocks/app_custom/01.js untuk cara lengkap.
+//   StudioKeys.register({ id: 'nama-unik', label: 'Teks', group: 'Custom', title: 'Keterangan', action(mods) { /* kode fitur */ } });
+//   (opsional) key: 'k', mods: ['Ctrl'] untuk mengirim tombol keyboard, bukan menjalankan action
+//   StudioKeys.press('nama-unik');      // menekan tombol lewat kode
+//   StudioKeys.list();                  // daftar tombol terdaftar
+// Ctrl, Shift, Alt di panel: sekali ketuk = aktif untuk satu tombol berikutnya, ketuk dua kali = terkunci.
+// ----------------------------------------------------------------------
+(function () {
+  const MOD_NAMES = ['Ctrl', 'Shift', 'Alt'];
+  const modState = { Ctrl: 0, Shift: 0, Alt: 0 }; // 0 mati, 1 sekali pakai, 2 terkunci
+  const defs = [];
+  let panel = null, toggleBtn = null, modRow = null, listEl = null;
+
+  function register(def) {
+    if (!def || !def.id || (!def.key && typeof def.action !== 'function')) throw new Error('StudioKeys.register butuh id dan (key atau action)');
+    const clean = { id: def.id, label: def.label || def.key || def.id, key: def.key || null, mods: def.mods || [], group: def.group || 'Lainnya', title: def.title || '', action: typeof def.action === 'function' ? def.action : null };
+    const i = defs.findIndex(d => d.id === clean.id);
+    if (i >= 0) defs[i] = clean; else defs.push(clean);
+    if (panel) renderList();
+    return clean;
+  }
+
+  function dispatch(key, mods) {
+    const shift = !!mods.Shift;
+    let k = key;
+    if (shift && /^[a-z]$/.test(k)) k = k.toUpperCase();
+    const code = k === ' ' ? 'Space' : (/^[a-zA-Z]$/.test(k) ? 'Key' + k.toUpperCase() : k);
+    const init = { key: k, code, ctrlKey: !!mods.Ctrl, metaKey: false, shiftKey: shift, altKey: !!mods.Alt, bubbles: true, cancelable: true };
+    window.dispatchEvent(new KeyboardEvent('keydown', init));
+    window.dispatchEvent(new KeyboardEvent('keyup', init));
+  }
+
+  function press(id) {
+    const def = defs.find(d => d.id === id);
+    if (!def) return false;
+    const mods = { Ctrl: false, Shift: false, Alt: false };
+    def.mods.forEach(m => { mods[m] = true; });
+    MOD_NAMES.forEach(m => { if (modState[m]) mods[m] = true; });
+    if (def.action) {
+      try { def.action({ ...mods, id: def.id }); }
+      catch (err) { console.error('StudioKeys action error:', err); const t = document.getElementById('toast-msg'); if (t) t.textContent = 'Error: ' + err.message; }
+    } else if (def.key) {
+      dispatch(def.key, mods);
+    }
+    MOD_NAMES.forEach(m => { if (modState[m] === 1) modState[m] = 0; }); // sekali pakai habis, yang terkunci tetap
+    renderMods();
+    // Panel menutup sendiri supaya tidak menghalangi layar, kecuali ada modifier yang masih terkunci
+    if (!MOD_NAMES.some(m => modState[m] === 2) && panel) panel.hidden = true;
+    return true;
+  }
+
+  function list() { return defs.map(d => ({ id: d.id, label: d.label, key: d.key, mods: d.mods.slice(), group: d.group, hasAction: !!d.action })); }
+
+  function renderMods() {
+    if (!modRow) return;
+    modRow.querySelectorAll('[data-mod]').forEach(b => {
+      const s = modState[b.dataset.mod];
+      b.classList.toggle('sk-on', s === 1);
+      b.classList.toggle('sk-lock', s === 2);
+      b.textContent = b.dataset.mod + (s === 2 ? ' 🔒' : '');
+    });
+  }
+
+  function renderList() {
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    defs.forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'sk-btn'; b.dataset.key = d.id; b.title = d.title || d.label; b.textContent = d.label;
+      listEl.appendChild(b);
+    });
+  }
+
+  function build() {
+    const st = document.createElement('style');
+    st.textContent = `
+      .sk-toggle { position: fixed; right: 6px; bottom: 6px; z-index: 10000; width: 34px; height: 34px; border-radius: 17px; background: rgba(30,30,34,.45); color: #bdbdbd; border: 1px solid rgba(255,255,255,.1); font-size: 15px; }
+      .sk-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; background: rgba(20,20,24,.72); border-top: 1px solid rgba(255,255,255,.08); padding: 4px 6px; font: 11px/1.2 system-ui, sans-serif; color: #cfcfcf; }
+      .sk-panel[hidden] { display: none; }
+      .sk-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+      .sk-row::-webkit-scrollbar { display: none; }
+      .sk-part { display: flex; gap: 4px; flex: 0 0 auto; }
+      .sk-btn { flex: 0 0 auto; min-width: 36px; min-height: 30px; padding: 4px 8px; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #d4d4d4; font-size: 12px; }
+      .sk-btn.sk-on { background: #3d6fc4; border-color: #5b8ce0; color: #fff; }
+      .sk-btn.sk-lock { background: #b5581d; border-color: #e07a3a; color: #fff; }
+      .sk-close { margin-left: auto; position: sticky; right: 0; }
+      .sk-group { display: none; }
+      .sk-grid { display: contents; }`;
+    document.head.appendChild(st);
+
+    toggleBtn = document.createElement('button');
+    toggleBtn.className = 'sk-toggle'; toggleBtn.title = 'Tombol keyboard'; toggleBtn.textContent = '⌨';
+
+    panel = document.createElement('div');
+    panel.className = 'sk-panel'; panel.hidden = true;
+    panel.innerHTML = '<div class="sk-row"></div>';
+    const head = panel.querySelector('.sk-row');
+    modRow = document.createElement('div');
+    modRow.className = 'sk-part';
+    MOD_NAMES.forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'sk-btn'; b.dataset.mod = m; b.textContent = m;
+      modRow.appendChild(b);
+    });
+    head.appendChild(modRow);
+    listEl = document.createElement('div');
+    listEl.className = 'sk-part';
+    head.appendChild(listEl);
+    const close = document.createElement('button');
+    close.className = 'sk-btn sk-close'; close.textContent = '×';
+    close.dataset.close = '1';
+    head.appendChild(close);
+
+    document.body.append(toggleBtn, panel);
+
+    toggleBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden) renderList(); });
+    // Tombol panel tidak boleh mencuri fokus dari canvas
+    panel.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+    panel.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.close) { panel.hidden = true; return; }
+      if (b.dataset.mod) {
+        const m = b.dataset.mod;
+        modState[m] = (modState[m] + 1) % 3; // 0 -> 1 (sekali) -> 2 (terkunci) -> 0
+        renderMods();
+        return;
+      }
+      if (b.dataset.key) press(b.dataset.key);
+    });
+
+    renderMods();
+    renderList();
+  }
+
+  // Tombol bawaan (bisa ditambah lewat register)
+  [
+    { id: 'g', label: 'G', key: 'g', group: 'Objek', title: 'Grab / Move' },
+    { id: 'r', label: 'R', key: 'r', group: 'Objek', title: 'Rotate' },
+    { id: 's', label: 'S', key: 's', group: 'Objek', title: 'Scale' },
+    { id: 'a', label: 'A', key: 'a', group: 'Objek', title: 'Pilih semua' },
+    { id: 'alt-a', label: 'Alt+A', key: 'a', mods: ['Alt'], group: 'Objek', title: 'Batal pilih semua' },
+    { id: 'ctrl-i', label: 'Ctrl+I', key: 'i', mods: ['Ctrl'], group: 'Objek', title: 'Balik pilihan' },
+    { id: 'sel-more', label: 'Ctrl++', key: '+', mods: ['Ctrl'], group: 'Edit', title: 'Select More' },
+    { id: 'sel-less', label: 'Ctrl+-', key: '-', mods: ['Ctrl'], group: 'Edit', title: 'Select Less' },
+    { id: 'sel-linked', label: 'Ctrl+L', key: 'l', mods: ['Ctrl'], group: 'Edit', title: 'Select Linked' },
+    { id: 'x', label: 'X', key: 'x', group: 'Objek', title: 'Hapus (menu)' },
+    { id: 'del', label: 'Del', key: 'Delete', group: 'Objek', title: 'Hapus' },
+    { id: 'tab', label: 'Tab', key: 'Tab', group: 'Objek', title: 'Pindah Object / Edit Mode' },
+    { id: 'undo', label: 'Ctrl+Z', key: 'z', mods: ['Ctrl'], group: 'Edit', title: 'Undo' },
+    { id: 'redo', label: 'Ctrl+Shift+Z', key: 'z', mods: ['Ctrl', 'Shift'], group: 'Edit', title: 'Redo' },
+    { id: 'copy', label: 'Ctrl+C', key: 'c', mods: ['Ctrl'], group: 'Edit', title: 'Copy' },
+    { id: 'paste', label: 'Ctrl+V', key: 'v', mods: ['Ctrl'], group: 'Edit', title: 'Paste' },
+    { id: 'dup', label: 'Shift+D', key: 'd', mods: ['Shift'], group: 'Edit', title: 'Duplikat' },
+    { id: 'e', label: 'E', key: 'e', group: 'Edit', title: 'Extrude' },
+    { id: 'i', label: 'I', key: 'i', group: 'Edit', title: 'Inset' },
+    { id: 'esc', label: 'Esc', key: 'Escape', group: 'Umum', title: 'Batal' },
+    { id: 'enter', label: 'Enter', key: 'Enter', group: 'Umum', title: 'Konfirmasi' },
+    { id: 'home', label: 'Home', key: 'Home', group: 'Umum', title: 'Frame timeline' },
+    { id: 'm', label: 'M', key: 'm', group: 'Umum', title: 'Marker' },
+    { id: 'space', label: 'Space', key: ' ', group: 'Umum', title: 'Putar / berhenti' },
+    { id: 'f12', label: 'F12', key: 'F12', group: 'Umum', title: 'Render' }
+  ].forEach(register);
+
+  window.StudioKeys = { register, press, list, dispatch };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+})();
+  </script>
+  <script>
+// ----------------------------------------------------------------------
+// FITUR TAMBAHAN. Tempat AI berikutnya menambah fungsi baru tanpa mengubah file inti.
+//
+// Cara menambah tombol dengan fungsi:
+//   StudioKeys.register({
+//     id: 'nama-unik',          // wajib, unik
+//     label: 'Teks tombol',     // yang tampil di panel ⌨
+//     group: 'Custom',          // nama grup (opsional)
+//     title: 'Keterangan',      // opsional
+//     action(mods) {            // dijalankan saat tombol ditekan
+//       // mods = { Ctrl: bool, Shift: bool, Alt: bool, id }
+//       studio.toast('Halo');
+//     }
+//   });
+//
+// Akses app lewat objek studio (didefinisikan di blocks/app_main/14.js):
+//   studio.state            -> state app (interactionMode, selectedId, objects, ...)
+//   studio.scene, studio.camera, studio.gizmo
+//   studio.toast(teks)      -> tampilkan notifikasi singkat
+//   studio.getSelectedObject(), studio.selectObject(id)
+//   studio.runSelect(kind, params)   -> kind: all, none, invert, random, pattern, more, less, linked, type-MESH
+//   studio.pushHistory(nama) sebelum mengubah data (agar bisa di-undo)
+//   studio.syncPropertiesFromSelected(), studio.updateOutliner(), studio.updateViewportStats()
+//
+// Aturan: pakai satu fungsi per tombol, jangan ubah blok inti kecuali benar-benar perlu.
+// ----------------------------------------------------------------------
+(function () {
+  // Contoh: pilih semua objek Mesh (menjalankan fungsi Select By Type yang sudah ada)
+  StudioKeys.register({
+    id: 'custom-sel-mesh',
+    label: 'Mesh',
+    group: 'Custom',
+    title: 'Pilih semua objek Mesh',
+    action() {
+      window.studio.runSelect('type-MESH');
+      window.studio.toast('Mesh terpilih');
+    }
+  });
+})();
   </script>
 <div id="export-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
   <div style="background:#1e1e22;color:#eee;padding:16px;border-radius:10px;width:min(90vw,340px);font-family:sans-serif;">

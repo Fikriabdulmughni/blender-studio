@@ -1,0 +1,36 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True,
+        args=["--use-angle=swiftshader","--enable-unsafe-swiftshader","--no-sandbox"])
+    pg = b.new_page(viewport={"width":412,"height":800}); errs=[]
+    pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto("file:///home/claude/work/dbg_gz.html"); pg.wait_for_timeout(2500)
+    pg.evaluate("() => { window.__add(); window.__add(); }"); pg.wait_for_timeout(200)
+    print("objects", pg.evaluate("() => window.__st().objects.length"))
+    pg.keyboard.press("Alt+a"); pg.wait_for_timeout(100)
+    pg.click("#btn-tool-select"); pg.click("[data-sel='random']"); pg.wait_for_timeout(150)
+    print("random panel visible", pg.evaluate("() => !document.getElementById('sel-panel').hidden"))
+    print("random ratio 50 ->", pg.evaluate("() => window.__osel2().length"))
+    pg.fill("#sel-panel input[type=number]", "0")
+    pg.evaluate("() => { const i=document.querySelector('#sel-panel input[type=number]'); i.dispatchEvent(new Event('change',{bubbles:true})); }"); pg.wait_for_timeout(100)
+    print("random seed 0 (dari snapshot kosong) ->", pg.evaluate("() => window.__osel2().length"))
+    # Pattern: ganti pola lewat panel
+    pg.keyboard.press("Alt+a"); pg.wait_for_timeout(100)
+    pg.click("#btn-tool-select"); pg.click("[data-sel='pattern']"); pg.wait_for_timeout(150)
+    pg.fill("#sel-panel input[type=text]", "light")
+    pg.evaluate("() => { const i=document.querySelector('#sel-panel input[type=text]'); i.dispatchEvent(new Event('change',{bubbles:true})); }"); pg.wait_for_timeout(100)
+    names = pg.evaluate("() => window.__osel2().map(id => window.__st().objects.find(o=>o.id===id).name)")
+    print("pattern light ->", names)
+    # Edit mode: More dengan Face Step off
+    pg.keyboard.press("Tab"); pg.wait_for_timeout(250)
+    pg.evaluate("() => { const st=window.__st(); const o=st.objects.find(x=>x.id===st.selectedId); st.editSelection={objId:o.id, vertIndices:[0], faceIndices:[], poly:true}; }")
+    pg.click("#btn-tool-select"); pg.click("[data-sel='more']"); pg.wait_for_timeout(150)
+    cnt = lambda: pg.evaluate("() => (window.__st().editSelection||{vertIndices:[]}).vertIndices.length")
+    print("more face step on ->", cnt())
+    pg.evaluate("() => { const i=document.querySelector('#sel-panel input[type=checkbox]'); i.checked=false; i.dispatchEvent(new Event('change',{bubbles:true})); }"); pg.wait_for_timeout(100)
+    print("more face step off ->", cnt())
+    print("panel rows", pg.evaluate("() => document.querySelectorAll('#sel-panel .sel-row').length"))
+    pg.click("#sel-panel .sel-x"); pg.wait_for_timeout(50)
+    print("closed", pg.evaluate("() => document.getElementById('sel-panel').hidden"))
+    pg.screenshot(path="/home/claude/work/sel_panel.png")
+    print("errors", errs[:5]); b.close()

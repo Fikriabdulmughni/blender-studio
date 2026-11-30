@@ -1,0 +1,157 @@
+# PERINTAH CEPAT (baca dulu)
+Jika pengguna berkata: "Aku mau kena limit nih, kirim 3 file inti" (atau kalimat serupa),
+lakukan persis ini:
+1. Pastikan `split/` sudah berisi perubahan terakhir. Build dulu: `cd split && python3 build.py`.
+2. Zip ulang `blender_studio_split.zip` (isi folder `split/`) dan `blender_studio_tests.zip` (isi `tests/`).
+3. Perbarui bagian "STATUS TERAKHIR" di bawah ini dengan apa yang sudah dan belum selesai.
+4. Kirim 3 file ini ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
+Jangan kirim HTML utuh kecuali diminta. Hemat token: jangan baca blok vendor_*.
+
+# CARA MENAMBAH FITUR (untuk AI berikutnya)
+Jangan ubah blok inti kecuali perlu. Tulis fitur baru di `split/blocks/app_custom/01.js` (sudah ada contoh), lalu build.
+Pola yang dipakai:
+    StudioKeys.register({
+      id: 'custom-nama',        // unik
+      label: 'Teks tombol',     // tampil di panel keyboard (⌨)
+      group: 'Custom',
+      title: 'Keterangan',
+      action(mods) {            // mods = { Ctrl, Shift, Alt, id }
+        studio.runSelect('type-MESH');   // contoh panggilan ke app
+        studio.toast('Selesai');
+      }
+    });
+Akses app lewat `window.studio` (dibuat di blocks/app_main/14.js): state, scene, camera, gizmo, toast, getSelectedObject, selectObject, runSelect, pushHistory, syncPropertiesFromSelected, updateOutliner, updateViewportStats, refreshSelectionOutlines.
+Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
+Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
+Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
+
+# STATUS TERAKHIR (30 Nov 2026, sore)
+Sudah selesai dan diuji di browser headless (ada di build terbaru):
+- Gizmo move/rotate/scale: visual disembunyikan saat drag, outline objek terpilih jadi putih saat drag.
+- Pivot Point: Median Point (default), 3D Cursor, Individual Origins, Active Element. Gizmo dan transformasi multi-objek sudah diuji untuk Move dan Rotate (Median).
+- 3D Cursor: lingkaran merah + silang putih; tool Cursor di toolbar (ketuk viewport untuk menaruh cursor); menu "Cursor to Selected" dan "Reset Cursor".
+- Panel keyboard di layar (blocks/app_keys): satu baris tipis di bawah, Ctrl/Shift/Alt sekali-pakai atau terkunci, tombol bisa didaftarkan AI lain lewat `StudioKeys.register(...)`.
+- Select: tombol Select di toolbar (All, None, Invert, Random, Pattern, By Type; Edit: More, Less, Linked). Shortcut A, Alt+A, Ctrl+I, Ctrl++, Ctrl+-, Ctrl+L.
+- Bug edit-mode All yang memakai indeks salah sudah diperbaiki (sekarang memakai poly.verts dan poly.faces).
+
+Sedang dikerjakan (BELUM SELESAI):
+- Fitur tambahan: `StudioKeys.register` sekarang menerima `action`, dan `window.studio` tersedia. Contoh di blocks/app_custom.
+- Panel "Adjust Last Operation" untuk Select (sel-panel di blocks/app_main/14.js, bagian SELECT). Random: Ratio, Seed, Action. Pattern: Pattern, Case Sensitive, Extend. More/Less: Face Step. Kode sudah ditulis dan build berhasil, tetapi `panel_test.py` belum selesai dijalankan (terhenti karena input number tidak terlihat). Cek dulu panel muncul setelah menu Random dipilih.
+
+Belum ada:
+- Checkerboard (Select).
+- Kolom input Select Pattern di HP (sekarang memakai panel).
+- Verifikasi di layar HP untuk semua fitur baru.
+- Zip dan HANDOFF hanya dikirim ulang saat pengguna meminta perintah di atas.
+
+# HANDOFF — Blender Web Studio (proyek berkelanjutan)
+
+Dokumen ini ditulis untuk AI yang melanjutkan proyek. Pengguna TIDAK akan mengedit dokumen ini. Di akhir setiap sesi, AI WAJIB memperbarui dokumen ini (lihat bagian 9) dan mengirimkannya sebagai file baru.
+
+## 1. Ringkasan proyek
+- Produk: "Blender Web Studio", satu file HTML (Three.js, versi r128-ish) yang meniru Blender 5.0 UI dan fitur dasarnya.
+- Pengguna: berbahasa Indonesia, hanya memakai HP Android. Tidak punya PC, tidak punya server berbayar.
+- Output yang dikirim ke pengguna selalu SATU file HTML utuh: `blender_studio.html`. Harus tetap bisa dibuka langsung di Chrome HP.
+
+## 2. Aturan kerja (WAJIB)
+1. Bahasa Indonesia sederhana. Jelaskan langkah di HP klik demi klik. Satu langkah per pesan.
+2. Jawaban singkat dan langsung ke inti. Kuota pengguna terbatas: hemat pembacaan file besar dan jumlah screenshot.
+3. JANGAN membaca blok `vendor_*` (pustaka pihak ketiga). Baca `INDEX.txt` dulu, lalu hanya potongan `app_*` yang relevan.
+4. JANGAN mengerjakan "item 4" (penghapusan kode mati). Pengguna pernah melarangnya: "No 4 jangan!".
+5. JANGAN push ke GitHub atau melampirkan repo tanpa permintaan eksplisit. Connector GitHub saat ini gagal menulis (GitHub App belum terpasang pada repo `Fikriabdulmughni/blender-studio`), dan repo itu publik.
+6. Setiap perubahan besar: uji dulu di Chrome headless, lalu kirim file ke pengguna. Pengguna mengecek di HP dan melapor balik.
+7. Jangan membuat ulang tombol atau fitur yang sudah ada tanpa alasan. Pertahankan perilaku yang sudah diuji.
+
+## 3. Basis dan artefak
+- BASIS RESMI: upload `1125c4ab-blender_studio_v27.html`, md5 `d254b4b5a5475379d4514cb02af7d37d`, 1.835.202 byte.
+- Basis itu sudah memuat semua perbaikan sampai sesi ini (bayangan, Material Preview, Rendered engine, Studio ringan, EEVEE setengah resolusi di viewport, objek kamera, geser lensa, undo Camera View).
+- Sumber terpecah: `blender_studio_split.zip` (isi folder `split/`). Build ulang dengan `python3 split/build.py <tujuan>`. Hasil build harus identik dengan basis (md5 di atas).
+- Skrip tes: `blender_studio_tests.zip` (isi `tests/`: `mkdbg.py`, `solid_ui_test.py`, `modstack_ui_test.py`, `subdiv_ui_test.py`).
+- Build lama (sebelum basis diganti) hanya sebagai referensi: `stage37_build_before_upload_base.html`. Jangan dipakai sebagai basis.
+
+## 4. SETUP sesi baru (lakukan pertama kali)
+Skrip tes memakai path tetap `/home/claude/work`. Siapkan:
+```
+mkdir -p /home/claude/work/out /home/claude/work/split
+# ekstrak blender_studio_split.zip sehingga ada /home/claude/work/split/{template.html,build.py,blocks/,INDEX.txt,README.md}
+# ekstrak blender_studio_tests.zip sehingga ada /home/claude/work/{mkdbg.py,solid_ui_test.py,modstack_ui_test.py,subdiv_ui_test.py}
+cd /home/claude/work && python3 split/build.py out/blender_studio.html
+md5sum out/blender_studio.html   # harus d254b4b5a5475379d4514cb02af7d37d
+python3 mkdbg.py                 # membuat dbg.html untuk tes
+```
+Kalau zip tidak tersedia, minta pengguna mengunggah ulang keduanya. Jangan membangun ulang dari ingatan.
+
+## 5. Cara uji
+Semua tes memakai Chrome headless dengan software GPU:
+- `executable_path='/usr/bin/google-chrome'`, args `--use-angle=swiftshader --enable-unsafe-swiftshader --no-sandbox`, viewport 412x800.
+- Selalu jalankan `python3 mkdbg.py` setelah build ulang, karena tes memakai `dbg.html`.
+- Hasil yang harus lulus: `solid_ui_test.py` 8/8, `modstack_ui_test.py` 13/13, `subdiv_ui_test.py` 12/12.
+- Fungsi di dalam aplikasi TIDAK global. `page.evaluate` tidak bisa memanggil `renderWithEngine` atau `pipelineRender`. Untuk itu, tambahkan hook ke salinan debug (sisipkan `window.__x = () => ...;` sebelum baris `      function undoAction() {`).
+- Hook yang sudah dipakai: `window.__st()` (state), `window.__cam2()` (activeCamera), `window.__orb()` (orbitControls), `window.__addcam()`, `window.__camview()`, `window.__tri(obj)` (posisi layar penanda kamera).
+- Mode viewport: klik `[data-shading="solid|wireframe|material|rendered"]`. Tool transform: klik `[data-tool="translate|rotate|scale"]`. Engine: `state.renderEngine` ('studio', 'eevee', 'workbench').
+- F12: `page.keyboard.press('F12')`. Hasil render diambil dari `<img src="data:image...">` di dialog Render Output.
+- Dalam headless, FPS dan kualitas tidak sama dengan HP. Pakai hanya untuk membandingkan, dan minta pengguna mengecek di HP untuk penilaian akhir.
+
+## 6. Arsitektur singkat (untuk navigasi)
+- `app_css_main`, `app_css_extra`: gaya UI (panel, tombol, menu).
+- `app_polylib`: model polygon (PolyLib, dipakai modifier dan edit mode).
+- `app_main/01..14.js`: logika utama. Fungsi per potongan ada di `INDEX.txt`. Beberapa lokasi penting:
+  - Shading viewport: `applyShadingToObjectRaw`, `setShadingMode`. Mode Solid/Wireframe tanpa bayangan (`receiveShadow = false`).
+  - Lampu: fungsi pembuat lampu dengan bias bayangan (`L.shadow.bias = -0.001`).
+  - Render: `renderWithEngine` (jalur Studio ringan, jalur EEVEE dengan `pipelineRender(..., scale)`, skala 0.5 di viewport), `pipelineRender`.
+  - Environment: `studioEnvEnsure` (gradien LDR, bukan PMREM — PMREM menghasilkan nilai meledak 65504).
+  - Kamera: `defaultCameraData`, `updateCameraGizmo`, `buildCameraFrustum`, `updateCameraColor`, `camTriScreenPos`, geser lensa di `viewportContainer` capture phase, `setCameraView`, `exitCameraViewNow`, `updateCameraViewCam`.
+  - Undo/redo: `captureSceneSnapshot`, `restoreSceneSnapshot`, `pushHistory`, `undoAction`, `redoAction`.
+  - Gizmo transform: kelas `TransformControls` ada di `vendor_transformcontrols` (pustaka). Logika pemilihan tool ada di `app_main`.
+- Modifier stack non-destruktif: `evaluateModifierStack`, `applyMirror`, `applyArray`, `applySolidify`, `applySubdivision`, `subdivideOnce`.
+- Pembaca .blend: `BlendReader` (zstd + DNA parser) di `app_main`. Batas: tanpa material, rig, animasi, parenting.
+
+## 7. Status
+Sudah selesai dan diuji:
+- Modifier stack (Mirror, Array, Solidify, Subdivision), undo, Apply Stack.
+- Pipeline GLB ke .blend di GitHub Actions (Blender 5.0) pernah sukses. Pembaca .blend di studio berfungsi.
+- Bintik bayangan di Solid dan Material Preview hilang (bias bayangan; Solid/Wireframe tanpa bayangan).
+- Material Preview tidak putih (environment map gradien LDR).
+- Rendered di viewport memakai engine. Studio = jalur ringan satu pass dengan ACES. EEVEE = pipeline penuh, setengah resolusi di viewport.
+- Artefak kotak di permukaan dari bayangan lampu titik sudah hilang (dikonfirmasi pengguna).
+- Objek kamera: piramida, bingkai, segitiga atas terisi, badan di belakang titik pusat, oranye saat dipilih.
+- Geser segitiga atas-bawah mengubah lensa (4–300 mm). Orbit tidak ikut bergerak (diuji).
+- Undo lensa: satu geseran = satu langkah (diuji).
+- Undo di Camera View tidak lagi freeze (diuji, error rekursi sudah diperbaiki).
+
+Belum selesai (urutkan sesuai prioritas pengguna):
+1. Gizmo transform seperti Blender. Selisih yang terlihat: panah move pendek dan kepala tidak menonjol; belum ada pegangan bidang; ukuran belum mengikuti layar. Pengguna belum memberi referensi. MINTA screenshot gizmo Blender sebelum mengubah bentuk.
+2. Kamera: sensor fit (Auto/Horizontal/Vertical) dan shift X/Y — belum ada di kode.
+3. Kamera: pilih kamera aktif untuk render (setara Ctrl+Numpad 0). Saat ini render memakai kamera terakhir di Camera View, atau kamera pertama di scene.
+4. Kamera: DOF per kamera (focus distance, f-stop). Aperture pipeline terkunci 0.02.
+5. Kamera: passepartout dan area gelap di luar frame saat Camera View.
+6. Kamera: marker kamera di timeline (ganti kamera per frame).
+7. Rendered EEVEE masih berkabut di bagian atas kubus. Penyebab belum ditemukan. Sudah dicoba dan TIDAK berpengaruh: AO off, bloom 0, env intensity 0, transparent false, exposure. Kemungkinan dari refleksi atau tone mapping komposit.
+8. Kontras Material Preview masih lebih tipis dari HDRI Blender.
+9. Nilai lensa belum tampil di panel properti (hanya notifikasi saat digeser).
+10. Performa Rendered di HP belum diuji pengguna.
+
+## 8. Keputusan yang sudah diambil (jangan dibalik tanpa alasan)
+- Solid dan Wireframe tidak menerima bayangan (sesuai default Solid Blender).
+- Material Preview dan Rendered memakai environment gradien; lampu diredupkan 0.6 untuk keduanya dan F12 (`wantScale`).
+- Exposure default 0.6 (ENGINE_DEFAULTS_EEVEE).
+- Studio tidak punya AO/bloom/SSR, hanya satu pass + ACES. EEVEE punya AO/SSR/bloom.
+- Viewport EEVEE memakai skala 0.5; F12 penuh.
+- Geser lensa memakai rumus eksponensial: `lens = startLens * exp(-dy * 0.008)`, dibatasi 4–300 mm.
+
+## 9. PROTOKOL AKHIR SESI (wajib untuk AI)
+1. Jalankan tes (bagian 5). Jika ada yang gagal, perbaiki atau laporkan.
+2. Update bagian 7 (status) dan bagian 8 (keputusan) bila ada perubahan.
+3. Tambahkan entri di bagian 10 (log).
+4. Kirim `HANDOFF.md` yang sudah diperbarui sebagai file (SendUserFile) dan, kalau ada perubahan sumber, kirim juga `blender_studio_split.zip` yang baru dan `blender_studio.html` hasil build.
+5. Beri tahu pengguna dalam satu kalimat: "Lampirkan HANDOFF.md terbaru ke sesi berikutnya."
+
+Pengguna TIDAK perlu mengedit dokumen ini. Jika pengguna meminta sesuatu yang bertentangan dengan bagian 2, ikuti bagian 2 dan jelaskan alasannya.
+
+## 10. Log sesi
+- Sesi ini (2026-11-30): modifier stack selesai; perbaikan shading, environment, Rendered engine, Studio ringan, kamera (objek, geser lensa, undo, freeze Camera View). Basis diganti ke upload 1125c4ab (md5 d254b4b5...). Proyek dipecah ke `split/` (14 blok, 11 vendor + app). Gizmo dan fitur kamera lanjutan belum dikerjakan.
+
+## 11. Catatan lingkungan
+- Akses GitHub dari Claude terbatas (lihat aturan 5).
+- Pipeline GLB ke .blend: `.github/workflows/glb-to-blend.yml` dengan `actions/checkout@v4`, `actions/upload-artifact@v4`, Blender 5.0. URL download belum diverifikasi, dan ada peringatan Node 20.
+- Tes dan screenshot sementara ada di `/home/claude/work/shots/`. Jangan kirim ke pengguna kecuali diminta.

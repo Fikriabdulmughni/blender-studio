@@ -1,0 +1,172 @@
+// ----------------------------------------------------------------------
+// STUDIO KEYS: tombol keyboard di layar untuk HP (Ctrl, Shift, Alt + tombol lain).
+// Modul ini hanya mengirim event keydown dan keyup ke window, jadi shortcut yang sudah ada ikut berjalan.
+// Menambah tombol dari luar (untuk AI lain). Lihat blocks/app_custom/01.js untuk cara lengkap.
+//   StudioKeys.register({ id: 'nama-unik', label: 'Teks', group: 'Custom', title: 'Keterangan', action(mods) { /* kode fitur */ } });
+//   (opsional) key: 'k', mods: ['Ctrl'] untuk mengirim tombol keyboard, bukan menjalankan action
+//   StudioKeys.press('nama-unik');      // menekan tombol lewat kode
+//   StudioKeys.list();                  // daftar tombol terdaftar
+// Ctrl, Shift, Alt di panel: sekali ketuk = aktif untuk satu tombol berikutnya, ketuk dua kali = terkunci.
+// ----------------------------------------------------------------------
+(function () {
+  const MOD_NAMES = ['Ctrl', 'Shift', 'Alt'];
+  const modState = { Ctrl: 0, Shift: 0, Alt: 0 }; // 0 mati, 1 sekali pakai, 2 terkunci
+  const defs = [];
+  let panel = null, toggleBtn = null, modRow = null, listEl = null;
+
+  function register(def) {
+    if (!def || !def.id || (!def.key && typeof def.action !== 'function')) throw new Error('StudioKeys.register butuh id dan (key atau action)');
+    const clean = { id: def.id, label: def.label || def.key || def.id, key: def.key || null, mods: def.mods || [], group: def.group || 'Lainnya', title: def.title || '', action: typeof def.action === 'function' ? def.action : null };
+    const i = defs.findIndex(d => d.id === clean.id);
+    if (i >= 0) defs[i] = clean; else defs.push(clean);
+    if (panel) renderList();
+    return clean;
+  }
+
+  function dispatch(key, mods) {
+    const shift = !!mods.Shift;
+    let k = key;
+    if (shift && /^[a-z]$/.test(k)) k = k.toUpperCase();
+    const code = k === ' ' ? 'Space' : (/^[a-zA-Z]$/.test(k) ? 'Key' + k.toUpperCase() : k);
+    const init = { key: k, code, ctrlKey: !!mods.Ctrl, metaKey: false, shiftKey: shift, altKey: !!mods.Alt, bubbles: true, cancelable: true };
+    window.dispatchEvent(new KeyboardEvent('keydown', init));
+    window.dispatchEvent(new KeyboardEvent('keyup', init));
+  }
+
+  function press(id) {
+    const def = defs.find(d => d.id === id);
+    if (!def) return false;
+    const mods = { Ctrl: false, Shift: false, Alt: false };
+    def.mods.forEach(m => { mods[m] = true; });
+    MOD_NAMES.forEach(m => { if (modState[m]) mods[m] = true; });
+    if (def.action) {
+      try { def.action({ ...mods, id: def.id }); }
+      catch (err) { console.error('StudioKeys action error:', err); const t = document.getElementById('toast-msg'); if (t) t.textContent = 'Error: ' + err.message; }
+    } else if (def.key) {
+      dispatch(def.key, mods);
+    }
+    MOD_NAMES.forEach(m => { if (modState[m] === 1) modState[m] = 0; }); // sekali pakai habis, yang terkunci tetap
+    renderMods();
+    // Panel menutup sendiri supaya tidak menghalangi layar, kecuali ada modifier yang masih terkunci
+    if (!MOD_NAMES.some(m => modState[m] === 2) && panel) panel.hidden = true;
+    return true;
+  }
+
+  function list() { return defs.map(d => ({ id: d.id, label: d.label, key: d.key, mods: d.mods.slice(), group: d.group, hasAction: !!d.action })); }
+
+  function renderMods() {
+    if (!modRow) return;
+    modRow.querySelectorAll('[data-mod]').forEach(b => {
+      const s = modState[b.dataset.mod];
+      b.classList.toggle('sk-on', s === 1);
+      b.classList.toggle('sk-lock', s === 2);
+      b.textContent = b.dataset.mod + (s === 2 ? ' 🔒' : '');
+    });
+  }
+
+  function renderList() {
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    defs.forEach(d => {
+      const b = document.createElement('button');
+      b.className = 'sk-btn'; b.dataset.key = d.id; b.title = d.title || d.label; b.textContent = d.label;
+      listEl.appendChild(b);
+    });
+  }
+
+  function build() {
+    const st = document.createElement('style');
+    st.textContent = `
+      .sk-toggle { position: fixed; right: 6px; bottom: 6px; z-index: 10000; width: 34px; height: 34px; border-radius: 17px; background: rgba(30,30,34,.45); color: #bdbdbd; border: 1px solid rgba(255,255,255,.1); font-size: 15px; }
+      .sk-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; background: rgba(20,20,24,.72); border-top: 1px solid rgba(255,255,255,.08); padding: 4px 6px; font: 11px/1.2 system-ui, sans-serif; color: #cfcfcf; }
+      .sk-panel[hidden] { display: none; }
+      .sk-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+      .sk-row::-webkit-scrollbar { display: none; }
+      .sk-part { display: flex; gap: 4px; flex: 0 0 auto; }
+      .sk-btn { flex: 0 0 auto; min-width: 36px; min-height: 30px; padding: 4px 8px; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #d4d4d4; font-size: 12px; }
+      .sk-btn.sk-on { background: #3d6fc4; border-color: #5b8ce0; color: #fff; }
+      .sk-btn.sk-lock { background: #b5581d; border-color: #e07a3a; color: #fff; }
+      .sk-close { margin-left: auto; position: sticky; right: 0; }
+      .sk-group { display: none; }
+      .sk-grid { display: contents; }`;
+    document.head.appendChild(st);
+
+    toggleBtn = document.createElement('button');
+    toggleBtn.className = 'sk-toggle'; toggleBtn.title = 'Tombol keyboard'; toggleBtn.textContent = '⌨';
+
+    panel = document.createElement('div');
+    panel.className = 'sk-panel'; panel.hidden = true;
+    panel.innerHTML = '<div class="sk-row"></div>';
+    const head = panel.querySelector('.sk-row');
+    modRow = document.createElement('div');
+    modRow.className = 'sk-part';
+    MOD_NAMES.forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'sk-btn'; b.dataset.mod = m; b.textContent = m;
+      modRow.appendChild(b);
+    });
+    head.appendChild(modRow);
+    listEl = document.createElement('div');
+    listEl.className = 'sk-part';
+    head.appendChild(listEl);
+    const close = document.createElement('button');
+    close.className = 'sk-btn sk-close'; close.textContent = '×';
+    close.dataset.close = '1';
+    head.appendChild(close);
+
+    document.body.append(toggleBtn, panel);
+
+    toggleBtn.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden) renderList(); });
+    // Tombol panel tidak boleh mencuri fokus dari canvas
+    panel.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+    panel.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.close) { panel.hidden = true; return; }
+      if (b.dataset.mod) {
+        const m = b.dataset.mod;
+        modState[m] = (modState[m] + 1) % 3; // 0 -> 1 (sekali) -> 2 (terkunci) -> 0
+        renderMods();
+        return;
+      }
+      if (b.dataset.key) press(b.dataset.key);
+    });
+
+    renderMods();
+    renderList();
+  }
+
+  // Tombol bawaan (bisa ditambah lewat register)
+  [
+    { id: 'g', label: 'G', key: 'g', group: 'Objek', title: 'Grab / Move' },
+    { id: 'r', label: 'R', key: 'r', group: 'Objek', title: 'Rotate' },
+    { id: 's', label: 'S', key: 's', group: 'Objek', title: 'Scale' },
+    { id: 'a', label: 'A', key: 'a', group: 'Objek', title: 'Pilih semua' },
+    { id: 'alt-a', label: 'Alt+A', key: 'a', mods: ['Alt'], group: 'Objek', title: 'Batal pilih semua' },
+    { id: 'ctrl-i', label: 'Ctrl+I', key: 'i', mods: ['Ctrl'], group: 'Objek', title: 'Balik pilihan' },
+    { id: 'sel-more', label: 'Ctrl++', key: '+', mods: ['Ctrl'], group: 'Edit', title: 'Select More' },
+    { id: 'sel-less', label: 'Ctrl+-', key: '-', mods: ['Ctrl'], group: 'Edit', title: 'Select Less' },
+    { id: 'sel-linked', label: 'Ctrl+L', key: 'l', mods: ['Ctrl'], group: 'Edit', title: 'Select Linked' },
+    { id: 'x', label: 'X', key: 'x', group: 'Objek', title: 'Hapus (menu)' },
+    { id: 'del', label: 'Del', key: 'Delete', group: 'Objek', title: 'Hapus' },
+    { id: 'tab', label: 'Tab', key: 'Tab', group: 'Objek', title: 'Pindah Object / Edit Mode' },
+    { id: 'undo', label: 'Ctrl+Z', key: 'z', mods: ['Ctrl'], group: 'Edit', title: 'Undo' },
+    { id: 'redo', label: 'Ctrl+Shift+Z', key: 'z', mods: ['Ctrl', 'Shift'], group: 'Edit', title: 'Redo' },
+    { id: 'copy', label: 'Ctrl+C', key: 'c', mods: ['Ctrl'], group: 'Edit', title: 'Copy' },
+    { id: 'paste', label: 'Ctrl+V', key: 'v', mods: ['Ctrl'], group: 'Edit', title: 'Paste' },
+    { id: 'dup', label: 'Shift+D', key: 'd', mods: ['Shift'], group: 'Edit', title: 'Duplikat' },
+    { id: 'e', label: 'E', key: 'e', group: 'Edit', title: 'Extrude' },
+    { id: 'i', label: 'I', key: 'i', group: 'Edit', title: 'Inset' },
+    { id: 'esc', label: 'Esc', key: 'Escape', group: 'Umum', title: 'Batal' },
+    { id: 'enter', label: 'Enter', key: 'Enter', group: 'Umum', title: 'Konfirmasi' },
+    { id: 'home', label: 'Home', key: 'Home', group: 'Umum', title: 'Frame timeline' },
+    { id: 'm', label: 'M', key: 'm', group: 'Umum', title: 'Marker' },
+    { id: 'space', label: 'Space', key: ' ', group: 'Umum', title: 'Putar / berhenti' },
+    { id: 'f12', label: 'F12', key: 'F12', group: 'Umum', title: 'Render' }
+  ].forEach(register);
+
+  window.StudioKeys = { register, press, list, dispatch };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+})();
