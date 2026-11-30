@@ -1307,7 +1307,7 @@
                   <input type="number" step="1" id="cam-brot" class="blender-input" /></div>
                 <div class="prop-row"><span class="prop-label">Ratio</span>
                   <input type="number" step="0.01" id="cam-bratio" class="blender-input" /></div>
-                <div style="font-size: 9px; color: #888; padding: 2px 0 4px;">Nilai DOF disimpan, belum memengaruhi render.</div>
+                <div style="font-size: 9px; color: #888; padding: 2px 0 4px;">Berlaku di Camera View dan render (Rendered dan F12).</div>
               </div>
               <div class="prop-section">
                 <div class="prop-section-title">Custom Properties</div>
@@ -20027,6 +20027,22 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           fxFullQuad(studio.blur, dst);
         }
       }
+      // Jarak fokus DOF kamera: objek fokus (jarak sepanjang arah pandang) atau Distance manual
+      function camFocusDistance(cam) {
+        const d = cam.userData && cam.userData.dof;
+        if (!d) return null;
+        if (d.focus) {
+          const o = state.objects.find(x => x.id === d.focus);
+          if (o && o.mesh) {
+            o.mesh.updateMatrixWorld(true);
+            const p = new THREE.Vector3().setFromMatrixPosition(o.mesh.matrixWorld);
+            const camPos = cam.getWorldPosition(new THREE.Vector3());
+            const fwd = cam.getWorldDirection(new THREE.Vector3());
+            return Math.max(0.01, p.sub(camPos).dot(fwd));
+          }
+        }
+        return d.dist > 0 ? d.dist : null;
+      }
       function pipelineRender(cam, dofOn, mbOn, scale = 1) {
         const cfg = state.engineCfg;
         const eng = state.renderEngine;
@@ -20107,10 +20123,14 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           fxFullQuad(fx.mats.mb, fx.rtMB); src = fx.rtMB;
         }
         // 7b) DOF (F12)
-        if (dofOn) {
+        const camD = cam.userData && cam.userData.dof;
+        const camDofOn = !!(camD && camD.on);
+        if (camDofOn || dofOn) {
+          const focusVal = camDofOn ? (camFocusDistance(cam) || cfg.focus) : cfg.focus;
+          const apertureVal = camDofOn ? 0.02 * 2.8 / Math.max(0.1, camD.fstop || 2.8) : 0.02;
           fx.mats.dof.uniforms.tColor.value = src.texture; fx.mats.dof.uniforms.tDepth.value = fx.rtN.depthTexture;
-          fx.mats.dof.uniforms.projInv.value.copy(pInv); fx.mats.dof.uniforms.focus.value = cfg.focus;
-          fx.mats.dof.uniforms.aperture.value = 0.02; fx.mats.dof.uniforms.near.value = cam.near; fx.mats.dof.uniforms.far.value = cam.far;
+          fx.mats.dof.uniforms.projInv.value.copy(pInv); fx.mats.dof.uniforms.focus.value = focusVal;
+          fx.mats.dof.uniforms.aperture.value = apertureVal; fx.mats.dof.uniforms.near.value = cam.near; fx.mats.dof.uniforms.far.value = cam.far;
           fx.mats.dof.uniforms.res.value.set(fx.w, fx.h);
           fxFullQuad(fx.mats.dof, fx.rtDof); src = fx.rtDof;
         }
@@ -20327,6 +20347,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         obj.mesh.updateMatrixWorld(true);
         obj.mesh.matrixWorld.decompose(camViewCam.position, camViewCam.quaternion, camViewCam.scale);
         camViewCam.updateMatrixWorld(true);
+        camViewCam.userData.dof = c.dof;
         if (c.ortho) {
           // Orthografis: kamera perspektif dengan FOV sangat sempit, mundur sejauh D (hampir paralel)
           const D = 200;
