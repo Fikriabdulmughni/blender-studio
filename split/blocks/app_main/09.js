@@ -86,13 +86,28 @@
             importLoadedGroupWithTransforms(group, primary.name);
             if (skipped) { console.warn('Objek .blend dilewati:', firstError); showToast(skipped + ' objek dilewati (data mesh di file tidak terbaca)'); }
           } else if (ext === 'gltf' || ext === 'glb') {
-            const buf = await primary.arrayBuffer();
-            const loader = new THREE.GLTFLoader();
-            loader.parse(buf, '', (gltf) => {
+            // Resource pendamping (.bin, tekstur) yang ikut dipilih dipetakan lewat nama file.
+            // Ini membuat .gltf dengan file terpisah bisa dibaca, bukan hanya .glb atau .gltf embedded.
+            const resources = new Map(files.filter(f => f !== primary).map(f => [f.name, f]));
+            const createdUrls = [];
+            const mgr = new THREE.LoadingManager();
+            mgr.setURLModifier((url) => {
+              const name = decodeURIComponent(String(url).split('?')[0].split('/').pop());
+              const f = resources.get(name);
+              if (!f) return url;
+              const u = URL.createObjectURL(f);
+              createdUrls.push(u);
+              return u;
+            });
+            const loader = new THREE.GLTFLoader(mgr);
+            const data = ext === 'gltf' ? await primary.text() : await primary.arrayBuffer();
+            loader.parse(data, '', (gltf) => {
+              createdUrls.forEach(u => URL.revokeObjectURL(u));
               importLoadedGroupWithTransforms(gltf.scene, primary.name);
             }, (err) => {
+              createdUrls.forEach(u => URL.revokeObjectURL(u));
               console.error(err);
-              showToast('Failed to parse glTF/GLB');
+              showToast('Failed to parse glTF/GLB: ' + (err && err.message ? err.message : 'file tidak valid'));
             });
           }
         } catch (err) {
