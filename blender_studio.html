@@ -22686,6 +22686,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           mesh.add(vertPoints);
         }
 
+        mesh.rotation.order = 'ZYX'; // urutan Euler seperti Blender
         if (customPos) {
           mesh.position.set(customPos.x, customPos.y, customPos.z);
         } else {
@@ -27285,6 +27286,8 @@ function writeGLTF(model, asBinary) {
             parseFloat(document.getElementById('pos-y').value) || 0,
             parseFloat(document.getElementById('pos-z').value) || 0
           );
+          // Urutan Euler seperti Blender (XYZ Blender = ZYX di three.js), supaya hasil rotasi sama
+          obj.mesh.rotation.order = 'ZYX';
           obj.mesh.rotation.set(
             THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-x').value) || 0),
             THREE.MathUtils.degToRad(parseFloat(document.getElementById('rot-y').value) || 0),
