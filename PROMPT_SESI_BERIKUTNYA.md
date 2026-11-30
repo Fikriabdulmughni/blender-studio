@@ -11,7 +11,7 @@ Kamu melanjutkan proyek **Blender Web Studio** (satu aplikasi web, Three.js r128
 
 ## Aturan inti (ringkas, detail ada di HANDOFF_UPDATE.md)
 - Basis resmi: folder `split/`. `blender_studio.html` adalah hasil build, jangan diedit langsung.
-- Commit dan push otomatis setiap ada perubahan. Setiap commit juga memperbarui bagian 10 `HANDOFF_UPDATE.md`.
+- Commit dan push otomatis setiap ada perubahan. Setiap commit juga memperbarui bagian 10 `HANDOFF_UPDATE.md` dan file ini.
 - Tes tidak dijalankan sendiri. Tanyakan dulu dengan perkiraan biayanya.
 - Hemat token: jangan baca `vendor_*`, jangan kirim HTML utuh.
 - Kalau muncul peringatan kuota dari sistem, berhenti, catat kondisi di bagian 10 `HANDOFF_UPDATE.md`, lalu beri tahu pengguna.
@@ -20,7 +20,7 @@ Kamu melanjutkan proyek **Blender Web Studio** (satu aplikasi web, Three.js r128
 - Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai, dan jangan disimpan di repo.
 
 ## Tugas yang terbuka (urutan prioritas)
-Status lengkap ada di `HANDOFF_UPDATE.md` bagian 10. Tugas di bawah hanya ringkasan. Jangan dikerjakan tanpa perintah pengguna, kecuali bagian "Otomatis" di bawah.
+Status lengkap ada di `HANDOFF_UPDATE.md` bagian 10. Tugas di bawah hanya ringkasan. Jangan dikerjakan tanpa perintah pengguna.
 
 1. **Tes di HP** (menunggu izin pengguna): menu Import, Safe Areas dan Show Sensor, Bridge (dua loop edge dengan sentuhan), Separate (P), DOF.
 2. **Menu Edge di menu atas**: Bridge sekarang hanya tombol di bar edit mode. Perlu perintah pengguna.
@@ -34,11 +34,11 @@ Catatan: implementasi Bridge ada di `split/blocks/app_custom/02_bridge.js` dan `
 - Bevel lanjutan di `split/`.
 - Daftar lengkap di `HANDOFF_UPDATE.md` bagian 6.
 
-## Aturan pembaruan mandiri (berlaku untuk setiap sesi)
-Prompt ini harus diperbarui sendiri oleh AI yang membacanya, tanpa menunggu perintah pengguna. Di akhir setiap sesi:
-1. Ubah bagian "Tugas yang terbuka" agar sesuai status terbaru di `HANDOFF_UPDATE.md` bagian 10. Hapus tugas yang sudah selesai, dan tambah tugas baru yang muncul.
+## Aturan pembaruan mandiri (setiap commit)
+File ini harus ikut diperbarui setiap kali ada commit, bukan hanya di akhir sesi. Tanpa menunggu perintah pengguna:
+1. Setiap commit: ubah bagian "Tugas yang terbuka" agar sesuai status terbaru di `HANDOFF_UPDATE.md` bagian 10. Hapus tugas yang sudah selesai, tambah tugas baru yang muncul.
 2. Ubah bagian "Yang TIDAK dikerjakan" bila ada perubahan.
-3. Commit dan push perubahan prompt ini bersama perubahan lain. Pesan commit: "Perbarui prompt sesi berikutnya".
+3. Masukkan perubahan file ini ke commit yang sama. Pesan commit boleh sama dengan commit utamanya.
 4. Jangan mengubah aturan inti tanpa perintah pengguna.
 
 ## Otomatis (tanpa perintah pengguna)
@@ -49,6 +49,5 @@ Hanya dua hal yang boleh dikerjakan tanpa diminta:
 Semua hal lain menunggu perintah pengguna.
 
 ## Akhir sesi
-1. Perbarui bagian 10 `HANDOFF_UPDATE.md`.
-2. Perbarui file ini sesuai aturan pembaruan mandiri.
-3. Commit dan push, lalu jelaskan ke pengguna apa yang selesai dan apa langkah berikutnya.
+1. Pastikan bagian 10 `HANDOFF_UPDATE.md` dan file ini sudah sesuai dengan commit terakhir.
+2. Jelaskan ke pengguna apa yang selesai dan apa langkah berikutnya.
