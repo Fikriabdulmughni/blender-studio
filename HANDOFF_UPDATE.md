@@ -90,10 +90,13 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 
 ## 10. Status terbaru (diperbarui 02 Des 2026, 15:00 WIB)
 
-**Jeda FBX 1 (rig FBX, hanya membaca, belum ada perubahan kode):**
+**Jeda FBX 2 (rig FBX, hanya membaca, belum ada perubahan kode):**
+- `split/blocks/app_main/09.js` sudah dibaca sebagian besar (sampai bagian UV Editor). Alur impor FBX ada di handler `importFileInput`: `new THREE.FBXLoader().parse(buf, '')`, lalu `restoreFbxRawNames(fbxGroup, buf)` (memulihkan nama asli dari baris `Model::` di FBX ASCII), lalu `importLoadedGroupWithTransforms`.
+- Tidak ditemukan logika cluster atau dedupe tulang di bagian `09.js` yang sudah dibaca. Kemungkinan ada di `importLoadedGroupWithTransforms` (diduga di `08.js`), atau memang belum ada.
+- Berikutnya (jeda 3): buka `importLoadedGroupWithTransforms` di `08.js` dan cek apakah ada penanganan skin/cluster atau dedupe tulang.
+
+**Jeda FBX 1 (rig FBX, hanya membaca):**
 - Daftar `split/blocks/app_main` sudah dibaca: 14 file. Yang besar: `14.js` (63 KB), `08.js` (59 KB), `09.js` (53 KB).
-- Commit `095e197` menyebut `08.js` memuat `nodesToImport` untuk impor GLB. Impor FBX kemungkinan ada di `08.js` atau `09.js`, belum dipastikan.
-- Berikutnya (jeda 2): buka bagian impor FBX di `08.js` atau `09.js`, dan catat di mana cluster serta dedupe tulang ditangani. Tetap hanya membaca.
 
 **Selesai dan dites:**
 - Bridge Edge Loops: tombol di bar edit mode, operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node 7 kasus lulus (`tests/bridge_edge_test.js`). Tes browser lulus: tombol Bridge dengan edge (6 -> 10), undo kembali (6), panel tertutup.
@@ -113,7 +116,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9.
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
 
-**Pekerjaan terbuka** (lihat bagian 6): rig FBX (jeda 2 berikutnya), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
+**Pekerjaan terbuka** (lihat bagian 6): rig FBX (jeda 3 berikutnya), menu Edge, Smoothness dan Remove Faces, nama GLB (underscore aman; titik perlu keputusan), tes di HP.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
