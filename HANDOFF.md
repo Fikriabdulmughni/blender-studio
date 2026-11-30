@@ -25,7 +25,15 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (30 Nov 2026, sore)
+# STATUS TERAKHIR (30 Nov 2026, 20:01 WIB)
+Update malam (basis: split, commit terbaru di branch blend-multiversion-reader):
+- Panel Select (Random, Pattern, More/Less) tampil dan bisa diubah; tampilan dirapikan seperti Adjust Last Operation Blender.
+- Set Origin lengkap: Geometry to Origin, Origin to Geometry, Origin to 3D Cursor, Center of Mass (Surface dan Volume). Sudah dites untuk objek diputar dan diskalakan.
+- Menu klik kanan objek: hanya item Blender, Set Origin sebagai submenu, shortcut di kanan.
+- Outline kuning ikut bergeser setelah origin dipindah; titik origin ditampilkan untuk objek terpilih.
+- Bar keyboard dirapikan; Shift+D di grup Objek; Ctrl+J dan Ctrl+A ditambahkan.
+- Belum dikerjakan: lihat HANDOFF_UPDATE.md bagian 6.
+
 Sudah selesai dan diuji di browser headless (ada di build terbaru):
 - Gizmo move/rotate/scale: visual disembunyikan saat drag, outline objek terpilih jadi putih saat drag.
 - Pivot Point: Median Point (default), 3D Cursor, Individual Origins, Active Element. Gizmo dan transformasi multi-objek sudah diuji untuk Move dan Rotate (Median).
