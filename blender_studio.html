@@ -811,8 +811,7 @@
     [data-proptab="physics"], #tab-physics, #btn-shapekey-add,
     #btn-shapekey-sculpt, #shapekey-val, [data-modifier="extrude"], [data-modifier="solidify"],
     [data-editop="bevel"], [data-action="export-fbx"], [data-action="export-usd"],
-    [data-action="export-dae"], option[value="grease"], #tab-render .prop-row,
-    .prop-tab-btn[data-proptab="render"] { display: none !important; }
+    [data-action="export-dae"], option[value="grease"] { display: none !important; }
   </style>
 </head>
 <body>
@@ -837,6 +836,7 @@
           <button class="ws-tab" data-ws="shading">Shading</button>
           <button class="ws-tab" data-ws="animation">Animation</button>
           <button class="ws-tab" data-ws="compositing">Compositing</button>
+          <button class="ws-tab" data-ws="video">Video Editing</button>
         </div>
       </div>
 
@@ -898,6 +898,7 @@
       <div class="dropdown-item" data-action="add-empty"><span>Empty &rsaquo; Plain Axes (Parent)</span></div>
       <div class="dropdown-item" data-action="add-light"><span>Light &rsaquo; Point Light</span></div>
       <div class="dropdown-item" data-action="add-spotlight"><span>Light &rsaquo; Spot Light</span></div>
+      <div class="dropdown-item" data-action="add-camera"><span>Camera</span></div>
     </div>
 
     <!-- DROPDOWN: OBJECT -->
@@ -911,12 +912,13 @@
       <div class="dropdown-item" data-action="shade-smooth"><span>Shade Smooth</span></div>
       <div class="dropdown-item" data-action="shade-flat"><span>Shade Flat</span></div>
       <div class="dropdown-divider"></div>
+      <div class="dropdown-item" data-action="cam-view"><span>Camera View (lihat lewat kamera)</span></div>
       <div class="dropdown-item" data-action="obj-delete"><span>Delete Selected</span><span class="dropdown-shortcut">X</span></div>
     </div>
 
     <!-- DROPDOWN: RENDER -->
     <div id="render-menu" class="dropdown-panel">
-      <div class="dropdown-item" data-action="render-image"><span>Render Image (tangkapan viewport)</span><span class="dropdown-shortcut">F12</span></div>
+      <div class="dropdown-item" data-action="render-image"><span>Render Image</span><span class="dropdown-shortcut">F12</span></div>
       <div class="dropdown-item" data-action="render-animation"><span>Render Animation Sequence</span><span class="dropdown-shortcut">Ctrl+F12</span></div>
     </div>
 
@@ -1124,6 +1126,9 @@
             <button class="prop-tab-btn active" data-proptab="object" title="Object Properties">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
             </button>
+            <button class="prop-tab-btn" data-proptab="camdata" title="Camera Data" style="display: none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            </button>
             <button class="prop-tab-btn" data-proptab="modifiers" title="Modifiers">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </button>
@@ -1133,8 +1138,11 @@
             <button class="prop-tab-btn" data-proptab="material" title="Material Properties">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg>
             </button>
-            <button class="prop-tab-btn" data-proptab="render" title="Render Engine Properties">
+            <button class="prop-tab-btn" data-proptab="render" title="Render Properties">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <button class="prop-tab-btn" data-proptab="output" title="Output Properties">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             </button>
             <button class="prop-tab-btn" data-proptab="world" title="World &amp; Grid Properties">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
@@ -1233,6 +1241,63 @@
             </div>
 
             <!-- TAB 3: MESH DATA -->
+            <!-- TAB: DATA KAMERA (muncul saat kamera dipilih) -->
+            <div id="tab-camdata" class="prop-tab-pane" style="display: none;">
+              <div class="prop-section">
+                <div class="prop-section-title">Lens</div>
+                <div class="prop-row"><span class="prop-label">Type</span>
+                  <select id="cam-type" class="blender-input" style="font-family: var(--font-sans);"><option value="persp">Perspective</option><option value="ortho">Orthographic</option></select></div>
+                <div class="prop-row"><span class="prop-label">Lens Unit</span>
+                  <select id="cam-unit" class="blender-input" style="font-family: var(--font-sans);"><option value="MM">Millimeters</option><option value="FOV">Field of View</option></select></div>
+                <div class="prop-row" id="cam-lens-row"><span class="prop-label" id="cam-lens-label">Focal Length</span>
+                  <input type="number" step="0.1" id="cam-lens" class="blender-input" /></div>
+                <div class="prop-row" id="cam-ortho-row" style="display: none;"><span class="prop-label">Orthographic Scale</span>
+                  <input type="number" step="0.1" id="cam-ortho" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Shift X</span>
+                  <input type="number" step="0.01" id="cam-shiftx" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Shift Y</span>
+                  <input type="number" step="0.01" id="cam-shifty" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Clip Start</span>
+                  <input type="number" step="0.01" id="cam-clip-s" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Clip End</span>
+                  <input type="number" step="1" id="cam-clip-e" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Camera</div>
+                <div class="prop-row"><span class="prop-label">Sensor Fit</span>
+                  <select id="cam-fit" class="blender-input" style="font-family: var(--font-sans);"><option value="AUTO">Auto</option><option value="HORIZONTAL">Horizontal</option><option value="VERTICAL">Vertical</option></select></div>
+                <div class="prop-row"><span class="prop-label">Sensor Size (mm)</span>
+                  <input type="number" step="0.5" id="cam-sensor" class="blender-input" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Safe Areas</div>
+                <div class="prop-row"><span class="prop-label">Show Safe Areas</span>
+                  <input type="checkbox" id="cam-safe" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Background Images</div>
+                <div class="prop-row"><span class="prop-label">Show Background</span>
+                  <input type="checkbox" id="cam-bg" /></div>
+              </div>
+              <div class="prop-section">
+                <div class="prop-section-title">Depth of Field</div>
+                <div class="prop-row"><span class="prop-label">Enable</span>
+                  <input type="checkbox" id="cam-dof" /></div>
+                <div class="prop-row"><span class="prop-label">Focus Object</span>
+                  <select id="cam-focus" class="blender-input" style="font-family: var(--font-sans);"></select></div>
+                <div class="prop-row"><span class="prop-label">Distance</span>
+                  <input type="number" step="0.1" id="cam-dofdist" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">F-Stop</span>
+                  <input type="number" step="0.1" id="cam-fstop" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Blades</span>
+                  <input type="number" step="1" id="cam-blades" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Rotation</span>
+                  <input type="number" step="1" id="cam-brot" class="blender-input" /></div>
+                <div class="prop-row"><span class="prop-label">Ratio</span>
+                  <input type="number" step="0.01" id="cam-bratio" class="blender-input" /></div>
+                <div style="font-size: 9px; color: #888; padding: 2px 0 4px;">Nilai DOF disimpan, belum memengaruhi render.</div>
+              </div>
+            </div>
             <div id="tab-meshdata" class="prop-tab-pane" style="display: none;">
               <div class="prop-section">
                 <div class="prop-section-title">Vertex Groups &amp; Weights</div>
@@ -1318,23 +1383,69 @@
 
             <!-- TAB 5: RENDER -->
             <div id="tab-render" class="prop-tab-pane" style="display: none;">
-              <div class="prop-section">
-                <div class="prop-section-title">Render Engine</div>
-                <div class="prop-row">
-                  <span class="prop-label">Engine</span>
-                  <select id="render-engine-select" class="blender-input" style="font-family: var(--font-sans);">
-                    <option value="eevee">BLENDER_EEVEE_NEXT</option>
-                    <option value="cycles">CYCLES (Studio GI)</option>
-                  </select>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
-                  <button class="blender-btn primary" data-action="render-image">Render Image (F12)</button>
-                  <button class="blender-btn" data-action="render-animation">Render Animation</button>
-                </div>
-              </div>
-            </div>
+<div class="prop-section">
+<div class="prop-section-title">Render Engine</div>
+<div class="prop-row"><span class="prop-label">Engine</span><select id="eng-select" class="blender-input"><option value="eevee">Eevee</option><option value="studio">Studio</option><option value="workbench">Workbench</option></select></div>
+<div id="eng-sec-workbench" style="display:none;">
+<div class="prop-row"><span class="prop-label">Lighting</span><select id="wb-light" class="blender-input"><option value="flat">Flat</option><option value="studio">Studio</option></select></div>
+<div class="prop-row"><span class="prop-label">Color</span><select id="wb-color" class="blender-input"><option value="single">Single</option><option value="material">Material</option></select></div>
+</div>
+<div id="eng-sec-eevee">
+<div class="prop-row"><span class="prop-label">Exposure</span><input type="number" id="eng-exposure" step="0.05" min="0.1" max="4" value="0.6" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Bloom strength</span><input type="number" id="eng-bloom" step="0.05" min="0" max="3" value="0.25" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Bloom threshold</span><input type="number" id="eng-thresh" step="0.05" min="0" max="3" value="2" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Ambient Occlusion</span><input type="checkbox" id="eng-ao" checked /></div>
+<div class="prop-row"><span class="prop-label">AO strength</span><input type="number" id="eng-aos" step="0.05" min="0" max="2" value="0.8" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Screen Reflections (Eevee)</span><input type="checkbox" id="eng-ssr" checked /></div>
+<div class="prop-row"><span class="prop-label">Reflection strength</span><input type="number" id="eng-ssrs" step="0.05" min="0" max="2" value="0.6" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Depth of Field (F12 saja)</span><input type="checkbox" id="eng-dof" /></div>
+<div class="prop-row"><span class="prop-label">Motion Blur (F12 / animasi)</span><input type="checkbox" id="eng-mb" /></div>
+<div class="prop-row"><span class="prop-label">Shutter</span><input type="number" id="eng-shutter" step="0.05" min="0" max="1" value="0.5" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Focus distance</span><input type="number" id="eng-focus" step="0.1" min="0.1" max="200" value="10" class="blender-input" /></div>
+</div>
+<div class="prop-section-title" style="margin-top:8px;">Sampling</div>
+<div class="prop-row"><span class="prop-label">Render Samples</span><input type="number" disabled value="64" class="blender-input" title="Belum didukung" /></div>
+<div class="prop-row"><span class="prop-label">Viewport Samples</span><input type="number" disabled value="16" class="blender-input" title="Belum didukung" /></div>
+<div class="prop-section-title" style="margin-top:8px;">Film</div>
+<div class="prop-row"><span class="prop-label">Filter Size</span><input type="number" disabled value="1.5" class="blender-input" title="Belum didukung" /></div>
+<div class="prop-row"><span class="prop-label">Transparent</span><input type="checkbox" disabled title="Belum didukung" /></div>
+<div class="prop-section-title" style="margin-top:8px;">Shadows</div>
+<div class="prop-row"><span class="prop-label">Cube Size</span><select disabled class="blender-input" title="Belum didukung"><option>512</option></select></div>
+<div class="prop-row"><span class="prop-label">Soft Shadows</span><input type="checkbox" checked disabled title="Belum didukung" /></div>
+<div style="font-size:10px;opacity:.6;margin-top:4px;">Sampling, Film (Filter Size, Transparent), dan Shadows belum didukung pipeline ini. Ditampilkan nonaktif sebagai referensi.</div>
+<div class="prop-row"><span class="prop-label">Gamma</span><input type="number" id="eng-gamma" step="0.05" min="1" max="3" value="2.2" class="blender-input" /></div>
+<div style="font-size:10px;opacity:.6;margin-top:4px;">Eevee: AO, pantulan layar (SSR), bloom, tone mapping ACES. Studio: sama tanpa pantulan layar. DOF hanya untuk F12. Motion blur belum tersedia.</div>
+</div>
+</div>
+<div id="tab-output" class="prop-tab-pane" style="display: none;">
+<div class="prop-section">
+<div class="prop-section-title">Output Format</div>
+<div class="prop-row"><span class="prop-label">Resolusi X</span><input type="number" id="out-res-x" min="16" max="8192" value="1920" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Resolusi Y</span><input type="number" id="out-res-y" min="16" max="8192" value="1080" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Skala %</span><input type="number" id="out-scale" min="1" max="400" value="100" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Ukuran akhir</span><span id="out-size-info" class="prop-label">1920 × 1080</span></div>
+<div class="prop-row"><span class="prop-label">Format</span><select id="out-format" class="blender-input"><option value="png">PNG</option><option value="jpeg">JPEG</option></select></div>
+<div class="prop-row"><span class="prop-label">Format video</span><select id="out-video" class="blender-input"><option value="webm">WebM (VP9 / VP8)</option><option value="mp4">MP4 (H.264, jika HP mendukung)</option><option value="ogv">OGV (Theora, untuk Godot)</option></select></div>
+<div style="font-size:10px;opacity:.6;margin:2px 0 6px;">OGV dibuat dengan ffmpeg di PC dari urutan PNG. Di HP, pilih OGV untuk mengunduh urutan frame dan perintah ffmpeg.</div>
+<div class="prop-row"><span class="prop-label">Background transparan</span><input type="checkbox" id="out-transparent" /></div>
+<div class="prop-row"><span class="prop-label">Nama file</span><input type="text" id="out-prefix" value="render" class="blender-input" /></div>
+</div>
+<div class="prop-section">
+<div class="prop-section-title">Frame &amp; Timing</div>
+<div class="prop-row"><span class="prop-label">Frame awal</span><input type="number" id="out-frame-start" min="0" value="1" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">Frame akhir (0 = otomatis)</span><input type="number" id="out-frame-end" min="0" value="0" class="blender-input" /></div>
+<div class="prop-row"><span class="prop-label">FPS</span><input type="number" id="out-fps" min="1" max="120" value="24" class="blender-input" /></div>
+</div>
+<div class="prop-section">
+<div class="prop-section-title">Render</div>
+<div style="display: flex; flex-direction: column; gap: 4px; margin-top: 6px;">
+<button class="blender-btn primary" data-action="render-image">Render Image (F12)</button>
+<button class="blender-btn" data-action="render-animation">Render Animation (Ctrl+F12)</button>
+</div>
+</div>
+</div>
 
-            <!-- TAB 6: WORLD & GRID -->
+<!-- TAB 6: WORLD & GRID -->
             <div id="tab-world" class="prop-tab-pane" style="display: none;">
               <div class="prop-section">
                 <div class="prop-section-title">World Environment &amp; Grid</div>
@@ -1521,7 +1632,9 @@
         </div>
         <div style="display: flex; gap: 6px; width: 100%;">
           <button class="blender-btn primary" id="btn-download-render">Download PNG</button>
-          <button class="blender-btn" id="btn-download-webm" style="display: none;">Download Video (.webm)</button>
+          <button class="blender-btn" id="btn-download-webm" style="display: none;">Download Video</button>
+<button class="blender-btn" id="btn-download-seq" style="display: none;">Download Frames (PNG)</button>
+<button class="blender-btn" id="btn-open-seq">Buka Sequencer</button>
         </div>
       </div>
     </div>
@@ -19336,12 +19449,13 @@ function loopCut(mesh, a, b, cuts, slide = 0) {
     for (let j = 0; j <= cuts; j++) subs.push([top[j], top[j + 1], bot[j + 1], bot[j]]);
     newFaces.set(fi, subs);
   }
-  const out = [], outUV = [];
+  const out = [], outUV = [], origin = [];
   mesh.faces.forEach((f, fi) => {
-    if (newFaces.has(fi)) newFaces.get(fi).forEach(sf => { out.push(sf); outUV.push(null); });
-    else { out.push(f); outUV.push(mesh.faceUV[fi]); }
+    if (newFaces.has(fi)) newFaces.get(fi).forEach(sf => { out.push(sf); outUV.push(null); origin.push(fi); });
+    else { out.push(f); outUV.push(mesh.faceUV[fi]); origin.push(fi); }
   });
   mesh.faces = out; mesh.faceUV = outUV;
+  mesh.faceOrigin = origin; // face baru mewarisi material dari face asalnya
   compactPoly(mesh);
   return { ok: true, msg: `Loop cut x${cuts}` };
 }
@@ -19674,7 +19788,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       const viewportContainer = document.getElementById('viewport-container');
       const canvas = document.getElementById('viewport-canvas');
 
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(viewportContainer.clientWidth, viewportContainer.clientHeight);
       renderer.shadowMap.enabled = true;
@@ -19683,6 +19797,449 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x1a1a1a);
+
+      // ----- Render Engine: Eevee (bawaan), Studio (bloom + ACES + environment), Workbench (flat) -----
+      state.renderEngine = state.renderEngine || 'eevee';
+      // Pengaturan per engine (seperti Blender): Eevee, Studio, dan Workbench punya set sendiri.
+      // Exposure dan Gamma bersama (Color Management): kalau diubah, semua engine ikut berubah.
+      const ENGINE_DEFAULTS_EEVEE = { exposure: 0.6, gamma: 2.2, bloom: 0.25, thresh: 2, ao: true, aos: 0.8, ssr: true, ssrs: 0.6, dof: false, focus: 10, mb: false, shutter: 0.5 };
+      state.engineCfgs = {
+        eevee: Object.assign({}, ENGINE_DEFAULTS_EEVEE),
+        studio: Object.assign({}, ENGINE_DEFAULTS_EEVEE),
+        workbench: { exposure: 0.85, gamma: 2.2, wbLight: 'flat', wbColor: 'single' }
+      };
+      state.engineCfg = state.engineCfgs[state.renderEngine];
+      // Ubah nilai bersama ke semua engine
+      function setSharedEngineCfg(key, val) {
+        Object.values(state.engineCfgs).forEach(c => { c[key] = val; });
+      }
+      // Isi kontrol panel sesuai engine yang sedang dipilih
+      function syncEngineUI() {
+        const c = state.engineCfg;
+        const set = (id, v) => { const el = document.getElementById(id); if (!el || v === undefined) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; };
+        set('eng-exposure', c.exposure); set('eng-gamma', c.gamma);
+        set('eng-bloom', c.bloom); set('eng-thresh', c.thresh); set('eng-aos', c.aos); set('eng-ssrs', c.ssrs);
+        set('eng-focus', c.focus); set('eng-shutter', c.shutter);
+        set('eng-ao', c.ao); set('eng-ssr', c.ssr); set('eng-dof', c.dof); set('eng-mb', c.mb);
+        set('wb-light', c.wbLight); set('wb-color', c.wbColor);
+      }
+      function syncEngineSections() {
+        const e = state.renderEngine;
+        const wb = document.getElementById('eng-sec-workbench');
+        const ev = document.getElementById('eng-sec-eevee');
+        if (wb) wb.style.display = e === 'workbench' ? '' : 'none';
+        if (ev) ev.style.display = e === 'workbench' ? 'none' : '';
+      }
+      syncEngineUI();
+      const studio = { rtMain: null, rtA: null, rtB: null, w: 0, h: 0, quadScene: null, quadCam: null, bright: null, blur: null, comp: null, env: null, envTex: null };
+      const wbMat = new THREE.MeshLambertMaterial({ color: 0xb4b4b4 });
+      const wbMatBasic = new THREE.MeshBasicMaterial({ color: 0xb4b4b4 });
+      // Workbench warna material: setiap objek memakai warna dasarnya sendiri
+      const wbHook = function () {
+        const mm = Array.isArray(this.material) ? this.material[0] : this.material;
+        if (mm && mm.color) { wbMat.color.copy(mm.color); wbMatBasic.color.copy(mm.color); }
+      };
+      function studioQuadInit() {
+        if (studio.quadScene) return;
+        studio.quadScene = new THREE.Scene();
+        studio.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+        const geo = new THREE.PlaneGeometry(2, 2);
+        const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+        studio.bright = new THREE.ShaderMaterial({
+          uniforms: { tDiffuse: { value: null }, threshold: { value: 1 } }, vertexShader: vs,
+          fragmentShader: 'uniform sampler2D tDiffuse; uniform float threshold; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb; float l = max(max(c.r, c.g), c.b); gl_FragColor = vec4(c * max(l - threshold, 0.0) / max(l, 1e-4), 1.0); }'
+        });
+        studio.blur = new THREE.ShaderMaterial({
+          uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2(1, 0) } }, vertexShader: vs,
+          fragmentShader: 'uniform sampler2D tDiffuse; uniform vec2 dir; varying vec2 vUv; void main(){ vec3 c = texture2D(tDiffuse, vUv).rgb * 0.227; c += texture2D(tDiffuse, vUv + dir*1.384).rgb * 0.316; c += texture2D(tDiffuse, vUv - dir*1.384).rgb * 0.316; c += texture2D(tDiffuse, vUv + dir*3.230).rgb * 0.070; c += texture2D(tDiffuse, vUv - dir*3.230).rgb * 0.070; gl_FragColor = vec4(c, 1.0); }'
+        });
+        studio.comp = new THREE.ShaderMaterial({
+          uniforms: { tMain: { value: null }, tBloom: { value: null }, bloom: { value: 0.6 }, exposure: { value: 1 }, bgCol: { value: new THREE.Vector3(0.1, 0.1, 0.1) } }, vertexShader: vs,
+          fragmentShader: 'uniform sampler2D tMain; uniform sampler2D tBloom; uniform float bloom; uniform float exposure; uniform vec3 bgCol; varying vec2 vUv; vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); } void main(){ vec4 m = texture2D(tMain, vUv); if (m.a < 0.001) { gl_FragColor = vec4(bgCol, 1.0); return; } vec3 c = m.rgb + texture2D(tBloom, vUv).rgb * bloom; c = aces(c * exposure); c = pow(c, vec3(1.0/2.2)); gl_FragColor = vec4(c, 1.0); }'
+        });
+        studio.quadScene.add(new THREE.Mesh(geo, studio.bright));
+      }
+      function studioTargets(w, h) {
+        if (studio.rtMain && studio.w === w && studio.h === h) return;
+        [studio.rtMain, studio.rtA, studio.rtB].forEach(t => t && t.dispose());
+        const opt = { type: THREE.HalfFloatType, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+        studio.rtMain = new THREE.WebGLRenderTarget(w, h, opt);
+        studio.rtA = new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+        studio.rtB = new THREE.WebGLRenderTarget(Math.max(1, w >> 1), Math.max(1, h >> 1), { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
+        studio.w = w; studio.h = h;
+      }
+      function studioEnvEnsure() {
+        if (studio.envTex) return studio.envTex;
+        // Environment studio dibuat dari gradien LDR (equirectangular), bukan PMREM.
+        // PMREM di sini menghasilkan nilai meledak (65504) sehingga objek jadi putih.
+        const cv = document.createElement('canvas');
+        cv.width = 256; cv.height = 128;
+        const g = cv.getContext('2d');
+        const grd = g.createLinearGradient(0, 0, 0, cv.height);
+        grd.addColorStop(0.0, '#ffffff');   // atas: softbox terang
+        grd.addColorStop(0.5, '#8a8a8a');   // horizon
+        grd.addColorStop(1.0, '#0a0a0b');   // bawah: gelap
+        g.fillStyle = grd; g.fillRect(0, 0, cv.width, cv.height);
+        const tex = new THREE.CanvasTexture(cv);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        if ('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+        else if (THREE.sRGBEncoding !== undefined) tex.encoding = THREE.sRGBEncoding;
+        studio.envTex = tex;
+        return studio.envTex;
+      }
+      // Environment hanya dipasang pada material saat engine Studio aktif
+      function applyEngineEnv(on, intensity = 0.4) {
+        const env = on ? studioEnvEnsure() : null;
+        state.objects.forEach(o => {
+          if (o.isLight || o.isEmpty || o.isArmature) return;
+          const list = (o.slots && o.slots.length) ? o.slots.map(sl => sl.pbr) : [o.pbrMaterial];
+          list.forEach(m => {
+            if (!m || !('envMap' in m)) return;
+            if (m.envMap !== env) { m.envMap = env; m.needsUpdate = true; }
+            m.envMapIntensity = on ? intensity : 1;
+          });
+        });
+      }
+      // ----- Pipeline Eevee: normal/depth -> warna -> AO -> SSR -> bloom -> komposit -> DOF (F12) -> tone map -----
+      const fx = { rtN: null, rtAO: null, rtAO2: null, rtSSR: null, rtOut: null, rtDof: null, rtMat: null, rtVel: null, rtMB: null, w: 0, h: 0, mats: null, normalMat: new THREE.MeshNormalMaterial(), pass: 'mat', prevVP: null };
+      fx.matMat = new THREE.ShaderMaterial({ uniforms: { uF0: { value: new THREE.Vector3(0.04, 0.04, 0.04) }, uRough: { value: 0.5 } },
+        vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+        fragmentShader: 'uniform vec3 uF0; uniform float uRough; void main(){ gl_FragColor = vec4(uF0, uRough); }' });
+      fx.velMat = new THREE.ShaderMaterial({ uniforms: { uPrevMVP: { value: new THREE.Matrix4() } },
+        vertexShader: 'uniform mat4 uPrevMVP; varying vec2 vVel; void main(){ vec4 cur = projectionMatrix * modelViewMatrix * vec4(position,1.0); vec4 prv = uPrevMVP * vec4(position,1.0); vVel = (cur.xy/cur.w - prv.xy/prv.w) * 0.5; gl_Position = cur; }',
+        fragmentShader: 'varying vec2 vVel; void main(){ gl_FragColor = vec4(vVel, 0.0, 1.0); }' });
+      // Hook per objek: material pass mengisi F0 + roughness dari material; velocity pass memakai matriks frame sebelumnya
+      const fxHook = function (r, sc, cam, geo, mat, group) {
+        if (fx.pass === 'mat') {
+          const mm = Array.isArray(this.material) ? this.material[(group && group.materialIndex) || 0] : this.material;
+          const col = (mm && mm.color) ? mm.color : { r: 0.8, g: 0.8, b: 0.8 };
+          const met = (mm && mm.metalness !== undefined) ? mm.metalness : 0;
+          const rough = (mm && mm.roughness !== undefined) ? mm.roughness : 0.5;
+          const spec = (mm && mm.userData && mm.userData.phys && mm.userData.phys.specularIntensity !== undefined) ? mm.userData.phys.specularIntensity : 1;
+          const u = fx.matMat.uniforms;
+          u.uF0.value.set(0.04 * spec * (1 - met) + col.r * met, 0.04 * spec * (1 - met) + col.g * met, 0.04 * spec * (1 - met) + col.b * met);
+          u.uRough.value = rough;
+        } else if (fx.pass === 'vel') {
+          const pm = this.userData.prevModel || this.matrixWorld;
+          fx.velMat.uniforms.uPrevMVP.value.copy(fx.prevVP || cam.projectionMatrix).multiply(pm);
+        }
+      };
+      function fxInit() {
+        if (fx.mats) return;
+        const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+        const common = 'varying vec2 vUv; uniform sampler2D tDepth; uniform sampler2D tNormal; uniform mat4 projInv; uniform mat4 proj; ' +
+          'vec3 viewPos(vec2 uv, float d){ vec4 p = projInv * vec4(uv*2.0-1.0, d*2.0-1.0, 1.0); return p.xyz/p.w; }';
+        fx.mats = {
+          ao: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tDepth: { value: null }, tNormal: { value: null }, projInv: { value: new THREE.Matrix4() }, proj: { value: new THREE.Matrix4() }, radius: { value: 0.6 }, res: { value: new THREE.Vector2(1, 1) } },
+            fragmentShader: common + 'uniform float radius; uniform vec2 res; float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); } ' +
+              'void main(){ float d = texture2D(tDepth, vUv).r; if (d >= 0.99999) { gl_FragColor = vec4(1.0); return; } ' +
+              'vec3 P = viewPos(vUv, d); vec3 N = normalize(texture2D(tNormal, vUv).rgb*2.0-1.0); ' +
+              'float ang = hash(gl_FragCoord.xy)*6.2831; vec3 rv = vec3(cos(ang), sin(ang), 0.0); ' +
+              'vec3 T = normalize(rv - N*dot(rv,N) + vec3(0.0001)); vec3 B = cross(N,T); float occ = 0.0; ' +
+              'for (int i=0;i<16;i++){ float fi = float(i); float a = fi*2.39996; float r = sqrt((fi+0.5)/16.0); ' +
+              '  vec3 off = (T*cos(a)*r + B*sin(a)*r + N*(0.25+0.75*fract(fi*0.618)))*radius; vec3 S = P + off; ' +
+              '  vec4 c = proj * vec4(S,1.0); vec2 suv = c.xy/c.w*0.5+0.5; if (suv.x<0.0||suv.x>1.0||suv.y<0.0||suv.y>1.0) continue; ' +
+              '  float sd = texture2D(tDepth, suv).r; if (sd >= 0.99999) continue; vec3 Sp = viewPos(suv, sd); ' +
+              '  float range = smoothstep(0.0, 1.0, radius / max(abs(P.z - Sp.z), 1e-4)); ' +
+              '  if (Sp.z > S.z + 0.02) occ += range; } ' +
+              'gl_FragColor = vec4(vec3(1.0 - occ/16.0), 1.0); }' }),
+          ssr: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tDepth: { value: null }, tNormal: { value: null }, tColor: { value: null }, tMat: { value: null }, projInv: { value: new THREE.Matrix4() }, proj: { value: new THREE.Matrix4() }, maxDist: { value: 4.0 } },
+            fragmentShader: common + 'uniform sampler2D tColor; uniform sampler2D tMat; uniform float maxDist; ' +
+              'void main(){ float d = texture2D(tDepth, vUv).r; if (d >= 0.99999) { gl_FragColor = vec4(0.0); return; } ' +
+              'vec3 P = viewPos(vUv, d); vec3 N = normalize(texture2D(tNormal, vUv).rgb*2.0-1.0); vec3 V = normalize(P); vec3 R = reflect(V, N); ' +
+              'vec4 mt = texture2D(tMat, vUv); vec3 F0 = mt.rgb; float rough = mt.a; ' +
+              'float cosT = clamp(dot(N, -V), 0.0, 1.0); vec3 F = F0 + (1.0 - F0) * pow(1.0 - cosT, 5.0); ' +
+              'if (R.z > -0.02) { gl_FragColor = vec4(0.0); return; } ' +
+              'float st = maxDist / 32.0; vec2 hitUv = vec2(0.0); float hitA = 0.0; ' +
+              'for (int i=1;i<=32;i++){ vec3 Q = P + R * st * float(i); vec4 c = proj * vec4(Q,1.0); vec2 suv = c.xy/c.w*0.5+0.5; ' +
+              '  if (suv.x<0.0||suv.x>1.0||suv.y<0.0||suv.y>1.0) break; float sd = texture2D(tDepth, suv).r; if (sd >= 0.99999) continue; ' +
+              '  vec3 Sp = viewPos(suv, sd); if (Q.z < Sp.z && Q.z > Sp.z - 0.35) { hitUv = suv; hitA = 1.0; break; } } ' +
+              'if (hitA < 0.5) { gl_FragColor = vec4(0.0); return; } ' +
+              'vec3 acc = texture2D(tColor, hitUv).rgb; float wsum = 1.0; ' +
+              'for (int k=0;k<6;k++){ float fk = float(k); vec2 jo = vec2(cos(fk*1.0472), sin(fk*1.0472)) * rough * 0.03; acc += texture2D(tColor, hitUv + jo).rgb; wsum += 1.0; } ' +
+              'gl_FragColor = vec4((acc / wsum) * F, 1.0); }' }),
+          comp: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tMain: { value: null }, tAO: { value: null }, tSSR: { value: null }, tBloom: { value: null }, bloom: { value: 0.25 }, aoOn: { value: 1 }, aoS: { value: 0.8 }, ssrOn: { value: 1 }, ssrS: { value: 0.6 } },
+            fragmentShader: 'uniform sampler2D tMain; uniform sampler2D tAO; uniform sampler2D tSSR; uniform sampler2D tBloom; uniform float bloom; uniform float aoOn; uniform float aoS; uniform float ssrOn; uniform float ssrS; varying vec2 vUv; ' +
+              'void main(){ vec4 m = texture2D(tMain, vUv); vec3 c = m.rgb; float ao = texture2D(tAO, vUv).r; c *= mix(1.0, ao, aoS*aoOn); ' +
+              'vec3 r = texture2D(tSSR, vUv).rgb; c += r * ssrS * ssrOn; c += texture2D(tBloom, vUv).rgb * bloom; gl_FragColor = vec4(c, m.a); }' }),
+          mb: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tColor: { value: null }, tVel: { value: null }, shutter: { value: 0.5 } },
+            fragmentShader: 'uniform sampler2D tColor; uniform sampler2D tVel; uniform float shutter; varying vec2 vUv; ' +
+              'void main(){ vec2 v = texture2D(tVel, vUv).rg * shutter; vec3 acc = vec3(0.0); ' +
+              'for (int i=0;i<12;i++){ float t = float(i)/11.0 - 0.5; acc += texture2D(tColor, vUv + v * t).rgb; } ' +
+              'gl_FragColor = vec4(acc / 12.0, texture2D(tColor, vUv).a); }' }),
+          dof: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tColor: { value: null }, tDepth: { value: null }, projInv: { value: new THREE.Matrix4() }, focus: { value: 10 }, aperture: { value: 0.02 }, near: { value: 0.1 }, far: { value: 1000 }, res: { value: new THREE.Vector2(1, 1) } },
+            fragmentShader: 'uniform sampler2D tColor; uniform sampler2D tDepth; uniform mat4 projInv; uniform float focus; uniform float aperture; uniform float near; uniform float far; uniform vec2 res; varying vec2 vUv; ' +
+              'vec3 viewPos(vec2 uv, float d){ vec4 p = projInv * vec4(uv*2.0-1.0, d*2.0-1.0, 1.0); return p.xyz/p.w; } ' +
+              'void main(){ float d = texture2D(tDepth, vUv).r; float z = -viewPos(vUv, d).z; float coc = clamp(abs(z - focus) / max(z, 0.001) * aperture * 60.0, 0.0, 6.0); ' +
+              '  vec3 acc = vec3(0.0); float wsum = 0.0; ' +
+              '  for (int i=0;i<24;i++){ float fi = float(i); float a = fi*2.39996; float r = sqrt((fi+0.5)/24.0) * coc; vec2 o = vec2(cos(a), sin(a)) * r / res; ' +
+              '    acc += texture2D(tColor, vUv + o).rgb; wsum += 1.0; } ' +
+              '  gl_FragColor = vec4(acc / wsum, 1.0); }' }),
+          final: new THREE.ShaderMaterial({ vertexShader: vs, uniforms: { tColor: { value: null }, exposure: { value: 0.85 }, gam: { value: 2.2 }, bgCol: { value: new THREE.Vector3(0.1, 0.1, 0.1) } },
+            fragmentShader: 'uniform sampler2D tColor; uniform float exposure; uniform float gam; uniform vec3 bgCol; varying vec2 vUv; vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); } ' +
+              'void main(){ vec4 m = texture2D(tColor, vUv); if (m.a < 0.001) { gl_FragColor = vec4(bgCol, 1.0); return; } vec3 c = aces(m.rgb * exposure); c = pow(c, vec3(1.0/gam)); gl_FragColor = vec4(c, 1.0); }' })
+        };
+      }
+      function fxTargets(w, h) {
+        if (fx.rtN && fx.w === w && fx.h === h) return;
+        [fx.rtN, fx.rtAO, fx.rtAO2, fx.rtSSR, fx.rtOut, fx.rtDof, fx.rtMat, fx.rtVel, fx.rtMB].forEach(t => t && t.dispose());
+        fx.rtMat = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+        fx.rtVel = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+        fx.rtMB = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+        const hf = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+        fx.rtN = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, depthTexture: new THREE.DepthTexture(w, h) });
+        fx.rtAO = new THREE.WebGLRenderTarget(w, h, hf);
+        fx.rtAO2 = new THREE.WebGLRenderTarget(w, h, hf);
+        fx.rtSSR = new THREE.WebGLRenderTarget(w, h, hf);
+        fx.rtOut = new THREE.WebGLRenderTarget(w, h, Object.assign({ depthBuffer: false }, hf));
+        fx.rtDof = new THREE.WebGLRenderTarget(w, h, Object.assign({ depthBuffer: false }, hf));
+        fx.w = w; fx.h = h;
+      }
+      function fxFullQuad(mat, target) {
+        studioQuadInit();
+        studio.quadScene.children[0].material = mat;
+        renderer.setRenderTarget(target);
+        renderer.render(studio.quadScene, studio.quadCam);
+      }
+      function fxBlur(src, tmp, dst) {
+        for (let k = 0; k < 2; k++) {
+          studio.blur.uniforms.tDiffuse.value = (k === 0 ? src : dst).texture;
+          studio.blur.uniforms.dir.value.set(1 / src.width, 0);
+          fxFullQuad(studio.blur, tmp);
+          studio.blur.uniforms.tDiffuse.value = tmp.texture;
+          studio.blur.uniforms.dir.value.set(0, 1 / src.height);
+          fxFullQuad(studio.blur, dst);
+        }
+      }
+      function pipelineRender(cam, dofOn, mbOn, scale = 1) {
+        const cfg = state.engineCfg;
+        const eng = state.renderEngine;
+        const useSSR = eng === 'eevee' && cfg.ssr;
+        const sz0 = renderer.getDrawingBufferSize(new THREE.Vector2());
+        // scale < 1 hanya untuk viewport (lebih ringan); F12 memakai resolusi penuh
+        const sz = { x: Math.max(1, Math.floor(sz0.x * scale)), y: Math.max(1, Math.floor(sz0.y * scale)) };
+        studioTargets(sz.x, sz.y);
+        fxInit(); fxTargets(sz.x, sz.y);
+        applyEngineEnv(true);
+        const prevBg = scene.background;
+        const bgc = (prevBg && prevBg.isColor) ? prevBg : new THREE.Color(0x1a1a1a);
+        const prevClear = renderer.getClearColor(new THREE.Color()); const prevClearA = renderer.getClearAlpha();
+        // 1) normal + depth
+        scene.background = null;
+        scene.overrideMaterial = fx.normalMat;
+        renderer.setClearColor(0x8080ff, 1);
+        renderer.setRenderTarget(fx.rtN); renderer.clear(); renderer.render(scene, cam);
+        scene.overrideMaterial = null;
+        // 1b) material: F0 + roughness per objek
+        scene.traverse(o => { if (o.isMesh) o.onBeforeRender = fxHook; });
+        fx.pass = 'mat';
+        scene.overrideMaterial = fx.matMat;
+        renderer.setClearColor(0x000000, 1);
+        renderer.setRenderTarget(fx.rtMat); renderer.clear(); renderer.render(scene, cam);
+        scene.overrideMaterial = null;
+        // 1c) velocity untuk motion blur
+        if (mbOn) {
+          fx.pass = 'vel';
+          scene.overrideMaterial = fx.velMat;
+          renderer.setClearColor(0x000000, 1);
+          renderer.setRenderTarget(fx.rtVel); renderer.clear(); renderer.render(scene, cam);
+          scene.overrideMaterial = null;
+        }
+        // 2) warna
+        renderer.setClearColor(0x000000, 0);
+        renderer.setRenderTarget(studio.rtMain); renderer.clear(); renderer.render(scene, cam);
+        scene.background = prevBg;
+        renderer.setClearColor(prevClear, prevClearA);
+        // 3) AO
+        const pInv = cam.projectionMatrix.clone().invert();
+        if (cfg.ao) {
+          fx.mats.ao.uniforms.tDepth.value = fx.rtN.depthTexture; fx.mats.ao.uniforms.tNormal.value = fx.rtN.texture;
+          fx.mats.ao.uniforms.projInv.value.copy(pInv); fx.mats.ao.uniforms.proj.value.copy(cam.projectionMatrix);
+          fx.mats.ao.uniforms.res.value.set(fx.w, fx.h);
+          fxFullQuad(fx.mats.ao, fx.rtAO);
+          fxBlur(fx.rtAO, fx.rtAO2, fx.rtAO);
+        } else {
+          renderer.setRenderTarget(fx.rtAO); renderer.setClearColor(0xffffff, 1); renderer.clear(); // AO mati: isi putih
+          fx.mats.comp.uniforms.aoOn.value = 0;
+        }
+        // 4) SSR
+        if (useSSR) {
+          fx.mats.ssr.uniforms.tDepth.value = fx.rtN.depthTexture; fx.mats.ssr.uniforms.tNormal.value = fx.rtN.texture;
+          fx.mats.ssr.uniforms.tColor.value = studio.rtMain.texture;
+          fx.mats.ssr.uniforms.tMat.value = fx.rtMat.texture;
+          fx.mats.ssr.uniforms.projInv.value.copy(pInv); fx.mats.ssr.uniforms.proj.value.copy(cam.projectionMatrix);
+          fxFullQuad(fx.mats.ssr, fx.rtSSR);
+        } else {
+          renderer.setRenderTarget(fx.rtSSR); renderer.setClearColor(0x000000, 0); renderer.clear();
+        }
+        // 5) bloom dari warna
+        studio.bright.uniforms.tDiffuse.value = studio.rtMain.texture;
+        studio.bright.uniforms.threshold.value = cfg.thresh;
+        fxFullQuad(studio.bright, studio.rtA);
+        fxBlur(studio.rtA, studio.rtB, studio.rtA);
+        // 6) komposit ke rtOut (linear)
+        const cm = fx.mats.comp.uniforms;
+        cm.tMain.value = studio.rtMain.texture; cm.tAO.value = fx.rtAO.texture; cm.tSSR.value = fx.rtSSR.texture; cm.tBloom.value = studio.rtA.texture;
+        cm.bloom.value = cfg.bloom; cm.aoS.value = cfg.aos; cm.ssrOn.value = useSSR ? 1 : 0; cm.ssrS.value = cfg.ssrs;
+        if (cfg.ao) cm.aoOn.value = 1;
+        fxFullQuad(fx.mats.comp, fx.rtOut);
+        // 7) motion blur (F12 / animasi)
+        let src = fx.rtOut;
+        if (mbOn) {
+          fx.mats.mb.uniforms.tColor.value = fx.rtOut.texture; fx.mats.mb.uniforms.tVel.value = fx.rtVel.texture;
+          fx.mats.mb.uniforms.shutter.value = cfg.shutter;
+          fxFullQuad(fx.mats.mb, fx.rtMB); src = fx.rtMB;
+        }
+        // 7b) DOF (F12)
+        if (dofOn) {
+          fx.mats.dof.uniforms.tColor.value = src.texture; fx.mats.dof.uniforms.tDepth.value = fx.rtN.depthTexture;
+          fx.mats.dof.uniforms.projInv.value.copy(pInv); fx.mats.dof.uniforms.focus.value = cfg.focus;
+          fx.mats.dof.uniforms.aperture.value = 0.02; fx.mats.dof.uniforms.near.value = cam.near; fx.mats.dof.uniforms.far.value = cam.far;
+          fx.mats.dof.uniforms.res.value.set(fx.w, fx.h);
+          fxFullQuad(fx.mats.dof, fx.rtDof); src = fx.rtDof;
+        }
+        // 8) tone map ke layar
+        fx.mats.final.uniforms.tColor.value = src.texture;
+        fx.mats.final.uniforms.exposure.value = cfg.exposure;
+        fx.mats.final.uniforms.gam.value = cfg.gamma;
+        fx.mats.final.uniforms.bgCol.value.set(bgc.r, bgc.g, bgc.b);
+        fxFullQuad(fx.mats.final, null);
+        // simpan matriks frame ini untuk motion blur frame berikutnya
+        scene.traverse(o => { if (o.isMesh) o.userData.prevModel = o.matrixWorld.clone(); });
+        fx.prevVP = cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse);
+      }
+      // Pipeline efek memakai render target HalfFloat. GPU/browser tertentu (sering di HP) tidak mendukungnya,
+      // lalu hasilnya rusak dan muncul sebagai putih menyala. Kalau tidak didukung, pakai render biasa.
+      let floatRTCache = null;
+      function hasFloatRT() {
+        if (floatRTCache !== null) return floatRTCache;
+        const gl = renderer.getContext();
+        const ok = renderer.capabilities.isWebGL2
+          ? !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))
+          : !!(gl.getExtension('OES_texture_half_float') && gl.getExtension('EXT_color_buffer_half_float'));
+        floatRTCache = ok;
+        if (!ok) { console.warn('Float render target tidak didukung: efek post-processing dimatikan.'); setTimeout(() => showToast('GPU tidak mendukung float: efek render (bloom, AO, SSR) dimatikan'), 1200); }
+        return ok;
+      }
+      function renderWithEngine(cam, plain, dofOn, mbOn, finalRender) {
+        // Environment studio untuk viewport Material Preview (lebih redup) dan Rendered; mode lain tanpa environment
+        if (!finalRender) applyEngineEnv(state.shadingMode === 'material' || state.shadingMode === 'rendered', state.shadingMode === 'material' ? 0.5 : 0.4);
+        // Material Preview: cahaya sedikit diredupkan agar warna tidak pucat dan bidang punya kontras (mirip Blender)
+        const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : 1;
+        if ((state.lightScale || 1) !== wantScale) {
+          state.lightScale = wantScale;
+          hemiLight.intensity = 0.75 * wantScale;
+          dirLight.intensity = (state.sunBase ?? 1.4) * wantScale;
+        }
+        const eng = state.renderEngine;
+        if (eng === 'workbench' && !plain && finalRender) {
+          const wbc = state.engineCfg;
+          if (wbc.wbColor === 'material') scene.traverse(o => { if (o.isMesh) o.onBeforeRender = wbHook; });
+          else scene.traverse(o => { if (o.isMesh) o.onBeforeRender = function () {}; });
+          if (wbc.wbLight === 'flat') {
+            wbMat.lights = false;
+            scene.overrideMaterial = wbMatBasic;
+          } else {
+            scene.overrideMaterial = wbMat;
+          }
+          renderer.render(scene, cam);
+          scene.overrideMaterial = null;
+          return;
+        }
+        // Viewport: Solid / Wireframe tetap sederhana. Material Preview dan F12 memakai engine.
+        // Material Preview memakai render biasa (tanpa pass efek kustom) dengan environment studio,
+        // seperti Workbench yang sudah benar. Pipeline efek lengkap hanya untuk Rendered (F12/animasi).
+        if (!finalRender && state.shadingMode === 'material' && !plain) {
+          renderer.render(scene, cam);
+          return;
+        }
+        // Engine Studio: jalur ringan (satu pass, tone mapping ACES, bayangan lampu). Dipakai di viewport Rendered dan F12.
+        if (eng === 'studio' && (finalRender || state.shadingMode === 'rendered')) {
+          const prevTM = renderer.toneMapping, prevExp = renderer.toneMappingExposure;
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = state.engineCfg.exposure;
+          renderer.render(scene, cam);
+          renderer.toneMapping = prevTM; renderer.toneMappingExposure = prevExp;
+          return;
+        }
+        // Rendered di viewport juga memakai engine (seperti EEVEE di Blender), bukan hanya F12
+        const useEngine = (finalRender || state.shadingMode === 'rendered') && hasFloatRT();
+        if (!useEngine || (eng !== 'studio' && eng !== 'eevee' && eng !== 'workbench') || plain) {
+          renderer.render(scene, cam);
+          return;
+        }
+        if (eng === 'workbench') {
+          const wbc = state.engineCfg;
+          if (wbc.wbColor === 'material') scene.traverse(o => { if (o.isMesh) o.onBeforeRender = wbHook; });
+          if (wbc.wbLight === 'flat') scene.overrideMaterial = wbMatBasic; else scene.overrideMaterial = wbMat;
+          renderer.render(scene, cam);
+          scene.overrideMaterial = null;
+          return;
+        }
+        pipelineRender(cam, !!dofOn, !!mbOn, finalRender ? 1 : 0.5);
+        return;
+        studioQuadInit();
+        const sz = renderer.getDrawingBufferSize(new THREE.Vector2());
+        studioTargets(sz.x, sz.y);
+        applyEngineEnv(true);
+        const cfg = state.engineCfg;
+        // Latar dikirim lewat uniform (warna sRGB apa adanya), supaya tidak ikut koreksi gamma
+        const prevBg = scene.background;
+        const bgc = (prevBg && prevBg.isColor) ? prevBg : new THREE.Color(0x1a1a1a);
+        studio.comp.uniforms.bgCol.value.set(bgc.r, bgc.g, bgc.b);
+        scene.background = null;
+        const prevClear = renderer.getClearColor(new THREE.Color());
+        const prevClearA = renderer.getClearAlpha();
+        renderer.setClearColor(0x000000, 0);
+        renderer.setRenderTarget(studio.rtMain);
+        renderer.clear();
+        renderer.render(scene, cam);
+        renderer.setClearColor(prevClear, prevClearA);
+        scene.background = prevBg;
+        studio.bright.uniforms.tDiffuse.value = studio.rtMain.texture;
+        studio.bright.uniforms.threshold.value = cfg.thresh;
+        studio.quadScene.children[0].material = studio.bright;
+        renderer.setRenderTarget(studio.rtA);
+        renderer.render(studio.quadScene, studio.quadCam);
+        for (let it = 0; it < 2; it++) {
+          studio.blur.uniforms.tDiffuse.value = studio.rtA.texture;
+          studio.blur.uniforms.dir.value.set(1 / studio.rtA.width, 0);
+          studio.quadScene.children[0].material = studio.blur;
+          renderer.setRenderTarget(studio.rtB);
+          renderer.render(studio.quadScene, studio.quadCam);
+          studio.blur.uniforms.tDiffuse.value = studio.rtB.texture;
+          studio.blur.uniforms.dir.value.set(0, 1 / studio.rtA.height);
+          renderer.setRenderTarget(studio.rtA);
+          renderer.render(studio.quadScene, studio.quadCam);
+        }
+        studio.comp.uniforms.tMain.value = studio.rtMain.texture;
+        studio.comp.uniforms.tBloom.value = studio.rtA.texture;
+        studio.comp.uniforms.bloom.value = cfg.bloom;
+        studio.comp.uniforms.exposure.value = cfg.exposure;
+        studio.quadScene.children[0].material = studio.comp;
+        renderer.setRenderTarget(null);
+        renderer.render(studio.quadScene, studio.quadCam);
+      }
+      document.getElementById('wb-light').addEventListener('change', (e) => { state.engineCfg.wbLight = e.target.value; });
+      document.getElementById('wb-color').addEventListener('change', (e) => { state.engineCfg.wbColor = e.target.value; });
+      document.getElementById('eng-gamma').addEventListener('change', (e) => { setSharedEngineCfg('gamma', parseFloat(e.target.value) || 2.2); });
+      document.getElementById('eng-select').addEventListener('change', (e) => {
+        state.renderEngine = e.target.value;
+        state.engineCfg = state.engineCfgs[state.renderEngine];
+        syncEngineUI();
+        syncEngineSections();
+        applyEngineEnv(state.renderEngine === 'studio');
+        showToast('Engine: ' + e.target.options[e.target.selectedIndex].text);
+      });
+      [['eng-exposure', 'exposure'], ['eng-bloom', 'bloom'], ['eng-thresh', 'thresh'], ['eng-aos', 'aos'], ['eng-ssrs', 'ssrs'], ['eng-focus', 'focus'], ['eng-shutter', 'shutter']].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          const v = parseFloat(e.target.value) || 0;
+          if (key === 'exposure') setSharedEngineCfg('exposure', v); else state.engineCfg[key] = v;
+        });
+      });
+      [['eng-ao', 'ao'], ['eng-ssr', 'ssr'], ['eng-dof', 'dof'], ['eng-mb', 'mb']].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', (e) => { state.engineCfg[key] = e.target.checked; });
+      });
 
       const perspCamera = new THREE.PerspectiveCamera(45, viewportContainer.clientWidth / Math.max(1, viewportContainer.clientHeight), 0.1, 1000);
       perspCamera.position.set(5.5, 4.2, 6.2);
@@ -19704,6 +20261,9 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       dirLight.position.set(6, 10, 7);
       dirLight.castShadow = true;
       dirLight.shadow.mapSize.set(1024, 1024);
+      // Bias bayangan: mencegah bintik (shadow acne) di permukaan, sama seperti Blender
+      dirLight.shadow.bias = -0.001;
+      dirLight.shadow.normalBias = 0.05;
       scene.add(dirLight);
 
       // Expanded Floor Grid (100x100m default)
@@ -19728,6 +20288,125 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       orbitControls.enableDamping = true;
       orbitControls.dampingFactor = 0.08;
       orbitControls.addEventListener('start', () => clearLongPressTimer());
+
+      // ----- Camera View: lihat lewat kamera objek, seperti Numpad 0 di Blender -----
+      const camViewCam = new THREE.PerspectiveCamera(50, 1, 0.1, 1000);
+      let camViewObj = null;
+      let sceneCamObj = null, savedView = null, camTween = null;
+      function updateCameraViewCam(target) {
+        const obj = target || camViewObj;
+        if (!obj) return;
+        if (!state.objects.includes(obj)) { if (obj === camViewObj) exitCameraViewNow(); return; }
+        const c = obj.camera || defaultCameraData();
+        const aspect = renderAspectOverride || (viewportContainer.clientWidth / Math.max(1, viewportContainer.clientHeight));
+        const H = camHalf(c.ortho ? Object.assign({}, c, { ortho: false, lens: 50, fit: 'AUTO' }) : c, 1);
+        camViewCam.aspect = aspect;
+        const vfov = c.fit === 'VERTICAL' && !c.ortho ? 2 * Math.atan(H.hh) : 2 * Math.atan(H.hw / aspect);
+        camViewCam.fov = THREE.MathUtils.radToDeg(vfov);
+        camViewCam.near = c.clipStart;
+        camViewCam.far = c.clipEnd;
+        if (c.shiftX || c.shiftY) camViewCam.setViewOffset(1000, 1000, c.shiftX * 1000, -c.shiftY * 1000, 1000, 1000);
+        else camViewCam.clearViewOffset();
+        camViewCam.updateProjectionMatrix();
+        obj.mesh.updateMatrixWorld(true);
+        obj.mesh.matrixWorld.decompose(camViewCam.position, camViewCam.quaternion, camViewCam.scale);
+        camViewCam.updateMatrixWorld(true);
+      }
+
+      // Kamera untuk render (F12 dan Render Animation): kamera terakhir dari Camera View, atau kamera pertama di scene
+      let renderAspectOverride = null;
+      function renderCameraForFrame(aspect) {
+        const cam = (sceneCamObj && state.objects.includes(sceneCamObj)) ? sceneCamObj : state.objects.find(o => o.isCamera);
+        if (!cam) return activeCamera;
+        renderAspectOverride = aspect || null;
+        updateCameraViewCam(cam);
+        renderAspectOverride = null;
+        return camViewCam;
+      }
+
+      // Transisi halus seperti Blender: kamera perspektif bergerak dari pandangan awal ke tujuan
+      function startCamTween(fromCam, toP, toQ, toFov, onDone) {
+        camTween = { cam: fromCam, fromP: fromCam.position.clone(), fromQ: fromCam.quaternion.clone(), fromFov: fromCam.fov, toP: toP.clone(), toQ: toQ.clone(), toFov, t0: performance.now(), dur: 380, onDone };
+        activeCamera = fromCam;
+        transformControls.camera = activeCamera;
+      }
+      function stepCamTween() {
+        if (!camTween) return;
+        const tw = camTween;
+        const k = Math.min(1, (performance.now() - tw.t0) / tw.dur);
+        const ease = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        tw.cam.position.lerpVectors(tw.fromP, tw.toP, ease);
+        tw.cam.quaternion.copy(tw.fromQ).slerp(tw.toQ, ease);
+        tw.cam.fov = tw.fromFov + (tw.toFov - tw.fromFov) * ease;
+        tw.cam.updateProjectionMatrix();
+        if (k >= 1) { camTween = null; tw.onDone(); }
+      }
+
+      function setCameraView(obj) {
+        if (obj) {
+          camTween = null;
+          if (!camViewObj) {
+            savedView = { p: activeCamera.position.clone(), q: activeCamera.quaternion.clone(), target: orbitControls.target.clone(), fov: perspCamera.fov, isOrtho: state.isOrtho };
+            perspCamera.position.copy(activeCamera.position);
+            perspCamera.quaternion.copy(activeCamera.quaternion);
+          }
+          if (camViewObj && camViewObj !== obj && camViewObj.mesh) camViewObj.mesh.visible = camViewObj.visible !== false;
+          camViewObj = obj;
+          sceneCamObj = obj;
+          obj.mesh.visible = false; // badan kamera tidak terlihat dari dalam
+          orbitControls.enabled = false;
+          updateCameraViewCam(obj);
+          startCamTween(perspCamera, camViewCam.position, camViewCam.quaternion, camViewCam.fov, () => {
+            activeCamera = camViewCam;
+            orbitControls.object = camViewCam;
+            transformControls.camera = activeCamera;
+            updateViewportStats();
+          });
+          updateViewportStats();
+        } else {
+          if (!camViewObj) return;
+          const was = camViewObj, back = savedView;
+          updateCameraViewCam(was);
+          camViewObj = null;
+          camTween = null;
+          perspCamera.position.copy(camViewCam.position);
+          perspCamera.quaternion.copy(camViewCam.quaternion);
+          perspCamera.fov = camViewCam.fov;
+          perspCamera.updateProjectionMatrix();
+          startCamTween(perspCamera, back ? back.p : perspCamera.position, back ? back.q : perspCamera.quaternion, back ? back.fov : perspCamera.fov, () => {
+            if (was.mesh) was.mesh.visible = was.visible !== false;
+            activeCamera = (back && back.isOrtho) ? orthoCamera : perspCamera;
+            if (back) orbitControls.target.copy(back.target);
+            orbitControls.object = activeCamera;
+            orbitControls.enabled = true;
+            transformControls.camera = activeCamera;
+            savedView = null;
+            updateViewportStats();
+          });
+          updateViewportStats();
+        }
+      }
+      // Keluar dari Camera View tanpa animasi dan tanpa memanggil updateCameraViewCam (hindari rekursi)
+      function exitCameraViewNow() {
+        camViewObj = null;
+        camTween = null;
+        camLensDrag = null;
+        if (!activeCamera || activeCamera !== camViewCam) return;
+        const back = savedView;
+        activeCamera = (back && back.isOrtho) ? orthoCamera : perspCamera;
+        if (back) { perspCamera.position.copy(back.p); perspCamera.quaternion.copy(back.q); perspCamera.fov = back.fov; perspCamera.updateProjectionMatrix(); orbitControls.target.copy(back.target); }
+        savedView = null;
+        orbitControls.object = activeCamera;
+        orbitControls.enabled = true;
+        transformControls.camera = activeCamera;
+        state.objects.forEach(o => { if (o.mesh && o.isCamera) o.mesh.visible = o.visible !== false; });
+      }
+      function toggleCameraView() {
+        if (camViewObj) { setCameraView(null); return; }
+        const sel = getSelectedObject();
+        if (!sel || !sel.isCamera) { showToast('Pilih objek kamera dulu'); return; }
+        setCameraView(sel);
+      }
 
       // ----------------------------------------------------------------------
       // GIZMO TRANSFORM GAYA BLENDER (move / rotate / scale), pengganti TransformControls
@@ -19796,6 +20475,22 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
               this.group.add(holder);
               this.pickers.push({ mesh: pick, type: 'translate', dir, col, mats: [shaftM, headM] });
             });
+            // Kotak bidang di antara dua sumbu (seperti Blender): biru = XY, merah = YZ, hijau = XZ
+            const PL = [['z', new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 1, 0)], ['x', new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 1)], ['y', new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 1)]];
+            PL.forEach(([k, n, off]) => {
+              const col = GIZMO_COL[k];
+              const m = this.mat(col, 0.5);
+              const quad = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), m);
+              const pickM = this.mat(0xffffff, 0);
+              const pick = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), pickM);
+              [quad, pick].forEach(q => {
+                q.position.copy(off).multiplyScalar(0.34);
+                q.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+                q.material.side = THREE.DoubleSide;
+              });
+              this.group.add(quad, pick);
+              this.pickers.push({ mesh: pick, type: 'plane', dir: n, col, mats: [m] });
+            });
           } else if (mode === 'rotate') {
             AX.forEach(([k, dir]) => {
               const col = GIZMO_COL[k];
@@ -19835,6 +20530,13 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
               this.group.add(holder);
               this.pickers.push({ mesh: pick, type: 'scale', dir, col, mats: [lineM, cubeM] });
             });
+            // Kubus pusat: scale seragam (seperti Blender)
+            const cM = this.mat(0xdddddd);
+            const cubeC = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), cM);
+            const pC = this.mat(0xffffff, 0);
+            const pickC = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.34, 0.34), pC);
+            this.group.add(cubeC, pickC);
+            this.pickers.push({ mesh: pickC, type: 'scaleUniform', dir: new THREE.Vector3(1, 1, 1), col: 0xdddddd, mats: [cM] });
           }
           // Gizmo selalu di atas mesh (seperti Blender): digambar terakhir, tanpa depth test
           this.group.traverse(o => {
@@ -19867,6 +20569,11 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         ndcOf(clientX, clientY) {
           const rect = renderer.domElement.getBoundingClientRect();
           return new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+        }
+        screenOf(p) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          const v = p.clone().project(activeCamera);
+          return { x: rect.left + (v.x + 1) / 2 * rect.width, y: rect.top + (1 - v.y) / 2 * rect.height };
         }
         pick(clientX, clientY) {
           this.raycaster.setFromCamera(this.ndcOf(clientX, clientY), activeCamera);
@@ -19926,6 +20633,12 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             s0: null, p0: null
           };
           if (pk.type === 'translate' || pk.type === 'scale') this.drag.s0 = this.axisParam(e.clientX, e.clientY, origin, pk.dir);
+          if (pk.type === 'plane') this.drag.p0 = this.rayPlane(e.clientX, e.clientY, origin, pk.dir);
+          if (pk.type === 'scaleUniform') {
+            const c = this.screenOf(origin);
+            this.drag.c = c;
+            this.drag.d0 = Math.hypot(e.clientX - c.x, e.clientY - c.y);
+          }
           if (pk.type === 'rotate' || pk.type === 'trackball') {
             this.drag.ax = pk.type === 'trackball' ? activeCamera.getWorldDirection(new THREE.Vector3()) : pk.dir;
             this.drag.p0 = this.rayPlane(e.clientX, e.clientY, origin, this.drag.ax);
@@ -19955,6 +20668,16 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             if (this.snapR) ang = Math.round(ang / this.snapR) * this.snapR;
             const dq = new THREE.Quaternion().setFromAxisAngle(ax, ang);
             this.setWorldQuaternion(dq.multiply(d.startWorldQuat));
+          } else if (pk.type === 'plane') {
+            const p = this.rayPlane(e.clientX, e.clientY, d.origin, pk.dir);
+            if (!p || !d.p0) return;
+            this.setWorldPosition(d.startWorldPos.clone().add(p.sub(d.p0)));
+          } else if (pk.type === 'scaleUniform') {
+            const dist = Math.hypot(e.clientX - d.c.x, e.clientY - d.c.y);
+            // Tekan tepat di pusat: jarak awal diambil dari gerakan pertama yang cukup jauh
+            if (!d.d0 || d.d0 < 4) { if (dist >= 4) d.d0 = dist; return; }
+            const f = Math.max(0.01, Math.min(50, dist / d.d0));
+            t.scale.copy(d.startScale).multiplyScalar(f);
           } else if (pk.type === 'scale') {
             const s = this.axisParam(e.clientX, e.clientY, d.origin, pk.dir);
             if (s === null || d.s0 === null || Math.abs(d.s0) < 1e-4) return;
@@ -20171,9 +20894,283 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         return tex;
       }
 
+
+      // ----- Image Texture per channel (seperti node Image Texture di Blender) -----
+      // Gambar dari HP / PC dipasang ke channel material. UV yang sudah ada dipakai untuk pemetaan.
+      const IMG_CHANNELS = [
+        { key: 'map', label: 'Base Color', srgb: true },
+        { key: 'roughnessMap', label: 'Roughness', srgb: false },
+        { key: 'metalnessMap', label: 'Metallic', srgb: false },
+        { key: 'normalMap', label: 'Normal', srgb: false },
+        { key: 'emissiveMap', label: 'Emission', srgb: true },
+        { key: 'alphaMap', label: 'Alpha', srgb: false }
+      ];
+      let imgChannel = 'map';
+      function imgTexStore(obj) {
+        const m = obj.pbrMaterial;
+        if (!m.userData.imgTex) m.userData.imgTex = {};
+        return m.userData.imgTex;
+      }
+      function applyImgMapping(tex, mp) {
+        tex.offset.set(mp.x, mp.y);
+        tex.rotation = THREE.MathUtils.degToRad(mp.rot);
+        tex.repeat.set(mp.sx, mp.sy);
+        tex.center.set(0.5, 0.5);
+        tex.needsUpdate = true;
+      }
+      function setImageTexture(obj, channel, file) {
+        if (!obj || !obj.pbrMaterial || !file) return;
+        const def = IMG_CHANNELS.find(c => c.key === channel);
+        const url = URL.createObjectURL(file);
+        new THREE.TextureLoader().load(url, (tex) => {
+          const store = imgTexStore(obj);
+          if (store[channel]) store[channel].tex.dispose();
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          if (def.srgb) tex.encoding = THREE.sRGBEncoding;
+          const mp = store[channel] ? store[channel].mp : { x: 0, y: 0, rot: 0, sx: 1, sy: 1 };
+          applyImgMapping(tex, mp);
+          store[channel] = { tex, mp, name: file.name };
+          obj.pbrMaterial[channel] = tex;
+          if (channel === 'map') obj.textureType = 'image';
+          obj.pbrMaterial.needsUpdate = true;
+          URL.revokeObjectURL(url);
+          refreshImgTexUI();
+          showToast(def.label + ': ' + file.name);
+        }, undefined, () => { URL.revokeObjectURL(url); showToast('Gagal memuat gambar'); });
+      }
+      function clearImgTex(obj, channel) {
+        if (!obj || !obj.pbrMaterial) return;
+        const store = imgTexStore(obj);
+        const e = store[channel];
+        if (!e) return;
+        e.tex.dispose();
+        delete store[channel];
+        obj.pbrMaterial[channel] = null;
+        obj.pbrMaterial.needsUpdate = true;
+        refreshImgTexUI();
+      }
+      function setImgMapping(obj, channel, key, val) {
+        if (!obj || !obj.pbrMaterial || !isFinite(val)) return;
+        const e = imgTexStore(obj)[channel];
+        if (!e) return;
+        e.mp[key] = val;
+        applyImgMapping(e.tex, e.mp);
+        obj.pbrMaterial.needsUpdate = true;
+      }
+      function buildImgTexUI() {
+        const pane = document.getElementById('tab-material');
+        if (!pane || document.getElementById('img-tex-box')) return;
+        const box = document.createElement('div');
+        box.id = 'img-tex-box';
+        const numRow = (id, label) => '<div class="prop-row"><span class="prop-label">' + label + '</span>' +
+          '<input type="number" step="0.05" id="' + id + '" class="blender-input" style="width:100%;"></div>';
+        box.innerHTML =
+          '<div class="prop-section-title" style="margin-top:10px;">Image Texture</div>' +
+          '<div class="prop-row"><span class="prop-label">Channel</span>' +
+          '<select id="img-ch" class="blender-input" style="width:100%;">' +
+          IMG_CHANNELS.map(c => '<option value="' + c.key + '">' + c.label + '</option>').join('') + '</select></div>' +
+          '<div class="prop-row"><span class="prop-label">Gambar</span>' +
+          '<div style="display:flex;gap:4px;width:100%;">' +
+          '<label class="blender-btn" style="flex:1;text-align:center;cursor:pointer;">Pilih<input type="file" id="img-file" accept="image/*" style="display:none;"></label>' +
+          '<button class="blender-btn" id="img-clear" style="flex:1;">Hapus</button></div></div>' +
+          '<div class="prop-row"><span class="prop-label">Nama</span><span id="img-name" style="font-size:10px;opacity:.8;">-</span></div>' +
+          numRow('img-x', 'Location X') + numRow('img-y', 'Location Y') + numRow('img-rot', 'Rotation (°)') +
+          numRow('img-sx', 'Scale X') + numRow('img-sy', 'Scale Y') +
+          '<div style="font-size:10px;opacity:.6;margin-top:4px;">Pemetaan memakai offset, rotasi, dan repeat three.js. Hasilnya mendekati Blender, tidak identik.</div>';
+        pane.appendChild(box);
+        document.getElementById('img-ch').addEventListener('change', (e) => { imgChannel = e.target.value; refreshImgTexUI(); });
+        document.getElementById('img-file').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (f) setImageTexture(getSelectedObject(), imgChannel, f);
+          e.target.value = '';
+        });
+        document.getElementById('img-clear').addEventListener('click', () => clearImgTex(getSelectedObject(), imgChannel));
+        [['img-x', 'x'], ['img-y', 'y'], ['img-rot', 'rot'], ['img-sx', 'sx'], ['img-sy', 'sy']].forEach(([id, key]) => {
+          document.getElementById(id).addEventListener('change', (e) => setImgMapping(getSelectedObject(), imgChannel, key, parseFloat(e.target.value)));
+        });
+        refreshImgTexUI();
+      }
+      function refreshImgTexUI() {
+        const nm = document.getElementById('img-name');
+        if (!nm) return;
+        const obj = getSelectedObject();
+        const e = obj && obj.pbrMaterial && obj.pbrMaterial.userData.imgTex ? obj.pbrMaterial.userData.imgTex[imgChannel] : null;
+        const mp = e ? e.mp : { x: 0, y: 0, rot: 0, sx: 1, sy: 1 };
+        nm.textContent = e ? e.name : 'Belum ada gambar';
+        document.getElementById('img-x').value = mp.x;
+        document.getElementById('img-y').value = mp.y;
+        document.getElementById('img-rot').value = mp.rot;
+        document.getElementById('img-sx').value = mp.sx;
+        document.getElementById('img-sy').value = mp.sy;
+      }
+
+      // ----- Material Slots (seperti Blender): satu objek bisa punya banyak material, dipasang per face -----
+      // Registri material: setiap material punya id tetap supaya undo bisa memakai ulang objek material (termasuk tekstur)
+      const matRegistry = new Map();
+      let matUidSeq = 0;
+      function matUid(m) {
+        if (!m.userData.uid) m.userData.uid = 'm' + (++matUidSeq);
+        matRegistry.set(m.userData.uid, m);
+        return m.userData.uid;
+      }
+      function matProps(m) {
+        return {
+          color: '#' + m.color.getHexString(), metalness: m.metalness, roughness: m.roughness,
+          emissive: '#' + m.emissive.getHexString(), emissiveIntensity: m.emissiveIntensity,
+          opacity: m.opacity, transparent: m.transparent, side: m.side,
+          phys: JSON.parse(JSON.stringify(P(m)))
+        };
+      }
+      function applyMatProps(m, pr) {
+        m.color.set(pr.color); m.metalness = pr.metalness; m.roughness = pr.roughness;
+        m.emissive.set(pr.emissive); m.emissiveIntensity = pr.emissiveIntensity;
+        m.opacity = pr.opacity; m.transparent = pr.transparent; m.side = pr.side;
+        Object.assign(P(m), pr.phys || {});
+        m.needsUpdate = true;
+      }
+      function ensureSlots(obj) {
+        if (!obj.slots) obj.slots = [{ name: 'Material', pbr: obj.pbrMaterial, solid: obj.solidMaterial, xray: obj.xrayMaterial }];
+        if (obj.activeSlot === undefined || obj.activeSlot >= obj.slots.length) obj.activeSlot = 0;
+        return obj.slots;
+      }
+      function uniqueSlotName(obj, base) {
+        const used = new Set(obj.slots.map(x => x.name));
+        if (!used.has(base)) return base;
+        for (let i = 1; ; i++) {
+          const cand = base + '.' + String(i).padStart(3, '0');
+          if (!used.has(cand)) return cand;
+        }
+      }
+      function setActiveSlot(obj, i) {
+        ensureSlots(obj);
+        if (i < 0 || i >= obj.slots.length) return;
+        obj.activeSlot = i;
+        const sl = obj.slots[i];
+        obj.pbrMaterial = sl.pbr;
+        obj.solidMaterial = sl.solid;
+        obj.xrayMaterial = sl.xray;
+        applyShadingToObject(obj);
+        syncPropertiesFromSelected();
+        refreshSlotUI();
+      }
+      function slotObj() {
+        const obj = getSelectedObject();
+        if (!obj || !isPolyObj(obj)) { showToast('Material slot: pilih mesh dulu'); return null; }
+        ensureSlots(obj);
+        return obj;
+      }
+      function addSlot() {
+        const obj = slotObj();
+        if (!obj) return;
+        const pbr = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(0xcccccc), metalness: 0.1, roughness: 0.45, transparent: true, opacity: 1, side: THREE.DoubleSide });
+        const solid = obj.solidMaterial.clone();
+        solid.color.set(0xcccccc);
+        const xray = obj.xrayMaterial.clone();
+        pushHistory('Add Material Slot');
+        obj.slots.push({ name: uniqueSlotName(obj, 'Material'), pbr, solid, xray });
+        setActiveSlot(obj, obj.slots.length - 1);
+      }
+      function removeSlot() {
+        const obj = slotObj();
+        if (!obj) return;
+        if (obj.slots.length < 2) { showToast('Minimal satu material'); return; }
+        pushHistory('Remove Material Slot');
+        const i = obj.activeSlot;
+        const poly = getPoly(obj);
+        const fm = (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : poly.faces.map(() => 0);
+        poly.faceMat = fm.map(m => (m === i ? 0 : (m > i ? m - 1 : m)));
+        obj.slots.splice(i, 1);
+        syncPolyToGeometry(obj);
+        setActiveSlot(obj, Math.max(0, Math.min(i, obj.slots.length - 1)));
+        showToast('Slot dihapus');
+      }
+      function assignSlot() {
+        const obj = slotObj();
+        if (!obj) return;
+        if (state.interactionMode !== 'edit') { showToast('Assign: masuk Edit Mode dan pilih face'); return; }
+        const faces = polySelectedFaces(obj);
+        if (!faces.length) { showToast('Pilih face dulu'); return; }
+        const poly = getPoly(obj);
+        pushHistory('Assign Material');
+        if (!poly.faceMat || poly.faceMat.length !== poly.faces.length) poly.faceMat = poly.faces.map(() => 0);
+        faces.forEach(fi => { poly.faceMat[fi] = obj.activeSlot; });
+        syncPolyToGeometry(obj);
+        applyShadingToObject(obj);
+        showToast('Assign ke ' + obj.slots[obj.activeSlot].name + ': ' + faces.length + ' face');
+      }
+      function selectSlotFaces() {
+        const obj = slotObj();
+        if (!obj) return;
+        if (state.interactionMode !== 'edit') { showToast('Select: masuk Edit Mode dulu'); return; }
+        const poly = getPoly(obj);
+        const fm = (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : poly.faces.map(() => 0);
+        const faces = [];
+        fm.forEach((m, fi) => { if (m === obj.activeSlot) faces.push(fi); });
+        const verts = [...new Set(faces.flatMap(fi => poly.faces[fi]))];
+        state.editSelection = { objId: obj.id, vertIndices: verts, faceIndices: faces, poly: true };
+        attachGizmoToEditSelection();
+        updateViewportStats();
+        showToast(faces.length + ' face dengan ' + obj.slots[obj.activeSlot].name);
+      }
+      function renameActiveSlot(name) {
+        const obj = slotObj();
+        if (!obj || !name.trim()) return;
+        obj.slots[obj.activeSlot].name = uniqueSlotName({ slots: obj.slots.filter((x, i) => i !== obj.activeSlot) }, name.trim());
+        refreshSlotUI();
+      }
+      function buildSlotUI() {
+        const pane = document.getElementById('tab-material');
+        if (!pane || document.getElementById('slot-box')) return;
+        const box = document.createElement('div');
+        box.id = 'slot-box';
+        box.innerHTML =
+          '<div class="prop-section-title" style="margin-top:10px;">Material Slots</div>' +
+          '<div id="slot-list" style="display:flex;flex-direction:column;gap:3px;margin-bottom:4px;"></div>' +
+          '<div style="display:flex;gap:4px;margin-bottom:4px;">' +
+          '<button class="blender-btn" id="slot-add" style="flex:1;">+</button>' +
+          '<button class="blender-btn" id="slot-del" style="flex:1;">-</button>' +
+          '<button class="blender-btn" id="slot-assign" style="flex:2;">Assign</button>' +
+          '<button class="blender-btn" id="slot-select" style="flex:2;">Select</button></div>' +
+          '<div class="prop-row"><span class="prop-label">Nama slot</span>' +
+          '<input type="text" id="slot-name" class="blender-input" style="width:100%;"></div>';
+        pane.insertBefore(box, pane.firstChild);
+        document.getElementById('slot-add').addEventListener('click', addSlot);
+        document.getElementById('slot-del').addEventListener('click', removeSlot);
+        document.getElementById('slot-assign').addEventListener('click', assignSlot);
+        document.getElementById('slot-select').addEventListener('click', selectSlotFaces);
+        document.getElementById('slot-name').addEventListener('change', (e) => renameActiveSlot(e.target.value));
+        refreshSlotUI();
+      }
+      function refreshSlotUI() {
+        const list = document.getElementById('slot-list');
+        if (!list) return;
+        const obj = getSelectedObject();
+        list.innerHTML = '';
+        const nm = document.getElementById('slot-name');
+        if (!obj || !isPolyObj(obj)) {
+          list.innerHTML = '<div style="font-size:10px;opacity:.6;">Pilih mesh untuk mengatur material slot.</div>';
+          if (nm) nm.value = '';
+          return;
+        }
+        ensureSlots(obj);
+        const poly = getPoly(obj);
+        const fm = (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : poly.faces.map(() => 0);
+        obj.slots.forEach((sl, i) => {
+          const count = fm.filter(m => m === i).length;
+          const row = document.createElement('div');
+          row.className = 'outliner-row' + (i === obj.activeSlot ? ' selected' : '');
+          row.style.cssText = 'padding:4px 8px;cursor:pointer;';
+          row.textContent = (i + 1) + '. ' + sl.name + '  (' + count + ' face)';
+          row.addEventListener('click', () => setActiveSlot(obj, i));
+          list.appendChild(row);
+        });
+        if (nm) nm.value = obj.slots[obj.activeSlot].name;
+      }
       function applyProceduralTextureToObject(obj, type) {
         if (!obj || obj.isLight || obj.isEmpty || obj.isArmature) return;
         obj.textureType = type;
+        if (obj.pbrMaterial && obj.pbrMaterial.userData.imgTex) delete obj.pbrMaterial.userData.imgTex.map; // tekstur gambar warna digantikan prosedural
         if (obj.pbrMaterial.map) { obj.pbrMaterial.map.dispose(); obj.pbrMaterial.map = null; }
         if (type !== 'none') {
           obj.pbrMaterial.map = buildProceduralTexture(type);
@@ -20183,6 +21180,18 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       }
 
       function applyShadingToObject(obj) {
+        applyShadingToObjectRaw(obj);
+        applySlotMaterials(obj);
+      }
+      function applySlotMaterials(obj) {
+        if (!obj || !obj.slots || obj.slots.length < 2 || !obj.mesh) return;
+        const m = obj.mesh.material;
+        if (Array.isArray(m)) return;
+        const key = m === obj.pbrMaterial ? 'pbr' : m === obj.solidMaterial ? 'solid' : m === obj.xrayMaterial ? 'xray' : null;
+        if (!key) return;
+        obj.mesh.material = obj.slots.map(sl => sl[key]);
+      }
+      function applyShadingToObjectRaw(obj) {
         if (!obj) return;
         if (obj.isLight || obj.isEmpty || obj.isArmature) {
           obj.mesh.visible = obj.visible;
@@ -20199,6 +21208,8 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           return;
         }
 
+        // Solid & Wireframe di Blender tidak menampilkan bayangan secara default (bayangan hanya di Material/Rendered)
+        obj.mesh.receiveShadow = (mode === 'material' || mode === 'rendered');
         if (mode === 'wireframe') {
           obj.mesh.material = obj.xrayMaterial;
           if (obj.wireOverlay) {
@@ -20207,7 +21218,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           }
         } else if (mode === 'solid') {
           obj.mesh.material = obj.solidMaterial;
-          obj.solidMaterial.color.copy(obj.pbrMaterial.color);
+          obj.solidMaterial.color.set(0xcccccc); // Solid selalu warna default; warna material hanya di Material Preview / Rendered
           if (obj.wireOverlay) {
             obj.wireOverlay.material.color.setHex(0x111111);
             obj.wireOverlay.material.opacity = 0.25;
@@ -20308,13 +21319,21 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           }
           return gi;
         };
+        const fmat = (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : null;
+        const groups = [];
+        let gStart = 0, gMat = null;
         poly.faces.forEach((f, fi) => {
+          const m = fmat ? (fmat[fi] || 0) : 0;
+          if (gMat === null) { gMat = m; gStart = index.length; }
+          else if (m !== gMat) { groups.push([gStart, index.length - gStart, gMat]); gMat = m; gStart = index.length; }
           for (let i = 1; i < f.length - 1; i++) index.push(corner(fi, 0), corner(fi, i), corner(fi, i + 1));
         });
+        if (gMat !== null) groups.push([gStart, index.length - gStart, gMat]);
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
         g.setIndex(index.length > 65535 ? new THREE.Uint32BufferAttribute(index, 1) : new THREE.Uint16BufferAttribute(index, 1));
+        groups.forEach(([st, cnt, mi]) => g.addGroup(st, cnt, mi));
         g.computeVertexNormals();
         g.userData.polyVi = gpuVi; // titik GPU -> indeks titik polygon (untuk tulis balik posisi)
         return g;
@@ -20842,6 +21861,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         poly.verts = JSON.parse(JSON.stringify(src.verts));
         poly.faces = JSON.parse(JSON.stringify(src.faces));
         poly.faceUV = JSON.parse(JSON.stringify(src.faceUV));
+        poly.faceMat = src.faceMat ? src.faceMat.slice() : poly.faces.map(() => 0);
       }
       // Ulangi extrude dari keadaan awal dengan jarak d (seperti Blender: tiap gerakan dihitung ulang)
       function extrApply(d) {
@@ -20849,6 +21869,10 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         extrSetMesh(obj, extr.snap);
         const poly = getPoly(obj);
         const cap = PL.extrudeFaces(poly, extr.faces, d / extr.scale);
+        const oldN = extr.snap.faces.length;
+        const baseM = extr.snap.faceMat || extr.snap.faces.map(() => 0);
+        const defM = baseM[extr.faces[0]] || 0;
+        poly.faceMat = poly.faces.map((f, i) => (i < oldN ? baseM[i] : defM));
         state.editSelection = { objId: obj.id, vertIndices: [...new Set(cap.flatMap(fi => poly.faces[fi]))], faceIndices: cap, poly: true };
         extr.dist = d;
         syncPolyToGeometry(obj);
@@ -20864,7 +21888,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         const poly = getPoly(obj);
         extr.hist = undoStack.length;
         pushHistory('Extrude Region');
-        extr.snap = { verts: poly.verts, faces: poly.faces, faceUV: poly.faceUV };
+        extr.snap = { verts: poly.verts, faces: poly.faces, faceUV: poly.faceUV, faceMat: (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : poly.faces.map(() => 0) };
         extr.snap = JSON.parse(JSON.stringify(extr.snap));
         extr.sel = state.editSelection ? JSON.parse(JSON.stringify(state.editSelection)) : null;
         extr.obj = obj;
@@ -21036,7 +22060,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           return h2.length > 0 && h2[0].distance >= dist - 0.01 * dist - 1e-3;
         };
         pushHistory('Knife');
-        const res = PL.knifeBand(poly, [P1l.x, P1l.y, P1l.z], [nL.x, nL.y, nL.z], [dL.x, dL.y, dL.z], len, visible);
+        const res = faceMatWrap(o, () => PL.knifeBand(poly, [P1l.x, P1l.y, P1l.z], [nL.x, nL.y, nL.z], [dL.x, dL.y, dL.z], len, visible));
         syncPolyToGeometry(o);
         clearEditSelection();
         knifeTool.on = false;
@@ -21135,7 +22159,29 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         return true;
       }
 
+      // Menjaga material per face saat topologi berubah
+      function faceMatWrap(obj, fn) {
+        const poly = getPoly(obj);
+        const oldFaces = poly.faces.slice();
+        const oldMat = (poly.faceMat && poly.faceMat.length === oldFaces.length) ? poly.faceMat.slice() : oldFaces.map(() => 0);
+        const selF = polySelectedFaces(obj);
+        const def = (selF.length && selF[0] < oldMat.length) ? oldMat[selF[0]] : 0;
+        const res = fn();
+        const p2 = getPoly(obj);
+        const origin = (p2.faceOrigin && p2.faceOrigin.length === p2.faces.length) ? p2.faceOrigin : null;
+        p2.faceOrigin = null;
+        const map = new Map();
+        oldFaces.forEach((f, i) => map.set(f, oldMat[i]));
+        p2.faceMat = p2.faces.map((f, i) => {
+          if (origin) return (origin[i] !== undefined && origin[i] < oldMat.length) ? oldMat[origin[i]] : def;
+          return map.has(f) ? map.get(f) : def;
+        });
+        return res;
+      }
       function polyOperation(obj, op) {
+        return faceMatWrap(obj, () => polyOperationRaw(obj, op));
+      }
+      function polyOperationRaw(obj, op) {
         if (polyExtraOp(obj, op)) return true;
         const poly = getPoly(obj);
         const faces = polySelectedFaces(obj);
@@ -21212,6 +22258,11 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
 
       // Hapus elemen terpilih di Edit Mode: vertices / edges / faces / only faces (seperti Blender)
       function polyDeleteSelection(mode) {
+        const obj0 = getSelectedObject();
+        if (!isPolyObj(obj0)) return polyDeleteSelectionRaw(mode);
+        return faceMatWrap(obj0, () => polyDeleteSelectionRaw(mode));
+      }
+      function polyDeleteSelectionRaw(mode) {
         const obj = getSelectedObject();
         if (!isPolyObj(obj) || !state.editSelection) { showToast('Select elements first'); return; }
         const poly = getPoly(obj);
@@ -21324,12 +22375,168 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         return g;
       }
 
+      // ----- Kamera & lampu: data default, gambar frustum, dan pengaturan dari file .blend -----
+      function defaultCameraData() {
+        return { lens: 50, sensor: 36, clipStart: 0.1, clipEnd: 100, orthoScale: 6, ortho: false, shiftX: 0, shiftY: 0, fit: 'AUTO', unit: 'MM', safe: false, bg: false, dof: { on: false, focus: '', dist: 0, fstop: 2.8, blades: 0, brot: 0, bratio: 1 } };
+      }
+      // Garis frustum dari titik kamera ke bidang gambar (rasio 16:9, panjang 1 satuan)
+      function buildCameraFrustum() {
+        const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0xcccccc }));
+        lines.raycast = () => {};
+        lines.name = 'CameraFrustum';
+        // Segitiga penanda atas yang terisi (seperti kamera Blender)
+        const tri = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: 0xcccccc, side: THREE.DoubleSide }));
+        tri.raycast = () => {};
+        tri.name = 'CameraUpTri';
+        lines.add(tri);
+        return lines;
+      }
+      // Warna kamera seperti Blender: oranye saat dipilih, abu-abu saat tidak
+      function updateCameraColor(obj) {
+        const lines = obj.mesh && obj.mesh.children.find(c => c.name === 'CameraFrustum');
+        if (!lines) return;
+        const col = obj.id === state.selectedId ? 0xff9900 : 0xcccccc;
+        lines.material.color.setHex(col);
+        if (obj.pbrMaterial && obj.pbrMaterial.color) obj.pbrMaterial.color.setHex(col);
+        const tri = lines.children.find(c => c.name === 'CameraUpTri');
+        if (tri) tri.material.color.setHex(col);
+      }
+      // Setengah lebar/tinggi bingkai pada kedalaman tertentu (dipakai gizmo dan Camera View)
+      function camHalf(c, depth = 1) {
+        if (c.ortho) { const hw = (c.orthoScale || 6) / 2; return { hw, hh: hw * 9 / 16 }; }
+        if (c.fit === 'VERTICAL') { const hh = (c.sensor / 2) / c.lens * depth; return { hw: hh * 16 / 9, hh }; }
+        const hw = (c.sensor / 2) / c.lens * depth;
+        return { hw, hh: hw * 9 / 16 };
+      }
+      // Sinkron panel Data Kamera dengan kamera yang dipilih
+      let camTabSelId = null;
+      function syncCamPanel() {
+        const btn = document.querySelector('.prop-tab-btn[data-proptab="camdata"]');
+        const obj = getSelectedObject();
+        if (!obj || !obj.isCamera || !obj.camera) {
+          if (btn) btn.style.display = 'none';
+          const act = document.querySelector('.prop-tab-btn.active');
+          if (act && act.dataset.proptab === 'camdata') document.querySelector('.prop-tab-btn[data-proptab="object"]').click();
+          camTabSelId = null;
+          return;
+        }
+        obj.camera = Object.assign(defaultCameraData(), obj.camera);
+        const c = obj.camera;
+        if (btn) btn.style.display = '';
+        if (camTabSelId !== obj.id) { camTabSelId = obj.id; if (btn) btn.click(); }
+        const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        const ck = (id, val) => { const el = document.getElementById(id); if (el) el.checked = !!val; };
+        const isFov = c.unit === 'FOV';
+        v('cam-type', c.ortho ? 'ortho' : 'persp');
+        v('cam-unit', c.unit || 'MM');
+        document.getElementById('cam-lens-label').textContent = isFov ? 'Field of View' : 'Focal Length';
+        v('cam-lens', isFov ? (2 * Math.atan((c.sensor / 2) / c.lens) * 180 / Math.PI).toFixed(1) : (Math.round(c.lens * 10) / 10));
+        document.getElementById('cam-lens-row').style.display = c.ortho ? 'none' : '';
+        document.getElementById('cam-ortho-row').style.display = c.ortho ? '' : 'none';
+        v('cam-ortho', c.orthoScale);
+        v('cam-shiftx', c.shiftX || 0);
+        v('cam-shifty', c.shiftY || 0);
+        v('cam-clip-s', c.clipStart);
+        v('cam-clip-e', c.clipEnd);
+        v('cam-fit', c.fit || 'AUTO');
+        v('cam-sensor', c.sensor);
+        ck('cam-safe', c.safe);
+        ck('cam-bg', c.bg);
+        const d = c.dof || {};
+        ck('cam-dof', d.on);
+        const focus = document.getElementById('cam-focus');
+        if (focus) {
+          focus.innerHTML = '<option value="">None</option>';
+          state.objects.forEach(o => { if (o !== obj && !o.isCamera) { const op = document.createElement('option'); op.value = o.id; op.textContent = o.name; focus.appendChild(op); } });
+          focus.value = d.focus || '';
+        }
+        v('cam-dofdist', d.dist ?? 0);
+        v('cam-fstop', d.fstop ?? 2.8);
+        v('cam-blades', d.blades ?? 0);
+        v('cam-brot', d.brot ?? 0);
+        v('cam-bratio', d.bratio ?? 1);
+      }
+      // Terapkan satu isian Data Kamera ke objek kamera yang dipilih (satu perubahan = satu undo)
+      function applyCamField(id, el) {
+        const obj = getSelectedObject();
+        if (!obj || !obj.isCamera || !obj.camera) return;
+        const c = obj.camera;
+        const n = parseFloat(el.value);
+        const num = Number.isFinite(n);
+        const labelMap = { 'cam-lens': 'Focal Length', 'cam-ortho': 'Orthographic Scale', 'cam-shiftx': 'Shift X', 'cam-shifty': 'Shift Y', 'cam-clip-s': 'Clip Start', 'cam-clip-e': 'Clip End', 'cam-sensor': 'Sensor Size' };
+        pushHistory('Kamera: ' + (labelMap[id] || id));
+        if (id === 'cam-type') c.ortho = el.value === 'ortho';
+        else if (id === 'cam-unit') c.unit = el.value;
+        else if (id === 'cam-fit') c.fit = el.value;
+        else if (id === 'cam-safe') c.safe = el.checked;
+        else if (id === 'cam-bg') c.bg = el.checked;
+        else if (!num && !id.startsWith('cam-focus')) return;
+        else if (id === 'cam-lens') {
+          const lens = c.unit === 'FOV' ? (c.sensor / 2) / Math.tan(n * Math.PI / 360) : n;
+          c.lens = Math.min(300, Math.max(4, lens));
+        }
+        else if (id === 'cam-ortho') c.orthoScale = Math.max(0.01, n);
+        else if (id === 'cam-shiftx') c.shiftX = Math.max(-2, Math.min(2, n));
+        else if (id === 'cam-shifty') c.shiftY = Math.max(-2, Math.min(2, n));
+        else if (id === 'cam-clip-s') c.clipStart = Math.max(0.001, n);
+        else if (id === 'cam-clip-e') c.clipEnd = Math.max((c.clipStart || 0.1) + 0.01, n);
+        else if (id === 'cam-sensor') c.sensor = Math.max(1, n);
+        else if (id === 'cam-dof') c.dof = Object.assign({}, c.dof, { on: el.checked });
+        else if (id === 'cam-focus') c.dof = Object.assign({}, c.dof, { focus: el.value });
+        else if (id === 'cam-dofdist') c.dof = Object.assign({}, c.dof, { dist: Math.max(0, n) });
+        else if (id === 'cam-fstop') c.dof = Object.assign({}, c.dof, { fstop: Math.max(0.1, n) });
+        else if (id === 'cam-blades') c.dof = Object.assign({}, c.dof, { blades: Math.max(0, Math.round(n)) });
+        else if (id === 'cam-brot') c.dof = Object.assign({}, c.dof, { brot: n });
+        else if (id === 'cam-bratio') c.dof = Object.assign({}, c.dof, { bratio: n });
+        if (id === 'cam-focus') c.dof = Object.assign({}, c.dof, { focus: el.value });
+        updateCameraGizmo(obj);
+        if (camViewObj === obj) updateCameraViewCam(obj);
+        syncCamPanel();
+        updateViewportStats();
+      }
+      function updateCameraGizmo(obj) {
+        const lines = obj.mesh && obj.mesh.children.find(c => c.name === 'CameraFrustum');
+        if (!lines || !obj.camera) return;
+        const c = obj.camera;
+        const depth = 1.0;
+        const { hw: halfW, hh: halfH } = camHalf(c, depth);
+        const sx = (c.shiftX || 0) * 2 * halfW, sy = (c.shiftY || 0) * 2 * halfW;
+        const z = -depth;
+        const corners = [[-halfW + sx, -halfH + sy, z], [halfW + sx, -halfH + sy, z], [halfW + sx, halfH + sy, z], [-halfW + sx, halfH + sy, z]];
+        const pts = [];
+        corners.forEach(p => pts.push(0, 0, 0, p[0], p[1], p[2]));
+        for (let i = 0; i < 4; i++) {
+          const a = corners[i], b = corners[(i + 1) % 4];
+          pts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+        }
+        lines.geometry.dispose();
+        lines.geometry = new THREE.BufferGeometry();
+        lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+        // Penanda atas: segitiga terisi di atas bingkai, menunjukkan arah atas gambar
+        const tri = lines.children.find(c => c.name === 'CameraUpTri');
+        if (tri) {
+          const tb = [-halfW * 0.35 + sx, halfH + sy, z, halfW * 0.35 + sx, halfH + sy, z, sx, halfH * 1.45 + sy, z];
+          tri.geometry.dispose();
+          tri.geometry = new THREE.BufferGeometry();
+          tri.geometry.setAttribute('position', new THREE.Float32BufferAttribute(tb, 3));
+        }
+      }
+      // Pengaturan lampu dari file: warna dan intensitas (perkiraan dari energi Blender, dibatasi)
+      function applyLampData(obj, lamp) {
+        obj.lampData = { color: lamp.color, energy: lamp.energy, kind: lamp.kind };
+        if (obj.lightSource) {
+          obj.lightSource.color.setRGB(lamp.color[0], lamp.color[1], lamp.color[2]);
+          obj.lightSource.intensity = Math.min(8, Math.max(0.2, (lamp.energy || 10) / 250));
+        }
+      }
+
       function createMeshObject(type, customPos = null, skipHistory = false, customGeo = null, customName = null, customColor = '#cccccc', allowIndex = true) {
         if (!skipHistory) pushHistory('Add ' + type);
         objectCounter++;
         const id = 'obj_' + Date.now() + '_' + objectCounter;
         const isLight = (type === 'light' || type === 'spotlight');
-        const isEmpty = (type === 'empty');
+        const isCamera = (type === 'camera');
+        const isEmpty = (type === 'empty') || isCamera;
         const isArmature = (type === 'armature');
 
         let mesh, pbrMaterial, solidMaterial, xrayMaterial, weightMaterial, wireOverlay, vertPoints, lightSource = null, polyInit = null;
@@ -21341,6 +22548,15 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           xrayMaterial = pbrMaterial;
           weightMaterial = pbrMaterial;
           mesh = new THREE.Mesh(boneGeo, pbrMaterial);
+        } else if (isCamera) {
+          const geo = new THREE.BoxGeometry(0.3, 0.2, 0.16);
+          geo.translate(0, 0, 0.12); // badan kamera di belakang titik pusat (seperti Blender)
+          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xcccccc, wireframe: true });
+          solidMaterial = pbrMaterial;
+          xrayMaterial = pbrMaterial;
+          weightMaterial = pbrMaterial;
+          mesh = new THREE.Mesh(geo, pbrMaterial);
+          mesh.add(buildCameraFrustum());
         } else if (isEmpty) {
           const geo = new THREE.OctahedronGeometry(0.22, 0);
           pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xff9900, wireframe: true });
@@ -21362,6 +22578,8 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             ? new THREE.SpotLight(0xfff4d6, 2.4, 30, Math.PI / 4, 0.35)
             : new THREE.PointLight(0xfff4d6, 2.0, 24);
           lightSource.castShadow = true;
+          // Bias bayangan lampu titik: tanpa ini muncul kotak dan garis artefak di permukaan objek
+          lightSource.shadow.bias = -0.001; lightSource.shadow.normalBias = 0.05; lightSource.shadow.radius = 1;
           mesh.add(lightSource);
         } else {
           let geo = customGeo ? (customGeo.index ? customGeo.toNonIndexed() : customGeo) : buildComplexGeometry(type);
@@ -21430,7 +22648,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           cube: 'Cube', sphere: 'Sphere', icosphere: 'Icosphere', cylinder: 'Cylinder',
           cone: 'Cone', torus: 'Torus', plane: 'Plane', suzanne: 'Suzanne',
           gear: 'Gear', helix: 'Helix', arch: 'Arch', crystal: 'Crystal',
-          armature: 'Armature', empty: 'Empty', light: 'Light', spotlight: 'Spot', imported: 'Mesh'
+          armature: 'Armature', empty: 'Empty', light: 'Light', spotlight: 'Spot', camera: 'Camera', imported: 'Mesh'
         };
         // Semua nama (termasuk yang diberikan paksa) dicek keunikannya, seperti Blender: Cube, Cube.001, Cube.002
         const name = uniqueBlenderName(customName || labelMap[type] || 'Mesh');
@@ -21447,6 +22665,9 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           isLight,
           isEmpty,
           isArmature,
+          isCamera,
+          camera: isCamera ? defaultCameraData() : null,
+          lampData: null,
           visible: true,
           collapsed: false,
           parentId: null,
@@ -21477,6 +22698,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         };
 
         state.objects.push(objData);
+        if (isCamera) updateCameraGizmo(objData);
         applyShadingToObject(objData);
         selectObject(id);
         updateOutliner();
@@ -22460,7 +23682,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           const u = poly.faceUV[fi];
           uv.push(u ? u[k][0] : 0, u ? u[k][1] : 0);
         }));
-        return { v: encF32(v), f: poly.faces.map(f => f.slice()), uv: encF32(uv), uvFlag: poly.faceUV.map(x => x !== null), seams: poly.seams ? [...poly.seams] : [] };
+        return { v: encF32(v), f: poly.faces.map(f => f.slice()), uv: encF32(uv), uvFlag: poly.faceUV.map(x => x !== null), seams: poly.seams ? [...poly.seams] : [], faceMat: (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat.slice() : null };
       }
       function unpackPoly(pk) {
         const v = decF32(pk.v);
@@ -22477,6 +23699,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
         poly.faces = pk.f.map(f => f.slice());
         poly.faceUV = faceUV;
         poly.seams = new Set(pk.seams || []);
+        poly.faceMat = pk.faceMat ? pk.faceMat.slice() : null;
         return poly;
       }
 
@@ -22522,6 +23745,9 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             isLight: o.isLight,
             isEmpty: Boolean(o.isEmpty),
             isArmature: Boolean(o.isArmature),
+            isCamera: Boolean(o.isCamera),
+            camera: o.camera || null,
+            lamp: o.lampData || null,
             visible: o.visible,
             parentId: o.parentId || null,
             position: o.mesh.position.toArray(),
@@ -22534,6 +23760,8 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             opacity: (o.isLight || o.isEmpty || o.isArmature) ? 1 : o.pbrMaterial.opacity,
             phys: (o.isLight || o.isEmpty || o.isArmature) ? null : (toPhysical(o), physOf(o.pbrMaterial)),
             textureType: o.textureType || 'none',
+            slots: (o.slots && isPolyObj(o)) ? o.slots.map(sl => ({ name: sl.name, uid: matUid(sl.pbr), props: matProps(sl.pbr) })) : null,
+            activeSlot: o.activeSlot || 0,
             customImageDataUrl: o.customImageDataUrl || null,
             shadeSmooth: !!o.shadeSmooth,
             modifiers: (o.modifiers && o.modifiers.length) ? JSON.parse(JSON.stringify(o.modifiers)) : null,
@@ -22560,6 +23788,8 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
       function restoreSceneSnapshot(jsonStr) {
         isRestoringHistory = true;
         const data = JSON.parse(jsonStr);
+        const viewName = camViewObj ? camViewObj.name : null;
+        exitCameraViewNow();
         state.markers = Array.isArray(data.markers) ? data.markers.map(m => ({ frame: m.frame, name: m.name || ('F_' + m.frame) })) : [];
         transformControls.detach();
         clearEditSelection();
@@ -22585,7 +23815,7 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             customGeo.computeVertexNormals();
           }
           const created = createMeshObject(
-            item.isArmature ? 'armature' : (item.isEmpty ? 'empty' : item.type),
+            item.isArmature ? 'armature' : (item.isCamera ? 'camera' : (item.isEmpty ? 'empty' : item.type)),
             { x: item.position[0], y: item.position[1], z: item.position[2] },
             true,
             customGeo,
@@ -22594,6 +23824,8 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             !(item.skin || (item.rigging && item.rigging.armatureId))
           );
           if (item.id) created.id = item.id;
+          if (item.camera) { created.camera = item.camera; updateCameraGizmo(created); }
+          if (item.lamp) applyLampData(created, item.lamp);
           created.mesh.rotation.set(item.rotation[0], item.rotation[1], item.rotation[2]);
           created.mesh.scale.set(item.scale[0], item.scale[1], item.scale[2]);
           created.visible = item.visible !== false;
@@ -22604,6 +23836,22 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
             created.modifiers = item.modifiers || null;
             created.poly = unpackPoly(item.poly);
             syncPolyToGeometry(created);
+          }
+          if (item.slots && item.slots.length && !created.isLight && !created.isEmpty && !created.isArmature) {
+            created.slots = item.slots.map(sl => {
+              const reg = matRegistry.get(sl.uid);
+              const pbr = reg || created.pbrMaterial;
+              applyMatProps(pbr, sl.props);
+              matRegistry.set(matUid(pbr), pbr);
+              const solid = created.solidMaterial.clone();
+              solid.color.copy(pbr.color);
+              const xray = created.xrayMaterial.clone();
+              return { name: sl.name, pbr, solid, xray };
+            });
+            created.activeSlot = Math.min(item.activeSlot || 0, created.slots.length - 1);
+            const act = created.slots[created.activeSlot];
+            created.pbrMaterial = act.pbr; created.solidMaterial = act.solid; created.xrayMaterial = act.xray;
+            applyShadingToObject(created);
           }
           setObjShadeSmooth(created, item.shadeSmooth);
           if (item.meshData) created.meshData = unpackMeshData(item.meshData);
@@ -22647,6 +23895,17 @@ function knifeBand(mesh, p, n, dir, len, visible = () => true, eps = 1e-9) {
           created.mesh.scale.set(1, 1, 1);
         });
         selectObject(data.selectedId && createdMap.has(data.selectedId) ? data.selectedId : (state.objects[0]?.id || null));
+        // Kalau kamera yang sedang dilihat masih ada (berdasarkan nama), kembali ke Camera View dengan kamera itu
+        const viewBack = viewName ? state.objects.find(o => o.isCamera && o.name === viewName) : null;
+        if (viewBack && viewBack.camera) {
+          camViewObj = viewBack; sceneCamObj = viewBack;
+          viewBack.mesh.visible = false;
+          orbitControls.enabled = false;
+          updateCameraViewCam(viewBack);
+          activeCamera = camViewCam;
+          orbitControls.object = camViewCam;
+          transformControls.camera = activeCamera;
+        }
         isRestoringHistory = false;
         updateOutliner();
       }
@@ -23114,14 +24373,27 @@ function writeGLTF(model, asBinary) {
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
+  const addTexImage = (bytes) => {
+    gltf.images.push({ bufferView: addView(bytes), mimeType: 'image/png' });
+    gltf.textures.push({ source: gltf.images.length - 1, sampler: 0 });
+    return gltf.textures.length - 1;
+  };
   (model.materials || []).forEach(m => {
-    if (m.image && m.image.byteLength) {
-      gltf.images.push({ bufferView: addView(m.image), mimeType: 'image/png' });
-      gltf.textures.push({ source: gltf.images.length - 1, sampler: 0 });
-      m.texIndex = gltf.textures.length - 1;
-    }
+    if (m.image && m.image.byteLength) m.texIndex = addTexImage(m.image);
+    if (m.normalImage && m.normalImage.byteLength) m.normIndex = addTexImage(m.normalImage);
+    if (m.emisImage && m.emisImage.byteLength) m.emisIndex = addTexImage(m.emisImage);
+    if (m.mrImage && m.mrImage.byteLength) m.mrIndex = addTexImage(m.mrImage);
   });
   const usedExt = new Set();
+  // Referensi tekstur + KHR_texture_transform (offset / rotasi / skala dari pemetaan Image Texture)
+  const texInfo = (index, xf) => {
+    const info = { index };
+    if (xf) {
+      usedExt.add('KHR_texture_transform');
+      info.extensions = { KHR_texture_transform: { offset: xf.offset, rotation: xf.rotation, scale: xf.scale } };
+    }
+    return info;
+  };
   gltf.materials = (model.materials || []).map(m => {
     const mat = { name: m.name, pbrMetallicRoughness: { baseColorFactor: m.color, metallicFactor: m.metal, roughnessFactor: m.rough }, doubleSided: m.doubleSided !== false };
     const hex = (s) => [1, 3, 5].map(i => parseInt(s.substr(i, 2), 16) / 255);
@@ -23141,7 +24413,10 @@ function writeGLTF(model, asBinary) {
       if (ph.clearcoat > 0) ext.KHR_materials_clearcoat = { clearcoatFactor: ph.clearcoat, clearcoatRoughnessFactor: ph.clearcoatRoughness };
       if (ph.sheen > 0) ext.KHR_materials_sheen = { sheenColorFactor: hex(ph.sheenColor).map(v => v * ph.sheen), sheenRoughnessFactor: ph.sheenRoughness };
     }
-    if (m.texIndex !== undefined) mat.pbrMetallicRoughness.baseColorTexture = { index: m.texIndex };
+    if (m.texIndex !== undefined) mat.pbrMetallicRoughness.baseColorTexture = texInfo(m.texIndex, m.imageXf);
+    if (m.mrIndex !== undefined) mat.pbrMetallicRoughness.metallicRoughnessTexture = texInfo(m.mrIndex, null);
+    if (m.normIndex !== undefined) mat.normalTexture = texInfo(m.normIndex, m.normalXf);
+    if (m.emisIndex !== undefined) { mat.emissiveTexture = texInfo(m.emisIndex, m.emisXf); if (!mat.emissiveFactor) mat.emissiveFactor = [1, 1, 1]; }
     if (m.color[3] < 1) mat.alphaMode = 'BLEND';
     if (Object.keys(ext).length) { mat.extensions = ext; Object.keys(ext).forEach(k => usedExt.add(k)); }
     return mat;
@@ -23241,6 +24516,31 @@ function writeGLTF(model, asBinary) {
         const t = String(s || '').replace(/[^A-Za-z0-9_.\-]+/g, '_').replace(/^_+|_+$/g, '');
         return t || fallback;
       }
+      // Gabung roughness (G) dan metallic (B) jadi satu tekstur metallicRoughness glTF
+      function composeMetalRough(rImg, mImg) {
+        const w = (rImg || mImg).width, h = (rImg || mImg).height;
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        const grab = (img) => { if (!img) return null; const t = document.createElement('canvas'); t.width = w; t.height = h; const g = t.getContext('2d'); g.drawImage(img, 0, 0, w, h); return g.getImageData(0, 0, w, h).data; };
+        const R = grab(rImg), M = grab(mImg);
+        const out = ctx.createImageData(w, h);
+        for (let i = 0; i < out.data.length; i += 4) {
+          out.data[i] = 0;
+          out.data[i + 1] = R ? R[i] : 255;     // roughness
+          out.data[i + 2] = M ? M[i] : 0;       // metallic
+          out.data[i + 3] = 255;
+        }
+        ctx.putImageData(out, 0, 0);
+        return canvasToPngBytes(c);
+      }
+      function canvasToPngBytes(c) {
+        try {
+          const b64 = c.toDataURL('image/png').split(',')[1];
+          const bin = atob(b64), u8 = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          return u8;
+        } catch (e) { return null; }
+      }
       function imageToPngBytes(img) {
         try {
           const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
@@ -23338,6 +24638,31 @@ function writeGLTF(model, asBinary) {
         return { name: 'Animasi', times: Float32Array.from(times), tracks };
       }
 
+      // Satu entri material untuk ekspor (warna, PBR, dan tekstur gambar bila ada)
+      function exportMatEntry(pm, o, uv, name) {
+        const col = pm ? pm.color : null;
+        const hasUv = !!uv;
+        const tex = (t) => (t && t.image && hasUv) ? imageToPngBytes(t.image) : null;
+        const xf = (t) => {
+          if (!t || !t.repeat) return null;
+          const off = [t.offset.x, t.offset.y], sc = [t.repeat.x, t.repeat.y], rot = t.rotation || 0;
+          if (!rot && off[0] === 0 && off[1] === 0 && sc[0] === 1 && sc[1] === 1) return null;
+          return { offset: off, rotation: rot, scale: sc };
+        };
+        return {
+          name,
+          color: [col ? col.r : 0.8, col ? col.g : 0.8, col ? col.b : 0.8, pm ? pm.opacity : 1],
+          metal: pm ? pm.metalness : 0, rough: pm ? pm.roughness : 0.5,
+          emissive: pm && pm.emissive ? [pm.emissive.r, pm.emissive.g, pm.emissive.b] : [0, 0, 0],
+          emissiveStrength: pm ? (pm.emissiveIntensity || 0) : 0,
+          phys: pm ? physOf(pm) : null,
+          image: pm ? tex(pm.map) : null, imageXf: pm ? xf(pm.map) : null,
+          normalImage: pm ? tex(pm.normalMap) : null, normalXf: pm ? xf(pm.normalMap) : null,
+          emisImage: pm ? tex(pm.emissiveMap) : null, emisXf: pm ? xf(pm.emissiveMap) : null,
+          mrImage: (pm && hasUv && (pm.roughnessMap || pm.metalnessMap)) ? composeMetalRough(pm.roughnessMap && pm.roughnessMap.image, pm.metalnessMap && pm.metalnessMap.image) : null,
+          doubleSided: pm && pm.side !== undefined ? pm.side === THREE.DoubleSide : true
+        };
+      }
       function collectExportModel() {
         state.objects.forEach(toPhysical);
         const objs = state.objects.filter(o => o.visible && !o.isLight);
@@ -23410,22 +24735,29 @@ function writeGLTF(model, asBinary) {
           }
 
           // Material (satu per objek)
-          const pm = o.pbrMaterial;
-          const col = pm ? pm.color : null;
-          let image = null;
-          if (pm && pm.map && pm.map.image && uv) image = imageToPngBytes(pm.map.image);
-          materials.push({
-            name: sanitizeExportName(o.name, 'Material') + '_Mat',
-            color: [col ? col.r : 0.8, col ? col.g : 0.8, col ? col.b : 0.8, pm ? pm.opacity : 1],
-            metal: pm ? pm.metalness : 0, rough: pm ? pm.roughness : 0.5,
-            emissive: pm && pm.emissive ? [pm.emissive.r, pm.emissive.g, pm.emissive.b] : [0, 0, 0],
-            emissiveStrength: pm ? (pm.emissiveIntensity || 0) : 0,
-            phys: pm ? physOf(pm) : null,
-            image,
-            doubleSided: pm && pm.side !== undefined ? pm.side === THREE.DoubleSide : true
-          });
-          const prim = weldPrim({ pos, nrm, uv, idx, joints, weights, mat: materials.length - 1 });
-          meshes.push({ name: n.name, prims: [prim], srcIndex: i });
+          const hasSlots = !!(o.slots && o.slots.length > 1 && isPolyObj(o) && geo.groups && geo.groups.length);
+          const slotMatIdx = [];
+          if (hasSlots) {
+            o.slots.forEach((sl, k) => {
+              slotMatIdx.push(materials.length);
+              materials.push(exportMatEntry(sl.pbr, o, uv, sanitizeExportName(o.name, 'Material') + '_' + sanitizeExportName(sl.name, 'Slot')));
+            });
+          } else {
+            materials.push(exportMatEntry(o.pbrMaterial, o, uv, sanitizeExportName(o.name, 'Material') + '_Mat'));
+          }
+          const prims = [];
+          if (hasSlots && idx) {
+            // satu primitif per grup material (per slot)
+            geo.groups.forEach(gr => {
+              const sub = idx.slice(gr.start, gr.start + gr.count);
+              if (!sub.length) return;
+              const mi = slotMatIdx[gr.materialIndex] !== undefined ? slotMatIdx[gr.materialIndex] : slotMatIdx[0];
+              prims.push(weldPrim({ pos, nrm, uv, idx: sub, joints, weights, mat: mi }));
+            });
+          } else {
+            prims.push(weldPrim({ pos, nrm, uv, idx, joints, weights, mat: materials.length - 1 }));
+          }
+          meshes.push({ name: n.name, prims, srcIndex: i });
           n.mesh = meshes.length - 1;
           if (skinNode !== undefined) n.skin = skinNode;
         });
@@ -23746,7 +25078,7 @@ function writeGLTF(model, asBinary) {
         rootGroup.traverse(child => {
           if (child === rootGroup) return;
           if (child.isBone && child.name === 'RestPose') return;
-          if ((child.isMesh && child.geometry) || child.isBone || (child.userData && child.userData.blenderIsArmature) || nodeHasMeshDescendant(child)) {
+          if ((child.isMesh && child.geometry) || child.isBone || (child.userData && (child.userData.blenderIsArmature || child.userData.blenderKind)) || nodeHasMeshDescendant(child)) {
             nodesToImport.push(child);
           }
         });
@@ -23771,8 +25103,12 @@ function writeGLTF(model, asBinary) {
             if (mat && mat.color) colorHex = '#' + mat.color.getHexString();
           }
 
+          const bKind = node.userData && node.userData.blenderKind;
+          const lampKind = node.userData && node.userData.lamp ? node.userData.lamp.kind : 0;
+          const objType = isMeshNode ? 'imported' : (isBoneNode ? 'armature'
+            : (bKind === 'camera' ? 'camera' : (bKind === 'light' ? (lampKind === 2 ? 'spotlight' : 'light') : 'empty')));
           const created = createMeshObject(
-            isMeshNode ? 'imported' : (isBoneNode ? 'armature' : 'empty'),
+            objType,
             { x: 0, y: 0, z: 0 },
             true,
             clonedGeo,
@@ -23796,6 +25132,8 @@ function writeGLTF(model, asBinary) {
               created.meshData.vertexGroups[0].weights = node.userData.blenderWeights;
             }
           }
+          if (bKind === 'camera') { created.camera = Object.assign(defaultCameraData(), node.userData.camera || {}); updateCameraGizmo(created); }
+          if (bKind === 'light' && node.userData.lamp) applyLampData(created, node.userData.lamp);
           nodeToCreated.set(node, created);
         });
 
@@ -23858,7 +25196,7 @@ function writeGLTF(model, asBinary) {
               if (childBone) { dir = childBone.mesh.position.clone(); len = dir.length(); }
               created.mesh.geometry.dispose();
               created.mesh.geometry = buildBoneGeometry(len, dir);
-            } else if (created.isEmpty) {
+            } else if (created.isEmpty && !created.isCamera) {
               created.mesh.material.visible = false;
               created.mesh.children.forEach(c => { if (c.type === 'AxesHelper') c.visible = false; });
             }
@@ -24194,6 +25532,33 @@ function writeGLTF(model, asBinary) {
           return { totvert, totpoly, totloop, positions, faceOffsets, cornerVert };
         }
 
+        // Baca data lampu (blok LA): warna linear, energi (energy untuk 2.x-4.x, energy_new untuk 5.x), jenis
+        function readLamp(bl, blk) {
+          const L = bl.layout('Lamp');
+          const rgb = [L.r, L.g, L.b].map(f => (f ? readFloat(bl, blk.data, f) : 1));
+          const eField = L.energy_new || L.energy;
+          return {
+            color: rgb,
+            energy: eField ? readFloat(bl, blk.data, eField) : 10,
+            kind: L.type ? bl.dv.getInt16(blk.data + L.type.offset, true) : 0
+          };
+        }
+
+        // Baca data kamera (blok CA): lensa, lebar sensor, jarak clip, dan ortho
+        function readCamera(bl, blk) {
+          const C = bl.layout('Camera');
+          const f = (k, d) => (C[k] ? readFloat(bl, blk.data, C[k]) : d);
+          return {
+            lens: f('lens', 50),
+            sensor: f('sensor_x', 36),
+            clipStart: f('clipsta', 0.1),
+            clipEnd: f('clipend', 100),
+            orthoScale: f('ortho_scale', 6),
+            ortho: C.type ? bl.u8[blk.data + C.type.offset] === 1 : false
+          };
+        }
+
+        // Ekstraksi semua objek OB: transform lokal, parentinv, parent, dan data mesh/lampu/kamera
         function extractScene(bl) {
           const O = bl.layout('Object');
           const ID = bl.layout('ID');
@@ -24209,10 +25574,20 @@ function writeGLTF(model, asBinary) {
             const quat = [0, 1, 2, 3].map(i => readFloat(bl, base, O.quat, i));
             const rotmode = bl.dv.getInt16(base + O.rotmode.offset, true);
             const parentPtr = readPtr(bl, base, O.parent);
-            const o = { name: idName, type, loc, rot, quat, rotmode, size, parentPtr: parentPtr.toString(), mesh: null };
-            // Satu objek yang rusak tidak menggagalkan seluruh file: objek itu dilewati dan dicatat
+            // parentinv: matriks induk saat parenting (kolom-mayor 4x4). Dunia = dunia induk * parentinv * lokal
+            const parentinv = [];
+            for (let i = 0; i < 16; i++) parentinv.push(readFloat(bl, base, O.parentinv, i));
+            const o = {
+              name: idName, type, loc, rot, quat, rotmode, size,
+              parentPtr: parentPtr.toString(), key: blk.old.toString(), parentinv,
+              mesh: null, lamp: null, camera: null
+            };
             if (type === 1) {
               try { o.mesh = extractMeshObject(bl, base, O); } catch (e) { o.meshError = e.message; }
+            } else {
+              const dataBlk = blockAt(bl, readPtr(bl, base, O.data));
+              if (type === 10 && dataBlk && dataBlk.code === 'LA') o.lamp = readLamp(bl, dataBlk);
+              else if (type === 11 && dataBlk && dataBlk.code === 'CA') o.camera = readCamera(bl, dataBlk);
             }
             objects.push(o);
           }
@@ -24225,6 +25600,29 @@ function writeGLTF(model, asBinary) {
       // ===== Impor .blend (Blender 5.x) langsung di browser: dekompres zstd, baca DNA, ambil mesh =====
       // Pembaca .blend (tanpa dependensi) dan dekoder zstd (fzstd, MIT) disisipkan di sini.
       // blendToThreeGroup mengubah hasilnya menjadi THREE.Group agar jalur impor yang sudah ada dipakai ulang.
+      // Geometri mesh dari data .blend: segitiga dengan koordinat Y-up (C = Z-up -> Y-up)
+      function buildBlendMeshGeo(m, C, v) {
+        const tri = [];
+        for (let f = 0; f < m.totpoly; f++) {
+          const s = m.faceOffsets[f], e = m.faceOffsets[f + 1];
+          for (let k = 1; k < e - s - 1; k++) {
+            for (const c of [s, s + k, s + k + 1]) {
+              const vi = m.cornerVert[c];
+              v.set(m.positions[vi * 3], m.positions[vi * 3 + 1], m.positions[vi * 3 + 2]).applyMatrix4(C);
+              tri.push(v.x, v.y, v.z);
+            }
+          }
+        }
+        if (!tri.length) return null;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3));
+        computeBoxUVs(geo);
+        geo.computeVertexNormals();
+        return geo;
+      }
+
+      // Impor .blend jadi THREE.Group berhierarki: mesh, empty, lampu, dan kamera.
+      // Transform lokal tiap node = inv(dunia leluhur terdekat yang ikut) * dunia objek, lalu dikonversi ke Y-up.
       function blendToThreeGroup(input) {
         let u8 = input;
         if (u8[0] === 0x28 && u8[1] === 0xb5 && u8[2] === 0x2f && u8[3] === 0xfd) u8 = fzstd.decompress(u8);
@@ -24236,41 +25634,78 @@ function writeGLTF(model, asBinary) {
         const orders = ['XYZ', 'XZY', 'YXZ', 'YZX', 'ZXY', 'ZYX'];
         const group = new THREE.Group();
         const v = new THREE.Vector3();
+        const byKey = new Map();
+        objs.forEach(o => byKey.set(o.key, o));
         let skipped = 0, firstErr = '';
+        const skip = (msg) => { skipped++; if (!firstErr) firstErr = msg; };
+        // Matriks lokal dari loc/rot/size. Urutan Euler Blender dibalik ke three.js (XYZ Blender = ZYX three.js)
+        const eulOrders = ['ZYX', 'YZX', 'ZXY', 'XZY', 'YXZ', 'XYZ'];
+        const localOf = (o) => {
+          const q = o.rotmode === 0
+            ? new THREE.Quaternion(o.quat[1], o.quat[2], o.quat[3], o.quat[0])
+            : new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rot[0], o.rot[1], o.rot[2], eulOrders[o.rotmode - 1] || 'ZYX'));
+          return new THREE.Matrix4().compose(new THREE.Vector3(o.loc[0], o.loc[1], o.loc[2]), q, new THREE.Vector3(o.size[0], o.size[1], o.size[2]));
+        };
+        // Dunia = dunia induk * parentinv * lokal (rekursif, dengan memo)
+        const worldMemo = new Map();
+        const worldOf = (o, depth) => {
+          if (worldMemo.has(o.key)) return worldMemo.get(o.key);
+          const local = localOf(o);
+          const par = (o.parentPtr && o.parentPtr !== '0' && depth < 1000) ? byKey.get(o.parentPtr) : null;
+          const W = par
+            ? new THREE.Matrix4().multiplyMatrices(worldOf(par, depth + 1), new THREE.Matrix4().fromArray(o.parentinv)).multiply(local)
+            : local;
+          worldMemo.set(o.key, W);
+          return W;
+        };
+
+        const nodes = new Map(); // kunci pointer -> { o, node, W }
         for (const o of objs) {
-          if (o.meshError) { skipped++; if (!firstErr) firstErr = o.meshError; continue; }
-          if (!o.mesh || o.mesh.totpoly === 0) continue;
-          const m = o.mesh;
-          const tri = [];
-          for (let f = 0; f < m.totpoly; f++) {
-            const s = m.faceOffsets[f], e = m.faceOffsets[f + 1];
-            for (let k = 1; k < e - s - 1; k++) {
-              for (const c of [s, s + k, s + k + 1]) {
-                const vi = m.cornerVert[c];
-                v.set(m.positions[vi * 3], m.positions[vi * 3 + 1], m.positions[vi * 3 + 2]).applyMatrix4(C);
-                tri.push(v.x, v.y, v.z);
-              }
-            }
+          if (o.type === 1 && o.meshError) { skip(o.meshError); continue; }
+          let node = null, kind = null;
+          const geo = (o.type === 1 && o.mesh && o.mesh.totpoly > 0) ? buildBlendMeshGeo(o.mesh, C, v) : null;
+          if (geo) {
+            node = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xcccccc }));
+            kind = 'mesh';
+          } else if (o.type === 0 || o.type === 1) {
+            node = new THREE.Object3D(); kind = 'empty'; // mesh tanpa face juga jadi empty, supaya hierarkinya tetap
+          } else if (o.type === 10) {
+            node = new THREE.Object3D(); kind = 'light';
+          } else if (o.type === 11) {
+            node = new THREE.Object3D(); kind = 'camera';
+          } else {
+            skip('jenis objek ' + o.type + ' belum didukung'); continue;
           }
-          if (!tri.length) continue;
-          const geo = new THREE.BufferGeometry();
-          geo.setAttribute('position', new THREE.Float32BufferAttribute(tri, 3));
-          computeBoxUVs(geo);
-          geo.computeVertexNormals();
-          let q;
-          if (o.rotmode === 0) q = new THREE.Quaternion(o.quat[1], o.quat[2], o.quat[3], o.quat[0]);
-          else q = new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rot[0], o.rot[1], o.rot[2], orders[o.rotmode - 1] || 'XYZ'));
-          const M = new THREE.Matrix4().compose(new THREE.Vector3(o.loc[0], o.loc[1], o.loc[2]), q, new THREE.Vector3(o.size[0], o.size[1], o.size[2]));
-          const M3 = new THREE.Matrix4().multiplyMatrices(C, M).multiply(Ct);
-          const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
-          M3.decompose(pos, quat, scl);
-          const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xcccccc }));
-          mesh.name = o.name;
-          mesh.position.copy(pos);
-          mesh.quaternion.copy(quat);
-          mesh.scale.copy(scl);
-          group.add(mesh);
+          node.name = o.name;
+          node.userData.blenderKind = kind;
+          if (o.lamp) node.userData.lamp = o.lamp;
+          if (o.camera) node.userData.camera = o.camera;
+          nodes.set(o.key, { o, node, W: worldOf(o, 0) });
         }
+
+        // Induk = leluhur terdekat yang ikut diimpor (kalau induk asli dilewati, naik ke kakeknya)
+        const ancestorOf = (o) => {
+          let k = o.parentPtr, guard = 0;
+          while (k && k !== '0' && guard++ < 10000) {
+            const hit = nodes.get(k);
+            if (hit) return hit;
+            const po = byKey.get(k);
+            if (!po) return null;
+            k = po.parentPtr;
+          }
+          return null;
+        };
+        const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
+        nodes.forEach(({ o, node, W }) => {
+          const anc = ancestorOf(o);
+          const local = anc ? new THREE.Matrix4().copy(anc.W).invert().multiply(W) : W;
+          new THREE.Matrix4().multiplyMatrices(C, local).multiply(Ct).decompose(p, q, s);
+          node.position.copy(p);
+          node.quaternion.copy(q);
+          node.scale.copy(s);
+          (anc ? anc.node : group).add(node);
+        });
+
         group.userData.skipped = skipped;
         group.userData.firstError = firstErr;
         return group;
@@ -24825,6 +26260,7 @@ function writeGLTF(model, asBinary) {
 
       function syncPropertiesFromSelected() {
         const obj = getSelectedObject();
+        syncCamPanel();
         renderModifierStack();
         const parentSel = document.getElementById('prop-parent-select');
         parentSel.innerHTML = '<option value="">None (Root)</option>';
@@ -24858,6 +26294,8 @@ function writeGLTF(model, asBinary) {
           document.getElementById('mat-emission-color').value = '#' + obj.pbrMaterial.emissive.getHexString();
           document.getElementById('mat-doublesided').checked = obj.pbrMaterial.side === THREE.DoubleSide;
           document.getElementById('mat-alpha').value = obj.pbrMaterial.opacity;
+          if (typeof refreshImgTexUI === 'function') refreshImgTexUI();
+          if (typeof refreshSlotUI === 'function') refreshSlotUI();
           toPhysical(obj);
           syncMatExtra(obj.pbrMaterial);
           const vg = obj.meshData && obj.meshData.vertexGroups[0];
@@ -24891,7 +26329,7 @@ function writeGLTF(model, asBinary) {
       function updateViewportStats() {
         const obj = getSelectedObject();
         if (obj && isPolyObj(obj)) getPoly(obj);
-        document.getElementById('hud-view-label').textContent = `${state.isOrtho ? 'User Orthographic' : 'User Perspective'}`;
+        document.getElementById('hud-view-label').textContent = `${camViewObj ? 'Camera View: ' + camViewObj.name : (state.isOrtho ? 'User Orthographic' : 'User Perspective')}`;
         document.getElementById('hud-active-obj').textContent = `Active: ${obj ? obj.name : 'None'}`;
         const hud = document.getElementById('hud-mesh-stats');
         if (state.interactionMode === 'edit' && obj && isPolyObj(obj)) {
@@ -25462,7 +26900,23 @@ function writeGLTF(model, asBinary) {
       let animFramesCache = [];
       let animPreviewTimer = null;
 
+      function readOutCfg() {
+        const v = (id, d) => { const el = document.getElementById(id); const n = el ? parseFloat(el.value) : NaN; return Number.isFinite(n) ? n : d; };
+        const sc = Math.max(1, v('out-scale', 100)) / 100;
+        return {
+          w: Math.max(16, Math.round(v('out-res-x', 1920) * sc)),
+          h: Math.max(16, Math.round(v('out-res-y', 1080) * sc)),
+          format: document.getElementById('out-format').value,
+          transparent: document.getElementById('out-transparent').checked,
+          prefix: (document.getElementById('out-prefix').value || 'render').trim().replace(/[^\w-]+/g, '_') || 'render',
+          start: Math.max(0, Math.round(v('out-frame-start', 1))),
+          end: Math.max(0, Math.round(v('out-frame-end', 0))),
+          fps: Math.max(1, state.fps || 24)
+        };
+      }
+
       function captureCleanRenderFrame() {
+        const cfg = readOutCfg();
         const wasGrid = gridHelper.visible;
         const wasAxes = axesHelper.visible;
         const wasGizmo = transformControls.visible;
@@ -25474,8 +26928,26 @@ function writeGLTF(model, asBinary) {
           if (o.vertPoints) o.vertPoints.visible = false;
         });
 
-        renderer.render(scene, activeCamera);
-        const dataUrl = renderer.domElement.toDataURL('image/png');
+        const prevSize = renderer.getSize(new THREE.Vector2());
+        const prevPR = renderer.getPixelRatio();
+        const prevBg = scene.background;
+        const prevAlpha = renderer.getClearAlpha();
+        const prevAspect = perspCamera.aspect;
+        renderer.setPixelRatio(1);
+        renderer.setSize(cfg.w, cfg.h, false);
+        perspCamera.aspect = cfg.w / cfg.h;
+        perspCamera.updateProjectionMatrix();
+        if (cfg.transparent) { scene.background = null; renderer.setClearAlpha(0); }
+
+        renderWithEngine(renderCameraForFrame(cfg.w / cfg.h), cfg.transparent && state.renderEngine !== 'eevee' && state.renderEngine !== 'studio', state.engineCfg.dof, state.engineCfg.mb, true);
+        const dataUrl = renderer.domElement.toDataURL(cfg.format === 'jpeg' ? 'image/jpeg' : 'image/png', 0.92);
+
+        scene.background = prevBg;
+        renderer.setClearAlpha(prevAlpha);
+        perspCamera.aspect = prevAspect;
+        perspCamera.updateProjectionMatrix();
+        renderer.setPixelRatio(prevPR);
+        renderer.setSize(prevSize.x, prevSize.y, false);
 
         gridHelper.visible = wasGrid;
         axesHelper.visible = wasAxes;
@@ -25491,45 +26963,71 @@ function writeGLTF(model, asBinary) {
         document.getElementById('render-preview-img').src = url;
         document.getElementById('render-anim-controls').style.display = 'none';
         document.getElementById('btn-download-webm').style.display = 'none';
+        document.getElementById('btn-download-seq').style.display = 'none';
         document.getElementById('render-modal').classList.add('open');
       }
 
       function renderAnimationSequence() {
         clearInterval(animPreviewTimer);
+        const cfg = readOutCfg();
+        let f1 = cfg.end > 0 ? cfg.end : 30;
+        if (cfg.end <= 0) state.objects.forEach(o => o.keyframes.forEach(k => { if (k.frame > f1) f1 = k.frame; }));
+        const f0 = Math.min(cfg.start, f1);
         animFramesCache = [];
-        let maxF = 30;
-        state.objects.forEach(o => o.keyframes.forEach(k => { if (k.frame > maxF) maxF = k.frame; }));
-        const step = Math.max(1, Math.floor(maxF / 24));
-        for (let f = 1; f <= maxF; f += step) {
+        for (let f = f0; f <= f1; f++) {
           evaluateKeyframesAtFrame(f);
           evaluateArmatureSkinning();
           animFramesCache.push(captureCleanRenderFrame());
         }
+        evaluateKeyframesAtFrame(state.currentFrame);
+        evaluateArmatureSkinning();
         if (!animFramesCache.length) return;
 
         const imgEl = document.getElementById('render-preview-img');
         const scrubber = document.getElementById('anim-preview-scrubber');
         const label = document.getElementById('anim-preview-label');
+        const playBtn = document.getElementById('btn-anim-play-toggle');
         scrubber.max = animFramesCache.length - 1;
         let idx = 0, playing = true;
+        const show = (i) => {
+          idx = i;
+          imgEl.src = animFramesCache[i];
+          scrubber.value = i;
+          label.textContent = `${i + f0}/${f1} (${i + 1}/${animFramesCache.length})`;
+        };
+        scrubber.oninput = () => { playing = false; playBtn.textContent = 'Play'; show(Number(scrubber.value)); };
 
-        document.getElementById('render-modal-title').textContent = `Render Animation (${animFramesCache.length} Frames)`;
+        document.getElementById('render-modal-title').textContent = `Render Animation (${animFramesCache.length} Frames @ ${cfg.fps} fps)`;
         document.getElementById('render-anim-controls').style.display = 'flex';
         document.getElementById('btn-download-webm').style.display = 'block';
+        document.getElementById('btn-download-seq').style.display = 'block';
         document.getElementById('render-modal').classList.add('open');
+        show(0);
 
         animPreviewTimer = setInterval(() => {
           if (!playing) return;
-          imgEl.src = animFramesCache[idx];
-          scrubber.value = idx;
-          label.textContent = `${idx + 1}/${animFramesCache.length}`;
+          show(idx);
           idx = (idx + 1) % animFramesCache.length;
-        }, 90);
+        }, Math.round(1000 / cfg.fps));
 
-        document.getElementById('btn-anim-play-toggle').onclick = (e) => {
+        playBtn.onclick = (e) => {
           playing = !playing;
           e.target.textContent = playing ? 'Pause' : 'Play';
         };
+      }
+
+      async function downloadFrameSequence() {
+        if (!animFramesCache.length) return;
+        const cfg = readOutCfg();
+        const ext = cfg.format === 'jpeg' ? 'jpg' : 'png';
+        for (let i = 0; i < animFramesCache.length; i++) {
+          const a = document.createElement('a');
+          a.href = animFramesCache[i];
+          a.download = `${cfg.prefix}_${String(i + cfg.start).padStart(4, '0')}.${ext}`;
+          a.click();
+          await new Promise(r => setTimeout(r, 150));
+        }
+        showToast(`${animFramesCache.length} frame diunduh`);
       }
 
       // ----------------------------------------------------------------------
@@ -25744,6 +27242,12 @@ function writeGLTF(model, asBinary) {
         });
       });
 
+      // Panel Data Kamera: setiap isian diterapkan saat selesai diubah
+      ['cam-type', 'cam-unit', 'cam-lens', 'cam-ortho', 'cam-shiftx', 'cam-shifty', 'cam-clip-s', 'cam-clip-e', 'cam-fit', 'cam-sensor', 'cam-safe', 'cam-bg', 'cam-dof', 'cam-focus', 'cam-dofdist', 'cam-fstop', 'cam-blades', 'cam-brot', 'cam-bratio'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', () => applyCamField(id, el));
+      });
+
       document.getElementById('prop-name').addEventListener('change', (e) => {
         const obj = getSelectedObject();
         if (!obj) return;
@@ -25775,7 +27279,7 @@ function writeGLTF(model, asBinary) {
       // Properti yang didukung viewer (r128) disimpan di material; sisanya disimpan di userData dan tetap diekspor ke GLB.
       // Skala Blender: Specular IOR Level 0.5 = IOR 1.5 (disimpan sebagai specularIntensity = 1).
       function P(m) {
-        if (!m.userData.phys) m.userData.phys = { specularIntensity: 1, specularColor: '#ffffff', anisotropy: 0, anisotropyRotation: 0, sheen: 0, sheenRoughness: 0.5, sheenColor: '#ffffff' };
+        if (!m.userData.phys) m.userData.phys = { specularIntensity: 1, specularColor: '#ffffff', anisotropy: 0, anisotropyRotation: 0, sheen: 0, sheenRoughness: 0.5, sheenColor: '#ffffff', subsurface: 0, coatIor: 1.5, coatTint: '#ffffff', thinFilmThickness: 0, thinFilmIor: 1.33 };
         return m.userData.phys;
       }
       const MAT_GROUPS = [
@@ -25785,15 +27289,24 @@ function writeGLTF(model, asBinary) {
         { title: 'Specular', rows: [
           { key: 'spec', label: 'Specular IOR Level', min: 0, max: 1, step: 0.01, get: m => P(m).specularIntensity / 2, set: (m, v) => { P(m).specularIntensity = v * 2; } },
           { key: 'spectint', label: 'Specular Tint', type: 'color', get: m => P(m).specularColor, set: (m, v) => { P(m).specularColor = v; } },
-          { key: 'aniso', label: 'Anisotropic', min: 0, max: 1, step: 0.01, get: m => P(m).anisotropy, set: (m, v) => { P(m).anisotropy = v; } },
-          { key: 'anirot', label: 'Anisotropic Rotation', min: 0, max: 1, step: 0.01, get: m => P(m).anisotropyRotation, set: (m, v) => { P(m).anisotropyRotation = v; } }
+          { key: 'aniso', label: 'Anisotropic', min: 0, max: 1, step: 0.01, disabled: true, get: m => P(m).anisotropy, set: (m, v) => { P(m).anisotropy = v; } },
+          { key: 'anirot', label: 'Anisotropic Rotation', min: 0, max: 1, step: 0.01, disabled: true, get: m => P(m).anisotropyRotation, set: (m, v) => { P(m).anisotropyRotation = v; } }
+        ]},
+        { title: 'Subsurface', rows: [
+          { key: 'sss', label: 'Subsurface Weight', min: 0, max: 1, step: 0.01, disabled: true, get: m => P(m).subsurface, set: (m, v) => { P(m).subsurface = v; } }
         ]},
         { title: 'Transmission', rows: [
           { key: 'trans', label: 'Transmission Weight', min: 0, max: 1, step: 0.01, get: m => m.transmission, set: (m, v) => { m.transmission = v; } }
         ]},
         { title: 'Coat', rows: [
           { key: 'coat', label: 'Coat Weight', min: 0, max: 1, step: 0.01, get: m => m.clearcoat, set: (m, v) => { m.clearcoat = v; } },
-          { key: 'coatr', label: 'Coat Roughness', min: 0, max: 1, step: 0.01, get: m => m.clearcoatRoughness, set: (m, v) => { m.clearcoatRoughness = v; } }
+          { key: 'coatr', label: 'Coat Roughness', min: 0, max: 1, step: 0.01, get: m => m.clearcoatRoughness, set: (m, v) => { m.clearcoatRoughness = v; } },
+          { key: 'coati', label: 'Coat IOR', min: 1, max: 3, step: 0.01, disabled: true, get: m => P(m).coatIor, set: (m, v) => { P(m).coatIor = v; } },
+          { key: 'coatt', label: 'Coat Tint', type: 'color', disabled: true, get: m => P(m).coatTint, set: (m, v) => { P(m).coatTint = v; } }
+        ]},
+        { title: 'Thin Film', rows: [
+          { key: 'tfth', label: 'Thickness (nm)', min: 0, max: 2000, step: 1, disabled: true, get: m => P(m).thinFilmThickness, set: (m, v) => { P(m).thinFilmThickness = v; } },
+          { key: 'tfior', label: 'Thin Film IOR', min: 1, max: 3, step: 0.01, disabled: true, get: m => P(m).thinFilmIor, set: (m, v) => { P(m).thinFilmIor = v; } }
         ]},
         { title: 'Sheen', rows: [
           { key: 'sheen', label: 'Sheen Weight', min: 0, max: 1, step: 0.01, get: m => P(m).sheen, set: (m, v) => { P(m).sheen = v; } },
@@ -25843,6 +27356,11 @@ function writeGLTF(model, asBinary) {
               });
               wrap.appendChild(s); wrap.appendChild(n);
               row.appendChild(wrap);
+            }
+            if (r.disabled) {
+              row.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+              row.style.opacity = '0.4';
+              row.title = 'Belum didukung three.js (r128) di viewer ini';
             }
             box.appendChild(row);
           });
@@ -25916,12 +27434,18 @@ function writeGLTF(model, asBinary) {
         if (o.mesh && o.mesh.material === o.pbrMaterial) o.mesh.material.needsUpdate = true;
       }
       buildMatExtra();
+      buildImgTexUI();
+      buildSlotUI();
 
+      // Perubahan nilai material masuk undo saat slider / warna dilepas
+      ['mat-color', 'mat-metallic', 'mat-roughness', 'mat-emission', 'mat-emission-color', 'mat-alpha', 'mat-doublesided'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('pointerdown', () => pushHistory('Material'));
+      });
       document.getElementById('mat-color').addEventListener('input', (e) => {
         const obj = getSelectedObject();
         if (!obj || obj.isLight || obj.isEmpty || obj.isArmature) return;
         obj.pbrMaterial.color.set(e.target.value);
-        obj.solidMaterial.color.set(e.target.value);
       });
 
       document.getElementById('mat-metallic').addEventListener('input', (e) => {
@@ -25980,16 +27504,11 @@ function writeGLTF(model, asBinary) {
       });
 
       document.getElementById('world-bg-color').addEventListener('input', (e) => scene.background.set(e.target.value));
-      document.getElementById('world-sun').addEventListener('input', (e) => { dirLight.intensity = parseFloat(e.target.value); });
+      document.getElementById('world-sun').addEventListener('input', (e) => { state.sunBase = parseFloat(e.target.value); dirLight.intensity = state.sunBase * (state.lightScale || 1); });
       document.getElementById('world-grid-size').addEventListener('change', (e) => {
         const sz = parseInt(e.target.value, 10) || 100;
         rebuildFloorGrid(sz);
         showToast(`Floor Grid Expanded: ${sz} x ${sz} m`);
-      });
-
-      document.getElementById('render-engine-select').addEventListener('change', (e) => {
-        state.renderEngine = e.target.value;
-        updateViewportStats();
       });
 
       // Dock Hide/Show & Axis Navigation
@@ -26036,6 +27555,7 @@ function writeGLTF(model, asBinary) {
       });
 
       document.getElementById('btn-toggle-ortho').addEventListener('click', (e) => {
+        if (camViewObj) setCameraView(null);
         state.isOrtho = !state.isOrtho;
         const prevCam = activeCamera;
         activeCamera = state.isOrtho ? orthoCamera : perspCamera;
@@ -27131,6 +28651,8 @@ function writeGLTF(model, asBinary) {
           case 'add-empty': createMeshObject('empty', { x: 0, y: 0.85, z: 0 }); break;
           case 'add-light': createMeshObject('light', { x: 2.5, y: 3.5, z: 2.5 }); break;
           case 'add-spotlight': createMeshObject('spotlight', { x: 0, y: 4.5, z: 0 }); break;
+          case 'add-camera': createMeshObject('camera', { x: 0, y: 1.2, z: 5 }); break;
+          case 'cam-view': toggleCameraView(); break;
           case 'obj-duplicate': duplicateSelectedObject(); break;
           case 'apply-transforms': applyAllTransforms(); break;
           case 'origin-to-geo': setOriginToGeometry(); break;
@@ -27995,6 +29517,18 @@ function writeGLTF(model, asBinary) {
         setTimeout(() => { inp.focus(); inp.select(); }, 0);
       }
 
+      // ----- Output: wiring -----
+      function updateOutSizeInfo() { const c = readOutCfg(); document.getElementById('out-size-info').textContent = `${c.w} × ${c.h}`; }
+      ['out-res-x', 'out-res-y', 'out-scale'].forEach(id => document.getElementById(id).addEventListener('input', updateOutSizeInfo));
+      document.getElementById('out-fps').addEventListener('change', (e) => {
+        state.fps = Math.max(1, parseInt(e.target.value, 10) || 24);
+        e.target.value = state.fps;
+        document.getElementById('tl-fps').value = state.fps;
+      });
+      document.getElementById('tl-fps').addEventListener('change', (e) => { document.getElementById('out-fps').value = state.fps; });
+      document.getElementById('btn-download-seq').addEventListener('click', downloadFrameSequence);
+      updateOutSizeInfo();
+
       // Operator Quick Search (F3)
       const qSearchModal = document.getElementById('quick-search-modal');
       const qSearchInput = document.getElementById('qsearch-input');
@@ -28085,9 +29619,37 @@ function writeGLTF(model, asBinary) {
       document.getElementById('btn-close-qsearch').addEventListener('click', () => qSearchModal.classList.remove('open'));
       qSearchInput.addEventListener('input', (e) => renderQuickSearchList(e.target.value));
 
+      // MP4 hanya kalau browser bisa merekam H.264 di HP ini; kalau tidak, pakai WebM dan beri tahu
+      function pickRecorderType(want) {
+        if (typeof MediaRecorder === 'undefined') return null;
+        if (want === 'mp4') {
+          const mp4 = ['video/mp4;codecs=avc1.42E01E', 'video/mp4'].find(t => MediaRecorder.isTypeSupported(t));
+          if (mp4) return { mime: mp4, ext: 'mp4' };
+          showToast('MP4 belum didukung HP ini, memakai WebM');
+        }
+        if (MediaRecorder.isTypeSupported('video/webm;codecs=vp9')) return { mime: 'video/webm;codecs=vp9', ext: 'webm' };
+        return { mime: 'video/webm', ext: 'webm' };
+      }
+      async function downloadOgvHelper() {
+        const cfg = readOutCfg();
+        const txt = [
+          'Urutan frame sudah diunduh sebagai PNG (' + (animFramesCache.length) + ' frame, ' + cfg.fps + ' fps).',
+          'Di PC dengan ffmpeg, jalankan dari folder unduhan:',
+          '',
+          'ffmpeg -framerate ' + cfg.fps + ' -start_number ' + cfg.start + ' -i ' + cfg.prefix + '_%04d.' + (cfg.format === 'jpeg' ? 'jpg' : 'png') + ' -c:v libtheora -q:v 8 ' + cfg.prefix + '.ogv',
+          '',
+          'Godot 4 memutar file .ogv secara bawaan (VideoStreamTheora). File WebM juga bisa diputar Godot 4.'
+        ].join('\n');
+        downloadBlob(new Blob([txt], { type: 'text/plain' }), cfg.prefix + '_ffmpeg.txt');
+        await downloadFrameSequence();
+      }
       async function downloadAnimationWebm() {
         if (!animFramesCache.length) return;
+        const want = document.getElementById('out-video').value;
+        if (want === 'ogv') { await downloadOgvHelper(); return; }
         if (typeof MediaRecorder === 'undefined') { showToast('Browser ini tidak mendukung rekaman video'); return; }
+        const rt = pickRecorderType(want);
+        if (!rt) return;
         showToast('Merekam video...');
         const imgs = await Promise.all(animFramesCache.map(src => new Promise(res => {
           const im = new Image();
@@ -28098,23 +29660,655 @@ function writeGLTF(model, asBinary) {
         cv.width = imgs[0].naturalWidth;
         cv.height = imgs[0].naturalHeight;
         const ctx = cv.getContext('2d');
-        const stream = cv.captureStream(24);
-        const rec = new MediaRecorder(stream, MediaRecorder.isTypeSupported('video/webm') ? { mimeType: 'video/webm' } : {});
+        const stream = cv.captureStream(readOutCfg().fps);
+        const rec = new MediaRecorder(stream, { mimeType: rt.mime });
         const chunks = [];
         rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
         rec.onstop = () => {
-          const type = rec.mimeType || 'video/webm';
-          const ext = type.includes('mp4') ? 'mp4' : 'webm';
-          downloadBlob(new Blob(chunks, { type }), `blender_animation.${ext}`);
+          const type = rec.mimeType || rt.mime;
+          downloadBlob(new Blob(chunks, { type }), `${readOutCfg().prefix}.${rt.ext}`);
           showToast('Video tersimpan');
         };
         rec.start();
         for (const im of imgs) {
           ctx.drawImage(im, 0, 0, cv.width, cv.height);
-          await new Promise(r => setTimeout(r, 90));
+          await new Promise(r => setTimeout(r, 1000 / readOutCfg().fps));
         }
         rec.stop();
       }
+
+      // =====================================================================
+      // VIDEO EDITING (seperti workspace Video Editing di Blender)
+      // Layout: File Browser | Preview + Scopes | Properties ; Sequencer (32 channel) ; Side Bar (marker)
+      // Strip: gambar, video, audio, render animasi, warna, teks, adjust. Transform, crop, rotasi, speed, volume,
+      // transisi, keyframe, slip, snap, marker, waveform, histogram, luma waveform, undo, simpan/muat proyek.
+      // =====================================================================
+      const seq = { strips: [], files: [], markers: [], snap: true, playhead: 1, selected: null, playing: false, timer: null, nextId: 1, cv: null, ctx: null, tmp: null, busy: false, hist: [], audioCtx: null, audioNodes: [], waveCache: {} };
+      const SEQ_PX = 6, SEQ_CH = 32, SEQ_ROW = 40;
+      function seqCfg() { const c = readOutCfg(); return { w: c.w, h: c.h, fps: c.fps }; }
+      function seqFrameRange() {
+        let end = 0;
+        seq.strips.forEach(st => { end = Math.max(end, st.start + st.len - 1); });
+        return { a: 1, b: Math.max(1, end) };
+      }
+      function seqSelected() { return seq.strips.find(x => x.id === seq.selected) || null; }
+      // ---- undo ----
+      function seqSnapshot() {
+        return { strips: seq.strips.map(s => Object.assign({}, s, { keys: JSON.parse(JSON.stringify(s.keys || {})), crop: Object.assign({ l: 0, r: 0, t: 0, b: 0 }, s.crop || {}) })), markers: seq.markers.slice(), selected: seq.selected };
+      }
+      function seqPush() { seq.hist.push(seqSnapshot()); if (seq.hist.length > 80) seq.hist.shift(); }
+      function seqUndo() {
+        const h = seq.hist.pop();
+        if (!h) { showToast('Tidak ada yang bisa di-undo'); return; }
+        seq.strips = h.strips.map(s => Object.assign({}, s));
+        seq.markers = h.markers.slice();
+        seq.selected = h.selected;
+        seqRefresh();
+      }
+      // ---- keyframe ----
+      function seqKf(st, prop, local, def) {
+        const arr = (st.keys && st.keys[prop]) || [];
+        if (!arr.length) return def;
+        const s = [...arr].sort((a, b) => a.f - b.f);
+        if (local <= s[0].f) return s[0].v;
+        if (local >= s[s.length - 1].f) return s[s.length - 1].v;
+        for (let i = 0; i < s.length - 1; i++) {
+          if (local >= s[i].f && local <= s[i + 1].f) {
+            const t = (local - s[i].f) / Math.max(1, s[i + 1].f - s[i].f);
+            return s[i].v + (s[i + 1].v - s[i].v) * t;
+          }
+        }
+        return def;
+      }
+      function seqKeyAdd() {
+        const st = seqSelected();
+        if (!st) return;
+        const local = seq.playhead - st.start;
+        if (local < 0 || local >= st.len) { showToast('Playhead harus di dalam strip'); return; }
+        seqPush();
+        st.keys = st.keys || {};
+        const vals = { opacity: st.opacity, px: st.px || 0, py: st.py || 0, sc: st.sc || 1, rot: st.rot || 0 };
+        Object.keys(vals).forEach(p => { st.keys[p] = (st.keys[p] || []).filter(k => k.f !== local).concat([{ f: local, v: vals[p] }]); });
+        seqRefresh();
+        showToast('Keyframe di frame ' + (local + 1));
+      }
+      function seqKeyClear() { const st = seqSelected(); if (!st) return; seqPush(); st.keys = {}; seqRefresh(); }
+      // ---- marker ----
+      function seqMarkerToggle() {
+        seqPush();
+        const f = seq.playhead;
+        if (seq.markers.includes(f)) seq.markers = seq.markers.filter(x => x !== f);
+        else seq.markers.push(f);
+        seq.markers.sort((a, b) => a - b);
+        seqRefresh();
+      }
+      // ---- tambah strip ----
+      function seqAddStrip(obj) {
+        seqPush();
+        const st = Object.assign({ id: seq.nextId++, type: 'color', name: 'Strip', track: 0, start: seq.playhead, len: 48, offset: 0, opacity: 1, fadeIn: 0, fadeOut: 0, tr: 'fade', mute: false, color: '#334455', src: null, srcLen: 0, px: 0, py: 0, sc: 1, rot: 0, crop: { l: 0, r: 0, t: 0, b: 0 }, speed: 1, vol: 1, bright: 1, contr: 1, sat: 1, text: 'Teks', fontSize: 64, fontColor: '#ffffff', keys: {}, missing: false }, obj);
+        seq.strips.push(st);
+        seq.selected = st.id;
+        seqRefresh();
+        return st;
+      }
+      function seqLoadImage(file) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); }); }
+      function seqLoadVideo(file) {
+        return new Promise((res, rej) => {
+          const v = document.createElement('video');
+          v.muted = true; v.playsInline = true; v.preload = 'auto';
+          v.onloadeddata = () => res(v); v.onerror = rej; v.src = URL.createObjectURL(file);
+        });
+      }
+      async function seqLoadAudio(file) {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const buf = await ac.decodeAudioData(await file.arrayBuffer());
+        ac.close && ac.close();
+        return buf;
+      }
+      async function seqFillMedia(st, file, kind) {
+        const fps = seqCfg().fps;
+        if (kind === 'image') { st.src = await seqLoadImage(file); st.srcLen = 0; }
+        else if (kind === 'video') { const v = await seqLoadVideo(file); st.src = v; st.srcLen = Math.max(1, Math.round((v.duration || 2) * fps)); }
+        else if (kind === 'audio') { st.src = await seqLoadAudio(file); st.srcLen = Math.max(1, Math.round(st.src.duration * fps)); }
+        st.missing = false;
+      }
+      // File Browser: daftar media yang sudah diimpor, klik untuk menaruh ke timeline
+      async function seqImportFile(file, kind) {
+        try {
+          seq.files.push({ name: file.name, kind, file });
+          seqPush();
+          const st = seqAddStrip({ type: kind, name: file.name, len: 48 });
+          await seqFillMedia(st, file, kind);
+          if (kind === 'video' || kind === 'audio') st.len = Math.min(st.srcLen, 240);
+          seqRefresh();
+          showToast('Media ditambahkan');
+        } catch (e) { showToast('Gagal memuat file'); }
+      }
+      async function seqPlaceFile(i) {
+        const f = seq.files[i];
+        if (!f) return;
+        seqPush();
+        const st = seqAddStrip({ type: f.kind, name: f.name, len: 48 });
+        try {
+          await seqFillMedia(st, f.file, f.kind);
+          if (f.kind === 'video' || f.kind === 'audio') st.len = Math.min(st.srcLen, 240);
+          seqRefresh();
+        } catch (e) { showToast('Gagal memuat file'); }
+      }
+      async function seqAddAnimation() {
+        if (!animFramesCache.length) { showToast('Render Animation dulu (Output > Render Animation)'); return; }
+        const imgs = await Promise.all(animFramesCache.map(src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = src; })));
+        seqAddStrip({ type: 'frames', name: 'Animasi', src: imgs, srcLen: imgs.length, len: imgs.length });
+      }
+      function seqSplit() {
+        const st = seqSelected();
+        if (!st) return;
+        const cut = seq.playhead - st.start;
+        if (cut <= 0 || cut >= st.len) { showToast('Letakkan playhead di dalam strip'); return; }
+        seqPush();
+        const right = Object.assign({}, st, { id: seq.nextId++, start: st.start + cut, len: st.len - cut, offset: st.offset + Math.round(cut * (st.speed || 1)), keys: {} });
+        st.len = cut; st.fadeOut = 0;
+        seq.strips.push(right);
+        seq.selected = right.id;
+        seqRefresh();
+      }
+      function seqDelete() {
+        const st = seqSelected();
+        if (!st) return;
+        seqPush();
+        seq.strips = seq.strips.filter(x => x.id !== st.id);
+        seq.selected = null;
+        seqRefresh();
+      }
+      // ---- gambar frame ----
+      function seqDrawFit(src, W, H, st, local) {
+        const sw = src.naturalWidth || src.videoWidth || src.width, sh = src.naturalHeight || src.videoHeight || src.height;
+        if (!sw || !sh) return;
+        const crop = st.crop || { l: 0, r: 0, t: 0, b: 0 };
+        const sx = sw * crop.l, sy = sh * crop.t, cw = sw * (1 - crop.l - crop.r), ch = sh * (1 - crop.t - crop.b);
+        const sc = Math.min(W / cw, H / ch) * seqKf(st, 'sc', local, st.sc || 1);
+        const px = seqKf(st, 'px', local, st.px || 0), py = seqKf(st, 'py', local, st.py || 0);
+        const rot = seqKf(st, 'rot', local, st.rot || 0) * Math.PI / 180;
+        const dw = cw * sc, dh = ch * sc;
+        seq.ctx.save();
+        seq.ctx.translate(W / 2 + px, H / 2 + py);
+        seq.ctx.rotate(rot);
+        seq.ctx.drawImage(src, sx, sy, cw, ch, -dw / 2, -dh / 2, dw, dh);
+        seq.ctx.restore();
+      }
+      async function seqDrawFrame(f) {
+        const c = seqCfg();
+        if (!seq.cv || seq.cv.width !== c.w || seq.cv.height !== c.h) {
+          seq.cv = document.createElement('canvas'); seq.cv.width = c.w; seq.cv.height = c.h; seq.ctx = seq.cv.getContext('2d');
+          seq.tmp = document.createElement('canvas'); seq.tmp.width = c.w; seq.tmp.height = c.h;
+        }
+        const ctx = seq.ctx;
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, c.w, c.h);
+        const act = seq.strips.filter(st => st.type !== 'audio' && !st.mute && f >= st.start && f < st.start + st.len).sort((a, b) => a.track - b.track);
+        for (const st of act) {
+          const local = f - st.start;
+          let tp = 1;
+          if (st.fadeIn > 0 && local < st.fadeIn) tp = (local + 1) / st.fadeIn;
+          if (st.fadeOut > 0 && local >= st.len - st.fadeOut) tp = Math.min(tp, (st.len - local) / st.fadeOut);
+          if (st.type === 'adjust') {
+            const a = Math.max(0, Math.min(1, seqKf(st, 'opacity', local, st.opacity) * tp));
+            if (a <= 0) continue;
+            seq.tmp.getContext('2d').clearRect(0, 0, c.w, c.h);
+            seq.tmp.getContext('2d').drawImage(seq.cv, 0, 0);
+            ctx.save(); ctx.globalAlpha = a;
+            ctx.filter = 'brightness(' + st.bright + ') contrast(' + st.contr + ') saturate(' + st.sat + ')';
+            ctx.drawImage(seq.tmp, 0, 0);
+            ctx.restore();
+            continue;
+          }
+          const op = Math.max(0, Math.min(1, seqKf(st, 'opacity', local, st.opacity)));
+          const alpha = op * ((st.tr === 'wipeL' || st.tr === 'slideR') ? 1 : tp);
+          if (alpha <= 0) continue;
+          const li = Math.max(0, Math.min(st.srcLen > 0 ? st.srcLen - 1 : 0, Math.round(local * (st.speed || 1)) + st.offset));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          if (st.tr === 'wipeL' && tp < 1) { ctx.beginPath(); ctx.rect(0, 0, c.w * tp, c.h); ctx.clip(); }
+          if (st.tr === 'slideR' && tp < 1) { ctx.translate(c.w * (1 - tp), 0); }
+          if (st.type === 'color') { ctx.fillStyle = st.color; ctx.fillRect(0, 0, c.w, c.h); }
+          else if (st.type === 'text') {
+            ctx.fillStyle = st.fontColor || '#fff';
+            ctx.font = (st.fontSize || 64) + 'px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(st.text || '', c.w / 2 + (st.px || 0), c.h / 2 + (st.py || 0));
+          }
+          else if (st.type === 'image' && st.src) { seqDrawFit(st.src, c.w, c.h, st, local); }
+          else if (st.type === 'frames' && st.src && st.src[li]) { seqDrawFit(st.src[li], c.w, c.h, st, local); }
+          else if (st.type === 'video' && st.src) {
+            const v = st.src;
+            if (Math.abs(v.currentTime - li / c.fps) > 0.5 / c.fps) {
+              await new Promise(res => { const done = () => { v.removeEventListener('seeked', done); res(); }; v.addEventListener('seeked', done); v.currentTime = li / c.fps; setTimeout(done, 400); });
+            }
+            seqDrawFit(v, c.w, c.h, st, local);
+          }
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        return seq.cv;
+      }
+      // Scopes: histogram dan luma waveform dari hasil preview
+      function seqDrawScopes(pv) {
+        const hist = document.getElementById('seq-hist'), wave = document.getElementById('seq-wave');
+        if (!hist || !wave) return;
+        const px = pv.getContext('2d').getImageData(0, 0, pv.width, pv.height).data;
+        const bins = new Array(256).fill(0);
+        const hc = hist.getContext('2d'), wc = wave.getContext('2d');
+        wc.fillStyle = '#000'; wc.fillRect(0, 0, wave.width, wave.height);
+        const cols = wave.width;
+        for (let y = 0; y < pv.height; y += 2) {
+          for (let x = 0; x < pv.width; x += 4) {
+            const i = (y * pv.width + x) * 4;
+            const l = Math.round(0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]);
+            bins[l]++;
+            const cx = Math.floor(x / pv.width * cols);
+            const cy = wave.height - 1 - Math.round(l / 255 * (wave.height - 1));
+            wc.fillStyle = 'rgba(120,255,160,0.25)'; wc.fillRect(cx, cy, 1, 1);
+          }
+        }
+        hc.fillStyle = '#000'; hc.fillRect(0, 0, hist.width, hist.height);
+        const mx = Math.max(1, ...bins);
+        hc.fillStyle = '#aaa';
+        for (let b = 0; b < 256; b++) { const h = bins[b] / mx * (hist.height - 2); hc.fillRect(b * hist.width / 256, hist.height - h, hist.width / 256 + 0.5, h); }
+      }
+      async function seqShowFrame() {
+        const cv = await seqDrawFrame(seq.playhead);
+        const pv = document.getElementById('seq-preview');
+        if (pv) {
+          const ctx = pv.getContext('2d');
+          pv.width = 480; pv.height = Math.round(480 * cv.height / cv.width);
+          ctx.drawImage(cv, 0, 0, pv.width, pv.height);
+          seqDrawScopes(pv);
+        }
+        document.getElementById('seq-frame').textContent = 'Frame ' + seq.playhead + ' / ' + seqFrameRange().b;
+      }
+      // ---- audio ----
+      function seqScheduleAudio(ac, target, st, from, t0) {
+        const fps = seqCfg().fps;
+        const src = ac.createBufferSource();
+        src.buffer = st.src;
+        src.playbackRate.value = st.speed || 1;
+        const g = ac.createGain();
+        g.gain.value = st.vol == null ? 1 : st.vol;
+        src.connect(g); g.connect(target);
+        let when = t0 + Math.max(0, (st.start - from) / fps);
+        let offSec = st.offset / fps;
+        if (st.start < from) { offSec += (from - st.start) / fps; when = t0; }
+        const dur = Math.max(0, st.len / fps - Math.max(0, from - st.start) / fps);
+        try { src.start(when, offSec, dur); } catch (e) { }
+        return src;
+      }
+      function seqAudioStop() { seq.audioNodes.forEach(n => { try { n.stop(); } catch (e) {} }); seq.audioNodes = []; }
+      function seqAudioPlay(from) {
+        seqAudioStop();
+        const audios = seq.strips.filter(st => st.type === 'audio' && !st.mute && st.src);
+        if (!audios.length) return;
+        seq.audioCtx = seq.audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (seq.audioCtx.state === 'suspended') seq.audioCtx.resume();
+        const t0 = seq.audioCtx.currentTime + 0.05;
+        seq.audioNodes = audios.map(st => seqScheduleAudio(seq.audioCtx, seq.audioCtx.destination, st, from, t0));
+      }
+      // Waveform: envelope dari buffer audio, ditampilkan di strip audio
+      function seqWaveUrl(st) {
+        if (st.type !== 'audio' || !st.src) return '';
+        const key = st.id + ':' + st.srcLen;
+        if (seq.waveCache[key]) return seq.waveCache[key];
+        const data = st.src.getChannelData(0);
+        const c = document.createElement('canvas'); c.width = 400; c.height = 32;
+        const g = c.getContext('2d'); g.fillStyle = 'rgba(0,0,0,0)'; g.clearRect(0, 0, 400, 32);
+        g.fillStyle = 'rgba(255,255,255,0.55)';
+        const step = Math.floor(data.length / 400);
+        for (let x = 0; x < 400; x++) {
+          let mx = 0; for (let j = 0; j < step; j++) { const v = Math.abs(data[x * step + j] || 0); if (v > mx) mx = v; }
+          const h = Math.max(1, mx * 30);
+          g.fillRect(x, 16 - h / 2, 1, h);
+        }
+        seq.waveCache[key] = c.toDataURL('image/png');
+        return seq.waveCache[key];
+      }
+      // ---- play ----
+      function seqPlay(on) {
+        clearInterval(seq.timer);
+        seq.playing = on;
+        document.getElementById('seq-play').textContent = on ? 'Pause' : 'Play';
+        if (!on) { seqAudioStop(); return; }
+        const fps = seqCfg().fps;
+        seqAudioPlay(seq.playhead);
+        seq.timer = setInterval(async () => {
+          if (seq.busy) return;
+          seq.busy = true;
+          const r = seqFrameRange();
+          if (seq.playhead >= r.b) { seq.playhead = 1; seqAudioPlay(1); } else seq.playhead++;
+          seqRefresh(false);
+          await seqShowFrame();
+          seq.busy = false;
+        }, 1000 / fps);
+      }
+      // ---- ekspor ----
+      async function seqExport() {
+        const r = seqFrameRange();
+        const want = document.getElementById('out-video').value;
+        seqPlay(false);
+        showToast('Mengekspor sequencer...');
+        if (want === 'ogv' || typeof MediaRecorder === 'undefined') {
+          for (let f = r.a; f <= r.b; f++) {
+            const cv = await seqDrawFrame(f);
+            const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+            downloadBlob(blob, 'seq_' + String(f).padStart(4, '0') + '.png');
+            await new Promise(res => setTimeout(res, 120));
+          }
+          showToast('Urutan frame diunduh (audio tidak ikut)');
+          return;
+        }
+        const rt = pickRecorderType(want);
+        const c = seqCfg();
+        const cv = await seqDrawFrame(r.a);
+        const tracks = [...cv.captureStream(c.fps).getVideoTracks()];
+        let ac = null;
+        const audios = seq.strips.filter(st => st.type === 'audio' && !st.mute && st.src);
+        if (audios.length) {
+          ac = new (window.AudioContext || window.webkitAudioContext)();
+          const dest = ac.createMediaStreamDestination();
+          const t0 = ac.currentTime + 0.1;
+          audios.forEach(st => seqScheduleAudio(ac, dest, st, r.a, t0));
+          tracks.push(...dest.stream.getAudioTracks());
+        }
+        const rec = new MediaRecorder(new MediaStream(tracks), { mimeType: rt.mime });
+        const chunks = [];
+        rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+        rec.onstop = () => { downloadBlob(new Blob(chunks, { type: rec.mimeType || rt.mime }), 'sequencer.' + rt.ext); showToast('Video tersimpan'); if (ac) ac.close && ac.close(); };
+        rec.start();
+        for (let f = r.a; f <= r.b; f++) { await seqDrawFrame(f); await new Promise(res => setTimeout(res, 1000 / c.fps)); }
+        rec.stop();
+      }
+      // ---- simpan / muat proyek ----
+      function seqSaveProject() {
+        const data = { version: 3, fps: seqCfg().fps, markers: seq.markers, strips: seq.strips.map(s => { const o = Object.assign({}, s); delete o.src; return o; }) };
+        downloadBlob(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'sequencer.seq.json');
+        showToast('Proyek disimpan (media perlu dipilih ulang saat dimuat)');
+      }
+      async function seqLoadProject(file) {
+        try {
+          const d = JSON.parse(await file.text());
+          seqPush();
+          seq.markers = d.markers || [];
+          seq.strips = (d.strips || []).map(s => Object.assign({}, s, { id: seq.nextId++, src: null, missing: (s.type === 'image' || s.type === 'video' || s.type === 'audio') }));
+          seq.selected = null;
+          seqRefresh();
+          showToast('Proyek dimuat. Strip media perlu dipilih ulang');
+        } catch (e) { showToast('Berkas proyek tidak valid'); }
+      }
+      async function seqRelink(st, file) {
+        try { seqPush(); await seqFillMedia(st, file, st.type); seqRefresh(); showToast('Media dipasang ulang'); }
+        catch (e) { showToast('Gagal memuat file'); }
+      }
+
+      // ---- UI: panel (seperti area Blender) ----
+      // Setiap bagian Video Editing adalah jenis area sendiri: File Browser, Video Preview, Video Properties,
+      // Video Side Bar, dan Video Sequencer. Dipasang lewat dropdown area dan preset workspace "Video Editing".
+      const seqEls = {};
+      function seqQ(id) { return (seqEls.edit && seqEls.edit.querySelector('#' + id)) || (seqEls.side && seqEls.side.querySelector('#' + id)) || null; }
+      function seqBuildPanels() {
+        if (seqEls.edit) return;
+        const mk = (css) => { const d = document.createElement('div'); d.className = 'area-panel-content'; d.style.cssText = 'height:100%;width:100%;overflow:auto;background:#1a1a1a;color:#ddd;font:12px sans-serif;box-sizing:border-box;' + css; return d; };
+        const btn = 'padding:5px 8px;background:#3a3a3a;color:#fff;border:1px solid #111;border-radius:4px;font-size:12px;';
+        seqEls.edit = mk('display:flex;flex-direction:column;overflow:hidden;padding:0;');
+        seqEls.edit.innerHTML =
+          '<div style="display:flex;gap:4px;flex-wrap:wrap;padding:4px;background:#1d1d1d;align-items:center;flex:0 0 auto;">' +
+          '<button id="seq-add-img" style="' + btn + '">+ Gambar</button>' +
+          '<button id="seq-add-vid" style="' + btn + '">+ Video</button>' +
+          '<button id="seq-add-aud" style="' + btn + '">+ Audio</button>' +
+          '<button id="seq-add-anim" style="' + btn + '">+ Render Animasi</button>' +
+          '<button id="seq-add-col" style="' + btn + '">+ Warna</button>' +
+          '<button id="seq-add-txt" style="' + btn + '">+ Teks</button>' +
+          '<button id="seq-add-adj" style="' + btn + '">+ Adjust</button>' +
+          '<button id="seq-split" style="' + btn + '">Split</button>' +
+          '<button id="seq-del" style="' + btn + '">Hapus</button>' +
+          '<button id="seq-mark" style="' + btn + '">Marker (M)</button>' +
+          '<button id="seq-undo" style="' + btn + '">Undo</button>' +
+          '<button id="seq-play" style="' + btn + '">Play</button>' +
+          '<button id="seq-save" style="' + btn + '">Simpan</button>' +
+          '<button id="seq-load" style="' + btn + '">Muat</button>' +
+          '<button id="seq-export" style="' + btn + 'background:#4772b3;">Export</button>' +
+          '<input type="file" id="seq-file-img" accept="image/*" style="display:none"><input type="file" id="seq-file-vid" accept="video/*" style="display:none"><input type="file" id="seq-file-aud" accept="audio/*" style="display:none"><input type="file" id="seq-file-proj" accept=".json,application/json" style="display:none"><input type="file" id="seq-file-relink" style="display:none">' +
+          '</div>' +
+          '<div style="position:relative;flex:1;min-height:0;overflow:auto;background:#161616;">' +
+          '<div id="seq-ruler" style="position:sticky;top:0;height:20px;background:#222;z-index:2;"></div>' +
+          '<div id="seq-tracks" style="position:relative;min-height:100%;"></div>' +
+          '<div id="seq-head" style="position:absolute;top:0;bottom:0;width:2px;background:#ffb020;z-index:3;pointer-events:none;"></div></div>';
+        seqEls.browser = mk('padding:6px;');
+        seqEls.browser.innerHTML = '<div style="font-weight:bold;margin-bottom:4px;">File Browser</div><div id="seq-filelist"></div>';
+        seqEls.preview = mk('display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0e0e0e;padding:6px;');
+        seqEls.preview.innerHTML =
+          '<canvas id="seq-preview" style="max-width:100%;max-height:60%;background:#000;"></canvas>' +
+          '<div style="display:flex;gap:6px;margin-top:4px;align-items:center;flex-wrap:wrap;justify-content:center;"><div id="seq-frame">Frame 1</div>' +
+          '<canvas id="seq-hist" width="256" height="60" style="background:#000;"></canvas>' +
+          '<canvas id="seq-wave" width="256" height="60" style="background:#000;"></canvas></div>';
+        seqEls.props = mk('padding:8px;');
+        seqEls.props.innerHTML = '<div id="seq-props"></div>';
+        seqEls.side = mk('padding:8px;');
+        seqEls.side.innerHTML = '<div style="font-weight:bold;margin-bottom:4px;">Side Bar</div>' +
+          '<label><input id="seq-snap" type="checkbox" checked> Snap</label>' +
+          '<div style="margin-top:6px;font-weight:bold;">Marker</div><div id="seq-markers"></div>' +
+          '<div style="margin-top:6px;opacity:.6;font-size:10px;">Output (format, resolusi, FPS) diatur di tab Output.</div>';
+        // ikatan tombol
+        const pick = (id, fn) => { const el = seqQ(id); el.onchange = () => { if (el.files[0]) fn(el.files[0]); el.value = ''; }; };
+        seqQ('seq-add-img').onclick = () => seqQ('seq-file-img').click();
+        seqQ('seq-add-vid').onclick = () => seqQ('seq-file-vid').click();
+        seqQ('seq-add-aud').onclick = () => seqQ('seq-file-aud').click();
+        pick('seq-file-img', f => seqImportFile(f, 'image'));
+        pick('seq-file-vid', f => seqImportFile(f, 'video'));
+        pick('seq-file-aud', f => seqImportFile(f, 'audio'));
+        pick('seq-file-proj', f => seqLoadProject(f));
+        pick('seq-file-relink', f => { const st = seqSelected(); if (st) seqRelink(st, f); });
+        seqQ('seq-add-anim').onclick = seqAddAnimation;
+        seqQ('seq-add-col').onclick = () => seqAddStrip({ type: 'color', name: 'Warna', color: '#334455', len: 48 });
+        seqQ('seq-add-txt').onclick = () => seqAddStrip({ type: 'text', name: 'Teks', text: 'Judul', len: 48 });
+        seqQ('seq-add-adj').onclick = () => seqAddStrip({ type: 'adjust', name: 'Adjust', len: 48 });
+        seqQ('seq-split').onclick = seqSplit;
+        seqQ('seq-del').onclick = seqDelete;
+        seqQ('seq-mark').onclick = seqMarkerToggle;
+        seqQ('seq-undo').onclick = seqUndo;
+        seqQ('seq-play').onclick = () => seqPlay(!seq.playing);
+        seqQ('seq-save').onclick = seqSaveProject;
+        seqQ('seq-load').onclick = () => seqQ('seq-file-proj').click();
+        seqQ('seq-export').onclick = seqExport;
+        seqQ('seq-snap').onchange = (e) => { seq.snap = e.target.checked; };
+        seqQ('seq-ruler').addEventListener('pointerdown', (e) => {
+          const r = seqQ('seq-ruler').getBoundingClientRect();
+          seq.playhead = Math.max(1, Math.round((e.clientX - r.left) / SEQ_PX) + 1);
+          seqRefresh();
+        });
+      }
+      function seqEnter() { seqBuildPanels(); seqRefresh(); }
+      function seqSnapTargets(exceptId) {
+        const t = [...seq.markers, seq.playhead];
+        seq.strips.forEach(s => { if (s.id !== exceptId) t.push(s.start, s.start + s.len); });
+        return t;
+      }
+      function seqSnapped(v, exceptId) {
+        if (!seq.snap) return v;
+        let best = v, bd = 4;
+        seqSnapTargets(exceptId).forEach(t => { const d = Math.abs(t - v); if (d < bd) { bd = d; best = t; } });
+        return best;
+      }
+      function seqRefresh(redrawPreview = true) {
+        const tracks = document.getElementById('seq-tracks');
+        const ruler = document.getElementById('seq-ruler');
+        if (!tracks) return;
+        const r = seqFrameRange();
+        const total = Math.max(r.b + 60, 240);
+        const maxTrack = Math.min(SEQ_CH, Math.max(4, ...seq.strips.map(s => s.track + 1)));
+        tracks.style.width = (total * SEQ_PX) + 'px';
+        tracks.style.height = (maxTrack * SEQ_ROW) + 'px';
+        tracks.innerHTML = '';
+        ruler.style.width = (total * SEQ_PX) + 'px';
+        ruler.innerHTML = '';
+        for (let f = 1; f <= total; f += 10) {
+          const t = document.createElement('div');
+          t.textContent = f;
+          t.style.cssText = 'position:absolute;left:' + ((f - 1) * SEQ_PX) + 'px;top:2px;font-size:10px;opacity:.7;';
+          ruler.appendChild(t);
+        }
+        seq.markers.forEach(mf => {
+          const mk = document.createElement('div');
+          mk.style.cssText = 'position:absolute;left:' + ((mf - 1) * SEQ_PX) + 'px;top:0;bottom:0;width:2px;background:#e0c040;';
+          ruler.appendChild(mk);
+        });
+        for (let t = 0; t < maxTrack; t++) {
+          const row = document.createElement('div');
+          row.style.cssText = 'position:absolute;left:0;right:0;height:' + (SEQ_ROW - 2) + 'px;top:' + (t * SEQ_ROW) + 'px;background:' + (t % 2 ? '#1c1c1c' : '#202020') + ';border-bottom:1px solid #111;';
+          tracks.appendChild(row);
+        }
+        const colorOf = (st) => st.type === 'audio' ? '#6a4a7a' : st.type === 'adjust' ? '#7a6a3a' : st.type === 'color' ? '#4a5a4a' : st.type === 'text' ? '#6a5a4a' : '#3d5678';
+        seq.strips.forEach(st => {
+          const el = document.createElement('div');
+          const sel = st.id === seq.selected;
+          const wave = seqWaveUrl(st);
+          el.style.cssText = 'position:absolute;top:' + (st.track * SEQ_ROW + 3) + 'px;height:' + (SEQ_ROW - 8) + 'px;left:' + ((st.start - 1) * SEQ_PX) + 'px;width:' + Math.max(4, st.len * SEQ_PX) + 'px;background:' + (sel ? '#4772b3' : colorOf(st)) + (wave ? ' url(' + wave + ') center/100% 100% no-repeat' : '') + ';border-radius:3px;color:#fff;font-size:10px;overflow:hidden;white-space:nowrap;padding:2px 6px;box-sizing:border-box;cursor:grab;touch-action:none;' + (st.missing ? 'outline:1px dashed #f66;' : '');
+          el.textContent = st.name + (st.mute ? ' (mute)' : '') + (st.missing ? ' (hilang)' : '') + (st.speed && st.speed !== 1 ? ' x' + st.speed : '');
+          el.addEventListener('pointerdown', (e) => seqStripPointer(e, st, 'move'));
+          tracks.appendChild(el);
+          const hl = document.createElement('div'); hl.style.cssText = 'position:absolute;left:0;top:0;bottom:0;width:8px;cursor:ew-resize;';
+          const hr = document.createElement('div'); hr.style.cssText = 'position:absolute;right:0;top:0;bottom:0;width:8px;cursor:ew-resize;';
+          hl.addEventListener('pointerdown', (e) => { e.stopPropagation(); seqStripPointer(e, st, 'trimL'); });
+          hr.addEventListener('pointerdown', (e) => { e.stopPropagation(); seqStripPointer(e, st, 'trimR'); });
+          el.appendChild(hl); el.appendChild(hr);
+        });
+        document.getElementById('seq-head').style.left = ((seq.playhead - 1) * SEQ_PX) + 'px';
+        // file browser & side bar
+        const fl = document.getElementById('seq-filelist');
+        if (fl) {
+          fl.innerHTML = '';
+          seq.files.forEach((f, i) => {
+            const d = document.createElement('div');
+            d.style.cssText = 'padding:4px;margin-bottom:3px;background:#262626;border-radius:3px;cursor:pointer;';
+            d.textContent = f.name + ' (' + f.kind + ')';
+            d.onclick = () => seqPlaceFile(i);
+            fl.appendChild(d);
+          });
+          if (!seq.files.length) fl.innerHTML = '<div style="opacity:.6;">Belum ada file. Pakai tombol + di atas.</div>';
+        }
+        const mlist = document.getElementById('seq-markers');
+        if (mlist) {
+          mlist.innerHTML = seq.markers.length ? seq.markers.map(mf => '<div>Frame ' + mf + ' <a href="#" data-mf="' + mf + '" style="color:#f88;">hapus</a></div>').join('') : '<div style="opacity:.6;">Belum ada marker</div>';
+          mlist.querySelectorAll('a').forEach(a => a.onclick = (e) => { e.preventDefault(); seqPush(); seq.markers = seq.markers.filter(x => x !== Number(a.dataset.mf)); seqRefresh(); });
+        }
+        seqRenderProps();
+        if (redrawPreview) seqShowFrame();
+      }
+      function seqStripPointer(e, st, mode) {
+        e.preventDefault();
+        seq.selected = st.id;
+        seqPush();
+        const slip = e.altKey && mode === 'move';
+        const x0 = e.clientX, y0 = e.clientY, s0 = st.start, l0 = st.len, o0 = st.offset, t0 = st.track;
+        const move = (m) => {
+          const df = Math.round((m.clientX - x0) / SEQ_PX);
+          if (slip) {
+            const maxOff = st.srcLen > 0 ? Math.max(0, st.srcLen - l0) : 1e6;
+            st.offset = Math.max(0, Math.min(maxOff, o0 - df));
+          } else if (mode === 'move') {
+            st.start = Math.max(1, seqSnapped(s0 + df, st.id));
+            st.track = Math.max(0, Math.min(SEQ_CH - 1, t0 + Math.round((m.clientY - y0) / SEQ_ROW)));
+          } else if (mode === 'trimL') {
+            const nd = Math.min(l0 - 1, Math.max(-(s0 - 1), df));
+            st.start = s0 + nd; st.len = l0 - nd; st.offset = Math.max(0, o0 + nd);
+          } else if (mode === 'trimR') {
+            const maxLen = st.srcLen > 0 ? st.srcLen - o0 : 100000;
+            st.len = Math.max(1, Math.min(maxLen, l0 + df));
+          }
+          seqRefresh(false);
+        };
+        const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); seqRefresh(); };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+      }
+      function seqRenderProps() {
+        const box = document.getElementById('seq-props');
+        const st = seqSelected();
+        if (!st) { box.innerHTML = '<div style="opacity:.6;">Pilih strip untuk mengatur transform, crop, rotasi, speed, volume, transisi, dan keyframe.</div>'; return; }
+        const num = (id, label, v, step, min, max) => '<label style="display:block;margin-top:4px;">' + label + '<input id="' + id + '" type="number" step="' + step + '" min="' + min + '" max="' + max + '" value="' + v + '" style="width:100%;"></label>';
+        const c = st.crop || { l: 0, r: 0, t: 0, b: 0 };
+        const trOpts = [['fade', 'Fade'], ['dissolve', 'Dissolve'], ['wipeL', 'Wipe kiri-kanan'], ['slideR', 'Slide dari kanan']].map(([v, t]) => '<option value="' + v + '"' + (st.tr === v ? ' selected' : '') + '>' + t + '</option>').join('');
+        let html = '<div style="margin-bottom:6px;"><b>' + String(st.name).replace(/</g, '') + '</b><div style="opacity:.6;">' + st.type + ', channel ' + (st.track + 1) + (st.missing ? ', media hilang' : '') + '</div></div>';
+        if (st.missing && st.type !== 'frames') html += '<button id="sp-relink" style="width:100%;margin-bottom:6px;">Pilih ulang file</button>';
+        html += num('sp-tk', 'Channel (1-32)', st.track + 1, 1, 1, SEQ_CH);
+        if (st.type !== 'audio') {
+          html += '<div style="margin-top:6px;font-weight:bold;">Transform</div>' +
+            num('sp-px', 'Posisi X', st.px || 0, 1, -4000, 4000) + num('sp-py', 'Posisi Y', st.py || 0, 1, -4000, 4000) +
+            num('sp-sc', 'Skala', st.sc || 1, 0.05, 0.05, 10) + num('sp-rot', 'Rotasi (derajat)', st.rot || 0, 1, -360, 360) +
+            num('sp-op', 'Opacity', st.opacity, 0.05, 0, 1) +
+            '<div style="margin-top:6px;font-weight:bold;">Crop (0-0.49)</div>' +
+            num('sp-cl', 'Kiri', c.l, 0.01, 0, 0.49) + num('sp-cr', 'Kanan', c.r, 0.01, 0, 0.49) +
+            num('sp-ct', 'Atas', c.t, 0.01, 0, 0.49) + num('sp-cb', 'Bawah', c.b, 0.01, 0, 0.49) +
+            '<div style="margin-top:6px;font-weight:bold;">Transisi</div>' +
+            num('sp-fi', 'Fade in (frame)', st.fadeIn, 1, 0, 999) + num('sp-fo', 'Fade out (frame)', st.fadeOut, 1, 0, 999) +
+            '<label style="display:block;margin-top:4px;">Tipe<select id="sp-tr" style="width:100%;">' + trOpts + '</select></label>';
+        }
+        if (st.type === 'audio' || st.type === 'video') {
+          html += '<div style="margin-top:6px;font-weight:bold;">Audio & Speed</div>' +
+            num('sp-vol', 'Volume', st.vol == null ? 1 : st.vol, 0.05, 0, 3) +
+            num('sp-spd', 'Speed (x)', st.speed || 1, 0.05, 0.1, 4);
+        }
+        if (st.type === 'adjust') html += '<div style="margin-top:6px;font-weight:bold;">Color</div>' + num('sp-br', 'Brightness', st.bright, 0.05, 0, 3) + num('sp-ct2', 'Contrast', st.contr, 0.05, 0, 3) + num('sp-sa', 'Saturation', st.sat, 0.05, 0, 3);
+        if (st.type === 'color') html += '<label style="display:block;margin-top:4px;">Warna <input id="sp-col" type="color" value="' + st.color + '"></label>';
+        if (st.type === 'text') html += '<div style="margin-top:6px;font-weight:bold;">Teks</div><label style="display:block;">Isi<input id="sp-txt" type="text" value="' + String(st.text || '').replace(/"/g, '&quot;') + '" style="width:100%;"></label>' + num('sp-fs', 'Ukuran (px)', st.fontSize || 64, 1, 8, 400) + '<label style="display:block;margin-top:4px;">Warna <input id="sp-fc" type="color" value="' + (st.fontColor || '#ffffff') + '"></label>';
+        html += '<label style="display:block;margin-top:6px;"><input id="sp-mute" type="checkbox" ' + (st.mute ? 'checked' : '') + '> Mute</label>' +
+          '<div style="margin-top:8px;display:flex;gap:4px;"><button id="sp-key">+ Keyframe</button><button id="sp-keyclr">Hapus Keyframe</button></div>' +
+          '<div style="font-size:10px;opacity:.6;margin-top:4px;">Alt+drag strip = slip (geser isi tanpa memindah strip). Snap aktif menempel ke marker, playhead, dan tepi strip lain.</div>';
+        box.innerHTML = html;
+        const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, (e) => { seqPush(); fn(e.target); seqRefresh(); }); };
+        const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+        on('sp-tk', 'change', el => st.track = clamp((parseInt(el.value) || 1) - 1, 0, SEQ_CH - 1));
+        on('sp-px', 'change', el => st.px = parseFloat(el.value) || 0);
+        on('sp-py', 'change', el => st.py = parseFloat(el.value) || 0);
+        on('sp-sc', 'change', el => st.sc = Math.max(0.05, parseFloat(el.value) || 1));
+        on('sp-rot', 'change', el => st.rot = parseFloat(el.value) || 0);
+        on('sp-op', 'change', el => st.opacity = clamp(parseFloat(el.value) || 0, 0, 1));
+        on('sp-cl', 'change', el => st.crop = Object.assign({}, c, { l: clamp(parseFloat(el.value) || 0, 0, 0.49) }));
+        on('sp-cr', 'change', el => st.crop = Object.assign({}, c, { r: clamp(parseFloat(el.value) || 0, 0, 0.49) }));
+        on('sp-ct', 'change', el => st.crop = Object.assign({}, c, { t: clamp(parseFloat(el.value) || 0, 0, 0.49) }));
+        on('sp-cb', 'change', el => st.crop = Object.assign({}, c, { b: clamp(parseFloat(el.value) || 0, 0, 0.49) }));
+        on('sp-fi', 'change', el => st.fadeIn = Math.max(0, parseInt(el.value) || 0));
+        on('sp-fo', 'change', el => st.fadeOut = Math.max(0, parseInt(el.value) || 0));
+        on('sp-tr', 'change', el => st.tr = el.value);
+        on('sp-vol', 'change', el => st.vol = Math.max(0, parseFloat(el.value) || 0));
+        on('sp-spd', 'change', el => st.speed = clamp(parseFloat(el.value) || 1, 0.1, 4));
+        on('sp-br', 'change', el => st.bright = parseFloat(el.value) || 1);
+        on('sp-ct2', 'change', el => st.contr = parseFloat(el.value) || 1);
+        on('sp-sa', 'change', el => st.sat = parseFloat(el.value) || 1);
+        on('sp-col', 'change', el => st.color = el.value);
+        on('sp-txt', 'change', el => st.text = el.value);
+        on('sp-fs', 'change', el => st.fontSize = parseInt(el.value) || 64);
+        on('sp-fc', 'change', el => st.fontColor = el.value);
+        on('sp-mute', 'change', el => st.mute = el.checked);
+        const key = document.getElementById('sp-key'); if (key) key.onclick = seqKeyAdd;
+        const keyc = document.getElementById('sp-keyclr'); if (keyc) keyc.onclick = seqKeyClear;
+        const rl = document.getElementById('sp-relink'); if (rl) rl.onclick = () => {
+          const f = document.getElementById('seq-file-relink');
+          f.accept = st.type === 'video' ? 'video/*' : st.type === 'audio' ? 'audio/*' : 'image/*';
+          f.click();
+        };
+      }
+      document.querySelectorAll('.ws-tab[data-ws="video"]').forEach(t => t.addEventListener('click', () => setTimeout(seqEnter, 0)));
+      document.getElementById('btn-open-seq').addEventListener('click', () => {
+        const t = document.querySelector('.ws-tab[data-ws="video"]');
+        if (t) t.click();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (state.workspace !== 'video') return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.stopImmediatePropagation(); seqUndo(); return; }
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'm' || e.key === 'M') { seqMarkerToggle(); return; }
+        if (e.key === ' ') { e.preventDefault(); seqPlay(!seq.playing); }
+        if (e.key === 'ArrowRight') { seq.playhead++; seqRefresh(); }
+        if (e.key === 'ArrowLeft') { seq.playhead = Math.max(1, seq.playhead - 1); seqRefresh(); }
+      }, true);
 
       // Render Modal Buttons
       document.getElementById('btn-download-webm').addEventListener('click', downloadAnimationWebm);
@@ -28125,7 +30319,7 @@ function writeGLTF(model, asBinary) {
       document.getElementById('btn-download-render').addEventListener('click', () => {
         const a = document.createElement('a');
         a.href = document.getElementById('render-preview-img').src;
-        a.download = 'blender_render.png';
+        a.download = `${readOutCfg().prefix}.${document.getElementById('out-format').value === 'jpeg' ? 'jpg' : 'png'}`;
         a.click();
       });
 
@@ -28152,14 +30346,22 @@ function writeGLTF(model, asBinary) {
         compositing: { label: 'Compositing', el: () => areaWraps.compositing },
         timeline: { label: 'Timeline', el: () => timelineBody },
       };
+      Object.assign(AREA_TYPES, {
+        seqEdit: { label: 'Video Sequencer', el: () => { seqBuildPanels(); return seqEls.edit; } },
+        seqBrowser: { label: 'File Browser', el: () => { seqBuildPanels(); return seqEls.browser; } },
+        seqPreview: { label: 'Video Preview', el: () => { seqBuildPanels(); return seqEls.preview; } },
+        seqProps: { label: 'Video Properties', el: () => { seqBuildPanels(); return seqEls.props; } },
+        seqSide: { label: 'Video Side Bar', el: () => { seqBuildPanels(); return seqEls.side; } },
+      });
       const AREA_HIDEABLE_RIGHT = ['outliner', 'properties'];
-      const AREA_WS_PRESET = { layout: 'layout', modeling: 'modeling', sculpting: 'sculpting', uv: 'uv', animation: 'animation', shading: 'shading', compositing: 'compositing' };
+      const AREA_WS_PRESET = { layout: 'layout', modeling: 'modeling', sculpting: 'sculpting', uv: 'uv', animation: 'animation', shading: 'shading', compositing: 'compositing', video: 'video' };
       const leafN = (type) => ({ t: 'leaf', type });
       const AREA_PRESETS = {
         layout: () => ({ t: 'split', dir: 'col', ratio: 0.7, a: { t: 'split', dir: 'row', ratio: 0.72, a: leafN('viewport'), b: { t: 'split', dir: 'col', ratio: 0.36, a: leafN('outliner'), b: leafN('properties') } }, b: leafN('timeline') }),
         uv: () => ({ t: 'split', dir: 'row', ratio: 0.5, a: leafN('uv'), b: { t: 'split', dir: 'row', ratio: 0.7, a: leafN('viewport'), b: { t: 'split', dir: 'col', ratio: 0.36, a: leafN('outliner'), b: leafN('properties') } } }),
         shading: () => ({ t: 'split', dir: 'col', ratio: 0.6, a: leafN('viewport'), b: { t: 'split', dir: 'row', ratio: 0.5, a: leafN('shading'), b: leafN('properties') } }),
         compositing: () => ({ t: 'split', dir: 'col', ratio: 0.6, a: leafN('viewport'), b: leafN('compositing') }),
+        video: () => ({ t: 'split', dir: 'col', ratio: 0.5, a: { t: 'split', dir: 'row', ratio: 0.2, a: leafN('seqBrowser'), b: { t: 'split', dir: 'row', ratio: 0.62, a: leafN('seqPreview'), b: leafN('seqProps') } }, b: { t: 'split', dir: 'row', ratio: 0.86, a: leafN('seqEdit'), b: leafN('seqSide') } }),
         modeling: () => ({ t: 'split', dir: 'row', ratio: 0.74, a: leafN('viewport'), b: { t: 'split', dir: 'col', ratio: 0.42, a: leafN('outliner'), b: leafN('properties') } }),
         sculpting: () => ({ t: 'split', dir: 'row', ratio: 0.74, a: leafN('viewport'), b: leafN('properties') }),
         animation: () => ({ t: 'split', dir: 'col', ratio: 0.66, a: { t: 'split', dir: 'row', ratio: 0.72, a: leafN('viewport'), b: { t: 'split', dir: 'col', ratio: 0.36, a: leafN('outliner'), b: leafN('properties') } }, b: leafN('timeline') }),
@@ -28429,8 +30631,50 @@ function writeGLTF(model, asBinary) {
       let frameTick = 0;
       let lastHudKey = '';
       let lastTlKey = '';
+      // ----- Geser penanda segitiga kamera (atas-bawah) untuk mengubah lensa / FOV -----
+      let camLensDrag = null;
+      function camTriScreenPos(obj) {
+        const lines = obj.mesh && obj.mesh.children.find(c => c.name === 'CameraFrustum');
+        const c = obj.camera;
+        if (!lines || !c || c.ortho) return null;
+        const halfH = ((c.sensor / 2) / c.lens) * 9 / 16;
+        obj.mesh.updateMatrixWorld(true);
+        const world = new THREE.Vector3(0, halfH * 1.2, -1).applyMatrix4(obj.mesh.matrixWorld);
+        const v = world.clone().project(activeCamera);
+        const r = renderer.domElement.getBoundingClientRect();
+        return { x: r.left + (v.x * 0.5 + 0.5) * r.width, y: r.top + (-v.y * 0.5 + 0.5) * r.height, behind: v.z > 1 };
+      }
+      // Tangkap sentuhan di atas penanda sebelum orbit/seleksi memprosesnya
+      viewportContainer.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || camViewObj) return;
+        const sel = getSelectedObject();
+        if (!sel || !sel.isCamera || !sel.camera) return;
+        const p = camTriScreenPos(sel);
+        if (!p || p.behind) return;
+        if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 36) return;
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        pushHistory('Lensa kamera');
+        camLensDrag = { obj: sel, id: e.pointerId, startY: e.clientY, startLens: sel.camera.lens };
+      }, true);
+      window.addEventListener('pointermove', (e) => {
+        if (!camLensDrag || e.pointerId !== camLensDrag.id) return;
+        const c = camLensDrag.obj.camera;
+        const dy = e.clientY - camLensDrag.startY;
+        // geser ke atas = zoom in (lensa naik), ke bawah = zoom out
+        c.lens = Math.round(Math.min(300, Math.max(4, camLensDrag.startLens * Math.exp(-dy * 0.008))) * 10) / 10;
+        updateCameraGizmo(camLensDrag.obj);
+        if (camLensDrag.obj === getSelectedObject()) syncCamPanel();
+        if (camViewObj === camLensDrag.obj) updateCameraViewCam(camViewObj);
+        e.preventDefault();
+      }, { passive: false });
+      const endCamLensDrag = (e) => { if (camLensDrag && e.pointerId === camLensDrag.id) camLensDrag = null; };
+      window.addEventListener('pointerup', endCamLensDrag);
+      window.addEventListener('pointercancel', endCamLensDrag);
+
       function animateLoop() {
         requestAnimationFrame(animateLoop);
+        state.objects.forEach(o => { if (o.isCamera) updateCameraColor(o); });
 
         if (state.isPlaying) {
           frameTick++;
@@ -28457,10 +30701,12 @@ function writeGLTF(model, asBinary) {
         }
 
         evaluateArmatureSkinning();
+        stepCamTween();
         transformControls.update();
         updateViewGizmo();
-        orbitControls.update();
-        renderer.render(scene, activeCamera);
+        updateCameraViewCam();
+        if (!camTween) orbitControls.update();
+        renderWithEngine(activeCamera, state.shadingMode === 'solid' || state.shadingMode === 'wireframe');
       }
       animateLoop();
     });
