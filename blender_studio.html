@@ -25815,6 +25815,7 @@ function writeGLTF(model, asBinary) {
         objs.forEach((o, i) => idxOf.set(o.id, i));
         const nodes = objs.map(o => ({ name: sanitizeExportName(o.name, 'Node'), parent: -1, t: null, r: null, s: null, mesh: undefined, skin: undefined }));
         const meshes = [], skins = [], materials = [];
+        const skinByJoints = new Map(); // skin dipakai bersama per armature (seperti Blender), bukan per mesh
         let restIdx = -1;
         const getRest = () => {
           if (restIdx < 0) { nodes.push({ name: 'RestPose', parent: -1, t: null, r: null, s: null }); restIdx = nodes.length - 1; }
@@ -25851,8 +25852,14 @@ function writeGLTF(model, asBinary) {
             });
             joints = new Uint16Array(pa.count * 4); weights = new Float32Array(pa.count * 4);
             for (let k = 0; k < pa.count * 4; k++) { joints[k] = sk.indices[k] || 0; weights[k] = sk.weights[k] || 0; }
-            skins.push({ name: sanitizeExportName(o.name, 'Skin') + '_Skin', joints: js, inv });
-            skinNode = skins.length - 1;
+            const skinKey = js.join(',');
+            if (skinByJoints.has(skinKey)) {
+              skinNode = skinByJoints.get(skinKey);
+            } else {
+              skins.push({ name: sanitizeExportName(o.name, 'Skin') + '_Skin', joints: js, inv });
+              skinNode = skins.length - 1;
+              skinByJoints.set(skinKey, skinNode);
+            }
           } else if (bound) {
             // Mesh terikat tulang tanpa skin: dikonversi jadi skin (tulang + RestPose), seperti di Blender
             const boneIdx = idxOf.get(o.rigging.armatureId);

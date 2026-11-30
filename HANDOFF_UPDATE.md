@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 09:00 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 09:30 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -113,7 +113,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
 - Belum dites di HP dan belum dibandingkan dengan Blender sungguhan.
 - GLB, jeda 1 (KOREKSI): sebelumnya dilaporkan "diperbaiki ke 2280 segitiga". Itu SALAH. Perbaikan di salinan tidak mengubah hasil (tetap 2232). Penyebab sebenarnya: 48 segitiga luas nol di `hair_blonde` punya dua vertex dengan posisi persis sama. `PL.PolyMesh.fromTriangleSoup` (`app_polylib`) menggabungkan vertex berposisi sama (welding), sehingga segitiga itu punya indeks ganda dan dibuang. Perubahan di repo sudah dibatalkan. Perlu keputusan: (a) terima sebagai perbedaan dari Blender (segitiga luas nol tidak terlihat), atau (b) ubah welding (berisiko untuk topologi).
-- Temuan GLB kedua (belum diperbaiki): export membuat satu skin per mesh, sehingga 3 skin. File asli punya 2 skin yang dipakai bersama (`Object_7` dan `hair_blonde` memakai skin 1). Blender memakai satu skin per armature.
+- GLB, jeda 2 (commit ini, BELUM DITES): export membagi skin per armature. Sebelumnya tiap mesh membuat skinnya sendiri (3 skin). Sekarang mesh dengan daftar tulang yang sama memakai satu skin (`app_main/07.js`, `skinByJoints`). Sudah build dan cek sintaks. Tes round-trip (`tests/glb_roundtrip_test.py`) menunggu persetujuan pengguna. Target: skin 2 (tidak 3), segitiga tetap 3556 incl. Cube.
 - Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
 - Selesai: nama objek FBX asli dikembalikan saat impor (7bd5270); round-trip FBX diuji (nama, vertex, transform sama).
