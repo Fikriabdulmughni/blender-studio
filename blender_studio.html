@@ -26232,7 +26232,9 @@ function writeGLTF(model, asBinary) {
         rootGroup.traverse(child => {
           if (child === rootGroup) return;
           if (child.isBone && child.name === 'RestPose') return;
-          if ((child.isMesh && child.geometry) || child.isBone || (child.userData && (child.userData.blenderIsArmature || child.userData.blenderKind)) || nodeHasMeshDescendant(child)) {
+          // Node kosong berdiri sendiri (bukan bone, bukan mesh) juga diimpor sebagai empty, seperti di Blender
+          const plainEmpty = child.isObject3D && !child.isBone && !child.isMesh && !child.isCamera && !child.isLight;
+          if ((child.isMesh && child.geometry) || child.isBone || (child.userData && (child.userData.blenderIsArmature || child.userData.blenderKind)) || nodeHasMeshDescendant(child) || plainEmpty) {
             nodesToImport.push(child);
           }
         });
