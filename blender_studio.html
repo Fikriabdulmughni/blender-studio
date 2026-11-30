@@ -27355,6 +27355,12 @@ function writeGLTF(model, asBinary) {
       // Outline seperti Blender: objek terpilih oranye, objek aktif lebih terang. Hanya di Object Mode.
       function refreshSelectionOutlines() {
         state.objects.forEach(o => {
+          if (o.selOrigin) {
+            o.mesh.remove(o.selOrigin);
+            o.selOrigin.geometry.dispose();
+            o.selOrigin.material.dispose();
+            o.selOrigin = null;
+          }
           if (o.selOutline) {
             o.mesh.remove(o.selOutline);
             o.selOutline.geometry.dispose();
@@ -27372,6 +27378,14 @@ function writeGLTF(model, asBinary) {
           line.raycast = () => {};
           o.mesh.add(line);
           o.selOutline = line;
+          // Titik origin (seperti Blender): titik kecil di posisi origin objek yang terpilih
+          const dotGeo = new THREE.BufferGeometry();
+          dotGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+          const dot = new THREE.Points(dotGeo, new THREE.PointsMaterial({ color: isAct ? 0xffd27a : 0xffaa33, size: 9, sizeAttenuation: false, depthTest: false, transparent: true }));
+          dot.renderOrder = 999;
+          dot.raycast = () => {};
+          o.mesh.add(dot);
+          o.selOrigin = dot;
         });
       }
 
