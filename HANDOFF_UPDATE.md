@@ -22,6 +22,14 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 - **Hemat token.** Jangan baca blok `vendor_*` kecuali benar-benar perlu. Jangan kirim HTML utuh kecuali diminta.
 - Jawab dalam bahasa Indonesia yang sederhana.
 
+## 3b. Aturan jeda dan kuota (baru)
+Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang muncul (sekitar 90%), kadang tidak. Karena itu jangan bergantung pada angka token.
+1. **Peringatan kuota dari sistem jadi patokan utama.** Begitu muncul, berhenti, simpan kondisi, dan tulis masalah yang belum selesai di bagian 10 untuk sesi berikutnya.
+2. **Sebelum operasi besar, simpan dulu.** Operasi yang mengirim atau membangun file besar (misalnya `split/blocks/app_polylib/01.js` atau build `blender_studio.html`) didahului catatan status singkat di bagian 10. Kalau sesi terputus, pekerjaan tidak hilang.
+3. **Tes yang lama dan boros ditanyakan dulu.** Sebutkan perkiraan biayanya, lalu tunggu jawaban pengguna. Tes baru dijalankan kalau pengguna setuju dan tidak ada peringatan kuota.
+4. **Tanpa peringatan, kerjakan langkah kecil.** Setiap langkah dibuat kecil dan bisa berhenti kapan saja, supaya tidak ada yang setengah jadi.
+5. **Jeda bukan kegagalan.** Berhenti dengan rapi lebih baik daripada memaksakan langkah besar yang bisa putus di tengah.
+
 ## 4. Cara mengedit
 - Perubahan fitur baru ditulis di `split/blocks/app_custom/` lalu di-build.
 - Perubahan pada blok inti (`app_main`, `app_keys`, dan lainnya) hanya bila perlu. Cek dulu dengan membaca `split/README.md`.
@@ -41,6 +49,8 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 - Ortho di Camera View masih berupa pendekatan.
 - Rig dan armature dari `.blend` belum didukung.
 - Shortcut H (sembunyikan objek) belum ada fungsinya di app. Cek dulu sebelum menambahkan tombol.
+- Bridge Edge Loops: fungsi inti sudah dibuat dan diuji di Node (dua loop kubus jadi kubus tertutup, normal keluar). Belum masuk `split/`. Perlu: `bridgeLoops` dan `findSelectedLoops` ditambahkan ke `app_polylib/01.js`, lalu menu Edge > Bridge Edge Loops di `app_main`.
+- Perbaikan rig FBX (cluster untuk tulang tanpa bobot, dedupe tulang saat impor): belum ada di repo. Dokumen dari sesi lain yang mencatat perbaikan ini tidak sesuai dengan kode repo. Kerjakan ulang dari awal, dan tunda sampai pengguna setuju.
 - Bagian 10 berisi status terbaru; daftar pekerjaan ada di sini.
 
 ## 7. Catatan repo
