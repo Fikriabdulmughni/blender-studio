@@ -1076,7 +1076,9 @@
         updateOutliner,
         updateViewportStats,
         refreshSelectionOutlines,
-        camView: () => camViewObj
+        camView: () => camViewObj,
+        getPoly,
+        syncPolyToGeometry
       };
       animateLoop();
     });

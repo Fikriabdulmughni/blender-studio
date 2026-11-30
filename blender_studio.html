@@ -32327,7 +32327,9 @@ function writeGLTF(model, asBinary) {
         updateOutliner,
         updateViewportStats,
         refreshSelectionOutlines,
-        camView: () => camViewObj
+        camView: () => camViewObj,
+        getPoly,
+        syncPolyToGeometry
       };
       animateLoop();
     });
@@ -32658,6 +32660,136 @@ function writeGLTF(model, asBinary) {
   }
   requestAnimationFrame(loop);
 })();
+// ----------------------------------------------------------------------
+// SAFE AREAS dan SHOW SENSOR (overlay di Camera View, seperti Blender)
+// Safe Areas: Action Safe (5% tepi) dan Title Safe (10% tepi).
+// Show Sensor: garis putus-putus kuning di batas sensor (sama dengan bingkai, sesuai Sensor Fit).
+// Data: obj.camera.safe dan obj.camera.vd.sensorShow (diatur di panel Data Kamera).
+// ----------------------------------------------------------------------
+(function () {
+  const wrap = document.getElementById('viewport-container');
+  const mk = (css) => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:absolute;pointer-events:none;display:none;box-sizing:border-box;z-index:5;' + css;
+    wrap.appendChild(d);
+    return d;
+  };
+  const actionSafe = mk('border:1px solid rgba(255,255,255,0.55);');
+  const titleSafe = mk('border:1px dashed rgba(255,255,255,0.35);');
+  const sensor = mk('border:1px dashed rgba(255,204,0,0.9);');
+
+  // r = rect bingkai kamera (px, relatif ke viewport). null = sembunyikan semua.
+  function place(r) {
+    const obj = window.studio && studio.camView();
+    const all = [actionSafe, titleSafe, sensor];
+    if (!r || !obj || !obj.camera) { all.forEach(d => { d.style.display = 'none'; }); return; }
+    const c = obj.camera, vd = c.vd || {};
+    const set = (d, x, y, w, h, show) => {
+      d.style.display = show ? 'block' : 'none';
+      if (!show) return;
+      d.style.left = x.toFixed(1) + 'px';
+      d.style.top = y.toFixed(1) + 'px';
+      d.style.width = w.toFixed(1) + 'px';
+      d.style.height = h.toFixed(1) + 'px';
+    };
+    const x = r.x, y = r.y, w = r.w, h = r.h;
+    set(actionSafe, x + 0.05 * w, y + 0.05 * h, 0.9 * w, 0.9 * h, !!c.safe);
+    set(titleSafe, x + 0.10 * w, y + 0.10 * h, 0.8 * w, 0.8 * h, !!c.safe);
+    set(sensor, x, y, w, h, !!vd.sensorShow);
+  }
+  window.camOverlayPlace = place;
+
+  // Hitung ulang dari posisi canvas yang sekarang (dipakai saat checkbox berubah)
+  window.camOverlayRefresh = function () {
+    const cv = wrap.querySelector('canvas');
+    if (!cv || !(window.studio && studio.camView())) return place(null);
+    place({
+      x: parseFloat(cv.style.left) || 0,
+      y: parseFloat(cv.style.top) || 0,
+      w: parseFloat(cv.style.width) || cv.clientWidth,
+      h: parseFloat(cv.style.height) || cv.clientHeight
+    });
+  };
+  ['cam-safe', 'cam-sensorshow'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('change', () => setTimeout(window.camOverlayRefresh, 0));
+  });
+  // Bingkai kamera mengubah gaya canvas (transisi dan ukuran). Pantau itu supaya overlay ikut bergerak.
+  const cv0 = document.getElementById('viewport-canvas');
+  if (cv0 && window.MutationObserver) {
+    new MutationObserver(() => window.camOverlayRefresh()).observe(cv0, { attributes: true, attributeFilter: ['style'] });
+  }
+})();
+// ===== Bridge Edge Loops (modul terpisah, tidak bergantung pada PolyLib) =====
+// Diekspor sebagai window.PolyBridge = { bridgeLoops, findSelectedLoops }.
+(function (root) {
+'use strict';
+// Bridge Edge Loops: sambungkan dua loop titik dengan face quad (seperti Bridge Edge Loops di Blender).
+// A dan B: array indeks vertex berurutan. Jumlahnya harus sama. closed: loop tertutup (wrap).
+function bridgeLoops(mesh, A, B, closed) {
+  if (A.length < 2 || B.length !== A.length) return { ok: false, msg: 'Bridge: dua loop harus punya jumlah titik sama' };
+  const n = A.length;
+  const P = (v) => mesh.verts[v];
+  const d2 = (a, b) => { const p = P(a), q = P(b); return (p[0]-q[0])**2 + (p[1]-q[1])**2 + (p[2]-q[2])**2; };
+  // pilih pergeseran dan arah B yang memberi jarak total terkecil (menghindari bowtie)
+  let best = null, bestCost = Infinity;
+  for (const dir of [1, -1]) for (let s = 0; s < n; s++) {
+    let cost = 0;
+    for (let i = 0; i < n; i++) cost += d2(A[i], B[((s + dir * i) % n + n) % n]);
+    if (cost < bestCost) { bestCost = cost; best = { s, dir }; }
+  }
+  const Bs = [];
+  for (let i = 0; i < n; i++) Bs.push(B[((best.s + best.dir * i) % n + n) % n]);
+  // pusat loop untuk menentukan orientasi quad (menghadap dari A ke B)
+  const center = (L) => { const c = [0,0,0]; L.forEach(v => { const p = P(v); c[0]+=p[0]; c[1]+=p[1]; c[2]+=p[2]; }); return c.map(x => x / L.length); };
+  const cA = center(A), cB = center(B);
+  const dirAB = [cB[0]-cA[0], cB[1]-cA[1], cB[2]-cA[2]];
+  const newFaces = [];
+  const m = closed ? n : n - 1;
+  for (let i = 0; i < m; i++) {
+    const a0 = A[i], a1 = A[(i + 1) % n], b0 = Bs[i], b1 = Bs[(i + 1) % n];
+    let q = [a0, a1, b1, b0];
+    const p0 = P(q[0]), p1 = P(q[1]), p2 = P(q[2]);
+    const u = [p1[0]-p0[0], p1[1]-p0[1], p1[2]-p0[2]], w = [p2[0]-p0[0], p2[1]-p0[1], p2[2]-p0[2]];
+    const nrm = [u[1]*w[2]-u[2]*w[1], u[2]*w[0]-u[0]*w[2], u[0]*w[1]-u[1]*w[0]];
+    if (nrm[0]*dirAB[0] + nrm[1]*dirAB[1] + nrm[2]*dirAB[2] < 0) q = q.reverse();
+    newFaces.push(q);
+  }
+  mesh.faces = mesh.faces.concat(newFaces);
+  mesh.faceUV = mesh.faceUV.concat(newFaces.map(() => null));
+  return { ok: true, msg: 'Bridge ' + m + ' quad' };
+}
+// Cari loop dari edge yang terpilih: tiap titik berderajat 2 (loop tertutup) atau ujung rantai (terbuka).
+// Mengembalikan [{ verts: [...], closed: bool }].
+function findSelectedLoops(mesh, selVerts) {
+  const sel = new Set(selVerts);
+  const adj = new Map();
+  mesh.faces.forEach(f => f.forEach((v, i) => {
+    const w = f[(i + 1) % f.length];
+    if (!sel.has(v) || !sel.has(w)) return;
+    if (!adj.has(v)) adj.set(v, new Set()); if (!adj.has(w)) adj.set(w, new Set());
+    adj.get(v).add(w); adj.get(w).add(v);
+  }));
+  const seen = new Set(), loops = [];
+  const starts = [...adj.keys()].filter(v => adj.get(v).size === 1).concat([...adj.keys()]);
+  for (const s of starts) {
+    if (seen.has(s)) continue;
+    const chain = [s]; seen.add(s);
+    let prev = -1, cur = s, closed = false;
+    while (true) {
+      const nb = [...adj.get(cur)].filter(x => x !== prev);
+      if (!nb.length) break;
+      const nx = nb[0];
+      if (nx === s) { closed = true; break; }
+      if (seen.has(nx)) break;
+      chain.push(nx); seen.add(nx); prev = cur; cur = nx;
+    }
+    if (chain.length >= 2) loops.push({ verts: chain, closed });
+  }
+  return loops;
+}
+root.PolyBridge = { bridgeLoops: bridgeLoops, findSelectedLoops: findSelectedLoops };
+})(typeof window !== 'undefined' ? window : globalThis);
   </script>
 <div id="export-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
   <div style="background:#1e1e22;color:#eee;padding:16px;border-radius:10px;width:min(90vw,340px);font-family:sans-serif;">

@@ -78,19 +78,18 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 01 Des 2026, 20:30 WIB)
-- Commit `0882841`: aturan jeda dan kuota ditambahkan ke bagian 3b.
-- Commit `1a9b29e`: prompt sesi berikutnya disimpan sebagai `PROMPT_SESI_BERIKUTNYA.md`.
-- Commit `3d8f2ec`: setiap commit dan push wajib memperbarui bagian 10.
-- Commit `5cdb11b`: modul `split/blocks/app_custom/02_bridge.js` (`window.PolyBridge`) ditambahkan.
-- Commit ini: bagian 6 dan 10 diperbarui. Belum ada perubahan kode.
-- Keputusan: menu Bridge Edge Loops ditunda. Pengguna belum punya zip `split/`, jadi jalur B (lihat bagian 6) dipakai nanti oleh sesi yang kuotanya cukup.
-- Temuan penting: saat mengambil `split/blocks/app_main/14.js`, yang terbaca hanya bagian belakang file (dari fungsi audio sequencer sampai akhir). Jadi file itu belum pernah diambil utuh, dan tidak boleh ditulis ulang dari potongan.
-- Tidak ada tes yang dijalankan di sesi ini.
+## 10. Status terbaru (diperbarui 01 Des 2026, 21:30 WIB)
+- Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`. Tugas: Bridge Edge Loops.
+- Langkah 1 bagian 6 (dikerjakan sekarang): `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio` di `app_main/14.js`. Fungsi ini sudah ada di `03.js`.
+- Modul bridge sudah ada di `app_custom/02_bridge.js` (`window.PolyBridge`). Prompt sesi menyebut `app_polylib/01.js`, tapi itu duplikasi dan tidak dipakai.
+- Belum ada menu Edge di menu atas dan belum ada operasi bridge. Langkah 2 dan 3 bagian 6 menunggu keputusan pengguna: menu Edge ditaruh di mana (menu atas, atau tombol di bar edit mode seperti "Loop Cut").
+- Temuan GLB (belum masuk repo, belum dites di browser): segitiga luas nol (48 di `hair_blonde`) hilang di `PL.PolyMesh.fromTriangleSoup` (`app_polylib`). Perbaikan sudah diuji di salinan Node: jumlah segitiga kembali 2280. Perlu diterapkan ke repo.
+- Temuan GLB kedua (belum diperbaiki): export membuat satu skin per mesh, sehingga 3 skin. File asli punya 2 skin yang dipakai bersama (`Object_7` dan `hair_blonde` memakai skin 1). Blender memakai satu skin per armature.
+- Koreksi: sebelumnya tertulis `hair_blonde` tidak punya skin di file asli. Itu salah. Node `hair_blonde` memakai skin 1.
+- Tes: tidak ada tes di sesi ini. Tes kecil yang sudah dijalankan: diagnosa segitiga setelah impor (baca state saja) dan uji `fromTriangleSoup` di Node.
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
 - Selesai: nama objek FBX asli dikembalikan saat impor (7bd5270); round-trip FBX diuji (nama, vertex, transform sama).
 - Selesai, belum dites di browser: DOF Blades/Rotation/Ratio memengaruhi bokeh (b21475e); Separate mode edit P: By Selection, By Loose Parts, By Material (ad52bcf).
+- Selesai, belum dites di HP: menu Import sekarang satu item "Import ›" yang dilipat (bfd882c). Overlay Safe Areas dan Show Sensor (bed24d4).
 - Fokus saat ini: modelling dan shortcut seperti Blender. Semua fitur harus sesuai perilaku Blender.
-- Selesai dan sudah dicek: panel Select, Set Origin lengkap, menu klik kanan objek, outline kuning, titik origin, bar keyboard dirapikan, Shift+D, Ctrl+J, Ctrl+A.
-- Tes kecil: Set Origin (lima operasi) dan tombol Ctrl+A sudah dicek di Chrome desktop. Tes tampilan HP belum.
 - Belum dikerjakan: lihat bagian 6.
