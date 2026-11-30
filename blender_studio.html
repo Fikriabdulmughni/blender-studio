@@ -30808,7 +30808,8 @@ function writeGLTF(model, asBinary) {
         transformControls.update();
         updateViewGizmo();
         updateCameraViewCam();
-        if (!camTween) orbitControls.update();
+        // Saat Camera View aktif, orientasi kamera dikunci ke objek kamera (OrbitControls akan lookAt ke titik orbit)
+        if (!camTween && !camViewObj) orbitControls.update();
         renderWithEngine(activeCamera, state.shadingMode === 'solid' || state.shadingMode === 'wireframe');
       }
       animateLoop();
