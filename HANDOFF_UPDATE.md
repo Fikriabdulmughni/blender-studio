@@ -63,9 +63,11 @@ Pengguna tidak ingin mengingatkan lagi. Jadi setiap kali ia minta 3 file inti (a
 4. Commit dan push otomatis (lihat bagian 3). Pesan commit menjelaskan perubahan status.
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`. Zip dibuat ulang dari folder `split/` dan `tests/`.
 
-## 10. Status terbaru (diperbarui 01 Des 2026, 01:43 WIB)
+## 10. Status terbaru (diperbarui 01 Des 2026, 02:01 WIB)
 - Import/export: glTF dengan file pendamping sudah diperbaiki (93c74b6). Ekspor FBX dan round-trip impor berjalan.
-- Belum selesai: nama objek FBX kehilangan titik (sanitizeNodeName di FBXLoader), perlu baca nama mentah dari teks FBX; verifikasi geometri dan transform round-trip.
+- Selesai: nama objek FBX asli dikembalikan saat impor (7bd5270); round-trip FBX diuji (nama, vertex, transform sama).
+- Selesai, belum dites di browser: DOF Blades/Rotation/Ratio memengaruhi bokeh (b21475e); Separate mode edit P: By Selection, By Loose Parts, By Material (ad52bcf).
+- Fokus saat ini: modelling dan shortcut seperti Blender. Semua fitur harus sesuai perilaku Blender.
 - Belum dikerjakan: lihat bagian 6 dan HANDOFF.md STATUS TERAKHIR.
 - Basis: split. `blender_studio.html` = hasil build terbaru.
 - Selesai dan sudah dicek: panel Select (Random, Pattern, More/Less) muncul dan bisa diubah; Set Origin lengkap (Geometry to Origin, Origin to Geometry, Origin to 3D Cursor, Center of Mass Surface/Volume) dan benar untuk objek diputar/diskalakan; menu klik kanan objek hanya berisi item Blender dengan submenu Set Origin; outline kuning ikut bergeser; titik origin untuk objek terpilih; bar keyboard dirapikan; Shift+D di grup Objek; Ctrl+J dan Ctrl+A ada di bar keyboard.

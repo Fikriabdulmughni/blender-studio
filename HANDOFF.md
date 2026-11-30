@@ -25,12 +25,15 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (01 Des 2026, 01:43 WIB)
+# STATUS TERAKHIR (01 Des 2026, 02:01 WIB)
 Update dini hari (basis: split, branch blend-multiversion-reader):
 - Import/export stabil: impor glTF dengan file pendamping (.gltf + .bin/tekstur) sudah diperbaiki (commit 93c74b6).
 - Ekspor FBX (ASCII, FBX 7.4) berjalan; round-trip impor kembali menghasilkan 2 mesh tanpa error konsol.
 - SELESAI (commit 7bd5270), FBX: nama objek asli dikembalikan saat impor (restoreFbxRawNames di blocks/app_main/09.js membaca baris Model::... dari teks FBX ASCII). Tes round-trip: nama, jumlah vertex, dan vertex dunia sama sebelum dan sesudah (selisih 0).
 - Panel Adjust Last Operation Select: diverifikasi (Random, Pattern, More) di Chrome desktop, tanpa error.
+- DOF: Blades, Rotation, dan Ratio sekarang memengaruhi bentuk bokeh (commit b21475e). Tes kecil di Camera View: tanpa error shader. Bentuk visual belum dicek.
+- Separate (mode edit, tekan P): By Selection, By Loose Parts, By Material (commit ad52bcf). Belum dites di browser.
+- BELUM: Show Mist; Bridge Edge Loops, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve; tombol H (sembunyikan objek).
 - BELUM SELESAI, FBX: verifikasi geometri (jumlah vertex, posisi, bounding box) dan transform setelah round-trip belum dibandingkan.
 - Adjust Last Operation untuk Select: kode sudah ada, tes belum selesai.
 - Belum dikerjakan: impor OBJ .mtl dan tekstur eksternal (OBJ/FBX/DAE), impor multi-file.
