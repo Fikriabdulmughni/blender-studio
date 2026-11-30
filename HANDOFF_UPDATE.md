@@ -78,7 +78,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 02 Des 2026, 06:30 WIB)
+## 10. Status terbaru (diperbarui 02 Des 2026, 07:00 WIB)
 - Sesi ini mengikuti `PROMPT_SESI_BERIKUTNYA.md`, lalu atas perintah pengguna "seperti Blender" menyimpang di satu poin (pesan jumlah titik berbeda dihapus).
 - Bridge Edge Loops (tombol di bar edit mode, setelah Loop Cut):
   - Commit e95131a: `getPoly` dan `syncPolyToGeometry` diekspos lewat `window.studio`.
@@ -105,7 +105,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
   - Batasan tes: Alt+klik dengan mouse sungguhan belum diuji. Data edge di tes dibuat langsung di state. Belum dites di HP.
 - Tes yang belum dites (disetujui pengguna, dikerjakan per jeda):
   - Jeda 1 (desktop, bukan HP, LULUS): Reverse dan Twist di browser mengubah pasangan. Menu Import berisi 7 format (FBX, Collada, glTF, USD, OBJ, PLY, STL). Item "Import Image" muncul di dua tempat (menu File dan tab Material), bukan duplikat.
-  - Jeda 2 (desktop, TERHAMBAT): Safe Areas dan Show Sensor belum bisa dites. Kamera berhasil ditambah dan terpilih (isCamera true), tapi setelah "Camera View" diklik, `camView()` tetap null dan overlay tidak tampil. Tidak ada error halaman. Penyebab belum ditemukan. Kandidat: `updateCameraViewCam` keluar dari Camera View kalau objek tidak ada di `state.objects`. Perlu diselidiki. Alt+klik dengan mouse juga belum dites.
+  - Jeda 2 (desktop, LULUS, dikoreksi): Camera View sebelumnya dikira bermasalah. Penyebabnya kesalahan tes: `selectObject` menerima id, bukan objek. Setelah dikoreksi: Camera View aktif (overlay tampil), Safe Areas menampilkan 2 kotak, Show Sensor menambah outline dan label "Sensor 36 mm (auto)". Tidak ada error halaman. Alt+klik dengan mouse belum dites.
   - Jeda 3 (belum): Separate mode P (By Selection, By Loose Parts, By Material) dan DOF Blades/Rotation/Ratio di browser.
   - Tetap di luar tes (HP): sampai pengguna mengizinkan.
 - Yang belum ada: Smoothness dan Remove Faces dari Blender. Interpolation baru Linear dan Smooth. Menu Edge di menu atas (pengguna memilih tombol di bar).
