@@ -10,10 +10,10 @@ Dibuat 02 Des 2026. Sumber: manual resmi Blender, `docs.blender.org/manual/en/de
 - **Belum ada:** Blend Path, Blend Surface, Smoothness, Connect Loops (Open/Closed/Loop Pairs), Profile Factor, Profile Shape, menu Edge.
 - **Opsi Smooth di app tidak ada di Blender.** Akan diganti dengan Blend Path dan Blend Surface begitu rumusnya jelas.
 
-## Pemanggilan `bridgeLoops` di app_main (belum ketemu)
-- **Sudah dibaca, tidak ada pemanggilan bridge:** `app_main/12.js` (grafik/graph editor, ekspor, menu konteks, dan executeAction), `app_main/13.js` (shortcut keyboard, navigasi view, outliner, Quick Search, dan modifier).
-- **Belum dibaca:** `app_main/10.js`, `app_main/11.js`, dan `app_main/14.js`. Pemanggilan bridge kemungkinan ada di salah satunya, karena operasi edit mode biasanya di sana.
-- Cara cek: baca file itu, cari bagian yang memanggil `PolyBridge.bridgeLoops` dan `state.bridgeOpts`. Pastikan opsi Merge sampai ke fungsi.
+## Pemanggilan `bridgeLoops` di app_main (BELUM KETEMU)
+- **Sudah dibaca, tidak ada pemanggilan bridge:** `app_main/08.js` (ekspor/impor, skin), `09.js` (impor file, menu konteks pie, outliner), `10.js` (UV editor, render, material, tombol panel), `11.js` (dock, pivot, frame, timeline, graph editor), `12.js` (graph editor, menu konteks, executeAction), `13.js` (shortcut keyboard, navigasi view, outliner, Quick Search, modifier), `14.js` (video sequencer, area layout, Select, API `window.studio`).
+- **Belum dibaca:** `app_main/02.js`, `03.js`, `04.js`, `06.js`, `07.js`. Fungsi `onEditOp` dan `runEditSubElementOperation` (yang memanggil bridge dari tombol `data-editop="bridge"`) belum ditemukan di file yang sudah dibaca, jadi kemungkinan ada di salah satu dari lima file itu.
+- Catatan: `window.studio` di `14.js` mengekspos `runSelect`, `pushHistory`, `syncPolyToGeometry`, dan `getPoly`. Itu cukup untuk dipakai dari `app_custom` jika nanti diperlukan.
 
 ## Yang belum bisa dikerjakan tanpa referensi
 - **Blend Path dan Blend Surface:** manual tidak menjelaskan rumus pastinya. Jangan ditebak. Butuh referensi perilaku Blender, misalnya screenshot hasil di Blender.
@@ -34,7 +34,7 @@ Dibuat 02 Des 2026. Sumber: manual resmi Blender, `docs.blender.org/manual/en/de
 - Reverse: tidak tercantum di daftar opsi manual yang saya baca. Pastikan perilakunya sama dengan Blender.
 
 ## Langkah berikutnya (urut)
-1. Baca `app_main/10.js`, lalu `11.js`, lalu `14.js` (jika perlu), cari pemanggilan bridge.
+1. Baca `app_main/06.js` dan `07.js` (kemungkinan tempat `onEditOp`), lalu `02.js`, `03.js`, `04.js` jika perlu. Cari pemanggilan `PolyBridge.bridgeLoops` dan `state.bridgeOpts`.
 2. Minta izin pengguna untuk tes Merge di browser atau Node.
 3. Minta referensi perilaku Blend Path, Blend Surface, dan Profile dari screenshot Blender.
 4. Tanyakan rincian kekurangan Bridge yang dilihat pengguna di HP.
