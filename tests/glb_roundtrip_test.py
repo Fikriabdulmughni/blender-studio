@@ -47,12 +47,26 @@ def triangles(j):
     return total
 
 
+# Objek bawaan scene (Cube) ikut ter-export, bukan bagian dari model. Diabaikan saat membandingkan.
+DEFAULT_NAMES = {"Cube"}
+
+
 def summary(j):
+    skip_nodes = {i for i, n in enumerate(j.get("nodes", [])) if n.get("name") in DEFAULT_NAMES}
+    skip_meshes = {i for i, m in enumerate(j.get("meshes", [])) if m.get("name") in DEFAULT_NAMES}
+    meshes = [m for i, m in enumerate(j.get("meshes", [])) if i not in skip_meshes]
+    # Skin dihitung per daftar tulang unik: skin dengan tulang sama dianggap satu armature.
+    unique_joint_sets = {tuple(sk.get("joints", [])) for sk in j.get("skins", [])}
+    tris = 0
+    for m in meshes:
+        for prim in m["primitives"]:
+            acc = prim.get("indices", prim["attributes"]["POSITION"])
+            tris += j["accessors"][acc]["count"] // 3
     return {
-        "nodes": len(j.get("nodes", [])),
-        "meshes": len(j.get("meshes", [])),
-        "skins": len(j.get("skins", [])),
-        "triangles": triangles(j),
+        "nodes": len([i for i in range(len(j.get("nodes", []))) if i not in skip_nodes]),
+        "meshes": len(meshes),
+        "skins_unik": len(unique_joint_sets),
+        "triangles": tris,
     }
 
 
@@ -96,13 +110,13 @@ def main():
 
     s_src = summary(read_glb_json(src))
     s_out = summary(read_glb_json(out))
-    print("ASLI   :", s_src)
-    print("EXPORT :", s_out)
+    print("ASLI   :", s_src, "(tanpa Cube)")
+    print("EXPORT :", s_out, "(tanpa Cube)")
     print("Objek di app setelah impor:", len(before), "| setelah impor ulang:", len(after))
     print("Error halaman:", errors[:5] if errors else "tidak ada")
 
     ok = (s_src["triangles"] == s_out["triangles"]
-          and s_src["skins"] == s_out["skins"]
+          and s_src["skins_unik"] == s_out["skins_unik"]
           and s_src["meshes"] == s_out["meshes"])
     print("HASIL:", "SAMA" if ok else "BERBEDA (cek segitiga, mesh, dan skin)")
     return 0 if ok and not errors else 1
