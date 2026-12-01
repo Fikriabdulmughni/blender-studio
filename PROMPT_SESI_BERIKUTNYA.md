@@ -3,7 +3,7 @@
 Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128) yang meniru Blender 5.0. Pengguna berbahasa Indonesia dan hanya memakai HP Android.
 
 ## Langkah pertama (wajib)
-1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per Selasa, 01 Desember 2026, 16:22 WIB HEAD adalah `a5c44fc`.
+1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per Selasa, 01 Desember 2026, 16:37 WIB HEAD adalah `2e18b3c`.
 2. Baca `build-info.txt` di root repo. Itu catatan otomatis dari GitHub Actions: commit sumber yang dibangun, md5 HTML, waktu build, status sintaks JS, status perbaikan FBX, dan hasil tes Node. Jika baris tes bukan "LULUS", jangan anggap fitur siap.
 3. Baca `HANDOFF_UPDATE.md` bagian 10 untuk status fitur.
 4. Tugas aktif ada di bagian "Tugas berikutnya" di bawah.
@@ -30,7 +30,8 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 
 ## Status
 - **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Build terakhir yang tercatat di `build-info.txt` (Selasa, 01 Desember 2026, 16:04 WIB): commit sumber `2927bd8`, md5 `79dd16e74a43cfe52f768f2b68b8aea0`, ukuran 1.949.389 byte, sintaks JS OK, tes Node `bridge_edge_test.js` dan `bridge_merge_test.js` LULUS.
-- **Commit terbaru di remote (HEAD):** `a5c44fc` (Selasa, 01 Desember 2026, 16:22 WIB). Build terbaru: `build-info.txt` merujuk ke commit sumber `2927bd8`.
+- **Commit terbaru di remote (HEAD):** `2e18b3c` (Selasa, 01 Desember 2026, 16:37 WIB). Build terbaru: `build-info.txt` merujuk ke commit sumber `2927bd8`; build dari `2e18b3c` belum dicatat di `build-info.txt`.
+- **Area resize tahap 1 (Selasa, 01 Desember 2026, 16:37 WIB):** `app_custom/11_area_resize.js`, garis pemisah antar area 14 px dan terlihat. Logika geser di `buildAreaDom` tidak diubah. Belum dites di HP. Tahap 2 (split dan join dari sudut) belum ada.
 - **Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) belum ada di GitHub.** Dicek 01 Des 2026, 16:40 WIB: commit itu tidak ditemukan di remote. Belum bisa di-push dari sesi ini karena tidak ada salinan repo lokal, dan `08.js` terlalu besar untuk diedit lewat konektor. Lihat tugas 1 di bawah.
 - **Bridge di HP:** dulu lewat tombol melayang (dikonfirmasi pengguna 01 Des 2026), sekarang lewat Ctrl+E (menu Edge). Tes browser lulus.
 - **Tombol P (Separate):** ada di bar keyboard lewat `StudioKeys.register`. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026): sudah beres.
@@ -73,10 +74,11 @@ Urutan yang diusulkan. Setiap item butuh acuan manual Blender sebelum dikodekan.
 
 ## Tugas berikutnya (urut)
 1. **Push perbaikan pose rest di `08.js` (commit lokal `99a5fb9`) belum selesai.** Commit itu tidak ada di GitHub. Dicek lagi Selasa, 01 Desember 2026, 16:22 WIB: commit itu juga tidak ada di repo sesi ini. Dua jalan: (a) pengguna push dari perangkat yang punya git, atau (b) AI berikutnya menerapkan satu baris itu ke `08.js` setelah diff `git show 99a5fb9` diberikan pengguna, lalu menulis ulang file utuh lewat konektor dengan SHA yang benar. Jangan menebak baris yang diubah. Setelah itu, simpan skrip tes rig yang sudah dirapikan di `tests/`, lalu minta persetujuan pengguna untuk tes di HP.
-2. Minta pengguna mencoba tombol H dan Alt+H di HP. Minta screenshot Show Sensor dari Blender. Minta juga pengguna mencoba Safe Areas di HP.
-3. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
-4. Rencana modelling di atas, urut seperti di bagian "Rencana modelling". Usulan pengguna per 01 Des 2026 sore: Shrink/Fatten, Spin/Screw, Decimate, lalu tekstur dan UV untuk aset PSX.
-5. **Ekspor data modeling (belum diverifikasi):** hasil Bridge dan Merge tersimpan karena ekspor menulis geometri yang tampil. Skin dan tulang ikut di FBX. Hanya warna dasar yang ikut di material (tekstur belum didukung). Belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan atau data dasarnya saja (`08.js`, `03.js` `applyModifierStackPermanently`, `13.js` `evaluateModifierStack`). Riwayat undo dan pengaturan operasi tidak ikut tersimpan. Tes yang diusulkan: buat Bridge dan modifier, ekspor FBX dan GLB, impor ulang, cek hasilnya. Butuh persetujuan pengguna.
+2. Minta pengguna mencoba tombol H dan Alt+H di HP. Minta screenshot Show Sensor dari Blender. Minta juga pengguna mencoba Safe Areas dan garis pemisah area di HP.
+3. Area resize tahap 2: split dan join area dari sudut. Butuh perubahan model layout di `app_main` (`renderAreas`, `buildAreaDom`, `areaLayout`) dan persetujuan pengguna dulu.
+4. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
+5. Rencana modelling di atas, urut seperti di bagian "Rencana modelling". Usulan pengguna per 01 Des 2026 sore: Shrink/Fatten, Spin/Screw, Decimate, lalu tekstur dan UV untuk aset PSX.
+6. **Ekspor data modeling (belum diverifikasi):** hasil Bridge dan Merge tersimpan karena ekspor menulis geometri yang tampil. Skin dan tulang ikut di FBX. Hanya warna dasar yang ikut di material (tekstur belum didukung). Belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan atau data dasarnya saja (`08.js`, `03.js` `applyModifierStackPermanently`, `13.js` `evaluateModifierStack`). Riwayat undo dan pengaturan operasi tidak ikut tersimpan. Tes yang diusulkan: buat Bridge dan modifier, ekspor FBX dan GLB, impor ulang, cek hasilnya. Butuh persetujuan pengguna.
 
 ## Riwayat patch FBX
 Patch sudah dipindah ke `08.js` dan dihapus dari `build.py` (01 Des 2026). Tidak ada patch sementara lagi.
