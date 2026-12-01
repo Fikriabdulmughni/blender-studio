@@ -23,8 +23,8 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Layout UV (patch `patches.json`):** UV sekitar 42%, 3D sekitar 40%. **Menunggu pengecekan di HP.**
 - **Toolbar kiri UV (`app_custom/14_uv_toolbar.js`):** 8 tombol, sekarang berupa ikon (36 px), bukan teks. Putar dan Skala terhubung ke fungsi yang ada. Lainnya "belum tersedia". **Ikon baru ditulis sesi ini, belum dites di browser maupun HP.** Pegangan titik enam di atas toolbar bisa ditarik atas-bawah, posisi disimpan di `studio.uvtoolbar.top`. **Belum dites di HP.**
 - **Lebar minimum saat geser (patch `patches.json`, `app_main/14.js`):** tiap sisi split tidak bisa digeser lebih kecil dari 160 px (kolom UV tidak lagi menyempit sampai ~150 px). **Belum dites di HP.**
-- **Header UV satu baris (`app_custom/17_uv_header.js`):** menu View, Select, Image, UV tidak bertumpuk. **Ditulis sesi ini, belum dites di HP.**
-- **Maksimalkan area UV (`app_custom/17_uv_header.js`):** tombol di kanan header membuat area UV memenuhi layar. Ketuk lagi atau tekan Esc untuk kembali. **Ditulis sesi ini, belum dites di HP.**
+- **Header UV satu baris (`app_custom/17_uv_header.js`):** menu View, Select, Image, UV sejajar satu baris (lulus tes browser 412x800). Belum dites di HP.
+- **Maksimalkan area UV (`app_custom/17_uv_header.js`):** tombol di kanan header membuat area UV memenuhi layar (lulus tes browser 412x800, Esc mengembalikan). **Bug: kanvas tetap 392 px dan tidak ikut membesar, belum diperbaiki.** Belum dites di HP.
 
 **Tahap 2a (tampilan), sudah dikerjakan:**
 - **Baris mode seleksi UV (`app_custom/15_uv_modebar.js`, commit `4b387d8`):** Titik, Sisi, Muka, Pulau. Titik dan Muka terhubung. Sisi dan Pulau sekarang memanggil `window.uvSetMode` (lihat tahap 2b). Tes browser lulus sebelum perubahan ini. **Menunggu pengecekan di HP.**
@@ -32,8 +32,8 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 **Tahap 2b (fungsi, sedang berjalan):**
 - **Patch ekspos `uvEd` (commit `0ced457`):** `uvEd` (mode dan seleksi UV) sekarang bisa dibaca dari `window.uvEd`. Perilaku tidak berubah. Build lolos sintaks.
 - **Mode Sisi dan Pulau (`app_custom/16_uv_edge_island.js`, ditulis sesi ini, belum dites di browser maupun HP):** tap untuk memilih. Sisi memilih dua sudut dari garis UV terdekat. Pulau memilih semua muka yang tersambung lewat tepi UV. Helper diekspos lewat `window.uvHelp` (patch `patches.json`). Tombol di `15_uv_modebar.js` sudah memanggilnya.
-- **Dua jari di mode Sisi dan Pulau (`app_custom/16_uv_edge_island.js`):** satu jari memilih, dua jari geser dan cubit seperti mode Titik dan Muka. **Ditulis sesi ini, belum dites di HP.**
-- **Belum dikerjakan:** tes browser (menunggu persetujuan pengguna), dan penyorotan garis sisi yang terpilih.
+- **Dua jari di mode Sisi dan Pulau (`app_custom/16_uv_edge_island.js`):** dua jari geser tanpa memilih (lulus tes browser). Satu jari tap di Pulau memilih 24 sel (lulus). Tap di Sisi belum dites. Belum dites di HP.
+- **Belum dikerjakan:** tap di mode Sisi belum dites, cubit dua jari belum dites, dan penyorotan garis sisi yang terpilih. Kanvas maksimal perlu diperbaiki.
 
 **Tahap 2c dan 2d (belum dikerjakan):**
 - **2c:** Pin, Stitch, Average Islands Scale. Butuh logika baru.
