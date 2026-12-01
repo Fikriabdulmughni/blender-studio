@@ -1,0 +1,170 @@
+// ===== Panel "Adjust Last Operation" modular (tampil seperti di Blender) =====
+// Dipakai oleh semua operator yang punya opsi (Bridge Edge Loops, nanti Spin, Screw, dll).
+//
+// CARA MENAMBAH PANEL OPERATOR BARU (untuk AI atau pengembang lain):
+// 1. Daftarkan panel di file baru di folder app_custom/ (nama bebas, mis. 06_spin_panel.js):
+//      OpLastPanel.register({
+//        id: 'spin',                       // id unik
+//        title: 'Spin',                    // judul di header panel
+//        stateKey: 'spinOpts',             // (opsional) tempat menyimpan opsi terakhir di window.studio.state
+//        defaults: { steps: 12, angle: 360 },
+//        fields: [                         // urutan = urutan tampil di panel, seperti di Blender
+//          { key: 'steps', label: 'Steps', type: 'int', min: 1, max: 256 },
+//          { key: 'angle', label: 'Angle', type: 'float', min: -3600, max: 3600, step: 1 },
+//          { key: 'axis', label: 'Axis', type: 'enum', options: [['x', 'X'], ['y', 'Y'], ['z', 'Z']] },
+//          { key: 'flip', label: 'Flip', type: 'bool' }
+//        ]
+//      });
+// 2. Saat operator dijalankan, buka panelnya:
+//      OpLastPanel.open({
+//        id: 'spin',
+//        rerun: function (opts) { ... },   // kembalikan mesh ke kondisi sebelum operator, lalu jalankan lagi dengan opts
+//        isValid: function () { return ...; } // false = tutup panel (mesh berubah karena operasi lain, undo, atau keluar Edit Mode)
+//      });
+//
+// Tipe field: 'int' (angka bulat), 'float' (angka desimal, tampil 3 angka di belakang koma), 'bool' (kotak centang),
+// 'enum' (dropdown, options berisi pasangan [nilai, label]).
+// Nilai yang tidak valid otomatis dikembalikan ke default. Panel tidak punya tombol Close (seperti Blender);
+// ia menutup sendiri saat isValid() bernilai false.
+(function (root) {
+'use strict';
+const registry = {};
+let box = null, cur = null, collapsed = false;
+
+function register(def) {
+  if (!def || !def.id || !Array.isArray(def.fields)) throw new Error('OpLastPanel.register: butuh id dan fields');
+  if (!def.defaults) def.defaults = {};
+  registry[def.id] = def;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+}
+
+// Merapikan nilai: tipe dicek, angka dipotong ke min/max, enum yang tidak ada di daftar dikembalikan ke default
+function normalize(def, raw) {
+  const out = {};
+  def.fields.forEach(f => {
+    const d = def.defaults[f.key];
+    let v = raw ? raw[f.key] : undefined;
+    if (f.type === 'bool') {
+      v = v === undefined ? !!d : !!v;
+    } else if (f.type === 'enum') {
+      v = f.options.some(o => o[0] === v) ? v : d;
+    } else {
+      v = Number(v);
+      if (!isFinite(v)) v = d;
+      if (f.type === 'int') v = Math.round(v);
+      if (f.min != null) v = Math.max(f.min, v);
+      if (f.max != null) v = Math.min(f.max, v);
+    }
+    out[f.key] = v;
+  });
+  return out;
+}
+
+function css() {
+  return '#opl-panel{position:fixed;left:8px;bottom:64px;width:270px;max-width:calc(100vw - 16px);z-index:140;' +
+    'background:#2d2d2d;border:1px solid #1a1a1a;border-radius:4px;color:#e0e0e0;font:12px sans-serif;' +
+    'box-shadow:0 4px 14px rgba(0,0,0,.55);display:none;user-select:none;}' +
+    '#opl-panel .opl-head{display:flex;align-items:center;gap:6px;padding:7px 8px;cursor:pointer;font-weight:600;}' +
+    '#opl-panel .opl-tri{font-size:10px;color:#bbb;width:10px;}' +
+    '#opl-panel .opl-body{padding:0 8px 8px 8px;}' +
+    '#opl-panel .opl-row{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:8px;margin:4px 0;}' +
+    '#opl-panel .opl-lab{text-align:right;color:#cfcfcf;}' +
+    '#opl-panel input[type=number],#opl-panel select{width:100%;box-sizing:border-box;height:22px;background:#545454;' +
+    'color:#eee;border:0;border-radius:3px;padding:0 6px;text-align:center;font:12px sans-serif;}' +
+    '#opl-panel select{text-align:left;}' +
+    '#opl-panel input[type=checkbox]{justify-self:start;width:14px;height:14px;margin:0;accent-color:#3d7ad6;}';
+}
+
+function ensureBox() {
+  if (box) return box;
+  const st = document.createElement('style');
+  st.textContent = css();
+  document.head.appendChild(st);
+  box = document.createElement('div');
+  box.id = 'opl-panel';
+  box.innerHTML = '<div class="opl-head"><span class="opl-tri"></span><span class="opl-title"></span></div><div class="opl-body"></div>';
+  document.body.appendChild(box);
+  box.querySelector('.opl-head').addEventListener('click', function () { collapsed = !collapsed; paint(); });
+  box.addEventListener('change', onChange);
+  return box;
+}
+
+function paint() {
+  box.querySelector('.opl-tri').textContent = collapsed ? '▶' : '▼';
+  box.querySelector('.opl-body').style.display = collapsed ? 'none' : 'block';
+}
+
+function fieldHtml(f, v) {
+  let ctl;
+  const attr = ' data-key="' + esc(f.key) + '"';
+  if (f.type === 'bool') {
+    ctl = '<input type="checkbox"' + attr + (v ? ' checked' : '') + '>';
+  } else if (f.type === 'enum') {
+    ctl = '<select' + attr + '>' + f.options.map(o =>
+      '<option value="' + esc(o[0]) + '"' + (o[0] === v ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>';
+  } else {
+    const shown = f.type === 'float' ? Number(v).toFixed(3) : String(v);
+    ctl = '<input type="number"' + attr + ' value="' + shown + '"' +
+      (f.min != null ? ' min="' + f.min + '"' : '') + (f.max != null ? ' max="' + f.max + '"' : '') +
+      ' step="' + (f.step || (f.type === 'float' ? 0.001 : 1)) + '">';
+  }
+  return '<div class="opl-row"><span class="opl-lab">' + esc(f.label) + '</span>' + ctl + '</div>';
+}
+
+function buildBody(def, opts) {
+  box.querySelector('.opl-title').textContent = def.title;
+  box.querySelector('.opl-body').innerHTML = def.fields.map(f => fieldHtml(f, opts[f.key])).join('');
+  paint();
+}
+
+// Membaca nilai dari kontrol di panel, lalu dirapikan
+function readOpts(def) {
+  const raw = {};
+  def.fields.forEach(f => {
+    const el = box.querySelector('[data-key="' + f.key + '"]');
+    if (!el) return;
+    raw[f.key] = f.type === 'bool' ? el.checked : el.value;
+  });
+  return normalize(def, raw);
+}
+
+function onChange(e) {
+  if (!cur || !e.target.hasAttribute('data-key')) return;
+  const def = registry[cur.id];
+  if (!def) return;
+  const opts = readOpts(def);
+  window.studio.state[stateKeyOf(def)] = opts;
+  try { cur.rerun(opts); } catch (err) { console.warn('OpLastPanel: rerun gagal', err); }
+}
+
+function stateKeyOf(def) { return def.stateKey || (def.id + 'Opts'); }
+
+function open(info) {
+  const def = registry[info.id];
+  if (!def) { console.warn('OpLastPanel: panel belum didaftarkan:', info.id); return; }
+  ensureBox();
+  const key = stateKeyOf(def);
+  const opts = normalize(def, Object.assign({}, def.defaults, window.studio.state[key] || {}));
+  window.studio.state[key] = opts;
+  cur = info;
+  buildBody(def, opts);
+  box.style.display = 'block';
+}
+
+function close() {
+  if (box) box.style.display = 'none';
+  cur = null;
+}
+
+// Tutup panel kalau operator sudah tidak berlaku (mesh berubah, undo, atau keluar Edit Mode)
+function watch() {
+  if (cur && typeof cur.isValid === 'function' && !cur.isValid()) close();
+  requestAnimationFrame(watch);
+}
+requestAnimationFrame(watch);
+
+root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize };
+})(typeof window !== 'undefined' ? window : globalThis);

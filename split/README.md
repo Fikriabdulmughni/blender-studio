@@ -26,3 +26,9 @@ Verifikasi asal (harus identik dengan upload):
 - Tes yang tersedia di `tests/`: `bridge_edge_test.js` (7 kasus) dan `bridge_merge_test.js` (13 kasus), dijalankan dengan Node dan otomatis oleh workflow.
 - Perubahan kecil di `app_main`: cukup edit potongan terkait. Jangan menggabung ulang potongan menjadi satu file di sesi kerja.
 - Setelah tes sentuhan di HP oleh pengguna, status fitur dicatat di `HANDOFF_UPDATE.md` bagian 10.
+
+## Panel opsi operator (modular)
+- File: `app_custom/00_oplast.js` (`window.OpLastPanel`). Dipakai untuk panel "Adjust Last Operation" di pojok kiri bawah, gaya Blender.
+- Cara menambah operator baru: `OpLastPanel.register({ id, title, stateKey, defaults, fields })`, lalu `OpLastPanel.open({ id, rerun(opts), isValid() })` saat operator dijalankan. Contoh lengkap ada di komentar paling atas `00_oplast.js`.
+- Contoh pemakaian: `app_custom/03_bridge_panel.js` (Bridge Edge Loops).
+- Tipe field: int, float, bool, enum. Field tampil sesuai urutan di `fields`.
