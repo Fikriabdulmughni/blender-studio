@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 01 Dec 2026 19:45 WIB (`4b387d8`) Tahap 2a UV: baris mode seleksi (Titik, Sisi, Muka, Pulau) di bawah menu header, tampilan saja
+- 01 Dec 2026 19:42 WIB (`d25d9f0`) Status: tahap 1 UV (layout dan toolbar) menunggu cek HP; rincian tahap 2 bertahap
+- 01 Dec 2026 19:41 WIB (`c923639`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 19:41 WIB (`60fd2a3`) Tahap 1 UV: toolbar kiri ala Blender (tampilan), tombol terhubung ke fungsi yang sudah ada, sisanya ditandai belum tersedia
 - 01 Dec 2026 18:50 WIB (`004e145`) Status: diperbarui setelah layout UV, perapian dokumen, dan riwayat otomatis (Selasa, 01 Desember 2026, 18:55 WIB)
 - 01 Dec 2026 18:48 WIB (`b63215d`) Rapikan handoff: sumber status dan riwayat diarahkan ke STATUS.md dan RIWAYAT_OTOMATIS.md
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 14:45 WIB (`61ed15b`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 14:45 WIB (`32f41d9`) Panel Scale (Resize, Scale X/Y/Z); panel transform menutup saat transform berubah di luar panel (OpLastPanel.sig)
 - 01 Dec 2026 14:40 WIB (`3bac2e5`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 14:40 WIB (`2045e45`) Panel Adjust Last Operation untuk Rotate (Angle, Axis; orientasi Global; Object Mode satu objek)
-- 01 Dec 2026 14:37 WIB (`91ff362`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 14:37 WIB (`c81e8b6`) Panel Adjust Last Operation untuk Move (Object Mode, satu objek); window.studio.selectedCount
