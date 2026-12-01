@@ -159,7 +159,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Empty tampil sebagai Plain Axes (`05.js`, commit `5b06824`, belum diuji di browser).
 - Belum didukung: tekstur GLB/FBX (impor hanya membawa warna dasar).
 
-**Pekerjaan terbuka** (lihat bagian 6): tes sentuhan di HP, Bridge sesuai Blender, nama FBX dan GLB (titik hilang saat impor; perlu keputusan untuk GLB).
+**Pekerjaan terbuka** (lihat bagian 6): tes sentuhan Bridge dan Merge di HP (impor FBX dan tombol P sudah dikonfirmasi pengguna, 01 Des 2026), Bridge sesuai Blender, nama FBX dan GLB (titik hilang saat impor; perlu keputusan untuk GLB).
 
 **Bug dari tes pengguna (01 Des 2026, pukul 12.07 WIB):**
 - Diperbaiki di kode, belum diuji browser: ekspor FBX menulis node Material (warna difus) per mesh (`08.js`, commit `ad2fe62`). Teks "Skin: ..." di viewport dihitung ulang dari objek yang ada (`updateSkinHud()` di `09.js`, commit `ad2fe62`).

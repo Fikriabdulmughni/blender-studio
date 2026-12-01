@@ -29,7 +29,7 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 ## Status
 - **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Pemeriksaan FBX sudah dijalankan dan sukses (commit 937f9a6, 01 Des 2026).
 - **Tombol Bridge di HP:** hanya muncul saat minimal dua loop edge terpilih. Lulus tes browser.
-- **Tombol P (Separate):** ada di bar keyboard lewat `StudioKeys.register`. Lulus tes browser.
+- **Tombol P (Separate):** ada di bar keyboard lewat `StudioKeys.register`. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026): sudah beres.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end.
 - **Rig FBX (permanen di `08.js` sejak 01 Des 2026):**
   - Tulang tanpa bobot ikut ter-export (`18060ad`).
@@ -51,7 +51,7 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 - **Adjust Last Operation Select (01 Des 2026, selesai):** Random memakai Ratio 0 sampai 1 dengan default 0.5 (`14.js`, commit `79aba88`). F9 membuka atau menutup panel (commit `fd6aa6d`). Pengguna menyatakan tes selesai. Tes headless lolos (Ratio 0 dan 1, F9, Pattern di edit mode tidak tampil). Belum diverifikasi: notifikasi "Belum ada operasi" saat F9 tanpa operasi Select, dan perilaku seleksi yang sudah ada belum dibandingkan dengan Blender.
 
 ## Tugas berikutnya (urut)
-1. Pengguna: tes sentuhan di HP (Bridge, Merge, tombol P di bar keyboard, impor FBX sekitar 64 objek untuk file uji).
+1. Pengguna: tes sentuhan di HP untuk Bridge dan Merge. Impor FBX dan tombol P sudah dikonfirmasi beres (01 Des 2026).
 2. (Selesai 01 Des 2026) Perbaikan FBX permanen di `08.js`, patch di `build.py` dihapus. Tes ulang dengan file pengguna lulus untuk rig (64 objek, 48 armature, skin 48 tulang, transform sama).
 3. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
 
