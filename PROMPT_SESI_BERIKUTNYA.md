@@ -48,6 +48,7 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 
 - Empty tampil sebagai Plain Axes seperti Blender (commit `5b06824`, belum diuji di browser).
 - Tekstur GLB/FBX belum dibawa saat impor (hanya warna dasar). Belum dikerjakan.
+- **Adjust Last Operation Select (01 Des 2026, selesai):** Random memakai Ratio 0 sampai 1 dengan default 0.5 (`14.js`, commit `79aba88`). F9 membuka atau menutup panel (commit `fd6aa6d`). Pengguna menyatakan tes selesai. Tes headless lolos (Ratio 0 dan 1, F9, Pattern di edit mode tidak tampil). Belum diverifikasi: notifikasi "Belum ada operasi" saat F9 tanpa operasi Select, dan perilaku seleksi yang sudah ada belum dibandingkan dengan Blender.
 
 ## Tugas berikutnya (urut)
 1. Pengguna: tes sentuhan di HP (Bridge, Merge, tombol P di bar keyboard, impor FBX sekitar 64 objek untuk file uji).
