@@ -166,5 +166,12 @@ function watch() {
 }
 requestAnimationFrame(watch);
 
-root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize };
+// Sidik jari transform (posisi, rotasi, skala) untuk mendeteksi perubahan di luar panel
+function sig(obj3d) {
+  const r = v => Math.round(v * 1e6) / 1e6;
+  const p = obj3d.position, q = obj3d.quaternion, sc = obj3d.scale;
+  return [p.x, p.y, p.z, q.x, q.y, q.z, q.w, sc.x, sc.y, sc.z].map(r).join(',');
+}
+
+root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig };
 })(typeof window !== 'undefined' ? window : globalThis);

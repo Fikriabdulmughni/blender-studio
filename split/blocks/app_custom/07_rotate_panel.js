@@ -44,7 +44,7 @@ function onDragChanged(e) {
   if (angle < 1e-6) return;
   const sin = Math.sqrt(Math.max(1e-12, 1 - dq.w * dq.w));
   const deg = THREE.MathUtils.radToDeg(angle);
-  applied = st.obj.mesh.quaternion.clone();
+  applied = root.OpLastPanel.sig(st.obj.mesh);
   s.state.rotateOpts = { angle: deg, ax: dq.x / sin, ay: dq.y / sin, az: dq.z / sin };
   root.OpLastPanel.open({
     id: 'rotate',
@@ -61,14 +61,14 @@ function onDragChanged(e) {
       }
       m.quaternion.copy(want);
       m.updateMatrixWorld(true);
-      applied = m.quaternion.clone();
+      applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
       s.refreshSelectionOutlines();
     },
     isValid: function () {
       const m = st.obj.mesh;
       return s.state.interactionMode === 'object' && s.state.objects.includes(st.obj) && !!applied &&
-        m.quaternion.angleTo(applied) < 1e-6;
+        root.OpLastPanel.sig(st.obj.mesh) === applied;
     }
   });
 }

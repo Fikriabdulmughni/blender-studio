@@ -43,7 +43,7 @@ function onDragChanged(e) {
   if (!st || !s.state.objects.includes(st.obj)) return;
   const d = worldPos(st.obj.mesh).sub(st.world0);
   if (d.length() < 1e-9) return;
-  applied = st.obj.mesh.position.clone();
+  applied = root.OpLastPanel.sig(st.obj.mesh);
   s.state.moveOpts = { x: d.x, y: d.y, z: d.z };
   root.OpLastPanel.open({
     id: 'move',
@@ -53,14 +53,14 @@ function onDragChanged(e) {
       if (m.parent) { m.parent.updateMatrixWorld(true); want.applyMatrix4(new THREE.Matrix4().copy(m.parent.matrixWorld).invert()); }
       m.position.copy(want);
       m.updateMatrixWorld(true);
-      applied = m.position.clone();
+      applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
       s.refreshSelectionOutlines();
     },
     isValid: function () {
       const m = st.obj.mesh;
       return s.state.interactionMode === 'object' && s.state.objects.includes(st.obj) && !!applied &&
-        m.position.distanceTo(applied) < 1e-6;
+        root.OpLastPanel.sig(st.obj.mesh) === applied;
     }
   });
 }
