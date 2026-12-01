@@ -3,7 +3,9 @@
 Catatan perubahan per commit, dari yang terbaru. Setiap commit yang mengubah repo menambah satu baris di sini, dengan hari, tanggal, tahun, dan jam (WIB). Status fitur ada di `STATUS.md`. Sumber kebenaran commit adalah `git log`.
 
 ## Selasa, 01 Desember 2026
+- 18:30 WIB (`7e3c0e6`): `STATUS.md` diperbarui. Header Outliner (tombol +Parent, Unparent, CTRL disembunyikan) dikonfirmasi pengguna di HP: tombol sudah tidak terlihat.
 - 18:20 WIB (`6c77374`): bagian 10 `HANDOFF_UPDATE.md` diganti penunjuk ke `STATUS.md` dan `RIWAYAT.md`. Isi bagian lain dibiarkan seperti versi sesi lain (`55e9e71`).
+- 18:21 WIB (`8bc73c0`): catatan perubahan handoff ditambahkan.
 - 18:10 WIB (`3e53061`): `STATUS.md` dibuat. Status terbaru dipisah dari prompt dan handoff.
 - 18:11 WIB (`d3cfd79`): `RIWAYAT.md` dibuat.
 - 18:12 WIB (`daf91b1`): prompt dirampingkan. Status dan riwayat pindah ke `STATUS.md` dan `RIWAYAT.md`.
@@ -20,3 +22,4 @@ Catatan perubahan per commit, dari yang terbaru. Setiap commit yang mengubah rep
 ## Catatan
 - Waktu yang tertulis "UTC" dikonversi dari waktu commit GitHub (UTC+0). WIB = UTC+7.
 - Baris lama yang tidak punya jam hanya menyebut tanggal. Jangan diubah, karena sudah tercatat apa adanya.
+- Jam di baris "18:30 WIB" adalah perkiraan. Jam pastinya tidak tercatat.
