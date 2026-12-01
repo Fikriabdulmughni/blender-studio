@@ -32396,23 +32396,60 @@ function writeGLTF(model, asBinary) {
 // ----------------------------------------------------------------------
 // STUDIO KEYS: tombol keyboard di layar untuk HP (Ctrl, Shift, Alt + tombol lain).
 // Modul ini hanya mengirim event keydown dan keyup ke window, jadi shortcut yang sudah ada ikut berjalan.
-// Menambah tombol dari luar (untuk AI lain). Lihat blocks/app_custom/01.js untuk cara lengkap.
-//   StudioKeys.register({ id: 'nama-unik', label: 'Teks', group: 'Custom', title: 'Keterangan', action(mods) { /* kode fitur */ } });
-//   (opsional) key: 'k', mods: ['Ctrl'] untuk mengirim tombol keyboard, bukan menjalankan action
+//
+// Tombol dikelompokkan otomatis menurut jenisnya: Huruf, Kombinasi (ada Ctrl/Shift/Alt), Angka (0-9, Num .), F-Key, Lainnya.
+// Pengguna bisa memilih tombol mana yang tampil lewat menu "Atur". Pilihan disimpan di browser (localStorage).
+//
+// Menambah tombol dari luar (untuk AI lain):
+//   StudioKeys.register({ id: 'nama-unik', label: 'Teks', title: 'Keterangan', key: 'k', mods: ['Ctrl'] });
+//   StudioKeys.register({ id: 'nama-unik', label: 'Teks', title: 'Keterangan', action(mods) { /* kode fitur */ } });
+//   Opsional: group: 'Lainnya' (kalau tidak diisi, dipilih otomatis), hiddenByDefault: true (tidak tampil sampai diaktifkan di Atur).
 //   StudioKeys.press('nama-unik');      // menekan tombol lewat kode
 //   StudioKeys.list();                  // daftar tombol terdaftar
 // Ctrl, Shift, Alt di panel: sekali ketuk = aktif untuk satu tombol berikutnya, ketuk dua kali = terkunci.
 // ----------------------------------------------------------------------
 (function () {
   const MOD_NAMES = ['Ctrl', 'Shift', 'Alt'];
+  const GROUPS = ['Huruf', 'Kombinasi', 'Angka', 'F-Key', 'Lainnya'];
+  const STORE_KEY = 'studio.keys.v2';
   const modState = { Ctrl: 0, Shift: 0, Alt: 0 }; // 0 mati, 1 sekali pakai, 2 terkunci
   const defs = [];
   let panel = null, toggleBtn = null, modRow = null, listEl = null, filtersEl = null;
   let filterGroup = 'Semua';
+  let prefsCache = null;
+
+  // Pilihan pengguna: tombol mana yang disembunyikan. Aman kalau localStorage tidak tersedia.
+  function prefs() {
+    if (!prefsCache) {
+      try { prefsCache = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { prefsCache = {}; }
+      if (!prefsCache.hidden || typeof prefsCache.hidden !== 'object') prefsCache.hidden = {};
+    }
+    return prefsCache;
+  }
+  function savePrefs() { try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs())); } catch (e) { /* abaikan */ } }
+  function isHidden(d) {
+    const h = prefs().hidden;
+    return Object.prototype.hasOwnProperty.call(h, d.id) ? !!h[d.id] : !!d.hiddenByDefault;
+  }
+
+  // Kelompok otomatis menurut jenis tombol
+  function autoGroup(def) {
+    if (def.group) return def.group;
+    if (def.mods && def.mods.length) return 'Kombinasi';
+    const k = def.key || '';
+    if (/^F\d{1,2}$/.test(k)) return 'F-Key';
+    if (/^[0-9.]$/.test(k)) return 'Angka';
+    if (/^[a-zA-Z]$/.test(k)) return 'Huruf';
+    return 'Lainnya';
+  }
 
   function register(def) {
     if (!def || !def.id || (!def.key && typeof def.action !== 'function')) throw new Error('StudioKeys.register butuh id dan (key atau action)');
-    const clean = { id: def.id, label: def.label || def.key || def.id, key: def.key || null, mods: def.mods || [], group: def.group || 'Lainnya', title: def.title || '', action: typeof def.action === 'function' ? def.action : null };
+    const clean = {
+      id: def.id, label: def.label || def.key || def.id, key: def.key || null, mods: def.mods || [],
+      group: autoGroup(def), hiddenByDefault: !!def.hiddenByDefault, title: def.title || '',
+      action: typeof def.action === 'function' ? def.action : null
+    };
     const i = defs.findIndex(d => d.id === clean.id);
     if (i >= 0) defs[i] = clean; else defs.push(clean);
     if (panel) renderList();
@@ -32448,7 +32485,9 @@ function writeGLTF(model, asBinary) {
     return true;
   }
 
-  function list() { return defs.map(d => ({ id: d.id, label: d.label, key: d.key, mods: d.mods.slice(), group: d.group, hasAction: !!d.action })); }
+  function list() {
+    return defs.map(d => ({ id: d.id, label: d.label, key: d.key, mods: d.mods.slice(), group: d.group, hidden: isHidden(d), hasAction: !!d.action }));
+  }
 
   function renderMods() {
     if (!modRow) return;
@@ -32462,43 +32501,66 @@ function writeGLTF(model, asBinary) {
 
   function renderList() {
     if (!listEl || !filtersEl) return;
-    const groups = ['Semua', ...new Set(defs.map(d => d.group))];
-    if (!groups.includes(filterGroup)) filterGroup = 'Semua';
+    const chips = ['Semua', ...GROUPS, 'Atur'];
+    if (!chips.includes(filterGroup)) filterGroup = 'Semua';
     filtersEl.innerHTML = '';
-    groups.forEach(g => {
+    chips.forEach(g => {
       const c = document.createElement('button');
       c.className = 'sk-chip' + (g === filterGroup ? ' sk-chip-on' : '');
       c.dataset.group = g; c.textContent = g;
       filtersEl.appendChild(c);
     });
     listEl.innerHTML = '';
-    defs.filter(d => filterGroup === 'Semua' || d.group === filterGroup).forEach(d => {
+    if (filterGroup === 'Atur') { renderConfig(); return; }
+    defs.filter(d => !isHidden(d) && (filterGroup === 'Semua' || d.group === filterGroup)).forEach(d => {
       const b = document.createElement('button');
       b.className = 'sk-btn'; b.dataset.key = d.id; b.title = d.title || d.label; b.textContent = d.label;
       listEl.appendChild(b);
     });
   }
 
+  // Menu Atur: setiap tombol bisa dinyalakan (biru) atau dimatikan (abu) untuk tampil di bar
+  function renderConfig() {
+    const reset = document.createElement('button');
+    reset.className = 'sk-btn'; reset.dataset.reset = '1'; reset.textContent = 'Reset';
+    listEl.appendChild(reset);
+    GROUPS.forEach(g => {
+      const items = defs.filter(d => d.group === g);
+      if (!items.length) return;
+      const part = document.createElement('div');
+      part.className = 'sk-part';
+      const lab = document.createElement('span');
+      lab.className = 'sk-glabel'; lab.textContent = g;
+      part.appendChild(lab);
+      items.forEach(d => {
+        const b = document.createElement('button');
+        b.className = 'sk-btn' + (isHidden(d) ? '' : ' sk-on');
+        b.dataset.toggle = d.id; b.title = d.title || d.label; b.textContent = d.label;
+        part.appendChild(b);
+      });
+      listEl.appendChild(part);
+    });
+  }
+
   function build() {
     const st = document.createElement('style');
     st.textContent = `
-      .sk-toggle { position: fixed; right: 6px; bottom: 6px; z-index: 10000; width: 34px; height: 34px; border-radius: 17px; background: rgba(30,30,34,.45); color: #bdbdbd; border: 1px solid rgba(255,255,255,.1); font-size: 15px; }
-      .sk-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; background: rgba(20,20,24,.72); border-top: 1px solid rgba(255,255,255,.08); padding: 4px 46px 4px 6px; font: 11px/1.2 system-ui, sans-serif; color: #cfcfcf; }
+      .sk-toggle { position: fixed; right: 6px; bottom: 6px; z-index: 10000; width: 34px; height: 34px; border-radius: 17px; background: rgba(30,30,34,.45); color: #bdbdbd; border: 1px solid rgba(255,255,255,.1); font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+      .sk-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; background: rgba(20,20,24,.72); border-top: 1px solid rgba(255,255,255,.08); padding: 4px 46px 4px 6px; font: 11px/1.2 system-ui, sans-serif; color: #ddd; }
       .sk-panel[hidden] { display: none; }
       .sk-row { display: flex; align-items: center; gap: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
       .sk-row::-webkit-scrollbar { display: none; }
-      .sk-part { display: flex; gap: 4px; flex: 0 0 auto; }
+      .sk-part { display: flex; gap: 4px; flex: 0 0 auto; align-items: center; }
       .sk-part + .sk-part { border-left: 1px solid rgba(255,255,255,.12); padding-left: 4px; }
-      .sk-btn { flex: 0 0 auto; min-width: 44px; height: 32px; box-sizing: border-box; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.05); color: #d4d4d4; font-size: 12px; line-height: 1; white-space: nowrap; }
+      .sk-glabel { color: #9a9a9a; font-size: 10px; padding: 0 2px; }
+      .sk-btn { flex: 0 0 auto; min-width: 44px; height: 32px; box-sizing: border-box; padding: 0 9px; display: inline-flex; align-items: center; justify-content: center; border-radius: 5px; border: 1px solid rgba(255,255,255,.15); background: rgba(60,60,66,.9); color: #eee; font-size: 12px; }
       .sk-filters { display: flex; gap: 4px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; margin-bottom: 4px; }
       .sk-filters::-webkit-scrollbar { display: none; }
       .sk-chip { flex: 0 0 auto; height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,.15); background: transparent; color: #bdbdbd; font-size: 11px; line-height: 1; }
       .sk-chip.sk-chip-on { background: #3d6fc4; border-color: #5b8ce0; color: #fff; }
       .sk-btn.sk-on { background: #3d6fc4; border-color: #5b8ce0; color: #fff; }
       .sk-btn.sk-lock { background: #b5581d; border-color: #e07a3a; color: #fff; }
-      .sk-close { margin-left: auto; position: sticky; right: 0; }
-      .sk-group { display: none; }
-      .sk-grid { display: contents; }`;
+      .sk-close { margin-left: auto; position: sticky; right: 0; }`;
     document.head.appendChild(st);
 
     toggleBtn = document.createElement('button');
@@ -32537,6 +32599,13 @@ function writeGLTF(model, asBinary) {
       if (!b) return;
       if (b.dataset.close) { panel.hidden = true; return; }
       if (b.dataset.group) { filterGroup = b.dataset.group; renderList(); return; }
+      if (b.dataset.toggle) {
+        const d = defs.find(x => x.id === b.dataset.toggle);
+        if (d) { prefs().hidden[d.id] = !isHidden(d); savePrefs(); }
+        renderList();
+        return;
+      }
+      if (b.dataset.reset) { prefsCache = null; try { localStorage.removeItem(STORE_KEY); } catch (err) { /* abaikan */ } renderList(); return; }
       if (b.dataset.mod) {
         const m = b.dataset.mod;
         modState[m] = (modState[m] + 1) % 3; // 0 -> 1 (sekali) -> 2 (terkunci) -> 0
@@ -32550,40 +32619,42 @@ function writeGLTF(model, asBinary) {
     renderList();
   }
 
-  // Tombol bawaan (bisa ditambah lewat register)
+  // Tombol bawaan. Home, Ctrl+C, dan Ctrl+V hanya bekerja di timeline, jadi disembunyikan secara default.
   [
-    { id: 'g', label: 'G', key: 'g', group: 'Objek', title: 'Grab / Move' },
-    { id: 'r', label: 'R', key: 'r', group: 'Objek', title: 'Rotate' },
-    { id: 's', label: 'S', key: 's', group: 'Objek', title: 'Scale' },
-    { id: 'a', label: 'A', key: 'a', group: 'Objek', title: 'Pilih semua' },
-    { id: 'alt-a', label: 'Alt+A', key: 'a', mods: ['Alt'], group: 'Objek', title: 'Batal pilih semua' },
-    { id: 'ctrl-i', label: 'Ctrl+I', key: 'i', mods: ['Ctrl'], group: 'Objek', title: 'Balik pilihan' },
-    { id: 'sel-more', label: 'Ctrl++', key: '+', mods: ['Ctrl'], group: 'Edit', title: 'Select More' },
-    { id: 'sel-less', label: 'Ctrl+-', key: '-', mods: ['Ctrl'], group: 'Edit', title: 'Select Less' },
-    { id: 'sel-linked', label: 'Ctrl+L', key: 'l', mods: ['Ctrl'], group: 'Edit', title: 'Select Linked' },
-    { id: 'x', label: 'X', key: 'x', group: 'Objek', title: 'Hapus (menu)' },
-    { id: 'join', label: 'Ctrl+J', key: 'j', mods: ['Ctrl'], group: 'Objek', title: 'Gabung mesh terlihat' },
-    { id: 'apply', label: 'Ctrl+A', key: 'a', mods: ['Ctrl'], group: 'Objek', title: 'Apply Transforms' },
-    { id: 'del', label: 'Del', key: 'Delete', group: 'Objek', title: 'Hapus' },
-    { id: 'tab', label: 'Tab', key: 'Tab', group: 'Objek', title: 'Pindah Object / Edit Mode' },
-    { id: 'undo', label: 'Ctrl+Z', key: 'z', mods: ['Ctrl'], group: 'Edit', title: 'Undo' },
-    { id: 'redo', label: 'Ctrl+Shift+Z', key: 'z', mods: ['Ctrl', 'Shift'], group: 'Edit', title: 'Redo' },
-    { id: 'copy', label: 'Ctrl+C', key: 'c', mods: ['Ctrl'], group: 'Edit', title: 'Copy' },
-    { id: 'paste', label: 'Ctrl+V', key: 'v', mods: ['Ctrl'], group: 'Edit', title: 'Paste' },
-    { id: 'dup', label: 'Shift+D', key: 'd', mods: ['Shift'], group: 'Objek', title: 'Duplikat' },
-    { id: 'e', label: 'E', key: 'e', group: 'Edit', title: 'Extrude' },
-    { id: 'i', label: 'I', key: 'i', group: 'Edit', title: 'Inset' },
-    { id: 'esc', label: 'Esc', key: 'Escape', group: 'Umum', title: 'Batal' },
-    { id: 'enter', label: 'Enter', key: 'Enter', group: 'Umum', title: 'Konfirmasi' },
-    { id: 'home', label: 'Home', key: 'Home', group: 'Umum', title: 'Frame timeline' },
-    { id: 'm', label: 'M', key: 'm', group: 'Umum', title: 'Marker' },
-    { id: 'space', label: 'Space', key: ' ', group: 'Umum', title: 'Putar / berhenti' },
-    { id: 'f12', label: 'F12', key: 'F12', group: 'Umum', title: 'Render' },
-    { id: 'k1', label: '1', key: '1', group: 'Edit', title: 'Vertex (Edit Mode)' },
-    { id: 'k2', label: '2', key: '2', group: 'Edit', title: 'Edge (Edit Mode)' },
-    { id: 'k3', label: '3', key: '3', group: 'Edit', title: 'Face (Edit Mode)' },
-    { id: 'num-dot', label: 'Num .', key: '.', group: 'Lihat', title: 'Frame Selected (Numpad .)' },
-    { id: 'num-0', label: 'Num 0', key: '0', group: 'Lihat', title: 'Camera View (Numpad 0)' }
+    { id: 'g', label: 'G', key: 'g', title: 'Grab / Move' },
+    { id: 'r', label: 'R', key: 'r', title: 'Rotate' },
+    { id: 's', label: 'S', key: 's', title: 'Scale' },
+    { id: 'q', label: 'Q', key: 'q', title: 'Select tool' },
+    { id: 'a', label: 'A', key: 'a', title: 'Pilih semua' },
+    { id: 'alt-a', label: 'Alt+A', key: 'a', mods: ['Alt'], title: 'Batal pilih semua' },
+    { id: 'ctrl-i', label: 'Ctrl+I', key: 'i', mods: ['Ctrl'], title: 'Balik pilihan' },
+    { id: 'sel-more', label: 'Ctrl++', key: '+', mods: ['Ctrl'], title: 'Select More (Edit Mode)' },
+    { id: 'sel-less', label: 'Ctrl+-', key: '-', mods: ['Ctrl'], title: 'Select Less (Edit Mode)' },
+    { id: 'sel-linked', label: 'Ctrl+L', key: 'l', mods: ['Ctrl'], title: 'Select Linked (Edit Mode)' },
+    { id: 'x', label: 'X', key: 'x', title: 'Hapus (menu)' },
+    { id: 'join', label: 'Ctrl+J', key: 'j', mods: ['Ctrl'], title: 'Gabung mesh terlihat' },
+    { id: 'apply', label: 'Ctrl+A', key: 'a', mods: ['Ctrl'], title: 'Apply Transforms' },
+    { id: 'del', label: 'Del', key: 'Delete', title: 'Hapus' },
+    { id: 'tab', label: 'Tab', key: 'Tab', title: 'Pindah Object / Edit Mode' },
+    { id: 'undo', label: 'Ctrl+Z', key: 'z', mods: ['Ctrl'], title: 'Undo' },
+    { id: 'redo', label: 'Ctrl+Shift+Z', key: 'z', mods: ['Ctrl', 'Shift'], title: 'Redo' },
+    { id: 'copy', label: 'Ctrl+C', key: 'c', mods: ['Ctrl'], hiddenByDefault: true, title: 'Copy (hanya di timeline)' },
+    { id: 'paste', label: 'Ctrl+V', key: 'v', mods: ['Ctrl'], hiddenByDefault: true, title: 'Paste (hanya di timeline)' },
+    { id: 'dup', label: 'Shift+D', key: 'd', mods: ['Shift'], title: 'Duplikat' },
+    { id: 'e', label: 'E', key: 'e', title: 'Extrude' },
+    { id: 'i', label: 'I', key: 'i', title: 'Inset / Insert Keyframe' },
+    { id: 'm', label: 'M', key: 'm', title: 'Marker / Merge' },
+    { id: 'esc', label: 'Esc', key: 'Escape', title: 'Batal' },
+    { id: 'enter', label: 'Enter', key: 'Enter', title: 'Konfirmasi' },
+    { id: 'home', label: 'Home', key: 'Home', hiddenByDefault: true, title: 'Frame timeline (hanya di timeline)' },
+    { id: 'space', label: 'Space', key: ' ', title: 'Putar / berhenti' },
+    { id: 'f3', label: 'F3', key: 'F3', title: 'Pencarian cepat' },
+    { id: 'f12', label: 'F12', key: 'F12', title: 'Render' },
+    { id: 'k1', label: '1', key: '1', title: 'Vertex (Edit Mode)' },
+    { id: 'k2', label: '2', key: '2', title: 'Edge (Edit Mode)' },
+    { id: 'k3', label: '3', key: '3', title: 'Face (Edit Mode)' },
+    { id: 'num-dot', label: 'Num .', key: '.', title: 'Frame Selected (Numpad .)' },
+    { id: 'num-0', label: 'Num 0', key: '0', title: 'Camera View (Numpad 0)' }
   ].forEach(register);
 
   window.StudioKeys = { register, press, list, dispatch };
