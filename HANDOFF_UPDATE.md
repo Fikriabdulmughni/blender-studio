@@ -1,14 +1,16 @@
 # HANDOFF UPDATE: baca ini dulu sebelum mengerjakan apa pun
 
-File ini untuk AI berikutnya. Baca bagian yang diperlukan saja. Bagian 10 adalah status terbaru. Sumber kebenaran commit adalah `git log`, dan info build ada di `build-info.txt`.
+**WAJIB:** baca file ini dari awal sampai akhir, dan baca juga `PROMPT_SESI_BERIKUTNYA.md` dari awal sampai akhir, sebelum mengubah apa pun. Jangan hanya membaca bagian yang dirasa perlu. Instruksi di kedua file itu berlaku untuk semua AI yang mengerjakan proyek ini.
+
+File ini untuk AI berikutnya. Bagian 10 adalah status terbaru. Sumber kebenaran commit adalah `git log`, dan info build ada di `build-info.txt`.
 
 ## 1. Basis proyek
 - Basis resmi adalah folder `split/` (source modular). Semua perubahan kode dilakukan di sana.
-- `blender_studio.html` di root adalah hasil build dari `split/`. **Dibangun otomatis oleh GitHub Actions** (`.github/workflows/build-html.yml`) setiap ada perubahan di `split/`, setelah tes Node lulus. Bot mengkomitnya dengan pesan "Build otomatis blender_studio.html [skip ci]", dan menulis `build-info.txt`.
+- `blender_studio.html` di root adalah hasil build dari `split/`. **Dibangun otomatis oleh GitHub Actions** (`.github/workflows/build-html.yml`) setiap ada perubahan di `split/`, setelah sintaks, perbaikan FBX, dan tes Node lulus. Bot mengkomitnya dengan pesan "Build otomatis blender_studio.html [skip ci]", dan menulis `build-info.txt`.
   - **Jangan** build HTML secara manual, dan **jangan** mengirim HTML utuh lewat chat. File itu sekitar 1,9 MB.
   - **Jangan** mengedit `blender_studio.html` langsung.
 - HTML dan info build terbaru ada di `build-info.txt`. Angka md5 di dokumen lain bisa sudah tidak berlaku.
-- Patch sementara ada di `split/build.py` (bagian `PATCHES`). Lihat `FBX_TUGAS.md`.
+- Patch sementara ada di `split/build.py` (bagian `PATCHES`): perbaikan rig FBX. Jangan dihapus. Lihat `FBX_TUGAS.md`.
 - Blok `app_main` adalah potongan dari satu IIFE. Jangan jalankan `node --check` langsung ke file blok. Cek sintaks dari HTML hasil build (ambil `<script>` terbesar, tanpa `src=`).
 - **Tes browser bisa dijalankan** di container: Playwright dan Chromium ada di `/opt/pw-browsers` (set `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`). Repo bisa di-clone dengan `git clone --branch blend-multiversion-reader --depth 1 https://github.com/Fikriabdulmughni/blender-studio.git`.
 
@@ -21,8 +23,9 @@ Diminta pengguna saat kuota hampir habis:
 Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blender_studio.html` karena sudah dibangun otomatis di repo.
 
 ## 3. Aturan kerja dari pengguna (wajib)
+- **Baca penuh dulu.** Baca `PROMPT_SESI_BERIKUTNYA.md` dan file ini dari awal sampai akhir sebelum mengerjakan apa pun. Tulis di chat bahwa keduanya sudah dibaca.
 - **Commit dan push otomatis** setiap ada perubahan. Jangan tunggu diminta.
-- **Setiap commit dan push wajib memperbarui bagian 10 file ini.** Tidak ada pengecualian.
+- **Setiap commit dan push wajib memperbarui bagian 10 file ini dan `PROMPT_SESI_BERIKUTNYA.md`.** Tidak ada pengecualian.
 - **Perintah "update" dari pengguna:** sinkronkan dokumen dengan `git log` dan `build-info.txt`, lalu commit. Jangan ubah status fitur tanpa bukti (hasil tes di chat atau konfirmasi pengguna).
 - **Tes hanya dijalankan setelah pengguna setuju.** Jangan jalankan tes sendiri.
 - **Tes dengan jeda:** bagi tes menjadi beberapa jeda kecil. Di setiap jeda: commit, push, perbarui bagian 10.
@@ -45,12 +48,12 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 ## 5. Status fitur
 - Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo, Camera View dengan Safe Areas dan Show Sensor (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (Number of Cuts, Twist, Reverse, Interpolation Linear/Smooth, Merge), tombol Bridge di HP yang muncul saat minimal dua loop edge terpilih, tombol P (Separate) di bar keyboard.
 - Import/export GLB: round-trip SAMA di `rok_smk_v16.glb`.
-- Import/export FBX: export menulis 48 tulang dan 144 Cluster (99 kosong). Impor ulang: 48 armature dan 64 objek total, 48 tulang tersambung di tiap mesh ber-skin. Diuji dengan Chromium di container. Perbaikan masih patch sementara.
+- Import/export FBX: export menulis 48 tulang dan 144 Cluster (99 kosong). Impor ulang: 48 armature dan 64 objek total, 48 tulang tersambung di tiap mesh ber-skin. Perbaikan masih patch sementara.
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
-- **Rig FBX: permanenkan patch.** Dua perubahan di `build.py` (tulang tanpa bobot dan dedupe tulang) harus ditulis permanen di `split/blocks/app_main/08.js`, lalu patch dihapus. Detail di `FBX_TUGAS.md`. Butuh izin pengguna karena menulis ulang file besar.
+- **Rig FBX: permanenkan patch.** Dua perubahan di `build.py` (tulang tanpa bobot dan dedupe tulang) harus ditulis permanen di `split/blocks/app_main/08.js`, lalu patch dihapus dan pemeriksaan di workflow disesuaikan. Detail di `FBX_TUGAS.md`. Butuh izin pengguna karena menulis ulang file besar.
 - **Bridge Edge Loops sesuai Blender**: daftar lengkap ada di `BRIDGE_TUGAS.md`. Yang belum ada: Blend Path, Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops untuk lebih dari dua loop, Profile Factor, Profile Shape, dan menu Edge. Blend Path, Blend Surface, dan Profile butuh referensi perilaku Blender (screenshot).
-- **Menu tahan layar Edit Mode** (`buildEditHoldMenu` di `app_main/12.js`) belum punya item Bridge. Opsional, karena tombol Bridge di HP sudah ada.
+- **Menu tahan layar Edit Mode** (`buildEditHoldMenu` di `app_main/12.js`) belum punya item Bridge. Opsional.
 - **Nama GLB saat round-trip**:
   - Underscore di awal hilang saat export (`_rootJoint` jadi `rootJoint`). Penyebab: `sanitizeExportName` di `app_main/07.js`. Perbaikan aman, belum diterapkan.
   - Titik hilang saat impor (`72b...fbx` jadi tanpa titik). Penyebab: Three.js r128 `PropertyBinding.sanitizeNodeName`. Titik itu pemisah path animasi, jadi mengubahnya berisiko. Perlu keputusan pengguna.
@@ -92,7 +95,16 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 10. Status terbaru (sinkron dengan git log per 01 Des 2026)
 
-**Rig FBX (SEBAGIAN: diuji, masih patch sementara):**
+**Pemeriksaan otomatis (BARU):**
+- Workflow `build-html.yml` (commit `790561`, dan `9fb2f28` di `main`) sekarang juga memeriksa perbaikan FBX sebelum HTML dikomit:
+  - Teks `boneByName` harus ada di HTML (dedupe tulang).
+  - Baris `if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;` tidak boleh ada (tulang tanpa bobot harus ikut).
+  - Kalau salah satu gagal, build berhenti dan tidak ada yang dikomit.
+- `build-info.txt` mencatat "Perbaikan FBX: ADA".
+- **Belum dijalankan.** Pemeriksaan ini akan teruji saat ada perubahan di `split/` berikutnya, atau saat workflow dijalankan manual.
+- Prompt (`ffc4bc5`) sekarang melarang AI menghapus patch FBX di `build.py`.
+
+**Rig FBX (diuji, masih patch sementara):**
 - Tes dengan `rok_smk_v16.glb` (48 tulang unik, 2 skin, 3 mesh ber-skin), menggunakan Chromium di container:
   - **Ekspor:** 48 tulang (LimbNode) ikut ter-export. 144 Cluster, 99 di antaranya kosong (tulang tanpa bobot), sehingga tidak hilang.
   - **Impor ulang, sebelum perbaikan:** 144 objek armature (satu per salinan tulang per mesh), 160 objek total.
@@ -103,7 +115,6 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 **Build HTML otomatis dengan tes Node (BERFUNGSI):**
 - `.github/workflows/build-html.yml` ada di branch `blend-multiversion-reader` dan di `main`.
 - Diuji dengan commit `37cbf3d`: tes Node lulus, `build-info.txt` terbentuk dengan commit sumber, md5, ukuran, waktu, dan status tes.
-- Workflow membangun HTML, cek sintaks, menjalankan dua tes Node, lalu mengkomit HTML dan `build-info.txt`. Jika tes gagal, build berhenti dan tidak ada yang dikomit.
 
 **Tombol Bridge di HP (SELESAI, lulus tes browser):**
 - File: `split/blocks/app_custom/04_bridge_mobile.js` (commit `33b0ef6`).
