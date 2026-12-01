@@ -25,6 +25,7 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 7. **File besar (di atas sekitar 20 KB)** hanya bisa ditulis ulang utuh lewat konektor GitHub. Jangan mengedit sebagian. Untuk `split/blocks/app_main/08.js` (sekitar 60 KB, berisi dekoder zstd yang dimampatkan) dan `split/blocks/app_main/14.js` (sekitar 40 KB) penulisan ulang lewat konektor berisiko merusak file karena salah salin. Perubahan pada file-file ini sebaiknya di-push lewat git dari perangkat yang punya kredensial. Fitur baru sebaiknya ditulis sebagai file kecil baru di `app_custom/` agar tidak perlu menyentuh file besar.
 8. Jawab dalam bahasa Indonesia sederhana. Di HP, beri langkah klik satu per satu.
 9. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
+10. **Setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)**, misalnya `Selasa, 01 Desember 2026, 16:30 WIB`. Berlaku untuk pesan commit, setiap entri status di file ini dan di `HANDOFF_UPDATE.md`, serta catatan perubahan di chat.
 
 ## Status
 - **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Build terakhir yang tercatat di `build-info.txt`: commit sumber `82f2ee1`, md5 `8854289f3549fba32444268b1b10a4cb`, ukuran 1.945.612 byte, sintaks JS OK, tes Node kedua tes LULUS.
