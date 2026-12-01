@@ -25,7 +25,17 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (01 Des 2026, 02:01 WIB)
+# STATUS TERAKHIR (01 Des 2026, 12:35 WIB)
+Update siang (basis: split, branch blend-multiversion-reader, lihat git log untuk commit terbaru):
+- Ekspor FBX tampil di menu Export. Nama file tidak lagi `.txt` (Blob memakai application/octet-stream).
+- Ekspor FBX menulis Material (warna difus) per mesh. Dikonfirmasi pengguna: warna tampil di HP.
+- Impor FBX: induk tulang sebelumnya menunjuk ke dirinya sendiri (salinan dari FBXLoader). Diperbaiki, 48 tulang tampil di outliner.
+- Teks Skin di viewport dihitung ulang dari objek yang ada.
+- Undo: pengguna melaporkan file FBX tidak rusak lagi. Warna material tetap. Belum bisa direproduksi di headless, jadi dianggap teratasi kecuali ada langkah baru.
+- Empty tampil sebagai Plain Axes seperti Blender (belum diuji di browser).
+- Belum didukung: tekstur (gambar) dari GLB/FBX. Impor hanya membawa warna dasar.
+- Belum dikerjakan: nama FBX kehilangan titik saat impor; Adjust Last Operation Select belum diuji; bentuk tampilan tulang FBX beda panjang dari GLB.
+
 Update dini hari (basis: split, branch blend-multiversion-reader):
 - Import/export stabil: impor glTF dengan file pendamping (.gltf + .bin/tekstur) sudah diperbaiki (commit 93c74b6).
 - Ekspor FBX (ASCII, FBX 7.4) berjalan; round-trip impor kembali menghasilkan 2 mesh tanpa error konsol.
