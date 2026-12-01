@@ -33,7 +33,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 
 ## 4. Cara mengedit
 - Perubahan fitur baru ditulis di `split/blocks/app_custom/` lalu di-build.
-- Perubahan pada blok inti (`app_main`, `app_keys`, dan lainnya) hanya bila perlu. Cek dulu dengan membaca `split/README.md`.
+- Perubahan pada blok inti (`app_main`, `app_keys`, dan lainnya) hanya bila perlu. Cek dulu dengan membaca `split/README.md` dan `split/INDEX.txt`.
 - Setelah mengedit, build ulang, lalu commit dan push. Jangan commit file yang tidak berubah.
 - **Jangan menulis ulang file besar dari potongan.** Ambil file utuh dulu, periksa awal dan akhirnya, baru ubah.
 
@@ -42,9 +42,10 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Belum selesai atau belum diverifikasi: lihat daftar lengkap di `HANDOFF.md` bagian STATUS TERAKHIR.
 
 ## 6. Yang belum dikerjakan (opsional, pilih sesuai permintaan pengguna)
-- **Tata letak UV Editing mirip Blender:** modul `split/blocks/app_custom/10_uv_layout.js` menambahkan header menu (View, Select, Image, UV) di atas UV Editor dan menyembunyikan grid tombol UV. Aksi memanggil tombol yang sudah ada lewat teksnya. Belum diuji di browser, dan belum ada sidebar N-panel atau menu di 3D Viewport. Belum di-build.
-- **Fitur UV yang belum ada (dibanding Blender):** Unwrap sungguhan (Smart UV yang ada hanya proyeksi sederhana), Pack Islands, Average Islands Scale, mode Edge di UV Editor, Pin, Stitch, Snap dan Pivot untuk UV, panel sidebar UV (koordinat dan dimensi), dan shortcut gaya Blender.
-- Bridge Edge Loops: fungsi inti ada di `split/blocks/app_custom/02_bridge.js` sebagai `window.PolyBridge` (`bridgeLoops`, `findSelectedLoops`), sudah diuji di Node. Menu Edge > Bridge Edge Loops dan operasinya belum ada. Jalur yang disarankan: ambil `split/blocks/app_main/14.js` UTUH dari repo, tambahkan `getPoly` dan `syncPolyToGeometry` ke `window.studio`, buat `03_bridge_op.js`, lalu build dan push. Tes hanya setelah pengguna setuju.
+- **Area resize (garis pemisah bisa ditarik):** modul `app_custom/11_area_resize.js` (rencana). Pengguna minta seperti Blender: garis pemisah antar area bisa ditarik untuk melebar atau menyempit, dan sudut bisa dibelah atau digabung. Tahap 1 (drag garis, rasio disimpan di browser) dikerjakan dulu. Tahap 2 (split dan join dari sudut) butuh sistem area baru, karena mengubah model layout di `app_main`. Belum dibaca: `renderAreas` dan `applyAreaPreset` di `app_main`.
+- **Tata letak UV Editing mirip Blender:** modul `split/blocks/app_custom/10_uv_layout.js` (commit `2927bd8`). Sudah dicoba di HP (screenshot 01 Des 2026, 16:07 WIB): menu View, Select, Image, UV muncul di atas UV Editor, dan grid tombol besar hilang. Masih ada masalah lebar: UV Editor kadang melebar dan 3D Viewport mengecil, dan menu bisa menumpuk ke bawah saat panel sempit. Ini ditangani bersama area resize.
+- **Fitur UV yang belum ada (dibanding Blender):** Unwrap sungguhan (Smart UV yang ada hanya proyeksi sederhana), Pack Islands, Average Islands Scale, mode Edge di UV Editor, Pin, Stitch, Snap dan Pivot untuk UV, panel sidebar UV, dan shortcut gaya Blender.
+- Bridge Edge Loops: fungsi inti ada di `split/blocks/app_custom/02_bridge.js` sebagai `window.PolyBridge`, sudah diuji di Node. Menu Edge > Bridge Edge Loops dan operasinya belum ada. Jalur yang disarankan: ambil `split/blocks/app_main/14.js` UTUH dari repo, tambahkan `getPoly` dan `syncPolyToGeometry` ke `window.studio`, buat `03_bridge_op.js`, lalu build dan push. Tes hanya setelah pengguna setuju.
 - Gizmo yang mirip Blender (perlu screenshot referensi dari pengguna).
 - Safe Areas: sudah tampil sebagai overlay di Camera View (Action 3.5%, Title 10%). Belum dites di HP.
 - Show Sensor: overlay sudah ada, tetapi kotak sensor masih berimpit dengan bingkai frame. Perlu screenshot referensi Blender.
@@ -76,12 +77,15 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 17:10 WIB)
+## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:20 WIB)
 - Commit `0882841`: aturan jeda dan kuota ditambahkan ke bagian 3b.
 - Commit `1a9b29e`: prompt sesi berikutnya disimpan sebagai `PROMPT_SESI_BERIKUTNYA.md`.
 - Commit `3d8f2ec`: setiap commit dan push wajib memperbarui bagian 10.
 - Commit `5cdb11b`: modul `split/blocks/app_custom/02_bridge.js` (`window.PolyBridge`) ditambahkan.
 - Commit `01b8de5`: bagian 6 dan 10 diperbarui (jalur B untuk menu Bridge, temuan `14.js` tidak utuh).
-- Commit ini: modul `split/blocks/app_custom/10_uv_layout.js` ditambahkan (menu header UV dan sembunyikan grid tombol UV). Belum diuji di browser. Pengguna meminta tata letak UV seperti Blender asli, dan memberi kebebasan memilih cara.
+- Commit `2927bd8`: modul `split/blocks/app_custom/10_uv_layout.js` ditambahkan (menu header UV, grid tombol UV disembunyikan).
+- Commit ini (status saja, tanpa kode): bagian 6 dan 10 diperbarui.
+- **Hasil uji HP (screenshot 01 Des 2026, 16:07 WIB, build dari `blender_studio.html`):** menu View, Select, Image, UV muncul di atas UV Editor, grid tombol UV hilang. Masih bermasalah: lebar UV Editor dan 3D Viewport berubah-ubah, dan menu menumpuk ke bawah saat panel sempit.
+- **Permintaan pengguna berikutnya (16:20 WIB):** garis pemisah antar area bisa ditarik seperti Blender, dan sudut bisa dibelah atau digabung. Tahap 1 (drag garis, rasio disimpan di browser) dikerjakan dulu sebagai `app_custom/11_area_resize.js`.
+- **Langkah berikutnya:** baca `renderAreas` dan `applyAreaPreset` di `app_main`, lalu tulis `11_area_resize.js`. Sebelum itu, tunggu konfirmasi pengguna soal biaya token pembacaan.
 - Tidak ada tes yang dijalankan di sesi ini.
-- Tugas berikutnya (urut): 1) pengguna mencoba `10_uv_layout` setelah build; 2) menu Edge Bridge (jalur B); 3) sidebar N-panel dan header 3D Viewport mengikuti Blender; 4) fitur UV yang belum ada (lihat bagian 6).
