@@ -1,6 +1,6 @@
 # UV EDITOR: acuan Blender 3.4.1 dan peta kode
 
-Dibuat: Selasa, 01 Desember 2026, sekitar 18:45 WIB, dari screenshot UV Editing Blender 3.4.1 yang dikirim pengguna. Tujuan: AI berikutnya bisa memahami tampilan acuan dan kode UV tanpa menebak.
+Dibuat: Selasa, 01 Desember 2026, sekitar 18:45 WIB. Diperbarui: Selasa, 01 Desember 2026, sekitar 18:50 WIB (temuan proporsi layout). Tujuan: AI berikutnya bisa memahami tampilan acuan dan kode UV tanpa menebak.
 
 ## 1. Acuan: screenshot Blender 3.4.1, workspace UV Editing
 Ukuran perkiraan dari lebar screenshot 1280 px. Ukur ulang di HP sebelum mengunci angkanya.
@@ -36,6 +36,10 @@ Ukuran perkiraan dari lebar screenshot 1280 px. Ukur ulang di HP sebelum mengunc
 
 ## 2. Keadaan aplikasi sekarang
 - **Layout:** sudah ada area UV di kiri dan 3D di tengah, tapi proporsi dan header belum sama dengan acuan.
+- **Proporsi layout ada di `app_main/14.js`, bukan di CSS.** Preset workspace `uv` (baris 421) berisi rasio split:
+  - Rasio pertama `ratio: 0.5` memisahkan UV (kiri) dari sisanya.
+  - Rasio kedua `ratio: 0.7` memisahkan 3D Viewport dari kolom kanan.
+  - Perubahan lewat CSS tidak bisa menimpa ini, karena nilai ini dipasang sebagai flex inline oleh kode.
 - **Menu header UV** (View, Select, Image, UV) sudah ditambahkan lewat DOM. Grid tombol UV lama disembunyikan. Logika UV tidak diubah (`app_custom/10_uv_layout.js`).
 - **Tombol UV yang sudah ada** (di `template.html`): `uv-preview-canvas`, `uv-fit`, `uv-home`, `uv-sel-all`, `uv-sel-none`, `uv-mode-vert`, `uv-mode-face`, `uv-rot90`, `uv-flip-h`, `uv-flip-v`, `uv-scale-up`, `uv-scale-down`, `uv-stretch`, `uv-sync`, `uv-seam-mark`, `uv-seam-clear`, `uv-bg-input`, `uv-bg-open`, `uv-bg-clear`, `uv-bg-alpha`, `uv-bg-as-tex`.
 - **Belum ada:** Unwrap, Pack Islands, Average Islands Scale, mode Edge dan Island, Pin, Stitch, Snap dan Pivot untuk UV, sidebar N-panel, toolbar kiri gaya Blender, dan tab workspace.
@@ -50,14 +54,18 @@ Ukuran perkiraan dari lebar screenshot 1280 px. Ukur ulang di HP sebelum mengunc
 - **`split/blocks/app_main/10.js`** (interaksi kanvas dan tombol):
   - `uvCanvasXY`, `uvZoomAt`, `uvPointerDown`, `uvPointerMove`, `uvPointerUp`, `uvFitView`.
   - `bindUVImage`, `bindUVView`, `bindUVButtons`.
+- **`split/blocks/app_main/14.js`:** preset workspace (baris 420 sampai 427, termasuk `uv`) dan fungsi `setFlex` (sekitar baris 539).
 - **`split/blocks/app_main/02.js`:** `computeBoxUVs` (UV default kubus).
 - **`split/blocks/app_custom/10_uv_layout.js`:** menu header UV dan penyembunyian grid tombol.
 - **`split/template.html`:** markup UV. Cari `uv-`.
 
-**Catatan:** `09.js`, `10.js`, dan `template.html` terlalu besar untuk diubah lewat konektor. Perubahan di sana hanya lewat git lokal atau edit di GitHub oleh pengguna. Perubahan tampilan sebaiknya lewat CSS atau file baru di `app_custom/`.
+**Catatan:** `09.js`, `10.js`, `14.js`, dan `template.html` terlalu besar untuk diubah lewat konektor. Perubahan di sana hanya lewat git lokal atau edit di GitHub oleh pengguna. Perubahan tampilan yang kecil sebaiknya lewat CSS atau file baru di `app_custom/`.
 
 ## 4. Rencana bertahap (urut, dengan persetujuan pengguna)
-1. **Proporsi layout:** UV kiri sekitar 42%, 3D tengah 40%, kanan 17%. Lewat CSS di `app_custom/`.
+1. **Proporsi layout** (langkah kecil di `14.js`, baris 421, hanya lewat git lokal atau edit di GitHub):
+   - Rasio pertama `0.5` menjadi `0.42` (UV sekitar 42%).
+   - Rasio kedua `0.7` menjadi `0.69` (3D sekitar 40% dari sisa 58%).
+   - Sesudah itu, ukur di HP. Jika geser garis pemisah dilakukan pengguna, nilai itu menggantikan preset.
 2. **Header UV:** urutan dan ikon sesuai acuan (View, Image, nama gambar, Pin, lalu baris mode seleksi). Lewat DOM di `10_uv_layout.js`.
 3. **Toolbar kiri UV:** Select, Cursor, Move, Rotate, Scale, Transform, Annotate, Sample. Pakai tombol yang sudah ada (`uv-rot90`, `uv-scale-up`, dst.) jika fungsinya sama.
 4. **Header 3D Viewport:** View, Select, Add, Object (lihat `STATUS.md`).
