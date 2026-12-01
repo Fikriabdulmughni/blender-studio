@@ -96,6 +96,17 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 10. Status terbaru (sinkron dengan git log per 01 Des 2026)
 
+**Update 01 Des 2026, 15:01 WIB (terbaru, sampai commit ce6f55f):**
+- Panel operasi (OpLastPanel, `app_custom/00_oplast.js`): Bridge (`03_bridge_panel.js`), Move (`06_move_panel.js`), Rotate (`07_rotate_panel.js`), Scale/Resize (`08_scale_panel.js`). Bisa diseret; posisi, lipat, dan nilai terakhir disimpan di localStorage. Angka bisa diseret.
+- Panel Select bisa diseret, posisi disimpan (`app_custom/00a_float.js`).
+- Tombol Bridge melayang dihapus (`04_bridge_mobile.js` dihapus). Menu Edge Ctrl+E (`04_edge_menu.js`) berisi Bridge Edge Loops.
+- Bar keyboard (`app_keys/01.js`): kelompok otomatis dan menu Atur. Home, Ctrl+C, Ctrl+V tersembunyi default karena hanya bekerja di timeline.
+- Tes browser yang lulus: panel Bridge, kombinasi nilai Bridge (tanpa error/NaN), undo/redo, panel Move/Rotate/Scale, drag panel, drag angka, menu Ctrl+E, pengelompokan bar keyboard, tombol A.
+- Tes ekspor GLB dan FBX (impor ulang): Bridge OK, modifier Array OK, tekstur checker tidak ikut (hanya warna dasar).
+- Perlu cek ke Blender: Merge mengabaikan Number of Cuts dan Twist; Merge Factor belum dibandingkan posisinya.
+- Belum dikonfirmasi dari Blender: Scale/Resize (Scale X/Y/Z). Rotate hanya Angle dan Axis (manual 4.1).
+- Belum ada: Connect Loops, Smoothness, Profile Factor, Profile Shape, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve, tombol H.
+
 **Update 01 Des 2026, 14:28 WIB (sore lanjutan):**
 - Panel modular `app_custom/00_oplast.js` (commit 6807461). Cara menambah operator: lihat komentar di file dan `split/README.md`. Panel Bridge memakai sistem ini.
 - Tes browser panel Bridge: lulus. Tes kombinasi nilai: tidak ada error, NaN, atau face rusak. Undo dan redo lulus.

@@ -25,7 +25,17 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (01 Des 2026, 14:28 WIB)
+# STATUS TERAKHIR (01 Des 2026, 15:01 WIB)
+Update terbaru (sampai commit ce6f55f):
+- Panel operasi modular (OpLastPanel, `00_oplast.js`): Bridge, Move, Rotate, Resize (Scale). Bisa diseret dan menyimpan posisi, lipat, dan nilai terakhir. Angka di panel bisa diseret (2 px = 1 langkah).
+- Panel Select bisa diseret, posisinya disimpan (`00a_float.js`).
+- Tombol Bridge yang melayang sudah dihapus. Bridge lewat Ctrl+E (menu Edge, `04_edge_menu.js`).
+- Bar keyboard dikelompokkan (Huruf, Kombinasi, Angka, F-Key, Lainnya) dengan menu Atur. Home, Ctrl+C, Ctrl+V disembunyikan default.
+- Tes ekspor (GLB dan FBX): Bridge, modifier Array, undo/redo, dan tekstur sudah dites. Tekstur checker tidak ikut ekspor.
+- Belum ada: Connect Loops, Smoothness, Profile, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve, tombol H.
+- Belum dikonfirmasi dari Blender: Scale (Resize) dan Rotate fieldnya hanya berdasarkan pengetahuan umum dan manual 4.1 (Rotate).
+
+# STATUS SEBELUMNYA (01 Des 2026, 14:28 WIB)
 Update sore lanjutan (commit 6807461 dan 994ca86):
 - Panel opsi operator modular: `app_custom/00_oplast.js` (OpLastPanel). Panel Bridge memakai sistem ini: urutan field seperti Blender, tanpa tombol Close, pojok kiri bawah. Tes browser lulus (panel muncul, cuts memicu ulang bridge, panel tutup saat keluar Edit Mode).
 - Tes kombinasi panel Bridge: tidak ada crash, NaN, atau face rusak. Dua poin perlu cek ke Blender: Merge mengabaikan Cuts dan Twist.
