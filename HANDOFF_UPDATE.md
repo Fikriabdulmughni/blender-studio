@@ -156,6 +156,11 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 **Pekerjaan terbuka** (lihat bagian 6): tes sentuhan di HP, Bridge sesuai Blender, nama FBX dan GLB (titik hilang saat impor; perlu keputusan untuk GLB).
 
+**Bug dari tes pengguna (01 Des 2026, pukul 12.07 WIB):**
+- Diperbaiki di kode, belum diuji browser: ekspor FBX menulis node Material (warna difus) per mesh (`08.js`, commit `ad2fe62`). Teks "Skin: ..." di viewport dihitung ulang dari objek yang ada (`updateSkinHud()` di `09.js`, commit `ad2fe62`).
+- Belum diperbaiki, akan direproduksi: (a) tulang tidak muncul di outliner, (b) undo membuat ulang objek bertulang dengan rusak (`captureSceneSnapshot` dan `restoreSceneSnapshot` di `06.js`).
+- Menu Export FBX sebelumnya disembunyikan CSS (`01.css`), sudah dibuka di commit `97d53fb`. Ekspor memakai `application/octet-stream` agar tidak jadi `.txt` (commit `6abd748`).
+
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
 - Undo membuat ulang objek dari snapshot. Setelah undo, referensi objek lama tidak berlaku. Cari ulang objek lewat `name` atau `id`.

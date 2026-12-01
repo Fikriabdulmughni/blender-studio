@@ -30,6 +30,12 @@ Catatan: angka "sebelum" untuk Cluster (45) dihitung dari jumlah Cluster berisi 
 
 Output build sama persis (byte per byte) dengan build dari patch sebelumnya. Patch di `build.py` sudah dihapus.
 
+## Bug dari tes pengguna (01 Des 2026)
+- Material hilang: diperbaiki di ekspor (node Material dengan DiffuseColor per mesh). Belum diuji ulang.
+- Tulang tidak muncul di outliner: belum diperbaiki. Perlu reproduksi.
+- Undo merusak objek bertulang: belum diperbaiki. Perlu reproduksi lewat snapshot di `06.js`.
+- Teks Skin di viewport: diperbaiki (`updateSkinHud()`).
+
 ## Yang belum
 - **Tes sentuhan di HP:** impor FBX di HP dan cek jumlah objek (harus sekitar 64 untuk file uji).
 - **Bentuk tulang di Blender.** Belum dibandingkan dengan Blender sungguhan.

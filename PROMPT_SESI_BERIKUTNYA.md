@@ -39,6 +39,13 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 - **Nama GLB:** underscore di awal hilang saat export (perbaikan aman, belum diterapkan). Titik hilang saat impor, menunggu keputusan pengguna.
 - **Nama FBX:** titik hilang saat impor (`FBXLoader` memakai `sanitizeNodeName`, jadi `Cube.001` menjadi `Cube001`). Belum diperbaiki.
 
+- **Bug dari tes pengguna (01 Des 2026, file dari GLB rok_smk_v16 lalu FBX):**
+  1. Tidak ada material di hasil impor FBX. **Diperbaiki di kode (commit ad2fe62):** ekspor FBX sekarang menulis node Material (warna difus) per mesh. Belum diuji di browser. File FBX lama tidak punya material, jadi ekspor ulang dulu.
+  2. Tulang tidak muncul di outliner. **Belum diperbaiki.** Akan direproduksi lewat tes.
+  3. Undo merusak file FBX (objek bertulang setelah undo tidak utuh). **Belum diperbaiki.** Akan direproduksi lewat tes.
+  4. Teks kuning "Skin: ..." tetap ada setelah objek dihapus. **Diperbaiki di kode (commit ad2fe62):** teks dihitung ulang di `updateSkinHud()` (`09.js`) setiap outliner diperbarui.
+  Ekspor FBX juga sudah dibuat tampil di menu (commit 97d53fb), dan nama file tidak lagi ditambah `.txt` (commit 6abd748).
+
 ## Tugas berikutnya (urut)
 1. Pengguna: tes sentuhan di HP (Bridge, Merge, tombol P di bar keyboard, impor FBX sekitar 64 objek untuk file uji).
 2. (Selesai 01 Des 2026) Perbaikan FBX permanen di `08.js`, patch di `build.py` dihapus. Tes ulang dengan file pengguna lulus untuk rig (64 objek, 48 armature, skin 48 tulang, transform sama).
