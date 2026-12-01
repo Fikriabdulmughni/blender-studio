@@ -3,7 +3,7 @@
         if (!exportables.length) { showToast('No object to export'); return; }
         let uid = 1000000;
         const nextUID = () => (++uid);
-        const modelNodes = [], geoNodes = [], deformerNodes = [], connections = [];
+        const modelNodes = [], geoNodes = [], deformerNodes = [], connections = [], matNodes = [];
         const uidById = new Map();
         exportables.forEach(o => uidById.set(o.id, { modelUID: nextUID(), geoUID: nextUID() }));
 
@@ -18,6 +18,11 @@
           modelNodes.push(`\n\tModel: ${modelUID}, "Model::${safeName}", "${nType}" {\n\t\tVersion: 232\n\t\tProperties70:  {\n\t\t\tP: "Lcl Translation", "Lcl Translation", "", "A",${p.x.toFixed(5)},${p.y.toFixed(5)},${p.z.toFixed(5)}\n\t\t\tP: "Lcl Rotation", "Lcl Rotation", "", "A",${r[0].toFixed(5)},${r[1].toFixed(5)},${r[2].toFixed(5)}\n\t\t\tP: "Lcl Scaling", "Lcl Scaling", "", "A",${s.x.toFixed(5)},${s.y.toFixed(5)},${s.z.toFixed(5)}\n\t\t}\n\t}`);
           const parentUID = (o.parentId && uidById.has(o.parentId)) ? uidById.get(o.parentId).modelUID : 0;
           connections.push(`\tC: "OO",${modelUID},${parentUID}`);
+          if (!o.isEmpty && !o.isArmature && !o.isLight && o.mesh.geometry && o.pbrMaterial && o.pbrMaterial.color) {
+            const matUID = nextUID(); const mc = o.pbrMaterial.color;
+            matNodes.push(`\n\tMaterial: ${matUID}, "Material::${safeName}_Mat", "" {\n\t\tVersion: 102\n\t\tShadingModel: "phong"\n\t\tMultiLayer: 0\n\t\tProperties70:  {\n\t\t\tP: "DiffuseColor", "Color", "", "A",${mc.r.toFixed(5)},${mc.g.toFixed(5)},${mc.b.toFixed(5)}\n\t\t}\n\t}`);
+            connections.push(`\tC: "OO",${matUID},${modelUID}`);
+          }
 
           if (!o.isEmpty && !o.isArmature && o.mesh.geometry) {
             const fgeo = nonIndexedOf(o.mesh.geometry);
@@ -76,7 +81,7 @@
           }
         });
 
-        const fbxStr = `; FBX 7.4.0 project file\nFBXHeaderExtension:  {\n\tFBXHeaderVersion: 1003\n\tFBXVersion: 7400\n\tCreator: "Blender 5.0+ Web Studio"\n}\nObjects:  {${geoNodes.join('')}${modelNodes.join('')}${deformerNodes.join('')}\n}\nConnections:  {\n${connections.join('\n')}\n}\n`;
+        const fbxStr = `; FBX 7.4.0 project file\nFBXHeaderExtension:  {\n\tFBXHeaderVersion: 1003\n\tFBXVersion: 7400\n\tCreator: "Blender 5.0+ Web Studio"\n}\nObjects:  {${geoNodes.join('')}${modelNodes.join('')}${matNodes.join('')}${deformerNodes.join('')}\n}\nConnections:  {\n${connections.join('\n')}\n}\n`;
         downloadBlob(new Blob([fbxStr], { type: 'application/octet-stream' }), 'blender_scene.fbx');
         showToast('Exported FBX 7.4 (.fbx) + UV + Rigging & Weights');
       }
@@ -407,8 +412,6 @@
         const jointsLinked = skinObjs.reduce((a, o) => a + o.skin.jointObjs.filter(Boolean).length, 0);
         const jointsTotal = skinObjs.reduce((a, o) => a + o.skin.jointObjs.length, 0);
         const skinMsg = (skinErr ? 'SKIN ERROR: ' + skinErr.message : `Skin: ${skinObjs.length} mesh, joint terhubung ${jointsLinked}/${jointsTotal}`);
-        const hudEl = document.getElementById('hud-skin-info');
-        if (hudEl) hudEl.textContent = skinMsg;
         showToast(`Imported ${nodesToImport.length} node(s). ${skinMsg}`);
       }
 

@@ -322,6 +322,15 @@
       // Posisi scroll yang diinginkan pengguna. Hanya diperbarui saat pengguna sendiri menggeser (sentuh/roda),
       // supaya lompatan akibat isi outliner yang dibangun ulang saat undo tidak ikut tersimpan.
       var olWanted = 0, olUserGesture = false, olUserTimer = null, olHooked = false;
+      // Teks "Skin: ..." di viewport mengikuti objek yang ada sekarang, bukan teks sekali saat impor
+      function updateSkinHud() {
+        const el = document.getElementById('hud-skin-info');
+        if (!el) return;
+        const skinNow = state.objects.filter(o => o.skin);
+        el.textContent = skinNow.length
+          ? `Skin: ${skinNow.length} mesh, joint terhubung ${skinNow.reduce((a, o) => a + o.skin.jointObjs.filter(Boolean).length, 0)}/${skinNow.reduce((a, o) => a + o.skin.jointObjs.length, 0)}`
+          : '';
+      }
       function updateOutliner() {
         if (isRestoringHistory) return; // dibangun sekali di akhir restore, bukan per objek
         const treeEl = document.getElementById('outliner-tree');
@@ -338,6 +347,7 @@
           treeEl.addEventListener('scroll', () => { if (olUserGesture) olWanted = treeEl.scrollTop; }, { passive: true });
         }
         renderOutlinerTree();
+        updateSkinHud();
         if (treeEl) {
           treeEl.scrollTop = olWanted;
           requestAnimationFrame(() => { treeEl.scrollTop = olWanted; });
