@@ -26,19 +26,18 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 8. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
 
 ## Status
-- **Build HTML otomatis: BERFUNGSI.** Diuji dengan commit `8888f3e`. Bot membuat commit `ee71454`, `build-info.txt` terbentuk, md5 HTML cocok dengan build lokal.
-- **Tes Node otomatis di workflow: DITAMBAHKAN** (commit `795ea14` di branch, `9ea08ff` di main). Dua tes Node sudah dicek lulus dari posisi repo. Belum diuji lewat workflow, jadi `build-info.txt` versi ini belum memuat baris tes. Baris tes akan muncul setelah build berikutnya.
-- **Tombol Bridge di HP:** selesai (`split/blocks/app_custom/04_bridge_mobile.js`). Lulus tes browser: muncul di Edit Mode, bisa ditekan, menjalankan Bridge.
+- **Build HTML otomatis dengan tes Node: BERFUNGSI.** Diuji dengan commit `37cbf3d`: tes lulus, `build-info.txt` terbentuk.
+- **Tombol Bridge di HP:** hanya muncul saat minimal dua loop edge terpilih (`split/blocks/app_custom/04_bridge_mobile.js`, commit `33b0ef6`). Lulus tes browser: tidak muncul dengan satu ring, muncul dengan dua ring, dan menjalankan Bridge saat ditekan.
+- **Tombol P (Separate) di HP:** muncul di Edit Mode, mengirim shortcut P yang sama dengan keyboard (`split/blocks/app_custom/05_separate_key.js`, commit `0fa75fe`). Lulus tes browser: menu By Selection, By Loose Parts, By Material muncul.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end.
 - **Rig FBX:** belum selesai. Patch sementara ada di `split/build.py`. Detail di `FBX_TUGAS.md`.
 - **Bridge sesuai Blender:** Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, menu Edge belum ada. Detail di `BRIDGE_TUGAS.md`.
 - **Nama GLB:** underscore di awal hilang saat export (perbaikan aman, belum diterapkan). Titik hilang saat impor, menunggu keputusan pengguna.
 
 ## Tugas berikutnya (urut)
-1. Pengguna: jalankan workflow Build HTML sekali dari tab Actions (Run workflow, branch `blend-multiversion-reader`), supaya `build-info.txt` versi baru dengan hasil tes terbentuk.
-2. Pengguna: tes sentuhan di HP (buka HTML dari branch `blend-multiversion-reader`, pilih dua loop, tekan tombol Bridge di kanan bawah saat Edit Mode, centang Merge di panel, cek menu Import, Safe Areas, Separate).
-3. Rig FBX seperti Blender (menunggu izin pengguna untuk tes round-trip).
-4. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
+1. Pengguna: tes sentuhan di HP. Buka HTML dari branch `blend-multiversion-reader`, masuk Edit Mode, pilih dua ring edge, tekan tombol Bridge di kanan bawah, centang Merge di panel. Tekan tombol Separate (P) di kanan bawah, lalu cek menu By Selection, By Loose Parts, dan By Material.
+2. Rig FBX seperti Blender (menunggu izin pengguna untuk tes round-trip).
+3. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
 
 ## Aturan penghapusan setelah FBX selesai
 Hapus patch `PATCHES` di `split/build.py` dan `FBX_TUGAS.md` **hanya** kalau: (1) tes round-trip FBX sudah disetujui dan lulus, dan (2) `08.js` sudah diubah permanen (`|| perJoint[j].idx.length === 0` dihapus). Kalau syarat belum terpenuhi, jangan hapus apa pun.
