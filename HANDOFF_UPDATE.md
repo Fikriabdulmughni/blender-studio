@@ -77,7 +77,12 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:20 WIB)
+## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:22 WIB)
+- **Sesi prompt (Selasa, 01 Desember 2026, 16:22 WIB):** prompt `PROMPT_SESI_BERIKUTNYA.md` dibaca dan diikuti. HEAD diperbarui ke `a5c44fc`. Build terakhir di `build-info.txt`: `2927bd8`, md5 `79dd16e74a43cfe52f768f2b68b8aea0`, 1949389 byte, tes Node LULUS.
+- Tidak ada kode yang diubah. Tidak ada tes yang dijalankan.
+- Tugas 1 (pose rest, `99a5fb9`) belum bisa: commit tidak ada di repo sesi ini, dan token lama tidak dipakai. Perlu diff dari pengguna atau push dari perangkatnya.
+- Tugas 2 (tes HP H/Alt+H, Safe Areas, screenshot Show Sensor dari Blender) menunggu pengguna.
+- Tugas 4 (Shrink/Fatten dan seterusnya) butuh pembacaan manual Blender. Biaya token pembacaan belum dikonfirmasi pengguna.
 - Commit `0882841`: aturan jeda dan kuota ditambahkan ke bagian 3b.
 - Commit `1a9b29e`: prompt sesi berikutnya disimpan sebagai `PROMPT_SESI_BERIKUTNYA.md`.
 - Commit `3d8f2ec`: setiap commit dan push wajib memperbarui bagian 10.
