@@ -19,3 +19,4 @@ app_custom/06_move_panel.js	panel Adjust Last Operation untuk Move (Object Mode,
 app_custom/07_rotate_panel.js	panel Adjust Last Operation untuk Rotate (Object Mode, satu objek, Global)
 app_custom/08_scale_panel.js	panel Adjust Last Operation untuk Scale (judul Resize, Scale X/Y/Z, Object Mode satu objek)
 app_custom/00a_float.js	panel Select bisa diseret (posisi disimpan) dan angka di panel mengambang bisa diseret
+app_custom/04_edge_menu.js	menu Edge (Ctrl+E di Edit Mode): Bridge Edge Loops; tombol Bridge melayang dihapus

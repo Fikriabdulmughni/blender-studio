@@ -1079,6 +1079,7 @@
         toast: (m) => showToast(m),
         getSelectedObject,
         selectedCount: () => outlinerSel.size,
+        showPopupMenu,
         selectObject,
         runSelect,
         pushHistory,
