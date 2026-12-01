@@ -38,3 +38,5 @@ Verifikasi asal (harus identik dengan upload):
 - Menu "Atur" untuk menampilkan atau menyembunyikan tombol. Pilihan disimpan di browser (kunci `studio.keys.v2`).
 - Tombol tambahan: `StudioKeys.register({ id, label, key, mods, title, hiddenByDefault })` atau `action(mods)`.
 - Home, Ctrl+C, dan Ctrl+V hanya bekerja di timeline, jadi `hiddenByDefault: true`.
+
+- Contoh panel lain: `app_custom/06_move_panel.js` (Move, Object Mode, satu objek; hook ke `window.studio.gizmo`).

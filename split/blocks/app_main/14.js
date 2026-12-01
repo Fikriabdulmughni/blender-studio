@@ -1078,6 +1078,7 @@
         gizmo: transformControls,
         toast: (m) => showToast(m),
         getSelectedObject,
+        selectedCount: () => outlinerSel.size,
         selectObject,
         runSelect,
         pushHistory,
