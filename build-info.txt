@@ -1,0 +1,6 @@
+Dibangun otomatis oleh GitHub Actions (workflow: Build HTML)
+Commit sumber (split/): 8888f3eb0f70989a387c2bb1539d4aa8c4e8290e
+Branch: blend-multiversion-reader
+md5 blender_studio.html: 8b15a44e69556a6b8f85b8a5124a87f4
+Ukuran: 1916622 byte
+Waktu build: 01 Dec 2026 10:46 WIB
