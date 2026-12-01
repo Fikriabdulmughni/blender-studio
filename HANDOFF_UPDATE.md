@@ -1,14 +1,14 @@
 # HANDOFF UPDATE: baca ini dulu sebelum mengerjakan apa pun
 
-File ini untuk AI berikutnya. Baca bagian yang diperlukan saja. Bagian 10 adalah status terbaru.
+File ini untuk AI berikutnya. Baca bagian yang diperlukan saja. Bagian 10 adalah status terbaru. Sumber kebenaran commit adalah `git log`, dan info build ada di `build-info.txt` (setelah workflow dijalankan).
 
 ## 1. Basis proyek
 - Basis resmi adalah folder `split/` (source modular). Semua perubahan kode dilakukan di sana.
 - `blender_studio.html` di root adalah hasil build dari `split/`. **Dibangun otomatis oleh GitHub Actions** (`.github/workflows/build-html.yml`) setiap ada perubahan di `split/`. Bot mengkomitnya dengan pesan "Build otomatis blender_studio.html [skip ci]".
   - **Jangan** build HTML secara manual, dan **jangan** mengirim HTML utuh lewat chat. File itu sekitar 1,9 MB.
   - **Jangan** mengedit `blender_studio.html` langsung.
-- **Koreksi:** `blender_studio.html` di repo saat ini masih versi lama (md5 `a0239714adfa1383c4c6aa026d483818`). Itu belum memuat perubahan Merge dan tombol Bridge di HP. Build baru harus dihasilkan oleh workflow. Angka md5 yang pernah tertulis di handoff sebagai "build di repo sekarang" sudah tidak berlaku.
-- Build lokal untuk pengecekan di container: `cd split && python3 build.py ../out/blender_studio.html`.
+- **HTML terbaru di branch:** commit `237ebfc` (bot), md5 `8b15a44e69556a6b8f85b8a5124a87f4`, 1916622 byte. Ini cocok dengan build lokal dari kode `split/` pada commit yang sama. md5 `a0239714` dan `53221f04` yang pernah tertulis di dokumen lama sudah tidak berlaku.
+- Patch sementara rig FBX ada di `split/build.py` (lihat `FBX_TUGAS.md`).
 - Blok `app_main` adalah potongan dari satu IIFE. Jangan jalankan `node --check` langsung ke file blok. Cek sintaks dari HTML hasil build (ambil `<script>` terbesar, tanpa `src=`).
 - **Tes browser bisa dijalankan** di container: Playwright dan Chromium ada di `/opt/pw-browsers` (set `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`). Repo bisa di-clone dengan `git clone --branch blend-multiversion-reader --depth 1 https://github.com/Fikriabdulmughni/blender-studio.git`.
 
@@ -23,18 +23,19 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 ## 3. Aturan kerja dari pengguna (wajib)
 - **Commit dan push otomatis** setiap ada perubahan. Jangan tunggu diminta.
 - **Setiap commit dan push wajib memperbarui bagian 10 file ini.** Tidak ada pengecualian.
+- **Perintah "update" dari pengguna:** sinkronkan dokumen dengan `git log` dan `build-info.txt`, lalu commit. Jangan ubah status fitur tanpa bukti (hasil tes di chat atau konfirmasi pengguna).
 - **Tes hanya dijalankan setelah pengguna setuju.** Jangan jalankan tes sendiri.
-- **Tes dengan jeda** (pengguna minta "tes dengan jeda" atau sejenisnya): bagi tes menjadi beberapa jeda kecil. Di **setiap jeda** wajib: (1) commit perubahan, (2) push, (3) perbarui bagian 10 dengan hasil jeda itu. Baru lanjut ke jeda berikutnya.
-- **Mode otomatis dengan jeda** (pengguna minta "lanjut otomatis" atau "lanjut tanpa jeda"): kerjakan terus. Checkpoint tetap wajib di setiap jeda. Berhenti untuk bertanya hanya kalau ada keputusan yang tidak bisa diambil sendiri.
+- **Tes dengan jeda:** bagi tes menjadi beberapa jeda kecil. Di setiap jeda: commit, push, perbarui bagian 10.
+- **Mode otomatis dengan jeda** (pengguna minta "lanjut otomatis" atau "lanjut tanpa jeda"): kerjakan terus. Checkpoint tetap wajib di setiap jeda.
 - **Operasi besar** (menulis file besar) didahului catatan status singkat di bagian 10.
 - **Hemat token.** Jangan baca `vendor_*` kecuali perlu. Jangan kirim HTML utuh kalau tidak diminta.
 - Jawab dalam bahasa Indonesia sederhana. Di HP, tulis langkah satu per satu.
-- Pengguna pakai HP Android. Tes dengan sentuhan di HP dilakukan oleh pengguna sendiri, setelah dia mengizinkan.
+- Tes dengan sentuhan di HP dilakukan oleh pengguna sendiri, setelah dia mengizinkan.
 
 ## 3b. Kuota dan jeda
 - Peringatan kuota dari sistem adalah patokan utama. Begitu muncul, berhenti, catat kondisi di bagian 10, lalu beri tahu pengguna.
 - Langkah dibuat kecil dan bisa berhenti kapan saja. Jeda bukan kegagalan.
-- File besar (di atas sekitar 20 KB) tidak bisa diubah sebagian lewat konektor GitHub. Harus menulis ulang seluruh file. Pertimbangkan itu sebelum mulai.
+- File besar (di atas sekitar 20 KB) tidak bisa diubah sebagian lewat konektor GitHub. Harus menulis ulang seluruh file.
 
 ## 4. Cara mengedit
 - Fitur baru ditulis di `split/blocks/app_custom/`, lalu dibangun otomatis. Build mengambil semua file di folder itu.
@@ -49,7 +50,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat `FBX_TUGAS.md`).
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
-- **Verifikasi build otomatis:** jalankan workflow "Build HTML" sekali dari tab Actions di GitHub (Run workflow, branch `blend-multiversion-reader`). Setelah itu, pastikan ada commit bot dan `blender_studio.html` berubah.
+- **Verifikasi build otomatis:** jalankan workflow "Build HTML" sekali dari tab Actions (Run workflow, branch `blend-multiversion-reader`), supaya `build-info.txt` terbentuk. Setelah itu, uji pemicu otomatis dengan perubahan kode berikutnya di `split/`.
 - **Rig FBX** (tulang tanpa bobot ikut diekspor, dedupe tulang saat impor): patch sementara ada di `build.py`, perubahan permanen di `08.js` belum. Detail di `FBX_TUGAS.md`.
 - **Bridge Edge Loops sesuai Blender**: daftar lengkap ada di `BRIDGE_TUGAS.md`. Yang belum ada: Blend Path, Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops untuk lebih dari dua loop, Profile Factor, Profile Shape, dan menu Edge. Blend Path, Blend Surface, dan Profile butuh referensi perilaku Blender (screenshot) sebelum ditulis.
 - **Menu tahan layar Edit Mode** (`buildEditHoldMenu` di `app_main/12.js`) belum punya item Bridge. Tombol Bridge di HP sudah lewat `app_custom/04_bridge_mobile.js`, jadi ini opsional.
@@ -72,7 +73,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
   - Separate (P) dan DOF.
 
 ## 7. Catatan repo dan push
-- Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`.
+- Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`. Workflow juga ada di `main` agar tombolnya muncul di tab Actions. Build tetap mengambil kode dari branch `blend-multiversion-reader`.
 - Sebelum menyatakan "belum di-push", cek dengan `git fetch origin <branch>` lalu `git rev-list --count origin/<branch>..HEAD`.
 - Token yang pernah dibagikan di chat dianggap bocor. Jangan dipakai, dan jangan disimpan di repo, `.git/config`, atau file mana pun. Minta token baru dari pengguna bila diperlukan, dan sarankan pengguna mencabut token lama.
 - Kalau push gagal dengan "failed to push some refs", cek dulu apakah remote punya commit yang tidak ada di lokal. Kalau tidak, coba lagi.
@@ -92,19 +93,19 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 3. Commit dan push. Build HTML dilakukan otomatis oleh workflow.
 4. Kirim tiga file inti ke pengguna: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui 01 Des 2026)
+## 10. Status terbaru (sinkron dengan git log per 01 Des 2026, commit `aacd9c5`)
 
-**Build HTML otomatis (BARU):**
-- File `.github/workflows/build-html.yml` (commit `f51da78`).
-- Jalan otomatis saat ada push ke `blend-multiversion-reader` yang mengubah `split/**`. Juga bisa dijalankan manual dari tab Actions (Run workflow).
-- Langkah: build `blender_studio.html`, cek sintaks JS hasil build, lalu komit hasilnya dengan `[skip ci]`.
-- **Belum dijalankan.** Workflow hanya terpicu saat `split/` berubah. Perlu dijalankan sekali manual dari tab Actions. Kalau gagal dengan error izin, atur Settings → Actions → General → Workflow permissions ke "Read and write".
-- Aturan di `PROMPT_SESI_BERIKUTNYA.md` sudah diperbarui (commit `ad837ce`): jangan build manual, jangan kirim HTML lewat chat.
+**Build HTML otomatis:**
+- Workflow `.github/workflows/build-html.yml` ada di branch `blend-multiversion-reader` (commit `9586ac6`) dan di `main` (commit `f2e29ef`).
+- Sudah dijalankan manual dari tab Actions dengan hasil **Success**. Commit bot `237ebfc` berisi `blender_studio.html` dengan md5 `8b15a44e`, cocok dengan build lokal dari kode `split/`.
+- Workflow sekarang juga menulis `build-info.txt` (commit sumber, md5, ukuran, waktu). File itu **belum ada** karena workflow versi ini belum pernah dijalankan.
+- **Pemicu otomatis** (saat `split/` berubah) **belum diuji**.
+- Peringatan dari GitHub: Node.js 20 deprecated untuk sebagian action. Tidak memengaruhi hasil build.
 
 **Tombol Bridge di HP (SELESAI, lulus tes browser):**
 - File baru: `split/blocks/app_custom/04_bridge_mobile.js` (commit `e31c3df`).
 - Tombol "Bridge" kecil di kanan bawah. Muncul hanya saat `state.interactionMode === 'edit'`, dan memanggil `[data-editop="bridge"]` yang sudah ada.
-- Tes browser di container (mode HP 390x844, dengan sentuhan), hasil:
+- Tes browser di container (mode HP 390x844, dengan sentuhan):
   - Sebelum Edit Mode: tombol `display: none`.
   - Di Edit Mode: tombol muncul di (309, 737) berukuran 69x35, masih dalam layar.
   - Ditekan dengan sentuhan: 6 face jadi 10, panel opsi Bridge muncul.
@@ -142,9 +143,9 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Klaim "segitiga 2280 diperbaiki" sebelumnya salah. Penyebab yang benar: welding vertex berposisi sama. Sudah diatasi dengan vertex salinan (lulus tes Node).
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
-- Klaim "build di repo sekarang md5 53221f04" sebelumnya salah. Itu build lokal yang tidak pernah dikomit. HTML di repo masih md5 `a0239714`.
+- Klaim md5 "53221f04" sebagai "build di repo" sebelumnya salah. Itu build lokal yang tidak pernah dikomit.
 
-**Pekerjaan terbuka** (lihat bagian 6): verifikasi build otomatis, tes sentuhan di HP oleh pengguna, rig FBX, Bridge sesuai Blender (Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, menu Edge), nama GLB (underscore aman; titik perlu keputusan).
+**Pekerjaan terbuka** (lihat bagian 6): verifikasi build otomatis (jalankan sekali manual, lalu cek `build-info.txt`), tes sentuhan di HP oleh pengguna, rig FBX, Bridge sesuai Blender, nama GLB.
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
