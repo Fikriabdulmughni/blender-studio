@@ -53,8 +53,8 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 ## Tugas berikutnya (urut)
 1. Tes sentuhan di HP untuk Bridge dan Merge sudah selesai dan oke (01 Des 2026). Impor FBX dan tombol P juga sudah beres.
 2. (Selesai 01 Des 2026) Perbaikan FBX permanen di `08.js`, patch di `build.py` dihapus. Tes ulang dengan file pengguna lulus untuk rig (64 objek, 48 armature, skin 48 tulang, transform sama).
-4. **Ekspor data modeling (belum diverifikasi):** hasil Bridge dan Merge tersimpan karena ekspor menulis geometri yang tampil. Skin dan tulang ikut di FBX. Hanya warna dasar yang ikut di material (tekstur belum didukung). Belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan atau data dasarnya saja (`08.js`, `03.js` `applyModifierStackPermanently`, `13.js` `evaluateModifierStack`). Riwayat undo dan pengaturan operasi tidak ikut tersimpan. Tes yang diusulkan: buat Bridge dan modifier, ekspor FBX dan GLB, impor ulang, cek hasilnya. Butuh persetujuan pengguna.
 3. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
+4. **Ekspor data modeling (belum diverifikasi):** hasil Bridge dan Merge tersimpan karena ekspor menulis geometri yang tampil. Skin dan tulang ikut di FBX. Hanya warna dasar yang ikut di material (tekstur belum didukung). Belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan atau data dasarnya saja (`08.js`, `03.js` `applyModifierStackPermanently`, `13.js` `evaluateModifierStack`). Riwayat undo dan pengaturan operasi tidak ikut tersimpan. Tes yang diusulkan: buat Bridge dan modifier, ekspor FBX dan GLB, impor ulang, cek hasilnya. Butuh persetujuan pengguna.
 
 ## Riwayat patch FBX
 Patch sudah dipindah ke `08.js` dan dihapus dari `build.py` (01 Des 2026). Tidak ada patch sementara lagi.
