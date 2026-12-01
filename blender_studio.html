@@ -34176,10 +34176,9 @@ var tries = 0;
 // ===== Tahap 2b UV Editor: mode Sisi (edge) dan Pulau (island) =====
 // Tap untuk memilih. Mode Sisi memilih dua sudut dari garis UV terdekat.
 // Mode Pulau memilih semua muka yang tersambung lewat tepi UV (pulau).
+// Satu jari = tap pilih. Dua jari = geser dan cubit (seperti mode Titik dan Muka).
 // Memakai helper dari app_main/09.js (window.uvHelp) dan state window.uvEd.
 // Acuan: UV_EDITOR.md bagian 1 dan 4.
-// Batasan sementara: di mode Sisi dan Pulau, geser dan cubit belum aktif.
-// Mode Titik dan Muka tidak berubah.
 (function () {
 'use strict';
 var EPS = 1e-5;
@@ -34302,28 +34301,111 @@ window.uvSetMode = function (id) {
   return true;
 };
 
+// Jumlah jari yang sedang menyentuh kanvas, dan apakah sudah ada gerakan dua jari
+var ptrs = new Set();
+var gesture = false;
+
 function install() {
   var canvas = document.getElementById('uv-preview-canvas');
   if (!canvas || canvas.__uvSpecial || !H() || !E()) return false;
   canvas.__uvSpecial = true;
   var host = canvas.parentElement || canvas;
-  // Fase capture di induk: di mode Sisi dan Pulau, tekan kanvas tidak mulai geser
+
   host.addEventListener('pointerdown', function (ev) {
-    if (ev.target === canvas && special()) ev.stopPropagation();
+    if (ev.target !== canvas) return;
+    ptrs.add(ev.pointerId);
+    if (ptrs.size >= 2) gesture = true;
+    // Satu jari: biarkan kode bawaan mencatat sentuhan. Gerakannya dihentikan di bawah.
   }, true);
-  // Lepas jari di mode Sisi dan Pulau = tap pilih (tanpa listener kanvas bawaan)
-  host.addEventListener('pointerup', function (ev) {
+
+  host.addEventListener('pointermove', function (ev) {
     if (ev.target !== canvas || !special()) return;
-    ev.stopPropagation();
-    E().drag = null;
-    tap(canvas, ev);
+    // Satu jari di mode Sisi dan Pulau: jangan geser UV. Dua jari: biarkan (geser dan cubit).
+    if (ptrs.size <= 1 && !gesture) ev.stopPropagation();
   }, true);
+
+  host.addEventListener('pointerup', function (ev) {
+    if (ev.target !== canvas) return;
+    var satuJari = ptrs.size === 1 && !gesture;
+    ptrs.delete(ev.pointerId);
+    if (special() && satuJari) {
+      ev.stopPropagation();
+      E().drag = null;
+      tap(canvas, ev);
+    }
+    if (ptrs.size === 0) gesture = false;
+  }, true);
+
+  var batal = function (ev) {
+    ptrs.delete(ev.pointerId);
+    if (ptrs.size === 0) gesture = false;
+  };
+  host.addEventListener('pointercancel', batal, true);
   return true;
 }
 var tries = 0;
 (function tunggu() {
   if (install() || tries++ > 100) return;
   setTimeout(tunggu, 300);
+})();
+})();
+// ===== UV Editor: header satu baris dan tombol maksimalkan area UV =====
+// Menu View, Select, Image, UV dibuat satu baris (tidak bertumpuk).
+// Tombol maksimalkan (ikon di kanan header) membuat area UV memenuhi layar. Ketuk lagi, atau tekan Esc, untuk kembali.
+// Acuan: screenshot Blender (UV_EDITOR.md bagian 1): header UV satu baris.
+(function () {
+'use strict';
+var css = [
+  '#uv-menubar { flex-wrap: nowrap !important; white-space: nowrap; align-items: center; }',
+  '#uv-menubar > div > button { font-size: 10px !important; padding: 2px 4px !important; }',
+  '#uv-max-btn { margin-left: auto; background: #3a3a3a; border: 0; color: #eee; border-radius: 4px; width: 28px; height: 22px; font-size: 13px; padding: 0; cursor: pointer; }',
+  '.area-leaf.uv-max { position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; z-index: 900 !important; background: #171717; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-sizing: border-box; }',
+  '.area-leaf.uv-max > .area-body { height: 100%; }'
+].join('\n');
+
+function pasangGaya() {
+  if (document.getElementById('uv-header-style')) return;
+  var st = document.createElement('style');
+  st.id = 'uv-header-style';
+  st.textContent = css;
+  document.head.appendChild(st);
+}
+
+function gantiMaks(canvas, b) {
+  var leaf = canvas.closest('.area-leaf');
+  if (!leaf) return;
+  var on = leaf.classList.toggle('uv-max');
+  b.textContent = on ? '\u2921' : '\u2922';
+  b.title = on ? 'Kembalikan ukuran area UV' : 'Maksimalkan area UV';
+  // Kanvas menyesuaikan ukuran barunya setelah layout berubah
+  setTimeout(function () { if (window.uvHelp) window.uvHelp.drawUVPreview(); }, 60);
+}
+
+function pasang() {
+  var bar = document.getElementById('uv-menubar');
+  var canvas = document.getElementById('uv-preview-canvas');
+  if (!bar || !canvas) return false;
+  pasangGaya();
+  if (document.getElementById('uv-max-btn')) return true;
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.id = 'uv-max-btn';
+  b.textContent = '\u2922';
+  b.title = 'Maksimalkan area UV';
+  b.addEventListener('click', function (e) { e.stopPropagation(); gantiMaks(canvas, b); });
+  bar.appendChild(b);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var leaf = canvas.closest('.area-leaf');
+    if (leaf && leaf.classList.contains('uv-max')) gantiMaks(canvas, b);
+  });
+  return true;
+}
+
+var tries = 0;
+(function tunggu() {
+  if (pasang() || tries++ > 120) return;
+  setTimeout(tunggu, 250);
 })();
 })();
   </script>

@@ -2,6 +2,11 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 01 Dec 2026 20:24 WIB (`9af29a9`) UV: dua jari di mode Sisi dan Pulau, header UV satu baris, tombol maksimalkan area UV; status diperbarui
+- 01 Dec 2026 20:22 WIB (`6864215`) PREFERENSI.md: struktur modular (satu file per kategori di app_custom/prefs), contoh pengaturan, aturan
+- 01 Dec 2026 20:20 WIB (`4fbe6a8`) PREFERENSI.md: daftar isi per kategori Blender, status tiap pengaturan
+- 01 Dec 2026 20:18 WIB (`c26623b`) Tambah PREFERENSI.md: rencana pengaturan yang akan ditambahkan (belum dikerjakan)
+- 01 Dec 2026 20:16 WIB (`1de974d`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 20:15 WIB (`6c0c804`) UV toolbar: pegangan titik enam untuk memindah toolbar atas-bawah (posisi disimpan)
 - 01 Dec 2026 20:06 WIB (`e82e5e3`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 20:06 WIB (`3ad883c`) UV: toolbar kiri jadi ikon, lebar minimum area saat geser 160 px, status diperbarui
@@ -77,8 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 15:14 WIB (`7dfbcba`) Prompt sesi berikutnya: tambah status tombol H dan Alt+H (2445ab6, belum dites), rencana modelling dengan acuan Shrink/Fatten, dan catatan bahwa file besar harus lewat git
 - 01 Dec 2026 15:13 WIB (`1cc207a`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 15:13 WIB (`2445ab6`) Tombol H (sembunyikan objek terpilih di Object Mode) dan Alt+H (tampilkan semua), memakai tombol mata outliner
-- 01 Dec 2026 15:11 WIB (`7ba4801`) Tes Safe Areas dan Show Sensor di Camera View (14 cek, lolos di build dc570d1)
-- 01 Dec 2026 15:10 WIB (`12e12a1`) Catat hasil tes browser Safe Areas dan Show Sensor (14 cek lolos, build dc570d1) di riwayat prompt sesi berikutnya
-- 01 Dec 2026 15:07 WIB (`784d99f`) Prompt sesi berikutnya: catat perbaikan pose rest FBX (belum di-push, commit lokal 99a5fb9), status Safe Areas, dan langkah push lewat git karena 08.js terlalu besar untuk konektor
-- 01 Dec 2026 15:02 WIB (`0b22510`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 15:02 WIB (`dc570d1`) Dokumen: hapus catatan lama tentang tombol Bridge melayang
