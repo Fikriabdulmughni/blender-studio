@@ -1,0 +1,7 @@
+[
+  {
+    "nama": "Layout UV Editing: UV sekitar 42%, 3D sekitar 40% (preset uv di app_main/14.js)",
+    "old": "ratio: 0.5, a: leafN('uv'), b: { t: 'split', dir: 'row', ratio: 0.7, a: leafN('viewport')",
+    "new": "ratio: 0.42, a: leafN('uv'), b: { t: 'split', dir: 'row', ratio: 0.69, a: leafN('viewport')"
+  }
+]
