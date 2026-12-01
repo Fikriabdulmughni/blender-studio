@@ -15,6 +15,7 @@
     if (S.state.interactionMode !== 'object') { S.toast('H: sembunyikan elemen belum ada di Edit Mode'); return; }
     const obj = S.getSelectedObject();
     if (!obj) { S.toast('Tidak ada objek terpilih'); return; }
+    if (obj.visible === false) return; // sudah tersembunyi: jangan ditampilkan lagi oleh tombol mata
     const eye = eyeOf(obj.id);
     if (!eye) return;
     S.pushHistory('Hide');
