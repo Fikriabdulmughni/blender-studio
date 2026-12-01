@@ -1,7 +1,8 @@
 // ===== Tombol H (sembunyikan objek) dan Alt+H (tampilkan semua), seperti Blender =====
 // Di Object Mode: H menyembunyikan objek yang dipilih, Alt+H menampilkan semua objek.
-// Memakai tombol mata di outliner yang sudah ada, jadi perilakunya sama dengan klik mata.
+// Memakai tombol mata yang sudah ada di outliner, jadi perilakunya sama dengan klik mata.
 // Di Edit Mode, H (sembunyikan elemen) belum ada: diberi tahu lewat notifikasi.
+// Ditangkap dari keyboard (keydown) dan juga dari tombol di bar keyboard (StudioKeys).
 (function () {
   'use strict';
   function eyeOf(objId) {
@@ -27,6 +28,16 @@
     S.pushHistory('Show All');
     hidden.forEach(o => { const eye = eyeOf(o.id); if (eye) eye.click(); });
   }
+  // Keyboard fisik: H dan Alt+H (diabaikan saat mengetik di kolom isian atau dengan Ctrl/Meta)
+  window.addEventListener('keydown', (e) => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (e.ctrlKey || e.metaKey) return;
+    if ((e.key || '').toLowerCase() !== 'h') return;
+    e.preventDefault();
+    if (e.altKey) revealAll(); else hideSelected();
+  });
+  // Tombol di bar keyboard
   function register() {
     if (!window.StudioKeys || typeof window.StudioKeys.register !== 'function' || !window.studio) return false;
     window.StudioKeys.register({
