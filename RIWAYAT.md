@@ -5,6 +5,8 @@ Catatan perubahan per commit, dari yang terbaru. Setiap commit yang mengubah rep
 ## Selasa, 01 Desember 2026
 
 ### UV Editing
+- 18:50 WIB (`6401ce8`): `UV_EDITOR.md` diperbarui. Proporsi layout UV ternyata ada di `app_main/14.js` (preset workspace `uv`, baris 421), bukan di CSS. Langkah aman untuk mengubahnya dicatat (rasio 0.5 ke 0.42, rasio 0.7 ke 0.69). Belum diubah.
+- 18:46 WIB (`ca04427`): `RIWAYAT.md` mencatat `UV_EDITOR.md`.
 - 18:45 WIB (`10ff205`): `UV_EDITOR.md` dibuat. Berisi acuan layout dan menu dari screenshot Blender 3.4.1, keadaan aplikasi sekarang, peta kode UV, dan rencana bertahap. Belum ada perubahan kode UV.
 
 ### Dokumen dan prompt
