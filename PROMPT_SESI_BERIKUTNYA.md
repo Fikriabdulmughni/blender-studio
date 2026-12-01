@@ -3,14 +3,14 @@
 Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128) yang meniru Blender 5.0. Pengguna berbahasa Indonesia dan hanya memakai HP Android.
 
 ## Langkah pertama (wajib)
-1. Jalankan `git log --oneline -5` pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru.
+1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per 01 Des 2026 HEAD adalah `9aff4cd`.
 2. Baca `build-info.txt` di root repo. Itu catatan otomatis dari GitHub Actions: commit sumber yang dibangun, md5 HTML, waktu build, status sintaks JS, status perbaikan FBX, dan hasil tes Node. Jika baris tes bukan "LULUS", jangan anggap fitur siap.
 3. Baca `HANDOFF_UPDATE.md` bagian 10 untuk status fitur.
 4. Tugas aktif ada di bagian "Tugas berikutnya" di bawah.
 
 ## Perintah "update" dari pengguna
 Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
-1. Cocokkan status di file ini dan di `HANDOFF_UPDATE.md` bagian 10 dengan `git log` dan `build-info.txt`.
+1. Cocokkan status di file ini dan di `HANDOFF_UPDATE.md` bagian 10 dengan commit terbaru dan `build-info.txt`.
 2. Perbaiki yang tidak cocok: md5 lama, commit yang belum tercatat, tugas yang sudah selesai atau belum tercatat.
 3. **Jangan** mengubah status fitur ("sudah dites di HP") tanpa bukti: hasil tes yang dijalankan di chat ini, atau konfirmasi langsung dari pengguna.
 4. Commit semua perubahan, lalu beri tahu pengguna dalam dua kalimat apa yang diperbarui.
@@ -27,7 +27,9 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 9. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
 
 ## Status
-- **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Pemeriksaan FBX sudah dijalankan dan sukses (commit 937f9a6, 01 Des 2026). Build terakhir yang diperiksa: commit sumber `dc570d1`, md5 `fc6937ef71926e49b43e00c7e1851f91`. Build untuk commit `82f2ee1` akan dibuat otomatis oleh GitHub Actions; cek `build-info.txt` untuk md5 terbaru.
+- **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Build terakhir yang tercatat di `build-info.txt`: commit sumber `82f2ee1`, md5 `8854289f3549fba32444268b1b10a4cb`, ukuran 1.945.612 byte, sintaks JS OK, tes Node kedua tes LULUS.
+- **Commit terbaru di remote:** `9aff4cd` (catatan hasil tes H dan Alt+H). Build untuk commit itu tidak mengubah kode, jadi `build-info.txt` tetap merujuk ke `82f2ee1`.
+- **Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) belum ada di GitHub.** Dicek 01 Des 2026: commit itu tidak ditemukan di remote. Belum bisa di-push dari sesi ini karena tidak ada salinan repo lokal, dan `08.js` terlalu besar untuk diedit lewat konektor. Lihat tugas 1 di bawah.
 - **Bridge di HP:** dulu lewat tombol melayang (dikonfirmasi pengguna 01 Des 2026), sekarang lewat Ctrl+E (menu Edge). Tes browser lulus.
 - **Tombol P (Separate):** ada di bar keyboard lewat `StudioKeys.register`. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026): sudah beres.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end. Dikonfirmasi pengguna di HP (01 Des 2026): tes oke.
@@ -35,10 +37,10 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
   - Tulang tanpa bobot ikut ter-export (`18060ad`).
   - Dedupe tulang saat impor (`c9c317c`): sebelum 144 armature dan 160 objek, sesudah 48 armature dan 64 objek. Semua 48 tulang ada, skin 3 mesh tetap tersambung.
   - Tes ulang FBX dengan file pengguna `rok_smk_v16.glb` dijalankan 01 Des 2026: 64 objek, 48 armature, transform tulang sama. Detail di `FBX_TUGAS.md`.
-  - **Belum di remote (01 Des 2026):** ekspor mesh ber-rig seharusnya memakai pose rest (`baseGeometry`), bukan geometri yang sudah dideformasi. Tanpa ini, mesh bisa salah posisi setelah impor FBX (deformasi terjadi dua kali). Perbaikannya satu baris di `08.js`, sudah di-commit lokal sebagai `99a5fb9`, tapi **belum di-push**. Di sandbox, dengan perbaikan ini: skin 144/144, tulang 48/48, dan 3 dari 3 mesh rig cocok posisi dunianya (toleransi 1e-3). Tes itu dijalankan di sandbox, bukan di HP, dan skrip tesnya belum dirapikan dan belum disimpan di repo.
+  - **Belum di remote:** ekspor mesh ber-rig seharusnya memakai pose rest (`baseGeometry`), bukan geometri yang sudah dideformasi. Perbaikannya satu baris di `08.js`, sudah di-commit lokal sebagai `99a5fb9`, tapi belum di-push. Di sandbox, dengan perbaikan ini: skin 144/144, tulang 48/48, dan 3 dari 3 mesh rig cocok posisi dunianya (toleransi 1e-3). Tes itu dijalankan di sandbox, bukan di HP, dan skrip tesnya belum dirapikan dan belum disimpan di repo.
 - **Panel opsi modular (01 Des 2026, `app_custom/00_oplast.js`):** `OpLastPanel` dipakai untuk semua panel Adjust Last Operation. Cara menambah operator baru ada di `split/README.md` dan komentar `00_oplast.js`. Panel Bridge sudah memakai sistem ini (urutan field seperti Blender, tanpa tombol Close, pojok kiri bawah). Belum dites di browser.
 - **Bar keyboard (01 Des 2026, `app_keys/01.js`):** tombol dikelompokkan Huruf, Kombinasi, Angka, F-Key, Lainnya. Menu Atur untuk memilih tombol yang tampil (disimpan di browser). Home, Ctrl+C, Ctrl+V disembunyikan default karena hanya bekerja di timeline. Tes UI lulus (pengelompokan, Atur, simpan, Reset). Belum dites di HP.
-- **Tombol H dan Alt+H (`app_custom/09_hide_key.js`, commit terakhir `82f2ee1`):** H menyembunyikan objek yang dipilih di Object Mode, Alt+H menampilkan semua objek. Memakai tombol mata di outliner. H pada objek yang sudah tersembunyi tidak mengubah apa-apa (sesuai Blender). Di Edit Mode, H menampilkan notifikasi karena sembunyi elemen belum ada.
+- **Tombol H dan Alt+H (`app_custom/09_hide_key.js`, commit `82f2ee1`):** H menyembunyikan objek yang dipilih di Object Mode, Alt+H menampilkan semua objek. Memakai tombol mata di outliner. H pada objek yang sudah tersembunyi tidak mengubah apa-apa (sesuai Blender). Di Edit Mode, H menampilkan notifikasi karena sembunyi elemen belum ada.
   - **Tes browser lulus (Chrome headless, build lokal dari `82f2ee1`, 9 cek):** H menyembunyikan Cube dan outliner menampilkan mata redup. H kedua tidak mengubah apa-apa. Alt+H menampilkan lagi. Di Edit Mode, H memberi notifikasi dan objek tidak berubah. Tidak ada error di halaman.
   - **Belum dites di HP.** Acuan Blender untuk H sudah sesuai perilaku umum (Object Mode), tapi belum dibaca dari manual.
 - **Panel Move (01 Des 2026, `app_custom/06_move_panel.js`):** setelah gizmo Move dilepas di Object Mode (satu objek), panel Move X/Y/Z muncul dan bisa mengubah posisi. Tes browser lulus. Belum ada: Axis Ortho, Orientation, Proportional Editing, Move banyak objek.
@@ -68,10 +70,10 @@ Urutan yang diusulkan. Setiap item butuh acuan manual Blender sebelum dikodekan.
 5. **Decimate:** mengurangi poligon. Belum dikerjakan. Penting untuk HP dengan GPU lemah.
 
 ## Tugas berikutnya (urut)
-1. Push perbaikan pose rest di `08.js` (commit lokal `99a5fb9`) lewat git dari perangkat yang punya kredensial. Setelah itu, simpan skrip tes rig yang sudah dirapikan di `tests/`, lalu minta persetujuan pengguna untuk tes di HP.
+1. **Push perbaikan pose rest di `08.js` (commit lokal `99a5fb9`) belum selesai.** Commit itu tidak ada di GitHub. Dua jalan: (a) pengguna push dari perangkat yang punya git, atau (b) AI berikutnya menerapkan satu baris itu ke `08.js` setelah diff `git show 99a5fb9` diberikan pengguna, lalu menulis ulang file utuh lewat konektor dengan SHA yang benar. Jangan menebak baris yang diubah. Setelah itu, simpan skrip tes rig yang sudah dirapikan di `tests/`, lalu minta persetujuan pengguna untuk tes di HP.
 2. Minta pengguna mencoba tombol H dan Alt+H di HP. Minta screenshot Show Sensor dari Blender. Minta juga pengguna mencoba Safe Areas di HP.
 3. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
-4. Rencana modelling di atas, urut seperti di bagian "Rencana modelling".
+4. Rencana modelling di atas, urut seperti di bagian "Rencana modelling". Usulan pengguna per 01 Des 2026 sore: Shrink/Fatten, Spin/Screw, Decimate, lalu tekstur dan UV untuk aset PSX.
 5. **Ekspor data modeling (belum diverifikasi):** hasil Bridge dan Merge tersimpan karena ekspor menulis geometri yang tampil. Skin dan tulang ikut di FBX. Hanya warna dasar yang ikut di material (tekstur belum didukung). Belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan atau data dasarnya saja (`08.js`, `03.js` `applyModifierStackPermanently`, `13.js` `evaluateModifierStack`). Riwayat undo dan pengaturan operasi tidak ikut tersimpan. Tes yang diusulkan: buat Bridge dan modifier, ekspor FBX dan GLB, impor ulang, cek hasilnya. Butuh persetujuan pengguna.
 
 ## Riwayat patch FBX
