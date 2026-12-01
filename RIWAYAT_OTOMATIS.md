@@ -2,6 +2,12 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 01 Dec 2026 19:41 WIB (`60fd2a3`) Tahap 1 UV: toolbar kiri ala Blender (tampilan), tombol terhubung ke fungsi yang sudah ada, sisanya ditandai belum tersedia
+- 01 Dec 2026 18:50 WIB (`004e145`) Status: diperbarui setelah layout UV, perapian dokumen, dan riwayat otomatis (Selasa, 01 Desember 2026, 18:55 WIB)
+- 01 Dec 2026 18:48 WIB (`b63215d`) Rapikan handoff: sumber status dan riwayat diarahkan ke STATUS.md dan RIWAYAT_OTOMATIS.md
+- 01 Dec 2026 18:48 WIB (`ae52f38`) Rapikan dokumen: hapus RIWAYAT.md manual (digantikan RIWAYAT_OTOMATIS.md yang dibuat otomatis)
+- 01 Dec 2026 18:39 WIB (`edc0e2a`) Prompt: cara mengubah file besar lewat split/patches.json tanpa menulis ulang file besar
+- 01 Dec 2026 18:38 WIB (`b478b32`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 18:38 WIB (`3c9dfac`) split/patches.json: patch pertama, proporsi layout UV (42% / 40%), tepat sekali di 14.js
 - 01 Dec 2026 18:38 WIB (`4ca5c03`) build.py: terapkan penggantian teks dari split/patches.json (tepat sekali, kalau tidak build berhenti)
 - 01 Dec 2026 18:38 WIB (`9708856`) Prompt disederhanakan: riwayat otomatis dari git log, tidak perlu catatan manual per commit
@@ -76,9 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 14:40 WIB (`2045e45`) Panel Adjust Last Operation untuk Rotate (Angle, Axis; orientasi Global; Object Mode satu objek)
 - 01 Dec 2026 14:37 WIB (`91ff362`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 14:37 WIB (`c81e8b6`) Panel Adjust Last Operation untuk Move (Object Mode, satu objek); window.studio.selectedCount
-- 01 Dec 2026 14:32 WIB (`7f8ebac`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 14:32 WIB (`0788f7b`) Bar keyboard: kelompok otomatis (Huruf, Kombinasi, Angka, F-Key, Lainnya), menu Atur, Home dan Ctrl+C/V disembunyikan default
-- 01 Dec 2026 14:28 WIB (`b3d3623`) Dokumen: status sore lanjutan (panel modular, tes ekspor, poin yang perlu dicek)
-- 01 Dec 2026 14:15 WIB (`994ca86`) Dokumen: catat hasil tes kombinasi panel Bridge dan poin yang perlu dicek ke Blender
-- 01 Dec 2026 14:04 WIB (`81f2298`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 14:04 WIB (`6807461`) Panel opsi operator modular (OpLastPanel) dan panel Bridge memakai sistem baru
