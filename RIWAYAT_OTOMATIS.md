@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 01 Dec 2026 20:59 WIB (`bec1473`) UV maksimal: induk kanvas jadi kolom flex penuh tinggi sehingga kanvas ikut membesar (392 ke 650 px di tes 412x800); status diperbarui
+- 01 Dec 2026 20:55 WIB (`1a86e40`) Status: tes browser 412x800 untuk header satu baris, maksimalkan (bug kanvas tetap 392 px), dua jari dan tap Pulau
+- 01 Dec 2026 20:25 WIB (`e1533cf`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 20:24 WIB (`9af29a9`) UV: dua jari di mode Sisi dan Pulau, header UV satu baris, tombol maksimalkan area UV; status diperbarui
 - 01 Dec 2026 20:22 WIB (`6864215`) PREFERENSI.md: struktur modular (satu file per kategori di app_custom/prefs), contoh pengaturan, aturan
 - 01 Dec 2026 20:20 WIB (`4fbe6a8`) PREFERENSI.md: daftar isi per kategori Blender, status tiap pengaturan
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 15:16 WIB (`82f2ee1`) H tidak menampilkan kembali objek yang sudah tersembunyi (sesuai perilaku Blender)
 - 01 Dec 2026 15:15 WIB (`aab6153`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 15:15 WIB (`fd382c1`) Tombol H dan Alt+H juga dari keyboard fisik (keydown), bukan hanya dari bar keyboard
-- 01 Dec 2026 15:14 WIB (`7dfbcba`) Prompt sesi berikutnya: tambah status tombol H dan Alt+H (2445ab6, belum dites), rencana modelling dengan acuan Shrink/Fatten, dan catatan bahwa file besar harus lewat git
-- 01 Dec 2026 15:13 WIB (`1cc207a`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 15:13 WIB (`2445ab6`) Tombol H (sembunyikan objek terpilih di Object Mode) dan Alt+H (tampilkan semua), memakai tombol mata outliner

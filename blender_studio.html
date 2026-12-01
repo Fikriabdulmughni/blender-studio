@@ -34375,6 +34375,15 @@ function gantiMaks(canvas, b) {
   var leaf = canvas.closest('.area-leaf');
   if (!leaf) return;
   var on = leaf.classList.toggle('uv-max');
+  // Induk kanvas (drawer UV) harus jadi kolom flex penuh tinggi, supaya kanvas ikut membesar
+  var drawer = canvas.parentElement;
+  if (drawer) {
+    drawer.style.display = on ? 'flex' : '';
+    drawer.style.flexDirection = on ? 'column' : '';
+    drawer.style.height = on ? '100%' : '';
+  }
+  canvas.style.flex = on ? '1 1 0' : '';
+  canvas.style.minHeight = on ? '0' : '';
   b.textContent = on ? '\u2921' : '\u2922';
   b.title = on ? 'Kembalikan ukuran area UV' : 'Maksimalkan area UV';
   // Kanvas menyesuaikan ukuran barunya setelah layout berubah
