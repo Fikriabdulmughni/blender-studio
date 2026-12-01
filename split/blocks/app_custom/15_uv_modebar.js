@@ -1,14 +1,22 @@
-// ===== Tahap 2a UV Editor: baris mode seleksi di bawah menu header (seperti Blender) =====
-// Tampilan saja. Mode Vertex dan Face memanggil tombol yang sudah ada (uv-mode-vert, uv-mode-face).
-// Mode Edge dan Island belum ada fungsinya, jadi ditandai "belum tersedia". Acuan: UV_EDITOR.md bagian 1.
+// ===== Tahap 2a/2b UV Editor: baris mode seleksi di bawah menu header (seperti Blender) =====
+// Titik dan Muka memanggil tombol yang sudah ada (uv-mode-vert, uv-mode-face).
+// Sisi dan Pulau memanggil window.uvSetMode (app_custom/16_uv_edge_island.js).
+// Tombol yang aktif diberi warna biru. Acuan: UV_EDITOR.md bagian 1.
 (function () {
 'use strict';
 var MODE = [
   { id: 'vertex', label: 'Titik', title: 'Mode titik UV', act: 'uv-mode-vert' },
-  { id: 'edge', label: 'Sisi', title: 'Mode sisi UV (belum tersedia)', act: null },
+  { id: 'edge', label: 'Sisi', title: 'Mode sisi UV: tap garis untuk memilih', act: null },
   { id: 'face', label: 'Muka', title: 'Mode muka UV', act: 'uv-mode-face' },
-  { id: 'island', label: 'Pulau', title: 'Mode pulau UV (belum tersedia)', act: null }
+  { id: 'island', label: 'Pulau', title: 'Mode pulau UV: tap untuk memilih satu pulau', act: null }
 ];
+function tandai() {
+  var mode = window.uvEd && window.uvEd.mode;
+  MODE.forEach(function (m) {
+    var b = document.getElementById('uv-modebtn-' + m.id);
+    if (b) b.style.background = (m.id === mode) ? '#4a6fa5' : '#3a3a3a';
+  });
+}
 function pasang() {
   var menubar = document.getElementById('uv-menubar');
   if (!menubar) return false;
@@ -28,8 +36,9 @@ function pasang() {
     b.addEventListener('click', function () {
       if (m.act) {
         var real = document.getElementById(m.act);
-        if (real) { real.click(); return; }
+        if (real) { real.click(); tandai(); return; }
       }
+      if (window.uvSetMode && window.uvSetMode(m.id)) { tandai(); return; }
       var p = document.getElementById('uv-modebar-pesan');
       if (p) {
         p.textContent = m.title + '.';
@@ -44,6 +53,7 @@ function pasang() {
   pesan.setAttribute('style', 'font-size:11px;color:#ccc;margin-left:4px;');
   row.appendChild(pesan);
   menubar.insertAdjacentElement('afterend', row);
+  setInterval(tandai, 400);
   return true;
 }
 var tries = 0;

@@ -8,5 +8,10 @@
     "nama": "Tahap 2b UV: ekspos uvEd ke window (tanpa mengubah perilaku, dipakai app_custom untuk mode Sisi dan Pulau)",
     "old": "const uvEd = { mode: 'vertex', sel: new Set(), drag: null, objId: null, zoom: 1, pan: [0, 0], bg: null, bgAlpha: 0.5, stretch: false, sync: true };",
     "new": "const uvEd = { mode: 'vertex', sel: new Set(), drag: null, objId: null, zoom: 1, pan: [0, 0], bg: null, bgAlpha: 0.5, stretch: false, sync: true }; window.uvEd = uvEd;"
+  },
+  {
+    "nama": "Tahap 2b UV: ekspos helper (uvAt, uvEditObj, drawUVPreview, dll) ke window.uvHelp untuk app_custom/16",
+    "old": "      function uvPick(canvas, x, y, poly) {",
+    "new": "      window.uvHelp = { uvAt, uvEnsure, uvEditObj, uvSelKeys, uvToCanvas, uvFromCanvas, uvEdgeList, uvSyncOut, drawUVPreview, uvFitView, getPoly };\n      function uvPick(canvas, x, y, poly) {"
   }
 ]
