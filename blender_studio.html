@@ -31717,7 +31717,7 @@ function writeGLTF(model, asBinary) {
       const AREA_WS_PRESET = { layout: 'layout', modeling: 'modeling', sculpting: 'sculpting', uv: 'uv', animation: 'animation', shading: 'shading', compositing: 'compositing', video: 'video' };
       const leafN = (type) => ({ t: 'leaf', type });
       const AREA_PRESETS = {
-        layout: () => ({ t: 'split', dir: 'col', ratio: 0.7, a: { t: 'split', dir: 'row', ratio: 0.72, a: leafN('viewport'), b: { t: 'split', dir: 'col', ratio: 0.36, a: leafN('outliner'), b: leafN('properties') } }, b: leafN('timeline') }),
+        layout: () => ({ t: 'split', dir: 'col', ratio: 0.87, a: { t: 'split', dir: 'row', ratio: 0.82, a: leafN('viewport'), b: { t: 'split', dir: 'col', ratio: 0.34, a: leafN('outliner'), b: leafN('properties') } }, b: leafN('timeline') }),
         uv: () => ({ t: 'split', dir: 'row', ratio: 0.5, a: leafN('uv'), b: { t: 'split', dir: 'row', ratio: 0.7, a: leafN('viewport'), b: { t: 'split', dir: 'col', ratio: 0.36, a: leafN('outliner'), b: leafN('properties') } } }),
         shading: () => ({ t: 'split', dir: 'col', ratio: 0.6, a: leafN('viewport'), b: { t: 'split', dir: 'row', ratio: 0.5, a: leafN('shading'), b: leafN('properties') } }),
         compositing: () => ({ t: 'split', dir: 'col', ratio: 0.6, a: leafN('viewport'), b: leafN('compositing') }),

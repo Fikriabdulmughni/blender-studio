@@ -1,9 +1,9 @@
 Dibangun otomatis oleh GitHub Actions (workflow: Build HTML)
-Commit sumber (split/): 88d898793356a1e67a23983e32c7135e6d814a8e
+Commit sumber (split/): 1caead69956f93e77482818b3166cadccaa0dd7d
 Branch: blend-multiversion-reader
-md5 blender_studio.html: 92d229bdd992b4812f0f6c15d0aaab74
-Ukuran: 1954723 byte
-Waktu build: 01 Dec 2026 17:14 WIB
+md5 blender_studio.html: ad40c7b5211dcf44ade6772ac42e63fd
+Ukuran: 1954724 byte
+Waktu build: 01 Dec 2026 17:37 WIB
 Sintaks JS: OK
 Fitur FBX (tulang tanpa bobot + dedupe): permanen di 08.js
 Tes Node tests/bridge_edge_test.js: LULUS
