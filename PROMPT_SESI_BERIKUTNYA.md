@@ -2,12 +2,14 @@
 
 Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128) yang meniru Blender 5.0. Pengguna berbahasa Indonesia dan hanya memakai HP Android.
 
-## Penanda status (wajib dicek di awal sesi)
-- Commit terakhir yang sudah tercatat di file ini: `12bc796`
-- Di awal sesi, jalankan `git log --oneline -5` pada branch `blend-multiversion-reader`. Kalau commit terbaru bukan `12bc796` dan belum ada catatan untuk commit itu, perbarui file ini dulu, sebelum mengerjakan apa pun.
+## Langkah pertama (wajib)
+1. Jalankan `git log --oneline -5` pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru.
+2. Baca `build-info.txt` di root repo. Itu catatan otomatis: commit sumber yang dibangun, md5 HTML, dan waktu build. Jangan mengandalkan angka md5 dari dokumen lain.
+3. Baca `HANDOFF_UPDATE.md` bagian 10 untuk status fitur.
+4. Tugas aktif ada di bagian "Tugas berikutnya" di bawah.
 
 ## Aturan (wajib, tanpa pengecualian)
-1. **Setiap perubahan kode di `split/` wajib diikuti pembaruan file ini** di commit berikutnya, sebelum sesi ditutup. Yang diperbarui: penanda hash di atas, bagian "Status" dan "Tugas berikutnya".
+1. **Setiap perubahan kode di `split/` wajib diikuti pembaruan file ini** di commit berikutnya, sebelum sesi ditutup. Yang diperbarui: bagian "Status" dan "Tugas berikutnya". Tidak perlu hash.
 2. **Sebelum mengubah kode**, baca `split/README.md`, `split/INDEX.txt`, dan daftar isi `tests/`. Tulis di chat file apa saja yang sudah dibaca.
 3. **HTML dibangun otomatis** oleh GitHub Actions (`.github/workflows/build-html.yml` di branch `blend-multiversion-reader`). Jangan build manual, jangan edit `blender_studio.html`, dan jangan kirim HTML lewat chat (sekitar 1,9 MB). Commit HTML dari bot diberi `[skip ci]`.
 4. **Tes hanya jika pengguna setuju.** Tes browser bisa dijalankan di container dengan Playwright (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`). Tes Node yang sudah ada: `tests/bridge_edge_test.js` (7 kasus) dan `tests/bridge_merge_test.js` (13 kasus).
@@ -16,11 +18,11 @@ Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128
 7. Jawab dalam bahasa Indonesia sederhana. Di HP, beri langkah klik satu per satu.
 8. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
 
-## Status (diperbarui di commit `12bc796`)
+## Status
 - **Tombol Bridge di HP:** selesai (`split/blocks/app_custom/04_bridge_mobile.js`). Lulus tes browser: muncul di Edit Mode, bisa ditekan, menjalankan Bridge.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end.
-- **Build HTML otomatis:** workflow dijalankan manual dari tab Actions (branch `blend-multiversion-reader`) dan **berhasil**. Commit bot `237ebfc` berisi `blender_studio.html` yang sama dengan build lokal dari kode terbaru (md5 `8b15a44e`). Pemicu otomatis (saat `split/` berubah) **belum diuji**. Itu perlu dicek dari tab Actions setelah perubahan kode berikutnya.
-- **Workflow juga disalin ke `main`** (commit `e868be4`) agar tombolnya muncul di tab Actions. Di `main`, pemicu otomatis tidak aktif. File yang berlaku untuk build ada di branch `blend-multiversion-reader`.
+- **Build HTML otomatis:** workflow sudah dijalankan manual dan berhasil. Pemicu otomatis (saat `split/` berubah) **belum diuji**. Cek tab Actions setelah perubahan kode berikutnya.
+- **Workflow juga disalin ke `main`** (commit `e868be4`) agar tombolnya muncul di tab Actions. Build tetap mengambil kode dari branch `blend-multiversion-reader`.
 - **Rig FBX:** belum selesai. Patch sementara ada di `split/build.py`. Detail di `FBX_TUGAS.md`.
 - **Bridge sesuai Blender:** Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, menu Edge belum ada. Detail di `BRIDGE_TUGAS.md`.
 - **Nama GLB:** underscore di awal hilang saat export (perbaikan aman, belum diterapkan). Titik hilang saat impor, menunggu keputusan pengguna.
