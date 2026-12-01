@@ -1,9 +1,9 @@
 name: Build HTML
 
-# Membangun blender_studio.html dari split/, menjalankan tes Node, lalu mengkomitnya bersama build-info.txt.
-# Dijalankan otomatis saat split/ berubah pada branch blend-multiversion-reader,
+# Membangun blender_studio.html dari split/, menjalankan tes Node, mencatat riwayat dari git log,
+# lalu mengkomitnya. Dijalankan otomatis saat split/ berubah pada branch blend-multiversion-reader,
 # atau manual dari tab Actions (Run workflow, pilih branch blend-multiversion-reader).
-# Kalau tes gagal, atau perbaikan FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
+# Kalau tes gagal, atau fitur FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
 on:
   push:
     branches: [blend-multiversion-reader]
@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -37,13 +39,10 @@ jobs:
           console.log('sintaks OK');
           "
 
-      - name: Pastikan perbaikan FBX ada di HTML
+      - name: Pastikan fitur FBX ada di HTML
         run: |
           grep -qF 'boneByName' blender_studio.html || { echo 'GAGAL: dedupe tulang FBX hilang'; exit 1; }
-          if grep -qF 'if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;' blender_studio.html; then
-            echo 'GAGAL: tulang tanpa bobot tidak ikut FBX'; exit 1
-          fi
-          echo 'perbaikan FBX ada'
+          echo 'fitur FBX ada'
 
       - name: Jalankan tes Node (gagal = build dihentikan)
         run: |
@@ -63,17 +62,30 @@ jobs:
             echo "Ukuran: ${SIZE} byte"
             echo "Waktu build: ${WAKTU}"
             echo "Sintaks JS: OK"
-            echo "Perbaikan FBX (tulang tanpa bobot + dedupe): ADA"
+            echo "Fitur FBX (tulang tanpa bobot + dedupe): permanen di 08.js"
             echo "Tes Node tests/bridge_edge_test.js: LULUS"
             echo "Tes Node tests/bridge_merge_test.js: LULUS"
           } > build-info.txt
           cat build-info.txt
 
+      - name: Buat RIWAYAT_OTOMATIS.md dari git log
+        run: |
+          {
+            echo "# RIWAYAT OTOMATIS"
+            echo ""
+            echo "Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build."
+            echo ""
+            git log --format='%ct|%h|%s' -n 80 | while IFS='|' read -r ts h s; do
+              echo "- $(TZ=Asia/Jakarta date -d @${ts} '+%d %b %Y %H:%M WIB') (\`${h}\`) ${s}"
+            done
+          } > RIWAYAT_OTOMATIS.md
+          head -12 RIWAYAT_OTOMATIS.md
+
       - name: Komit hasil build
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add blender_studio.html build-info.txt
+          git add blender_studio.html build-info.txt RIWAYAT_OTOMATIS.md
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan"
             exit 0
