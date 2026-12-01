@@ -1,7 +1,7 @@
 name: Build HTML
 
-# Setiap ada perubahan di split/, bangun ulang blender_studio.html lalu komit hasilnya.
-# Commit dari bot memakai [skip ci] dan tidak mengubah split/, jadi tidak memicu build ulang.
+# Membangun blender_studio.html dari split/ lalu mengkomitnya bersama build-info.txt.
+# Dijalankan otomatis saat split/ berubah, atau manual dari tab Actions (Run workflow).
 on:
   push:
     branches: [blend-multiversion-reader]
@@ -32,16 +32,31 @@ jobs:
           const s = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
           const big = s.sort((a, b) => b.length - a.length)[0];
           new Function(big);
-          console.log('sintaks OK, ukuran', h.length, 'karakter');
+          console.log('sintaks OK');
           "
+
+      - name: Tulis build-info.txt
+        run: |
+          MD5=$(md5sum blender_studio.html | cut -d' ' -f1)
+          SIZE=$(stat -c %s blender_studio.html)
+          WAKTU=$(TZ=Asia/Jakarta date '+%d %b %Y %H:%M WIB')
+          {
+            echo "Dibangun otomatis oleh GitHub Actions (workflow: Build HTML)"
+            echo "Commit sumber (split/): ${GITHUB_SHA}"
+            echo "Branch: ${GITHUB_REF_NAME}"
+            echo "md5 blender_studio.html: ${MD5}"
+            echo "Ukuran: ${SIZE} byte"
+            echo "Waktu build: ${WAKTU}"
+          } > build-info.txt
+          cat build-info.txt
 
       - name: Komit hasil build
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add blender_studio.html
+          git add blender_studio.html build-info.txt
           if git diff --cached --quiet; then
-            echo "Tidak ada perubahan pada blender_studio.html"
+            echo "Tidak ada perubahan"
             exit 0
           fi
           git commit -m "Build otomatis blender_studio.html [skip ci]"
