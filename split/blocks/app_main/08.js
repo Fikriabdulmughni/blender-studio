@@ -77,7 +77,7 @@
         });
 
         const fbxStr = `; FBX 7.4.0 project file\nFBXHeaderExtension:  {\n\tFBXHeaderVersion: 1003\n\tFBXVersion: 7400\n\tCreator: "Blender 5.0+ Web Studio"\n}\nObjects:  {${geoNodes.join('')}${modelNodes.join('')}${deformerNodes.join('')}\n}\nConnections:  {\n${connections.join('\n')}\n}\n`;
-        downloadBlob(new Blob([fbxStr], { type: 'text/plain' }), 'blender_scene.fbx');
+        downloadBlob(new Blob([fbxStr], { type: 'application/octet-stream' }), 'blender_scene.fbx');
         showToast('Exported FBX 7.4 (.fbx) + UV + Rigging & Weights');
       }
 
@@ -127,7 +127,7 @@
           }
           vOff += cnt; nOff += cnt; if (hasUV) tOff += cnt;
         });
-        downloadBlob(new Blob([out], { type: 'text/plain' }), 'blender_scene.obj');
+        downloadBlob(new Blob([out], { type: 'application/octet-stream' }), 'blender_scene.obj');
         showToast('Exported Wavefront OBJ (.obj)');
       }
 
@@ -148,7 +148,7 @@
           }
         });
         const out = 'solid BlenderScene\n' + parts.join('') + 'endsolid BlenderScene\n';
-        downloadBlob(new Blob([out], { type: 'text/plain' }), 'blender_scene.stl');
+        downloadBlob(new Blob([out], { type: 'application/octet-stream' }), 'blender_scene.stl');
         showToast('Exported STL (.stl)');
       }
 
@@ -193,7 +193,7 @@
         let out = '#usda 1.0\n(\n    defaultPrim = "World"\n    upAxis = "Y"\n    metersPerUnit = 1\n)\n\ndef Xform "World"\n{\n';
         roots.forEach(r => { out += writeNode(r, 0); });
         out += '}\n';
-        downloadBlob(new Blob([out], { type: 'text/plain' }), 'blender_scene.usda');
+        downloadBlob(new Blob([out], { type: 'application/octet-stream' }), 'blender_scene.usda');
         showToast('Exported USD (.usda)');
       }
 
