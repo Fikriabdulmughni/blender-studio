@@ -1,7 +1,8 @@
 name: Build HTML
 
-# Membangun blender_studio.html dari split/ lalu mengkomitnya bersama build-info.txt.
+# Membangun blender_studio.html dari split/, menjalankan tes Node, lalu mengkomitnya bersama build-info.txt.
 # Dijalankan otomatis saat split/ berubah, atau manual dari tab Actions (Run workflow).
+# Kalau tes gagal, build dihentikan dan tidak ada yang dikomit.
 on:
   push:
     branches: [blend-multiversion-reader]
@@ -35,6 +36,11 @@ jobs:
           console.log('sintaks OK');
           "
 
+      - name: Jalankan tes Node (gagal = build dihentikan)
+        run: |
+          node tests/bridge_edge_test.js
+          node tests/bridge_merge_test.js
+
       - name: Tulis build-info.txt
         run: |
           MD5=$(md5sum blender_studio.html | cut -d' ' -f1)
@@ -47,6 +53,9 @@ jobs:
             echo "md5 blender_studio.html: ${MD5}"
             echo "Ukuran: ${SIZE} byte"
             echo "Waktu build: ${WAKTU}"
+            echo "Sintaks JS: OK"
+            echo "Tes Node tests/bridge_edge_test.js: LULUS"
+            echo "Tes Node tests/bridge_merge_test.js: LULUS"
           } > build-info.txt
           cat build-info.txt
 
