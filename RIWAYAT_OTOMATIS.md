@@ -1,0 +1,84 @@
+# RIWAYAT OTOMATIS
+
+Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
+
+- 01 Dec 2026 18:38 WIB (`3c9dfac`) split/patches.json: patch pertama, proporsi layout UV (42% / 40%), tepat sekali di 14.js
+- 01 Dec 2026 18:38 WIB (`4ca5c03`) build.py: terapkan penggantian teks dari split/patches.json (tepat sekali, kalau tidak build berhenti)
+- 01 Dec 2026 18:38 WIB (`9708856`) Prompt disederhanakan: riwayat otomatis dari git log, tidak perlu catatan manual per commit
+- 01 Dec 2026 18:37 WIB (`d07fa76`) Workflow: buat RIWAYAT_OTOMATIS.md otomatis dari git log setiap build
+- 01 Dec 2026 18:33 WIB (`d71af9f`) Selasa, 01 Desember 2026, 18:51 WIB: catat pembaruan UV_EDITOR.md di RIWAYAT.md
+- 01 Dec 2026 18:33 WIB (`6401ce8`) Selasa, 01 Desember 2026, 18:50 WIB: UV_EDITOR.md: proporsi layout ada di 14.js (preset uv), langkah ganti rasio dicatat
+- 01 Dec 2026 18:31 WIB (`ca04427`) Selasa, 01 Desember 2026, 18:46 WIB: catat UV_EDITOR.md di RIWAYAT.md
+- 01 Dec 2026 18:31 WIB (`10ff205`) Selasa, 01 Desember 2026, 18:45 WIB: UV_EDITOR.md (acuan Blender 3.4.1, keadaan app, peta kode, rencana bertahap)
+- 01 Dec 2026 18:27 WIB (`140db85`) Selasa, 01 Desember 2026, 18:40 WIB: riwayat tampilan (layout, area, header, UV, panel) dilengkapi dari git log
+- 01 Dec 2026 18:25 WIB (`63b2891`) Selasa, 01 Desember 2026, 18:31 WIB: catat konfirmasi header Outliner di RIWAYAT.md
+- 01 Dec 2026 18:25 WIB (`7e3c0e6`) Selasa, 01 Desember 2026, 18:30 WIB: header Outliner dikonfirmasi pengguna di HP (tombol tidak terlihat)
+- 01 Dec 2026 18:19 WIB (`8bc73c0`) Selasa, 01 Desember 2026, 18:21 WIB: catat perubahan handoff di RIWAYAT.md
+- 01 Dec 2026 18:19 WIB (`6c77374`) Selasa, 01 Desember 2026, 18:20 WIB: bagian 10 handoff diganti penunjuk ke STATUS.md dan RIWAYAT.md; aturan pembaruan disesuaikan
+- 01 Dec 2026 18:17 WIB (`daf91b1`) Selasa, 01 Desember 2026, 18:12 WIB: prompt dirampingkan; status dan riwayat pindah ke STATUS.md dan RIWAYAT.md
+- 01 Dec 2026 18:16 WIB (`d3cfd79`) Selasa, 01 Desember 2026, 18:11 WIB: buat RIWAYAT.md (catatan perubahan per commit)
+- 01 Dec 2026 18:16 WIB (`3e53061`) Selasa, 01 Desember 2026, 18:10 WIB: buat STATUS.md (status terbaru terpisah)
+- 01 Dec 2026 18:15 WIB (`e24b0e0`) Selasa, 01 Desember 2026, 18:05 WIB: prompt diperbarui; HEAD ke bff3024; patch FBX terverifikasi permanen
+- 01 Dec 2026 18:01 WIB (`bff3024`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 18:00 WIB (`55e9e71`) Selasa, 01 Desember 2026, 18:00 WIB: tombol +Parent, Unparent, CTRL disembunyikan dari header Outliner (CSS, kode tetap ada); status dan aturan diperbarui
+- 01 Dec 2026 17:43 WIB (`3ca1302`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 17:43 WIB (`41de980`) Selasa, 01 Desember 2026, 17:42 WIB: header Outliner digeser (13_outliner_header.js); status layout dari pengguna (1caead6) dan kejadian New Scene dicatat
+- 01 Dec 2026 17:37 WIB (`a43cf68`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 17:37 WIB (`1caead6`) Update 14.js
+- 01 Dec 2026 17:23 WIB (`d18302d`) Selasa, 01 Desember 2026, 17:23 WIB: status diperbarui: update 14.js oleh pengguna (88d8987) lulus build; area resize dikonfirmasi nyaman di HP; UI belum sama dengan Blender (menunggu screenshot Blender)
+- 01 Dec 2026 17:14 WIB (`1838886`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 17:14 WIB (`88d8987`) Update 14.js
+- 01 Dec 2026 17:04 WIB (`28b23fb`) Selasa, 01 Desember 2026, 17:03 WIB: bagian 6 dan 10 diperbarui untuk AreaPanels v2 (wadah tetap) dan baris integrasi 14.js
+- 01 Dec 2026 17:04 WIB (`2f74537`) Selasa, 01 Desember 2026, 17:03 WIB: HEAD prompt diperbarui ke f253101; status AreaPanels v2 dan baris integrasi 14.js dicatat
+- 01 Dec 2026 17:03 WIB (`a2c18b7`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 17:03 WIB (`f253101`) Selasa, 01 Desember 2026, 17:03 WIB: AreaPanels v2 (wadah tetap per panel, el() tidak lagi null); dokumentasi dan baris integrasi menu untuk 14.js ditulis (14.js belum diubah di repo)
+- 01 Dec 2026 16:56 WIB (`a7ed0b2`) Selasa, 01 Desember 2026, 16:55 WIB: bagian 6 dan 10 diperbarui dengan hasil tes AreaPanels (10 cek lulus) dan area resize desktop (lulus)
+- 01 Dec 2026 16:56 WIB (`c879fa1`) Selasa, 01 Desember 2026, 16:55 WIB: hasil tes AreaPanels (10 cek) dan area resize desktop (lulus) dicatat; HEAD prompt diperbarui ke 6d30982
+- 01 Dec 2026 16:42 WIB (`6d30982`) Selasa, 01 Desember 2026, 16:52 WIB: bagian 6 dan 10 diperbarui untuk API panel AreaPanels (12_area_panels.js) dan area resize tahap 1
+- 01 Dec 2026 16:42 WIB (`f32cf54`) Selasa, 01 Desember 2026, 16:52 WIB: HEAD prompt diperbarui ke e3c1e5f, status AreaPanels dan tugas integrasi menu dicatat
+- 01 Dec 2026 16:42 WIB (`ace170d`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 16:42 WIB (`e3c1e5f`) Selasa, 01 Desember 2026, 16:52 WIB: API panel area (AreaPanels) sebagai modul terpisah app_custom/12_area_panels.js, dokumentasi split/PANEL_API.md (integrasi menu menunggu satu baris di 14.js)
+- 01 Dec 2026 16:38 WIB (`dc1693b`) Selasa, 01 Desember 2026, 16:37 WIB: HEAD prompt diperbarui ke 2e18b3c, status area resize tahap 1 ditambahkan
+- 01 Dec 2026 16:38 WIB (`add180b`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 16:38 WIB (`2e18b3c`) Selasa, 01 Desember 2026, 16:37 WIB: area resize tahap 1 (garis pemisah 14 px terlihat, app_custom/11_area_resize.js); bagian 6 dan 10 diperbarui
+- 01 Dec 2026 16:33 WIB (`48686aa`) Selasa, 01 Desember 2026, 16:22 WIB: HEAD prompt diperbarui ke a5c44fc, build terakhir 2927bd8 dicatat, catatan sesi di bagian 10 (tanpa perubahan kode)
+- 01 Dec 2026 16:11 WIB (`a5c44fc`) Handoff: bagian 6 dan 10 diperbarui (hasil uji HP 10_uv_layout, rencana area resize)
+- 01 Dec 2026 16:04 WIB (`7c4d2d8`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 16:03 WIB (`2927bd8`) UV Editing: tata letak mirip Blender (menu header, grid tombol disembunyikan); handoff bagian 6 dan 10 diperbarui
+- 01 Dec 2026 15:40 WIB (`6faa557`) Prompt: HEAD diperbarui ke 8031b5b dan tambah aturan 11 (HEAD dan referensi commit otomatis diperbarui)
+- 01 Dec 2026 15:35 WIB (`8031b5b`) Tambah aturan: setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB), sinkron dengan PROMPT_SESI_BERIKUTNYA
+- 01 Dec 2026 15:35 WIB (`7c92831`) Tambah aturan: setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)
+- 01 Dec 2026 15:33 WIB (`ba91c35`) Update HANDOFF_UPDATE: catat status sesi 01 Des 2026 sore (PROMPT 5718ca7, 99a5fb9 belum di remote, tugas H dan Alt+H, rencana modelling)
+- 01 Dec 2026 15:33 WIB (`5718ca7`) Update prompt sesi berikutnya: status 01 Des 2026 (HEAD 9aff4cd, build 82f2ee1, commit 99a5fb9 belum di remote)
+- 01 Dec 2026 15:16 WIB (`9aff4cd`) Prompt sesi berikutnya: catat hasil tes browser H dan Alt+H (9 cek, build lokal 82f2ee1) dan perbaikan H pada objek tersembunyi
+- 01 Dec 2026 15:16 WIB (`011cdf2`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 15:16 WIB (`82f2ee1`) H tidak menampilkan kembali objek yang sudah tersembunyi (sesuai perilaku Blender)
+- 01 Dec 2026 15:15 WIB (`aab6153`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 15:15 WIB (`fd382c1`) Tombol H dan Alt+H juga dari keyboard fisik (keydown), bukan hanya dari bar keyboard
+- 01 Dec 2026 15:14 WIB (`7dfbcba`) Prompt sesi berikutnya: tambah status tombol H dan Alt+H (2445ab6, belum dites), rencana modelling dengan acuan Shrink/Fatten, dan catatan bahwa file besar harus lewat git
+- 01 Dec 2026 15:13 WIB (`1cc207a`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 15:13 WIB (`2445ab6`) Tombol H (sembunyikan objek terpilih di Object Mode) dan Alt+H (tampilkan semua), memakai tombol mata outliner
+- 01 Dec 2026 15:11 WIB (`7ba4801`) Tes Safe Areas dan Show Sensor di Camera View (14 cek, lolos di build dc570d1)
+- 01 Dec 2026 15:10 WIB (`12e12a1`) Catat hasil tes browser Safe Areas dan Show Sensor (14 cek lolos, build dc570d1) di riwayat prompt sesi berikutnya
+- 01 Dec 2026 15:07 WIB (`784d99f`) Prompt sesi berikutnya: catat perbaikan pose rest FBX (belum di-push, commit lokal 99a5fb9), status Safe Areas, dan langkah push lewat git karena 08.js terlalu besar untuk konektor
+- 01 Dec 2026 15:02 WIB (`0b22510`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 15:02 WIB (`dc570d1`) Dokumen: hapus catatan lama tentang tombol Bridge melayang
+- 01 Dec 2026 15:01 WIB (`9dc5c1c`) Dokumen: status terbaru (panel operasi, drag, menu Ctrl+E, bar keyboard, tes ekspor)
+- 01 Dec 2026 15:00 WIB (`77db2ab`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 15:00 WIB (`ce6f55f`) Hapus tombol Bridge melayang; tambah menu Edge (Ctrl+E) dengan Bridge Edge Loops
+- 01 Dec 2026 14:52 WIB (`7470ce8`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 14:52 WIB (`41760ff`) Panel Select bisa diseret (posisi disimpan); angka di panel mengambang bisa diseret untuk mengubah nilai
+- 01 Dec 2026 14:50 WIB (`77a9efb`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 14:50 WIB (`206270e`) Panel operasi bisa diseret; posisi, lipat, dan nilai terakhir disimpan di browser
+- 01 Dec 2026 14:45 WIB (`61ed15b`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 14:45 WIB (`32f41d9`) Panel Scale (Resize, Scale X/Y/Z); panel transform menutup saat transform berubah di luar panel (OpLastPanel.sig)
+- 01 Dec 2026 14:40 WIB (`3bac2e5`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 14:40 WIB (`2045e45`) Panel Adjust Last Operation untuk Rotate (Angle, Axis; orientasi Global; Object Mode satu objek)
+- 01 Dec 2026 14:37 WIB (`91ff362`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 14:37 WIB (`c81e8b6`) Panel Adjust Last Operation untuk Move (Object Mode, satu objek); window.studio.selectedCount
+- 01 Dec 2026 14:32 WIB (`7f8ebac`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 14:32 WIB (`0788f7b`) Bar keyboard: kelompok otomatis (Huruf, Kombinasi, Angka, F-Key, Lainnya), menu Atur, Home dan Ctrl+C/V disembunyikan default
+- 01 Dec 2026 14:28 WIB (`b3d3623`) Dokumen: status sore lanjutan (panel modular, tes ekspor, poin yang perlu dicek)
+- 01 Dec 2026 14:15 WIB (`994ca86`) Dokumen: catat hasil tes kombinasi panel Bridge dan poin yang perlu dicek ke Blender
+- 01 Dec 2026 14:04 WIB (`81f2298`) Build otomatis blender_studio.html [skip ci]
+- 01 Dec 2026 14:04 WIB (`6807461`) Panel opsi operator modular (OpLastPanel) dan panel Bridge memakai sistem baru
