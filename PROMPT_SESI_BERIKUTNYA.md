@@ -27,15 +27,15 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 
 ## Status
 - **Build HTML otomatis dengan tes Node: BERFUNGSI.** Diuji dengan commit `37cbf3d`: tes lulus, `build-info.txt` terbentuk.
-- **Tombol Bridge di HP:** hanya muncul saat minimal dua loop edge terpilih (`split/blocks/app_custom/04_bridge_mobile.js`, commit `33b0ef6`). Lulus tes browser: tidak muncul dengan satu ring, muncul dengan dua ring, dan menjalankan Bridge saat ditekan.
-- **Tombol P (Separate) di HP:** muncul di Edit Mode, mengirim shortcut P yang sama dengan keyboard (`split/blocks/app_custom/05_separate_key.js`, commit `0fa75fe`). Lulus tes browser: menu By Selection, By Loose Parts, By Material muncul.
+- **Tombol Bridge di HP:** hanya muncul saat minimal dua loop edge terpilih (`split/blocks/app_custom/04_bridge_mobile.js`, commit `33b0ef6`). Lulus tes browser.
+- **Tombol P (Separate):** sekarang ada di bar keyboard, lewat `StudioKeys.register` (`split/blocks/app_custom/05_separate_key.js`, commit `f361f3a`). Tombol mengambang sebelumnya sudah dihapus. Lulus tes browser: terdaftar, dan menekannya di Edit Mode membuka menu By Selection, By Loose Parts, By Material. Bar keyboard harus dibuka dulu lewat tombol keyboard di layar.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end.
 - **Rig FBX:** belum selesai. Patch sementara ada di `split/build.py`. Detail di `FBX_TUGAS.md`.
 - **Bridge sesuai Blender:** Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, menu Edge belum ada. Detail di `BRIDGE_TUGAS.md`.
 - **Nama GLB:** underscore di awal hilang saat export (perbaikan aman, belum diterapkan). Titik hilang saat impor, menunggu keputusan pengguna.
 
 ## Tugas berikutnya (urut)
-1. Pengguna: tes sentuhan di HP. Buka HTML dari branch `blend-multiversion-reader`, masuk Edit Mode, pilih dua ring edge, tekan tombol Bridge di kanan bawah, centang Merge di panel. Tekan tombol Separate (P) di kanan bawah, lalu cek menu By Selection, By Loose Parts, dan By Material.
+1. Pengguna: tes sentuhan di HP. Buka HTML dari branch `blend-multiversion-reader`, masuk Edit Mode, pilih dua ring edge, tekan tombol Bridge di kanan bawah, centang Merge di panel. Buka bar keyboard, tekan P, lalu cek menu Separate.
 2. Rig FBX seperti Blender (menunggu izin pengguna untuk tes round-trip).
 3. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
 
