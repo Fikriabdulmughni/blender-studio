@@ -1,0 +1,48 @@
+name: Build HTML
+
+# Setiap ada perubahan di split/, bangun ulang blender_studio.html lalu komit hasilnya.
+# Commit dari bot memakai [skip ci] dan tidak mengubah split/, jadi tidak memicu build ulang.
+on:
+  push:
+    branches: [blend-multiversion-reader]
+    paths: ['split/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build blender_studio.html
+        run: cd split && python3 build.py ../blender_studio.html
+
+      - name: Cek sintaks JS hasil build
+        run: |
+          node -e "
+          const fs = require('fs');
+          const h = fs.readFileSync('blender_studio.html', 'utf8');
+          const s = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+          const big = s.sort((a, b) => b.length - a.length)[0];
+          new Function(big);
+          console.log('sintaks OK, ukuran', h.length, 'karakter');
+          "
+
+      - name: Komit hasil build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add blender_studio.html
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan pada blender_studio.html"
+            exit 0
+          fi
+          git commit -m "Build otomatis blender_studio.html [skip ci]"
+          git push
