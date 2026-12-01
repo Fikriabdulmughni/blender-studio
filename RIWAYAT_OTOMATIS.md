@@ -2,6 +2,12 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 01 Dec 2026 19:59 WIB (`049a4c6`) Tahap 2b UV: mode Sisi dan Pulau (app_custom/16), baris mode aktif, ekspos window.uvHelp via patches.json
+- 01 Dec 2026 19:47 WIB (`f83ff52`) Prompt: tugas aktif tahap 2b UV (mode Sisi dan Pulau) dan daftar cek HP untuk sesi berikutnya
+- 01 Dec 2026 19:46 WIB (`955a47e`) Status: tahap 2b dimulai (uvEd diekspos ke window); logika mode Sisi dan Pulau belum dikerjakan
+- 01 Dec 2026 19:45 WIB (`0ced457`) Tahap 2b UV: patch kecil untuk mengekspos uvEd ke window (tanpa mengubah perilaku)
+- 01 Dec 2026 19:45 WIB (`1208e67`) Status: tahap 2a (baris mode UV) dikerjakan dan lulus tes browser; menunggu cek HP
+- 01 Dec 2026 19:45 WIB (`d2da2d8`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 19:45 WIB (`4b387d8`) Tahap 2a UV: baris mode seleksi (Titik, Sisi, Muka, Pulau) di bawah menu header, tampilan saja
 - 01 Dec 2026 19:42 WIB (`d25d9f0`) Status: tahap 1 UV (layout dan toolbar) menunggu cek HP; rincian tahap 2 bertahap
 - 01 Dec 2026 19:41 WIB (`c923639`) Build otomatis blender_studio.html [skip ci]
@@ -76,9 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 15:00 WIB (`77db2ab`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 15:00 WIB (`ce6f55f`) Hapus tombol Bridge melayang; tambah menu Edge (Ctrl+E) dengan Bridge Edge Loops
 - 01 Dec 2026 14:52 WIB (`7470ce8`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 14:52 WIB (`41760ff`) Panel Select bisa diseret (posisi disimpan); angka di panel mengambang bisa diseret untuk mengubah nilai
-- 01 Dec 2026 14:50 WIB (`77a9efb`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 14:50 WIB (`206270e`) Panel operasi bisa diseret; posisi, lipat, dan nilai terakhir disimpan di browser
-- 01 Dec 2026 14:45 WIB (`61ed15b`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 14:45 WIB (`32f41d9`) Panel Scale (Resize, Scale X/Y/Z); panel transform menutup saat transform berubah di luar panel (OpLastPanel.sig)
-- 01 Dec 2026 14:40 WIB (`3bac2e5`) Build otomatis blender_studio.html [skip ci]
