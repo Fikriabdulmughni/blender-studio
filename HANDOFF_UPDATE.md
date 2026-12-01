@@ -65,12 +65,12 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - **Custom Properties**: masih placeholder.
 - **Ortho di Camera View**: masih berupa pendekatan.
 - **Rig dan armature dari `.blend`**: belum didukung.
-- **Shortcut H** (sembunyikan objek): belum ada fungsinya. Cek dulu sebelum menambah tombol.
+- **Shortcut H** (sembunyikan objek): sudah ada (lihat bagian 10). Belum dites di HP.
 - **Tes di HP** (dilakukan pengguna sendiri):
   - Bridge di HP: pilih dua loop edge dengan sentuhan, tekan Ctrl+E (atau tombol Ctrl+E di bar keyboard), lalu pilih Bridge Edge Loops dari menu Edge. Centang Merge di panel.
   - Tombol P di bar keyboard: sudah dikonfirmasi pengguna beres (01 Des 2026).
   - Impor FBX di HP: sudah dikonfirmasi pengguna beres (01 Des 2026).
-  - Menu Import, Safe Areas dan Show Sensor, Separate (P), DOF.
+  - Menu Import, Safe Areas dan Show Sensor, Separate (P), DOF, tombol H dan Alt+H.
 - **Aset uji `rok_smk_v16.glb`**: ada di `/mnt/user-data/uploads` di sesi itu, bukan di repo. File biner tidak bisa dikomit lewat konektor GitHub.
 
 ## 7. Catatan repo dan push
@@ -80,6 +80,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Kalau push gagal dengan "failed to push some refs", cek dulu apakah remote punya commit yang tidak ada di lokal. Kalau tidak, coba lagi.
 - Commit dari bot (`github-actions[bot]`) bisa muncul di branch. Itu normal. Tarik dulu (`git pull`) sebelum push.
 - Prompt sesi berikutnya: `PROMPT_SESI_BERIKUTNYA.md`.
+- Konektor GitHub bisa gagal menulis dengan error 403 jika izin "Contents: Read and write" tidak diberikan. Itu terjadi 01 Des 2026 sore, lalu berhasil setelah izin diperbaiki.
 
 ## 8. Jika pengguna hanya memberi tiga zip (tanpa akses repo)
 1. Ekstrak tiap zip ke folder kosong (`incoming/split`, `incoming/tests`, `incoming/handoff`).
@@ -96,6 +97,13 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 10. Status terbaru (sinkron dengan git log per 01 Des 2026)
 
+**Update 01 Des 2026, sore (sesi lanjutan):**
+- HEAD branch: `9aff4cd` (catatan tes H dan Alt+H). Build terakhir yang tercatat: commit sumber `82f2ee1`, md5 `8854289f3549fba32444268b1b10a4cb`, ukuran 1.945.612 byte, sintaks OK, tes Node dua-duanya LULUS.
+- `PROMPT_SESI_BERIKUTNYA.md` sudah diperbarui ke commit `5718ca7`.
+- Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) **masih belum ada di GitHub**. Sesi ini tidak punya salinan repo lokal, dan `08.js` terlalu besar untuk diedit lewat konektor. Lihat tugas 1 di PROMPT.
+- Tes browser tombol H dan Alt+H (9 cek, build lokal `82f2ee1`) tercatat di `9aff4cd`. Belum dites di HP.
+- Rencana modelling yang diminta pengguna: Shrink/Fatten, Spin/Screw, Decimate, lalu tekstur dan UV untuk aset PSX. Belum dikerjakan.
+
 **Update 01 Des 2026, 15:01 WIB (terbaru, sampai commit ce6f55f):**
 - Panel operasi (OpLastPanel, `app_custom/00_oplast.js`): Bridge (`03_bridge_panel.js`), Move (`06_move_panel.js`), Rotate (`07_rotate_panel.js`), Scale/Resize (`08_scale_panel.js`). Bisa diseret; posisi, lipat, dan nilai terakhir disimpan di localStorage. Angka bisa diseret.
 - Panel Select bisa diseret, posisi disimpan (`app_custom/00a_float.js`).
@@ -105,21 +113,20 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Tes ekspor GLB dan FBX (impor ulang): Bridge OK, modifier Array OK, tekstur checker tidak ikut (hanya warna dasar).
 - Perlu cek ke Blender: Merge mengabaikan Number of Cuts dan Twist; Merge Factor belum dibandingkan posisinya.
 - Belum dikonfirmasi dari Blender: Scale/Resize (Scale X/Y/Z). Rotate hanya Angle dan Axis (manual 4.1).
-- Belum ada: Connect Loops, Smoothness, Profile Factor, Profile Shape, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve, tombol H.
+- Belum ada: Connect Loops, Smoothness, Profile Factor, Profile Shape, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve.
 
 **Update 01 Des 2026, 14:28 WIB (sore lanjutan):**
 - Panel modular `app_custom/00_oplast.js` (commit 6807461). Cara menambah operator: lihat komentar di file dan `split/README.md`. Panel Bridge memakai sistem ini.
 - Tes browser panel Bridge: lulus. Tes kombinasi nilai: tidak ada error, NaN, atau face rusak. Undo dan redo lulus.
 - Tes ekspor (GLB dan FBX, impor ulang, hasil di scratchpad, tidak di repo): Bridge OK, modifier Array ikut terekspor (108 segitiga), tekstur checker tidak ikut.
 - Perlu cek ke Blender: Merge mengabaikan Number of Cuts dan Twist. Posisi Merge Factor belum dibandingkan.
-- Belum ada: Connect Loops, Smoothness, Profile Factor, Profile Shape, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve, tombol H.
+- Belum ada: Connect Loops, Smoothness, Profile Factor, Profile Shape, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve.
 - Tekstur procedural: Blender punya Checker dan Brick sebagai node tekstur; Wood dan Marble tidak ada di daftar manual 5.0. Belum dikonfirmasi apakah Blender mengekspor tekstur ini ke glTF.
-
 
 **Select Random (sore 01 Des 2026):** F9 juga membuka atau menutup panel Adjust Last Operation (14.js). Ratio memakai skala 0 sampai 1 dengan default 0.5, sama seperti panel Adjust Last Operation di Blender. Perubahan di `split/blocks/app_main/14.js` (SEL_DEFAULTS, SEL_SCHEMA, dan tiga pemakaian `p.ratio`). Belum diuji di browser; perilaku seleksi yang sudah ada belum diverifikasi terhadap Blender.
 
-**Pemeriksaan otomatis (BARU):**
-- Workflow `build-html.yml` (commit `790561`, dan `9fb2f28` di `main`) sekarang juga memeriksa perbaikan FBX sebelum HTML dikomit:
+**Pemeriksaan otomatis:**
+- Workflow `build-html.yml` (commit `790561`, dan `9fb2f28` di `main`) memeriksa perbaikan FBX sebelum HTML dikomit:
   - Teks `boneByName` harus ada di HTML (dedupe tulang).
   - (Pemeriksaan kedua dihapus 01 Des 2026: perbaikan sudah permanen di `08.js`.)
   - Kalau salah satu gagal, build berhenti dan tidak ada yang dikomit.
