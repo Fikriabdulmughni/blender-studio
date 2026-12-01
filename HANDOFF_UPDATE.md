@@ -6,7 +6,7 @@ File ini untuk AI berikutnya. Isinya singkat, dibagi per topik. Baca bagian yang
 - Basis resmi sekarang adalah folder `split/` (source modular).
 - `blender_studio.html` di root repo adalah hasil build dari `split/`. Jangan edit file HTML itu langsung.
 - Build: `cd split && python3 build.py ../blender_studio.html`
-- Build otomatis oleh GitHub Actions (lihat `build-info.txt`). Build terakhir yang tercatat: commit `2e18b3c`, md5 `cc374a0ac0fcd6f2e2a7e0c5ac3ab3f1`, 1950480 byte.
+- Build otomatis oleh GitHub Actions (lihat `build-info.txt`). Build terakhir yang tercatat: commit `e3c1e5f`, md5 `c310b37298916f06021913f67c629e0c`, 1954095 byte.
 
 ## 2. Tiga file inti
 Ini yang diminta pengguna untuk diserahkan saat kuota hampir habis:
@@ -43,8 +43,8 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Belum selesai atau belum diverifikasi: lihat daftar lengkap di `PROMPT_SESI_BERIKUTNYA.md` bagian Status.
 
 ## 6. Yang belum dikerjakan (opsional, pilih sesuai permintaan pengguna)
-- **API panel area (`AreaPanels`):** modul `split/blocks/app_custom/12_area_panels.js`, dokumentasi `split/PANEL_API.md`. Modul lain (termasuk AI) bisa `register`, `mount`, `unmount`, `dispose`, dan `list` panel. Belum muncul di menu pilihan area. Integrasi menu butuh satu baris di `app_main/14.js` (dekat `AREA_TYPES`, sekitar baris 399), dan dilakukan lewat git.
-- **Area resize:** tahap 1 sudah ada (`app_custom/11_area_resize.js`): garis pemisah 14 px dan terlihat. Logika geser sudah ada di `buildAreaDom` (`app_main/14.js`) dan rasio tersimpan. Belum diuji di HP. Tahap 2 (split dan join dari sudut) belum ada. Butuh perubahan model layout di `app_main` (`renderAreas`, `buildAreaDom`, `areaLayout`).
+- **API panel area (`AreaPanels`):** modul `split/blocks/app_custom/12_area_panels.js`, dokumentasi `split/PANEL_API.md`. Modul lain (termasuk AI) bisa `register`, `mount`, `unmount`, `dispose`, dan `list` panel. Tes browser lulus (10 cek). Belum muncul di menu pilihan area. Integrasi menu butuh satu baris di `app_main/14.js` (dekat `AREA_TYPES`, sekitar baris 399), dan dilakukan lewat git.
+- **Area resize:** tahap 1 sudah ada dan lulus tes desktop (`app_custom/11_area_resize.js`): garis pemisah 14 px dan terlihat, geser mouse mengubah lebar area, rasio tersimpan. Belum diuji di HP. Tahap 2 (split dan join dari sudut) belum ada. Butuh perubahan model layout di `app_main` (`renderAreas`, `buildAreaDom`, `areaLayout`).
 - **Tata letak UV Editing mirip Blender:** modul `split/blocks/app_custom/10_uv_layout.js` (commit `2927bd8`). Sudah dicoba di HP (screenshot 01 Des 2026, 16:07 WIB): menu View, Select, Image, UV muncul di atas UV Editor, dan grid tombol besar hilang. Masih ada masalah lebar: UV Editor kadang melebar dan 3D Viewport mengecil, dan menu bisa menumpuk ke bawah saat panel sempit. Ini ditangani bersama area resize.
 - **Fitur UV yang belum ada (dibanding Blender):** Unwrap sungguhan (Smart UV yang ada hanya proyeksi sederhana), Pack Islands, Average Islands Scale, mode Edge di UV Editor, Pin, Stitch, Snap dan Pivot untuk UV, panel sidebar UV, dan shortcut gaya Blender.
 - Gizmo yang mirip Blender (perlu screenshot referensi dari pengguna).
@@ -78,10 +78,14 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:52 WIB)
-- **API panel area `AreaPanels` (Selasa, 01 Desember 2026, 16:52 WIB):** `app_custom/12_area_panels.js` (commit `e3c1e5f`) dan `split/PANEL_API.md`. Diuji sintaks dan dimuat di Node. Belum dites di browser. Belum ada di menu pilihan area (butuh satu baris di `14.js`, lewat git).
-- **Area resize tahap 1 (Selasa, 01 Desember 2026, 16:37 WIB):** `app_custom/11_area_resize.js` (commit `2e18b3c`), garis pemisah 14 px dan terlihat. Build otomatis dari commit ini lulus (sintaks OK, tes Node LULUS, modul masuk HTML). Belum dites di HP.
-- **Sesi prompt (Selasa, 01 Desember 2026, 16:22 WIB):** prompt dibaca dan diikuti. Tidak ada tes yang dijalankan. Tugas 1 (pose rest, `99a5fb9`) belum bisa dari sesi ini.
+## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:55 WIB)
+- **Tes browser (disetujui pengguna, Selasa, 01 Desember 2026, 16:55 WIB):**
+  - API `AreaPanels`: 10 cek lulus (register, list, mount, unmount, get, error di panel tidak menghentikan aplikasi, dispose, validasi id dan mount). Tidak ada error di halaman.
+  - Area resize desktop: lulus. Garis 14 px. Geser 120 px mengubah area kiri 912 -> 1027 px dan kanan 354 -> 239 px. Rasio tersimpan di `studioAreaLayout.v3`. Tidak ada error.
+  - Belum dites di HP.
+- **API panel area `AreaPanels` (`e3c1e5f`, 16:52 WIB):** `app_custom/12_area_panels.js` dan `split/PANEL_API.md`. Build otomatis dari commit ini lulus (sintaks OK, tes Node LULUS).
+- **Area resize tahap 1 (`2e18b3c`, 16:37 WIB):** `app_custom/11_area_resize.js`, garis pemisah 14 px dan terlihat. Build otomatis dari commit ini lulus.
+- **Sesi prompt (Selasa, 01 Desember 2026, 16:22 WIB):** prompt dibaca dan diikuti. Tugas 1 (pose rest, `99a5fb9`) belum bisa dari sesi ini.
 - Tugas 2 (tes HP H/Alt+H, Safe Areas, garis pemisah area, screenshot Show Sensor dari Blender) menunggu pengguna.
 - Tugas 4 (Shrink/Fatten dan seterusnya): acuan manual sudah ada di prompt (aturan 6). Yang menghambat adalah `refreshWireAndVertHelpers` yang belum diekspos di `window.studio` (`app_main/14.js`, file besar: lewat git).
 - Commit `0882841`: aturan jeda dan kuota ditambahkan ke bagian 3b.
@@ -91,4 +95,4 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Commit `01b8de5`: bagian 6 dan 10 diperbarui (jalur B untuk menu Bridge, temuan `14.js` tidak utuh).
 - Commit `2927bd8`: modul `split/blocks/app_custom/10_uv_layout.js` ditambahkan (menu header UV, grid tombol UV disembunyikan).
 - **Hasil uji HP (screenshot 01 Des 2026, 16:07 WIB, build dari `blender_studio.html`):** menu View, Select, Image, UV muncul di atas UV Editor, grid tombol UV hilang. Masih bermasalah: lebar UV Editor dan 3D Viewport berubah-ubah, dan menu menumpuk ke bawah saat panel sempit.
-- Tidak ada tes yang dijalankan di sesi ini.
+- Tidak ada tes lain yang dijalankan di sesi ini.
