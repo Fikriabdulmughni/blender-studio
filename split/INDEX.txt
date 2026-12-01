@@ -14,3 +14,4 @@ app_main/13.js	821 baris	fungsi: applySubdivision ... seqScheduleAudio (35 fungs
 app_main/14.js	773 baris	fungsi: seqAudioStop ... animateLoop (33 fungsi)
 app_custom/00_oplast.js	panel opsi operator modular (OpLastPanel: register, open, close, normalize)
 app_custom/03_bridge_panel.js	panel Bridge Edge Loops, memakai OpLastPanel (BridgePanel.open, snapshot)
+app_keys/01.js	bar tombol keyboard: StudioKeys (register, press, list, dispatch), kelompok otomatis, menu Atur

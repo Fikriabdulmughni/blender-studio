@@ -32,3 +32,9 @@ Verifikasi asal (harus identik dengan upload):
 - Cara menambah operator baru: `OpLastPanel.register({ id, title, stateKey, defaults, fields })`, lalu `OpLastPanel.open({ id, rerun(opts), isValid() })` saat operator dijalankan. Contoh lengkap ada di komentar paling atas `00_oplast.js`.
 - Contoh pemakaian: `app_custom/03_bridge_panel.js` (Bridge Edge Loops).
 - Tipe field: int, float, bool, enum. Field tampil sesuai urutan di `fields`.
+
+## Bar tombol keyboard (app_keys/01.js)
+- Tombol dikelompokkan otomatis: Huruf, Kombinasi, Angka, F-Key, Lainnya.
+- Menu "Atur" untuk menampilkan atau menyembunyikan tombol. Pilihan disimpan di browser (kunci `studio.keys.v2`).
+- Tombol tambahan: `StudioKeys.register({ id, label, key, mods, title, hiddenByDefault })` atau `action(mods)`.
+- Home, Ctrl+C, dan Ctrl+V hanya bekerja di timeline, jadi `hiddenByDefault: true`.
