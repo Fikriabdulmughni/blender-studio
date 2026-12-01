@@ -26,6 +26,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - **Baca penuh dulu.** Baca `PROMPT_SESI_BERIKUTNYA.md` dan file ini dari awal sampai akhir sebelum mengerjakan apa pun. Tulis di chat bahwa keduanya sudah dibaca.
 - **Commit dan push otomatis** setiap ada perubahan. Jangan tunggu diminta.
 - **Setiap commit dan push wajib memperbarui bagian 10 file ini dan `PROMPT_SESI_BERIKUTNYA.md`.** Tidak ada pengecualian.
+- **Setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)**, misalnya `Selasa, 01 Desember 2026, 16:30 WIB`. Berlaku untuk pesan commit, setiap entri status di file ini dan di `PROMPT_SESI_BERIKUTNYA.md`, serta catatan perubahan di chat.
 - **Perintah "update" dari pengguna:** sinkronkan dokumen dengan `git log` dan `build-info.txt`, lalu commit. Jangan ubah status fitur tanpa bukti (hasil tes di chat atau konfirmasi pengguna).
 - **Tes hanya dijalankan setelah pengguna setuju.** Jangan jalankan tes sendiri.
 - **Tes dengan jeda:** bagi tes menjadi beberapa jeda kecil. Di setiap jeda: commit, push, perbarui bagian 10.
@@ -97,14 +98,14 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 10. Status terbaru (sinkron dengan git log per 01 Des 2026)
 
-**Update 01 Des 2026, sore (sesi lanjutan):**
+**Update Selasa, 01 Desember 2026, sore (sesi lanjutan):**
 - HEAD branch: `9aff4cd` (catatan tes H dan Alt+H). Build terakhir yang tercatat: commit sumber `82f2ee1`, md5 `8854289f3549fba32444268b1b10a4cb`, ukuran 1.945.612 byte, sintaks OK, tes Node dua-duanya LULUS.
-- `PROMPT_SESI_BERIKUTNYA.md` sudah diperbarui ke commit `5718ca7`.
+- `PROMPT_SESI_BERIKUTNYA.md` sudah diperbarui ke commit `7c92831` (termasuk aturan pencatatan hari, tanggal, tahun, dan jam WIB).
 - Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) **masih belum ada di GitHub**. Sesi ini tidak punya salinan repo lokal, dan `08.js` terlalu besar untuk diedit lewat konektor. Lihat tugas 1 di PROMPT.
 - Tes browser tombol H dan Alt+H (9 cek, build lokal `82f2ee1`) tercatat di `9aff4cd`. Belum dites di HP.
 - Rencana modelling yang diminta pengguna: Shrink/Fatten, Spin/Screw, Decimate, lalu tekstur dan UV untuk aset PSX. Belum dikerjakan.
 
-**Update 01 Des 2026, 15:01 WIB (terbaru, sampai commit ce6f55f):**
+**Update 01 Des 2026, 15:01 WIB (sampai commit ce6f55f):**
 - Panel operasi (OpLastPanel, `app_custom/00_oplast.js`): Bridge (`03_bridge_panel.js`), Move (`06_move_panel.js`), Rotate (`07_rotate_panel.js`), Scale/Resize (`08_scale_panel.js`). Bisa diseret; posisi, lipat, dan nilai terakhir disimpan di localStorage. Angka bisa diseret.
 - Panel Select bisa diseret, posisi disimpan (`app_custom/00a_float.js`).
 - Tombol Bridge melayang dihapus (`04_bridge_mobile.js` dihapus). Menu Edge Ctrl+E (`04_edge_menu.js`) berisi Bridge Edge Loops.
