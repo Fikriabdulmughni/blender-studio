@@ -32076,7 +32076,7 @@ function writeGLTF(model, asBinary) {
       // Setiap operasi menyimpan snapshot seleksi sebelumnya, jadi panel bisa menjalankan ulang dengan parameter baru.
       // ----------------------------------------------------------------------
       const SEL_DEFAULTS = {
-        random: { ratio: 50, seed: 0, action: 'select' },
+        random: { ratio: 0.5, seed: 0, action: 'select' },
         pattern: { pattern: '*', caseSensitive: false, extend: true },
         more: { faceStep: true },
         less: { faceStep: true }
@@ -32144,7 +32144,7 @@ function writeGLTF(model, asBinary) {
         if (kind === 'invert') return allIds.filter(id => !base.has(id));
         if (kind === 'random') {
           const rnd = mulberry32(p.seed >>> 0);
-          const pick = new Set(allIds.filter(() => rnd() < p.ratio / 100));
+          const pick = new Set(allIds.filter(() => rnd() < p.ratio));
           return p.action === 'deselect' ? [...base].filter(id => !pick.has(id)) : [...new Set([...base, ...pick])];
         }
         if (kind === 'pattern') {
@@ -32170,8 +32170,8 @@ function writeGLTF(model, asBinary) {
         if (kind === 'invert') return { vs: allV.filter(v => !bV.has(v)), fs: faceMode ? allF.filter(i => !bF.has(i)) : [] };
         if (kind === 'random') {
           const rnd = mulberry32(p.seed >>> 0);
-          const pv = new Set(allV.filter(() => rnd() < p.ratio / 100));
-          const pf = new Set(allF.filter(() => rnd() < p.ratio / 100));
+          const pv = new Set(allV.filter(() => rnd() < p.ratio));
+          const pf = new Set(allF.filter(() => rnd() < p.ratio));
           if (p.action === 'deselect') return { vs: [...bV].filter(v => !pv.has(v)), fs: [...bF].filter(i => !pf.has(i)) };
           return { vs: [...new Set([...bV, ...pv])], fs: [...new Set([...bF, ...pf])] };
         }
@@ -32274,7 +32274,7 @@ function writeGLTF(model, asBinary) {
       selPanel.id = 'sel-panel'; selPanel.className = 'sel-panel'; selPanel.hidden = true;
       document.body.appendChild(selPanel);
       const SEL_SCHEMA = {
-        random: [['ratio', 'Ratio %', 'range', 0, 100, 1], ['seed', 'Seed', 'number'], ['action', 'Action', 'select', ['select', 'deselect']]],
+        random: [['ratio', 'Ratio', 'range', 0, 1, 0.01], ['seed', 'Seed', 'number'], ['action', 'Action', 'select', ['select', 'deselect']]],
         pattern: [['pattern', 'Pattern', 'text'], ['caseSensitive', 'Case Sensitive', 'check'], ['extend', 'Extend', 'check']],
         more: [['faceStep', 'Face Step', 'check']],
         less: [['faceStep', 'Face Step', 'check']]
