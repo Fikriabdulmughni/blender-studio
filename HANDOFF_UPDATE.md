@@ -6,7 +6,7 @@ File ini untuk AI berikutnya. Isinya singkat, dibagi per topik. Baca bagian yang
 - Basis resmi sekarang adalah folder `split/` (source modular).
 - `blender_studio.html` di root repo adalah hasil build dari `split/`. Jangan edit file HTML itu langsung.
 - Build: `cd split && python3 build.py ../blender_studio.html`
-- Build otomatis oleh GitHub Actions (lihat `build-info.txt`). Build terakhir yang tercatat: commit `88d8987`, md5 `92d229bdd992b4812f0f6c15d0aaab74`, 1954723 byte.
+- Build otomatis oleh GitHub Actions (lihat `build-info.txt`). Build terakhir yang tercatat: commit `41de980`, md5 `28b5b4cbf8b2a3541959e57ca7759345`.
 
 ## 2. Tiga file inti
 Ini yang diminta pengguna untuk diserahkan saat kuota hampir habis:
@@ -33,23 +33,25 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 
 ## 4. Cara mengedit
 - Perubahan fitur baru ditulis di `split/blocks/app_custom/` lalu di-build.
+- Perubahan tampilan sebaiknya lewat CSS di `app_custom/`.
 - Perubahan pada blok inti (`app_main`, `app_keys`, dan lainnya) hanya bila perlu. Cek dulu dengan membaca `split/README.md` dan `split/INDEX.txt`.
+- Jangan menghapus elemen HTML yang kodenya masih memanggil id-nya. Sembunyikan lewat CSS.
 - Setelah mengedit, build ulang, lalu commit dan push. Jangan commit file yang tidak berubah.
 - **Jangan menulis ulang file besar dari potongan.** Ambil file utuh dulu, periksa awal dan akhirnya, baru ubah.
-- **File besar (di atas sekitar 20 KB)** hanya lewat git dari perangkat yang punya kredensial, atau edit langsung di GitHub oleh pengguna. `14.js` (sekitar 64 KB) dan `08.js` termasuk.
+- **File besar (di atas sekitar 20 KB)** hanya lewat git dari perangkat yang punya kredensial, atau edit langsung di GitHub oleh pengguna. `14.js`, `08.js`, dan `template.html` termasuk.
 
 ## 5. Status fitur
 - Sudah ada di basis: Data Kamera, DOF (di Camera View dan render), frame Camera View mengikuti resolusi output, gizmo, rotasi urutan Euler Blender, memori scroll panel saat undo dan redo, scrub angka di seluruh aplikasi, Pivot, Select, panel keyboard, 3D Cursor.
 - Belum selesai atau belum diverifikasi: lihat daftar lengkap di `PROMPT_SESI_BERIKUTNYA.md` bagian Status.
 
 ## 6. Yang belum dikerjakan (opsional, pilih sesuai permintaan pengguna)
-- **Header Outliner (`13_outliner_header.js`, 17:42 WIB):** header bisa digeser ke samping, tombol +Parent, Unparent, CTRL tidak terpotong. CSS saja. Belum dites di HP.
-- **API panel area (`AreaPanels`, versi 2):** modul `split/blocks/app_custom/12_area_panels.js`, dokumentasi `split/PANEL_API.md`. Baris integrasi menu area sudah ada di `app_main/14.js` (commit `88d8987`, dibuat pengguna). Belum dikonfirmasi bahwa "Panel uji" tampil di menu di HP. Tes browser versi 2 belum dijalankan.
-- **Area resize:** tahap 1 sudah ada (`app_custom/11_area_resize.js`): garis pemisah 14 px dan terlihat. Dikonfirmasi pengguna di HP (17:20 WIB): geser nyaman. Tahap 2 (split dan join dari sudut) belum ada. Butuh perubahan model layout di `app_main` (`renderAreas`, `buildAreaDom`, `areaLayout`) dan persetujuan pengguna.
+- **Header Outliner (`13_outliner_header.js`, 18:00 WIB):** header bisa digeser. Tombol +Parent, Unparent, dan CTRL disembunyikan lewat CSS (kodenya tetap ada). Belum dites di HP.
+- **Header 3D Viewport belum sama dengan Blender** (View, Select, Add, Object). Acuan: gambar Blender 1 dan 2. Dikerjakan setelah pengguna setuju.
+- **Header lain belum disamakan** (Timeline, UV Editor, Properties). Dikerjakan bertahap.
+- **API panel area (`AreaPanels`, versi 2):** modul `split/blocks/app_custom/12_area_panels.js`, dokumentasi `split/PANEL_API.md`. Baris integrasi menu area ada di `app_main/14.js` (commit `88d8987`). Belum dikonfirmasi bahwa "Panel uji" tampil di HP.
+- **Area resize:** tahap 1 sudah ada (`app_custom/11_area_resize.js`). Dikonfirmasi pengguna di HP (17:20 WIB): geser nyaman. Tahap 2 (split dan join dari sudut) belum ada. Butuh perubahan model layout di `app_main` dan persetujuan pengguna.
 - **Layout Layout (dari pengguna, `1caead6`):** timeline tipis (ratio 0.87), viewport lebih lebar (ratio 0.82). Dikonfirmasi pengguna lewat screenshot (17:39 WIB).
-- **Header 3D Viewport belum punya menu View, Select, Add, Object** seperti Blender. Acuan: gambar Blender 1 dan 2 dari pengguna. Dikerjakan setelah pengguna setuju.
-- **Properties di UV Editing sempit** dibanding Blender (gambar 3). Dikerjakan setelah pengguna setuju.
-- **Tata letak UV Editing mirip Blender:** modul `split/blocks/app_custom/10_uv_layout.js` (commit `2927bd8`). Menu View, Select, Image, UV sudah di atas UV Editor. Grid tombol besar sudah hilang. Masalah lebar belum selesai.
+- **Tata letak UV Editing:** modul `split/blocks/app_custom/10_uv_layout.js` (commit `2927bd8`). Lebar masih belum seimbang dengan gambar Blender 3.
 - **Fitur UV yang belum ada (dibanding Blender):** Unwrap sungguhan, Pack Islands, Average Islands Scale, mode Edge di UV Editor, Pin, Stitch, Snap dan Pivot untuk UV, panel sidebar UV, dan shortcut gaya Blender.
 - Gizmo yang mirip Blender (perlu screenshot referensi dari pengguna).
 - Safe Areas: overlay di Camera View (Action 5%, Title 10%). Belum dites di HP.
@@ -82,16 +84,18 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 17:42 WIB)
-- **Header Outliner (`13_outliner_header.js`, Selasa, 01 Desember 2026, 17:42 WIB):** CSS saja. Header Outliner bisa digeser ke samping, tombol +Parent, Unparent, dan CTRL tidak terpotong lagi. Sintaks modul dan build lokal OK. **Belum dites di HP.**
-- **Layout Layout (dari pengguna, `1caead6`, sekitar 17:38 WIB):** timeline tipis (ratio 0.87), viewport lebih lebar (ratio 0.82). Dikonfirmasi lewat screenshot pengguna (17:39 WIB).
-- **Kejadian New Scene (17:39 WIB):** pengguna menekan New Scene dan model impor hilang. Ctrl+Z kemungkinan bisa mengembalikan, belum dicoba. Jika tidak bisa, impor ulang dari `rok_smk_v16.glb`.
-- **Gambar acuan Blender diterima (17:0x WIB):** gambar Layout, Modeling, dan UV Editing. Ukuran dicatat di `PROMPT_SESI_BERIKUTNYA.md`.
-- **Konfirmasi pengguna di HP (17:20 WIB):** geser garis pemisah area nyaman. UI belum sama dengan Blender (Outliner terpotong, header viewport, Properties UV sempit).
+## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 18:00 WIB)
+- **Sembunyikan tombol Outliner (`13_outliner_header.js`, Selasa, 01 Desember 2026, 18:00 WIB):** tombol +Parent, Unparent, dan CTRL disembunyikan lewat CSS. Kode tombol tetap ada, karena `12.js` dan `13.js` memanggil id-nya (menghapus elemen bisa membuat aplikasi gagal dibuka). Fungsi parent tetap lewat tombol P dan klik kanan. Sintaks modul dan build lokal OK. **Belum dites di HP.**
+- **Header Outliner digeser (`41de980`, 17:42 WIB):** header bisa digeser ke samping. Build otomatis dari commit itu lulus (md5 `28b5b4cbf8b2a3541959e57ca7759345`).
+- **Layout Layout (dari pengguna, `1caead6`, sekitar 17:38 WIB):** timeline tipis (ratio 0.87), viewport lebih lebar (ratio 0.82). Dikonfirmasi pengguna lewat screenshot (17:39 WIB).
+- **Kejadian New Scene (17:39 WIB):** pengguna menekan New Scene dan model impor hilang. Ctrl+Z kemungkinan bisa mengembalikan, belum dicoba.
+- **Gambar acuan Blender diterima:** gambar Layout (versi 3.2), Modeling, dan UV Editing (versi 3.4). Ukuran dicatat di `PROMPT_SESI_BERIKUTNYA.md`.
+- **Konfirmasi pengguna di HP (17:20 WIB):** geser garis pemisah area nyaman. UI belum sama dengan Blender (header viewport, Properties UV sempit).
 - **AreaPanels versi 2 (`f253101`, 17:03 WIB):** baris integrasi di `14.js` dari pengguna (`88d8987`). Tes logika Node (7 cek) lulus. Tes browser versi 2 belum dijalankan.
-- **Tes browser sebelumnya (disetujui pengguna, 01 Desember 2026, 16:55 WIB):** API `AreaPanels` versi 1: 10 cek lulus. Area resize desktop: lulus (geser 120 px: area kiri 912 -> 1027 px, kanan 354 -> 239 px, rasio tersimpan).
+- **Tes browser sebelumnya (disetujui pengguna, 01 Desember 2026, 16:55 WIB):** API `AreaPanels` versi 1: 10 cek lulus. Area resize desktop: lulus.
 - **Area resize tahap 1 (`2e18b3c`, 16:37 WIB):** `app_custom/11_area_resize.js`.
-- **Sesi prompt (16:22 WIB):** prompt dibaca dan diikuti. Tugas 1 (pose rest, `99a5fb9`) belum bisa dari sesi ini.
+- Tugas 2 (tes HP header Outliner, menu area "Panel uji", screenshot Show Sensor dan Blender) menunggu pengguna.
+- Tugas 4 (Shrink/Fatten dan seterusnya): acuan manual sudah ada di prompt. Yang menghambat adalah `refreshWireAndVertHelpers` yang belum diekspos di `window.studio` (`app_main/14.js`, lewat git).
 - Commit `0882841`: aturan jeda dan kuota ditambahkan ke bagian 3b.
 - Commit `1a9b29e`: prompt sesi berikutnya disimpan sebagai `PROMPT_SESI_BERIKUTNYA.md`.
 - Commit `3d8f2ec`: setiap commit dan push wajib memperbarui bagian 10.

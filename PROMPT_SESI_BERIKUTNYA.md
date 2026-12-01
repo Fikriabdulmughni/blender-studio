@@ -3,7 +3,7 @@
 Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128) yang meniru Blender 5.0. Pengguna berbahasa Indonesia dan hanya memakai HP Android. Pengguna bukan programmer.
 
 ## Langkah pertama (wajib)
-1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per Selasa, 01 Desember 2026, 17:42 WIB HEAD adalah `a43cf68` (build otomatis). Perubahan kode terakhir dari pengguna: `1caead6` ("Update 14.js", layout Layout).
+1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per Selasa, 01 Desember 2026, 18:00 WIB HEAD adalah `3ca1302` (build otomatis). Perubahan kode terakhir dari sesi ini: `41de980` (header Outliner digeser) dan commit berikutnya (sembunyikan tombol +Parent, Unparent, CTRL).
 2. Baca `build-info.txt` di root repo. Itu catatan otomatis dari GitHub Actions: commit sumber yang dibangun, md5 HTML, waktu build, status sintaks JS, status perbaikan FBX, dan hasil tes Node. Jika baris tes bukan "LULUS", jangan anggap fitur siap.
 3. Baca `HANDOFF_UPDATE.md` bagian 10 untuk status fitur.
 4. Tugas aktif ada di bagian "Tugas berikutnya" di bawah.
@@ -22,22 +22,23 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 4. **Tidak ada patch sementara di `split/build.py`.** Perbaikan rig FBX sudah permanen di `split/blocks/app_main/08.js` (tulang tanpa bobot ikut ekspor, dedupe tulang saat impor). Jangan menambah patch di `build.py`; ubah sumber di `split/blocks/`. Pemeriksaan workflow hanya mencari teks `boneByName`.
 5. **Tes hanya jika pengguna setuju.** Tes browser bisa dijalankan di container dengan Playwright (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`). Tes Node yang dijalankan otomatis: `tests/bridge_edge_test.js` (7 kasus) dan `tests/bridge_merge_test.js` (13 kasus). **Jangan ulangi tes yang sudah tercatat lulus di bagian Status** kecuali ada perubahan kode di area itu.
 6. **Jangan mengarang perilaku Blender.** Ambil acuan dari manual resmi Blender atau screenshot dari pengguna. Acuan yang sudah dibaca: Shrink/Fatten (docs.blender.org/manual/en/latest/modeling/meshes/editing/mesh/transform/shrink-fatten.html). Untuk layout area dan header, acuannya screenshot Blender dari pengguna (gambar Layout, Modeling, dan UV Editing sudah diterima, lihat bagian Status).
-7. **File besar (di atas sekitar 20 KB)** hanya bisa ditulis ulang utuh lewat konektor GitHub. Jangan mengedit sebagian. Untuk `split/blocks/app_main/08.js` (sekitar 60 KB, berisi dekoder zstd yang dimampatkan) dan `split/blocks/app_main/14.js` (sekitar 64 KB) penulisan ulang lewat konektor berisiko merusak file karena salah salin. Perubahan pada file-file ini hanya lewat git dari perangkat yang punya kredensial, atau lewat edit langsung di GitHub oleh pengguna. Fitur baru sebaiknya ditulis sebagai file kecil baru di `app_custom/` agar tidak perlu menyentuh file besar.
-8. Jawab dalam bahasa Indonesia sederhana. Di HP, beri langkah klik satu per satu. Jelaskan dengan kata sederhana, karena pengguna bukan programmer.
-9. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
-10. **Setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)**, misalnya `Selasa, 01 Desember 2026, 16:30 WIB`. Berlaku untuk pesan commit, setiap entri status di file ini dan di `HANDOFF_UPDATE.md`, serta catatan perubahan di chat.
-11. **HEAD dan referensi commit otomatis.** Setiap commit yang mengubah repo wajib langsung memperbarui nilai HEAD di "Langkah pertama" nomor 1 dan di bagian Status ke commit terbaru, tanpa diminta pengguna. Jangan biarkan angka HEAD tertinggal.
+7. **File besar (di atas sekitar 20 KB)** hanya bisa ditulis ulang utuh lewat konektor GitHub. Jangan mengedit sebagian. Untuk `split/blocks/app_main/08.js` (sekitar 60 KB, berisi dekoder zstd yang dimampatkan), `split/blocks/app_main/14.js` (sekitar 64 KB), dan `split/template.html` (sekitar 70 KB), penulisan ulang lewat konektor berisiko merusak file karena salah salin. Perubahan pada file-file ini hanya lewat git dari perangkat yang punya kredensial, atau lewat edit langsung di GitHub oleh pengguna. Fitur baru sebaiknya ditulis sebagai file kecil baru di `app_custom/` agar tidak perlu menyentuh file besar. Perubahan tampilan sebaiknya lewat CSS di `app_custom/`.
+8. **Jangan menghapus elemen HTML yang kodenya masih memanggil id-nya.** Contoh: `btn-set-parent` dipanggil oleh `getElementById(...).addEventListener` di `12.js`. Menghapus elemennya bisa membuat aplikasi gagal dibuka. Sembunyikan lewat CSS (`display: none`) sebagai gantinya.
+9. Jawab dalam bahasa Indonesia sederhana. Di HP, beri langkah klik satu per satu. Jelaskan dengan kata sederhana, karena pengguna bukan programmer.
+10. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
+11. **Setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)**, misalnya `Selasa, 01 Desember 2026, 16:30 WIB`. Berlaku untuk pesan commit, setiap entri status di file ini dan di `HANDOFF_UPDATE.md`, serta catatan perubahan di chat.
+12. **HEAD dan referensi commit otomatis.** Setiap commit yang mengubah repo wajib langsung memperbarui nilai HEAD di "Langkah pertama" nomor 1 dan di bagian Status ke commit terbaru, tanpa diminta pengguna. Jangan biarkan angka HEAD tertinggal.
 
 ## Status
-- **Build HTML otomatis:** berfungsi. Build terakhir yang tercatat di `build-info.txt` (Selasa, 01 Desember 2026, 17:14 WIB): commit sumber `88d8987`, md5 `92d229bdd992b4812f0f6c15d0aaab74`, ukuran 1.954.723 byte, sintaks JS OK, tes Node `bridge_edge_test.js` LULUS. Build dari `1caead6` dan `a43cf68` dicek lewat `build-info.txt` terbaru.
-- **Commit terbaru di remote (HEAD):** `a43cf68` (build otomatis). Modul baru `split/blocks/app_custom/13_outliner_header.js` masuk di commit berikutnya (Selasa, 01 Desember 2026, 17:42 WIB).
-- **Layout Layout (dari pengguna, `1caead6`):** timeline dibuat tipis (ratio 0.87) dan viewport lebih lebar (ratio 0.82), sesuai gambar Blender. Dikonfirmasi pengguna lewat screenshot (17:39 WIB): timeline tipis dan viewport lebih lebar.
-- **Kejadian "New Scene" (17:39 WIB):** pengguna menekan New Scene, semua objek impor hilang (tinggal Cube dan Light). Perintah New Scene di kode menyimpan riwayat undo, jadi kemungkinan bisa dibatalkan dengan Ctrl+Z. **Belum dicoba.** Jika tidak bisa, model dapat diimpor ulang dari `rok_smk_v16.glb` (File, Import).
-- **Outliner header (Selasa, 01 Desember 2026, 17:42 WIB):** modul `13_outliner_header.js` (CSS saja) membuat header Outliner bisa digeser ke samping, supaya tombol +Parent, Unparent, dan CTRL tidak terpotong. Cek sintaks dan build lokal OK. **Belum dites di HP.**
-- **Gambar acuan Blender (diterima dari pengguna):** gambar Layout (versi 3.2), Modeling (ada modifier Mirror dan Subdivision Surface), dan UV Editing (versi 3.4). Ukuran dari gambar 1 (1920 px): timeline sekitar 13% tinggi, kolom kanan sekitar 17–18% lebar, Outliner sekitar 33% tinggi kolom kanan.
-- **API panel area (`AreaPanels`, versi 2):** `app_custom/12_area_panels.js` dan `split/PANEL_API.md`. Baris integrasi menu area sudah ada di `14.js` (commit `88d8987`, dibuat pengguna). Belum dikonfirmasi bahwa "Panel uji" tampil di menu di HP.
-- **Area resize tahap 1 (`11_area_resize.js`):** garis pemisah 14 px dan terlihat. **Dikonfirmasi pengguna di HP (17:20 WIB):** geser nyaman. Tes desktop lulus (16:55 WIB).
-- **Yang masih berbeda dari Blender (screenshot HP 17:20 WIB):** header 3D Viewport belum punya menu View, Select, Add, Object. Properties di UV Editing sempit. Outliner terpotong (diperbaiki sebagian oleh modul 13, belum dites).
+- **Build HTML otomatis:** berfungsi. Build terakhir yang tercatat di `build-info.txt` (Selasa, 01 Desember 2026, 17:43 WIB): commit sumber `41de980`, md5 `28b5b4cbf8b2a3541959e57ca7759345`, sintaks JS OK.
+- **Commit terbaru di remote (HEAD):** `3ca1302` (build otomatis). Perubahan kode terakhir: sembunyikan tombol +Parent, Unparent, dan CTRL dari header Outliner, lewat `13_outliner_header.js` (Selasa, 01 Desember 2026, 18:00 WIB). Sintaks dan build lokal OK. **Belum dites di HP.**
+- **Header Outliner (`13_outliner_header.js`):** header bisa digeser ke samping (tombol tidak terpotong). Tombol +Parent, Unparent, dan CTRL disembunyikan (bukan dihapus, karena kode lain masih memanggil id-nya). Fungsi parent tetap lewat tombol **P** dan menu klik kanan. Tombol CTRL disembunyikan, jadi pilih banyak objek di Outliner lewat tombol Ctrl di keyboard atau cara lain yang sudah ada (belum diuji).
+- **Layout Layout (dari pengguna, `1caead6`):** timeline tipis (ratio 0.87), viewport lebih lebar (ratio 0.82). Dikonfirmasi pengguna lewat screenshot (17:39 WIB).
+- **Kejadian New Scene (17:39 WIB):** pengguna menekan New Scene dan model impor hilang. Ctrl+Z kemungkinan bisa mengembalikan, belum dicoba. Jika tidak bisa, impor ulang dari `rok_smk_v16.glb`.
+- **Gambar acuan Blender (diterima):** gambar Layout (versi 3.2), Modeling (ada modifier Mirror dan Subdivision Surface), dan UV Editing (versi 3.4). Ukuran dari gambar 1 (1920 px): timeline sekitar 13% tinggi, kolom kanan sekitar 17 sampai 18% lebar, Outliner sekitar 33% tinggi kolom kanan. Header Blender: File, Edit, Render, Window, Help, lalu tab workspace (Layout, Modeling, Sculpting, UV Editing, dan seterusnya). Header 3D Viewport: mode, View, Select, Add, Object, lalu Global, pivot, snap, dan tombol tampilan.
+- **API panel area (`AreaPanels`, versi 2):** `app_custom/12_area_panels.js` dan `split/PANEL_API.md`. Baris integrasi menu area ada di `14.js` (commit `88d8987`, dibuat pengguna). Belum dikonfirmasi bahwa "Panel uji" tampil di menu di HP.
+- **Area resize tahap 1 (`11_area_resize.js`):** garis pemisah 14 px dan terlihat. Dikonfirmasi pengguna di HP (17:20 WIB): geser nyaman.
+- **Yang masih berbeda dari Blender (screenshot HP 17:20 WIB):** header 3D Viewport belum punya menu View, Select, Add, Object. Properties di UV Editing sempit. Header lain belum disamakan.
 - **Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) belum ada di GitHub.** Dicek 01 Des 2026, 16:40 WIB. Belum bisa di-push dari sesi ini, dan `08.js` terlalu besar untuk konektor. Lihat tugas 1.
 - **Bridge di HP:** dulu lewat tombol melayang, sekarang lewat Ctrl+E (menu Edge). Tes browser lulus.
 - **Tombol P (Separate):** di bar keyboard. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026).
@@ -62,13 +63,14 @@ Urutan yang diusulkan. Setiap item butuh acuan manual Blender sebelum dikodekan.
 
 ## Tugas berikutnya (urut)
 1. **Pose rest (`99a5fb9`):** pengguna push dari perangkat yang punya git, atau kirim `git show 99a5fb9`. Jangan menebak baris yang diubah.
-2. **Tes HP untuk Outliner header (modul 13):** minta pengguna geser header Outliner dan kirim screenshot. Minta juga screenshot menu jenis area (untuk memastikan "Panel uji" muncul).
-3. **Tanya dulu ke pengguna: Ctrl+Z setelah New Scene.** Apakah sudah dicoba, dan apakah model kembali. Jika tidak, model diimpor ulang.
-4. **Menu header 3D Viewport (View, Select, Add, Object):** sesuai gambar Blender 1. Perlu baca markup header viewport dulu. Dikerjakan setelah pengguna setuju.
-5. **Lebar area UV Editing:** sesuai gambar Blender 3. Dikerjakan setelah pengguna setuju.
-6. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
-7. Rencana modelling di atas: Shrink/Fatten, Spin/Screw, Decimate, lalu tekstur dan UV untuk aset PSX.
-8. **Ekspor data modeling (belum diverifikasi):** hasil Bridge dan Merge tersimpan karena ekspor menulis geometri yang tampil. Belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan. Tes yang diusulkan: buat Bridge dan modifier, ekspor FBX dan GLB, impor ulang, cek hasilnya. Butuh persetujuan pengguna.
+2. **Tes HP untuk header Outliner:** minta pengguna geser header dan cek bahwa +Parent, Unparent, CTRL sudah tidak tampil. Minta screenshot menu jenis area (untuk memastikan "Panel uji" muncul).
+3. **Tanya pengguna soal Ctrl+Z setelah New Scene.** Apakah sudah dicoba, dan apakah model kembali. Jika tidak, impor ulang.
+4. **Samakan header 3D Viewport dengan Blender (View, Select, Add, Object):** sesuai gambar Blender. Perlu baca markup header viewport dulu (kemungkinan di `template.html`, file besar, jadi perubahannya lewat CSS atau lewat git). Dikerjakan setelah pengguna setuju.
+5. **Samakan header lain satu per satu** (Timeline, UV Editor, Properties, Outliner) sesuai gambar Blender. Dikerjakan bertahap dengan persetujuan pengguna.
+6. **Lebar area UV Editing** sesuai gambar Blender 3. Dikerjakan setelah pengguna setuju.
+7. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
+8. Rencana modelling di atas: Shrink/Fatten, Spin/Screw, Decimate, lalu tekstur dan UV untuk aset PSX.
+9. **Ekspor data modeling (belum diverifikasi):** hasil Bridge dan Merge tersimpan karena ekspor menulis geometri yang tampil. Belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan. Tes yang diusulkan: buat Bridge dan modifier, ekspor FBX dan GLB, impor ulang, cek hasilnya. Butuh persetujuan pengguna.
 
 ## Riwayat patch FBX
 Patch sudah dipindah ke `08.js` dan dihapus dari `build.py` (01 Des 2026). Tidak ada patch sementara lagi.
