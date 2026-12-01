@@ -17,6 +17,13 @@ Tes memakai `rok_smk_v16.glb` (48 tulang unik, 2 skin, 3 mesh ber-skin): impor G
 
 Catatan: angka "sebelum" untuk Cluster (45) dihitung dari jumlah Cluster berisi bobot, bukan dari build lama langsung.
 
+## Tes ulang 01 Des 2026 (file pengguna `rok_smk_v16.glb`)
+- Ekspor FBX: 849.536 byte. Tanpa error halaman.
+- Hasil impor ulang: 64 objek, 48 armature, 3 mesh ber-skin, tiap skin tersambung 48 tulang. Target terpenuhi.
+- Mesh asli (termasuk 3 mesh ber-skin, Object_7) sama vertex dan ukuran bounding box-nya.
+- Selisih vertex +20 berasal dari Cube bawaan yang ikut ter-export dan terimpor sebagai "Cube.001" (halaman baru juga punya Cube bawaan). Tes memang mengabaikan Cube.
+- Selisih bounding box tersisa pada 48 objek armature (bentuk tampilan tulang). Sumber: sumber GLB memakai panjang tulang tetap 0.12, sedangkan hasil FBX memakai panjang dari jarak antar tulang. Ini hanya tampilan, belum diverifikasi apakah transform tulang sama. Belum diperbaiki.
+
 ## Perubahan (permanen di `split/blocks/app_main/08.js` sejak 01 Des 2026)
 1. **Tulang tanpa bobot ikut ditulis** (commit `18060ad`). Di `exportFBX` (`08.js`), syarat `|| perJoint[j].idx.length === 0` dihapus, sehingga Cluster kosong tetap dibuat.
 2. **Dedupe tulang saat impor** (commit `c9c317c`). Di `importLoadedGroupWithTransforms` (`08.js`): tulang dengan nama sama hanya dibuat sekali. Salinan dipetakan ke objek pertama lewat `boneByName`, sehingga `jointObjs` tiap skin tetap menunjuk tulang yang benar.
