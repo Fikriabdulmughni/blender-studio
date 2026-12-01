@@ -32833,7 +32833,14 @@ function watch() {
 }
 requestAnimationFrame(watch);
 
-root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize };
+// Sidik jari transform (posisi, rotasi, skala) untuk mendeteksi perubahan di luar panel
+function sig(obj3d) {
+  const r = v => Math.round(v * 1e6) / 1e6;
+  const p = obj3d.position, q = obj3d.quaternion, sc = obj3d.scale;
+  return [p.x, p.y, p.z, q.x, q.y, q.z, q.w, sc.x, sc.y, sc.z].map(r).join(',');
+}
+
+root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig };
 })(typeof window !== 'undefined' ? window : globalThis);
 // ----------------------------------------------------------------------
 // FITUR TAMBAHAN. Tempat AI berikutnya menambah fungsi baru tanpa mengubah file inti.
@@ -33393,7 +33400,7 @@ function onDragChanged(e) {
   if (!st || !s.state.objects.includes(st.obj)) return;
   const d = worldPos(st.obj.mesh).sub(st.world0);
   if (d.length() < 1e-9) return;
-  applied = st.obj.mesh.position.clone();
+  applied = root.OpLastPanel.sig(st.obj.mesh);
   s.state.moveOpts = { x: d.x, y: d.y, z: d.z };
   root.OpLastPanel.open({
     id: 'move',
@@ -33403,14 +33410,14 @@ function onDragChanged(e) {
       if (m.parent) { m.parent.updateMatrixWorld(true); want.applyMatrix4(new THREE.Matrix4().copy(m.parent.matrixWorld).invert()); }
       m.position.copy(want);
       m.updateMatrixWorld(true);
-      applied = m.position.clone();
+      applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
       s.refreshSelectionOutlines();
     },
     isValid: function () {
       const m = st.obj.mesh;
       return s.state.interactionMode === 'object' && s.state.objects.includes(st.obj) && !!applied &&
-        m.position.distanceTo(applied) < 1e-6;
+        root.OpLastPanel.sig(st.obj.mesh) === applied;
     }
   });
 }
@@ -33469,7 +33476,7 @@ function onDragChanged(e) {
   if (angle < 1e-6) return;
   const sin = Math.sqrt(Math.max(1e-12, 1 - dq.w * dq.w));
   const deg = THREE.MathUtils.radToDeg(angle);
-  applied = st.obj.mesh.quaternion.clone();
+  applied = root.OpLastPanel.sig(st.obj.mesh);
   s.state.rotateOpts = { angle: deg, ax: dq.x / sin, ay: dq.y / sin, az: dq.z / sin };
   root.OpLastPanel.open({
     id: 'rotate',
@@ -33486,14 +33493,80 @@ function onDragChanged(e) {
       }
       m.quaternion.copy(want);
       m.updateMatrixWorld(true);
-      applied = m.quaternion.clone();
+      applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
       s.refreshSelectionOutlines();
     },
     isValid: function () {
       const m = st.obj.mesh;
       return s.state.interactionMode === 'object' && s.state.objects.includes(st.obj) && !!applied &&
-        m.quaternion.angleTo(applied) < 1e-6;
+        root.OpLastPanel.sig(st.obj.mesh) === applied;
+    }
+  });
+}
+
+function hook() {
+  const s = window.studio;
+  if (!s || !s.gizmo) { setTimeout(hook, 50); return; }
+  s.gizmo.addEventListener('dragging-changed', onDragChanged);
+}
+hook();
+})(typeof window !== 'undefined' ? window : globalThis);
+// ===== Panel Adjust Last Operation untuk Scale (Object Mode, satu objek terpilih) =====
+// Setelah gizmo Scale dilepas, panel "Resize" muncul berisi Scale X, Y, Z (faktor pengali, 1 = ukuran awal).
+// Dibuat: Scale X, Y, Z dengan sumbu lokal objek (sama dengan Global kalau objek tidak diputar).
+// Belum ada: Orientation, Constraint Axis, Proportional Editing, Projected, Connected Only (belum dikonfirmasi dari Blender).
+(function (root) {
+'use strict';
+let start = null;   // { obj, scale0 } skala saat gizmo mulai digeser
+let applied = null; // skala lokal terakhir yang ditulis panel
+
+root.OpLastPanel.register({
+  id: 'scale',
+  title: 'Resize',
+  stateKey: 'scaleOpts',
+  defaults: { sx: 1, sy: 1, sz: 1 },
+  fields: [
+    { key: 'sx', label: 'Scale X', type: 'float', min: 0, step: 0.01 },
+    { key: 'sy', label: 'Y', type: 'float', min: 0, step: 0.01 },
+    { key: 'sz', label: 'Z', type: 'float', min: 0, step: 0.01 }
+  ]
+});
+
+function onDragChanged(e) {
+  const s = window.studio;
+  if (!s) return;
+  if (e.value) {
+    start = null;
+    const obj = s.getSelectedObject();
+    if (s.state.tool !== 'scale' || s.state.interactionMode !== 'object' || !obj || !obj.mesh) return;
+    if (s.selectedCount() !== 1) return;
+    start = { obj: obj, scale0: obj.mesh.scale.clone() };
+    return;
+  }
+  const st = start;
+  start = null;
+  if (!st || !s.state.objects.includes(st.obj)) return;
+  const m = st.obj.mesh;
+  const f = (a, b) => (Math.abs(b) < 1e-9 ? 1 : a / b);
+  const sx = f(m.scale.x, st.scale0.x), sy = f(m.scale.y, st.scale0.y), sz = f(m.scale.z, st.scale0.z);
+  if (Math.abs(sx - 1) < 1e-6 && Math.abs(sy - 1) < 1e-6 && Math.abs(sz - 1) < 1e-6) return;
+  applied = root.OpLastPanel.sig(m);
+  s.state.scaleOpts = { sx: sx, sy: sy, sz: sz };
+  root.OpLastPanel.open({
+    id: 'scale',
+    rerun: function (opts) {
+      const mm = st.obj.mesh;
+      mm.scale.set(st.scale0.x * opts.sx, st.scale0.y * opts.sy, st.scale0.z * opts.sz);
+      mm.updateMatrixWorld(true);
+      applied = root.OpLastPanel.sig(m);
+      s.syncPropertiesFromSelected();
+      s.refreshSelectionOutlines();
+    },
+    isValid: function () {
+      const mm = st.obj.mesh;
+      return s.state.interactionMode === 'object' && s.state.objects.includes(st.obj) && !!applied &&
+        root.OpLastPanel.sig(st.obj.mesh) === applied;
     }
   });
 }
