@@ -1,11 +1,9 @@
-// ===== Tombol Bridge yang terlihat di HP =====
-// Bar Edit Mode (#edit-mode-bar) disembunyikan oleh setInteractionMode (app_main/10.js),
-// sehingga tombol Bridge di dalamnya tidak bisa ditekan. File ini menambahkan tombol kecil
-// yang terlihat saat mode Edit aktif. Tombol ini hanya memanggil [data-editop="bridge"]
-// yang sudah ada, jadi logika Bridge tidak berubah.
+// ===== Tombol Bridge di HP: hanya muncul saat pilihan bisa di-bridge =====
+// Tombol muncul di Edit Mode, dan hanya kalau ada minimal dua loop edge yang terpilih
+// (dicek dengan PolyBridge.findSelectedLoops). Tombol memanggil [data-editop="bridge"] yang sudah ada.
 (function () {
 'use strict';
-let btn = null;
+let btn = null, frame = 0, lastShow = null;
 
 function ensureBtn() {
   if (btn) return btn;
@@ -27,14 +25,28 @@ function ensureBtn() {
   return btn;
 }
 
-// Tampilkan hanya saat mode Edit. Dicek tiap frame agar ikut berubah saat mode diganti.
+// Apakah pilihan sekarang bisa di-bridge: minimal dua loop edge terpilih
+function canBridge() {
+  const s = window.studio && window.studio.state;
+  if (!s || s.interactionMode !== 'edit') return false;
+  const sel = s.editSelection;
+  if (!sel || !sel.edges || sel.edges.length < 2) return false;
+  const obj = window.studio.getSelectedObject && window.studio.getSelectedObject();
+  if (!obj) return false;
+  const poly = window.studio.getPoly(obj);
+  if (!poly || !window.PolyBridge) return false;
+  const loops = window.PolyBridge.findSelectedLoops(poly, sel.vertIndices || [], sel.edges);
+  return loops.length >= 2;
+}
+
+// Dicek tiap 10 frame agar ringan. Tombol ikut berubah saat pilihan berubah.
 function tick() {
   try {
-    const s = window.studio && window.studio.state;
-    const show = !!(s && s.interactionMode === 'edit');
-    const b = ensureBtn();
-    const want = show ? 'block' : 'none';
-    if (b.style.display !== want) b.style.display = want;
+    if (frame++ % 10 === 0) {
+      const b = ensureBtn();
+      const show = canBridge();
+      if (show !== lastShow) { b.style.display = show ? 'block' : 'none'; lastShow = show; }
+    }
   } catch (e) { /* abaikan agar loop tidak berhenti */ }
   requestAnimationFrame(tick);
 }
