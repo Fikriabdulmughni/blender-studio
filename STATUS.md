@@ -1,6 +1,6 @@
 # STATUS TERBARU
 
-Diperbarui: Selasa, 01 Desember 2026, sekitar 19:05 WIB (perkiraan). Commit terbaru: lihat `git log`.
+Diperbarui: Selasa, 01 Desember 2026, sekitar 19:15 WIB (perkiraan). Commit terbaru: lihat `git log`.
 Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `UV_EDITOR.md`.
 
 ## Build dan otomatisasi
@@ -18,22 +18,25 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Area resize (`app_custom/11_area_resize.js`):** dikonfirmasi nyaman di HP.
 - **Panel area (`AreaPanels`):** tes logika lulus.
 
-## UV Editing (tahap 1: tampilan)
+## UV Editing
+**Tahap 1 (tampilan), sudah dikerjakan:**
 - **Layout UV (patch `patches.json`):** UV sekitar 42%, 3D sekitar 40%. Sudah masuk build. **Menunggu pengecekan di HP.**
-- **Toolbar kiri UV (`app_custom/14_uv_toolbar.js`, commit `60fd2a3`):** 8 tombol (Pilih, Kursor, Geser, Putar, Skala, Trans, Catat, Sampel). Putar dan Skala terhubung ke fungsi yang sudah ada. Lainnya menampilkan "belum tersedia". Tes browser lulus, tanpa error. **Menunggu pengecekan di HP.**
+- **Toolbar kiri UV (`app_custom/14_uv_toolbar.js`, commit `60fd2a3`):** 8 tombol (Pilih, Kursor, Geser, Putar, Skala, Trans, Catat, Sampel). Putar dan Skala terhubung ke fungsi yang ada. Lainnya "belum tersedia". Tes browser lulus, tanpa error. **Menunggu pengecekan di HP.**
+
+**Tahap 2a (tampilan), sudah dikerjakan:**
+- **Baris mode seleksi UV (`app_custom/15_uv_modebar.js`, commit `4b387d8`):** di bawah menu header, ada Titik, Sisi, Muka, Pulau. Titik dan Muka terhubung ke mode yang ada. Sisi dan Pulau "belum tersedia". Tes browser lulus, tanpa error. **Menunggu pengecekan di HP.**
+
+**Tahap 2b sampai 2d (fungsi nyata), belum dikerjakan:**
+- **2b:** mode Sisi dan Pulau yang sungguhan. Butuh perubahan di `09.js` dan `10.js`, lewat patch kecil atau git lokal.
+- **2c:** Pin, Stitch, Average Islands Scale. Butuh logika baru.
+- **2d:** Unwrap dan Pack Islands. Paling besar, butuh algoritma sungguhan.
+- Rincian ada di `UV_EDITOR.md` bagian 4.
 
 ## Sedang menunggu (menunggu pengguna)
-- **Cek layout dan toolbar UV di HP.** Buka HTML dari branch, pilih UV Editing. Kabari apakah sudah pas.
+- **Cek di HP:** layout UV (42% dan 40%), toolbar kiri, dan baris mode seleksi. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari apakah sudah pas.
 - **Ctrl+Z setelah New Scene:** pengguna perlu mencoba dan memberi tahu hasilnya. Jika tidak kembali, impor ulang dari `rok_smk_v16.glb`.
 - **Menu jenis area "Panel uji":** belum dikonfirmasi tampil di HP.
 - **Pose rest (`99a5fb9`):** commit lokal, belum di GitHub. Perlu di-push dari perangkat yang punya git.
-
-## UV Editing (tahap 2: fungsi nyata, bertahap)
-Rincian per langkah ada di `UV_EDITOR.md` bagian 4. Ringkasnya:
-- **Langkah 2a:** header UV yang sama dengan Blender (urutan menu dan baris mode seleksi). Lewat DOM di `app_custom/`.
-- **Langkah 2b:** mode seleksi Island dan Edge di UV Editor. Butuh perubahan di `09.js` dan `10.js`, lewat patch atau git.
-- **Langkah 2c:** Pin, Stitch, Average Islands Scale. Butuh logika baru.
-- **Langkah 2d:** Unwrap dan Pack Islands. Paling besar. Butuh algoritma nyata, bukan tombol tiruan.
 
 ## Belum dikerjakan
 - **Header 3D Viewport** belum sama dengan Blender (View, Select, Add, Object).
