@@ -4,7 +4,11 @@ Catatan perubahan per commit, dari yang terbaru. Setiap commit yang mengubah rep
 
 ## Selasa, 01 Desember 2026
 
+### UV Editing
+- 18:45 WIB (`10ff205`): `UV_EDITOR.md` dibuat. Berisi acuan layout dan menu dari screenshot Blender 3.4.1, keadaan aplikasi sekarang, peta kode UV, dan rencana bertahap. Belum ada perubahan kode UV.
+
 ### Dokumen dan prompt
+- 18:40 WIB (`140db85`): riwayat tampilan (layout, area, header, UV, panel) dilengkapi dari git log.
 - 18:31 WIB (`63b2891`): catatan konfirmasi header Outliner ditambahkan.
 - 18:30 WIB (`7e3c0e6`): `STATUS.md` diperbarui. Header Outliner (tombol +Parent, Unparent, CTRL disembunyikan) dikonfirmasi pengguna di HP: tombol sudah tidak terlihat.
 - 18:21 WIB (`8bc73c0`): catatan perubahan handoff ditambahkan.
