@@ -154,6 +154,9 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Klaim md5 lama sebagai "build di repo" sudah tidak berlaku. Acuannya sekarang `build-info.txt`.
 - Klaim bahwa tombol P di layar adalah Separate salah. Tombol P di layar lama adalah toggle ortho. Separate sekarang ada di bar keyboard.
 
+- Empty tampil sebagai Plain Axes (`05.js`, commit `5b06824`, belum diuji di browser).
+- Belum didukung: tekstur GLB/FBX (impor hanya membawa warna dasar).
+
 **Pekerjaan terbuka** (lihat bagian 6): tes sentuhan di HP, Bridge sesuai Blender, nama FBX dan GLB (titik hilang saat impor; perlu keputusan untuk GLB).
 
 **Bug dari tes pengguna (01 Des 2026, pukul 12.07 WIB):**
