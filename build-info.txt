@@ -1,9 +1,9 @@
 Dibangun otomatis oleh GitHub Actions (workflow: Build HTML)
-Commit sumber (split/): 0fa75feb30f37b80ae58381cbd64cac065c1e2c2
+Commit sumber (split/): f361f3a3e65a366a8c3d7650a244c3294d669d68
 Branch: blend-multiversion-reader
-md5 blender_studio.html: 5b9342eca2bf4cb6cdc5892f4276b9cb
-Ukuran: 1918713 byte
-Waktu build: 01 Dec 2026 11:06 WIB
+md5 blender_studio.html: 44472ca827d0a86156d80c88b398262c
+Ukuran: 1917853 byte
+Waktu build: 01 Dec 2026 11:07 WIB
 Sintaks JS: OK
 Tes Node tests/bridge_edge_test.js: LULUS
 Tes Node tests/bridge_merge_test.js: LULUS
