@@ -3,7 +3,7 @@
 Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128) yang meniru Blender 5.0. Pengguna berbahasa Indonesia dan hanya memakai HP Android.
 
 ## Langkah pertama (wajib)
-1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per 01 Des 2026 HEAD adalah `9aff4cd`.
+1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per 01 Des 2026 HEAD adalah `8031b5b`.
 2. Baca `build-info.txt` di root repo. Itu catatan otomatis dari GitHub Actions: commit sumber yang dibangun, md5 HTML, waktu build, status sintaks JS, status perbaikan FBX, dan hasil tes Node. Jika baris tes bukan "LULUS", jangan anggap fitur siap.
 3. Baca `HANDOFF_UPDATE.md` bagian 10 untuk status fitur.
 4. Tugas aktif ada di bagian "Tugas berikutnya" di bawah.
@@ -26,11 +26,12 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 8. Jawab dalam bahasa Indonesia sederhana. Di HP, beri langkah klik satu per satu.
 9. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
 10. **Setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)**, misalnya `Selasa, 01 Desember 2026, 16:30 WIB`. Berlaku untuk pesan commit, setiap entri status di file ini dan di `HANDOFF_UPDATE.md`, serta catatan perubahan di chat.
+11. **HEAD dan referensi commit otomatis.** Setiap commit yang mengubah repo wajib langsung memperbarui nilai HEAD di "Langkah pertama" nomor 1 dan di bagian Status ke commit terbaru, tanpa diminta pengguna. Jangan biarkan angka HEAD tertinggal.
 
 ## Status
 - **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Build terakhir yang tercatat di `build-info.txt`: commit sumber `82f2ee1`, md5 `8854289f3549fba32444268b1b10a4cb`, ukuran 1.945.612 byte, sintaks JS OK, tes Node kedua tes LULUS.
-- **Commit terbaru di remote:** `9aff4cd` (catatan hasil tes H dan Alt+H). Build untuk commit itu tidak mengubah kode, jadi `build-info.txt` tetap merujuk ke `82f2ee1`.
-- **Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) belum ada di GitHub.** Dicek 01 Des 2026: commit itu tidak ditemukan di remote. Belum bisa di-push dari sesi ini karena tidak ada salinan repo lokal, dan `08.js` terlalu besar untuk diedit lewat konektor. Lihat tugas 1 di bawah.
+- **Commit terbaru di remote (HEAD):** `8031b5b` (aturan pencatatan tanggal dan sinkron prompt). Commit dokumentasi tidak mengubah kode, jadi `build-info.txt` tetap merujuk ke `82f2ee1`.
+- **Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) belum ada di GitHub.** Dicek 01 Des 2026, 16:40 WIB: commit itu tidak ditemukan di remote. Belum bisa di-push dari sesi ini karena tidak ada salinan repo lokal, dan `08.js` terlalu besar untuk diedit lewat konektor. Lihat tugas 1 di bawah.
 - **Bridge di HP:** dulu lewat tombol melayang (dikonfirmasi pengguna 01 Des 2026), sekarang lewat Ctrl+E (menu Edge). Tes browser lulus.
 - **Tombol P (Separate):** ada di bar keyboard lewat `StudioKeys.register`. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026): sudah beres.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end. Dikonfirmasi pengguna di HP (01 Des 2026): tes oke.
