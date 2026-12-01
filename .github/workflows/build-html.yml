@@ -3,7 +3,7 @@ name: Build HTML
 # Membangun blender_studio.html dari split/, menjalankan tes Node, lalu mengkomitnya bersama build-info.txt.
 # Dijalankan otomatis saat split/ berubah pada branch blend-multiversion-reader,
 # atau manual dari tab Actions (Run workflow, pilih branch blend-multiversion-reader).
-# Kalau tes gagal, build dihentikan dan tidak ada yang dikomit.
+# Kalau tes gagal, atau perbaikan FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
 on:
   push:
     branches: [blend-multiversion-reader]
@@ -37,6 +37,14 @@ jobs:
           console.log('sintaks OK');
           "
 
+      - name: Pastikan perbaikan FBX ada di HTML
+        run: |
+          grep -qF 'boneByName' blender_studio.html || { echo 'GAGAL: dedupe tulang FBX hilang'; exit 1; }
+          if grep -qF 'if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;' blender_studio.html; then
+            echo 'GAGAL: tulang tanpa bobot tidak ikut FBX'; exit 1
+          fi
+          echo 'perbaikan FBX ada'
+
       - name: Jalankan tes Node (gagal = build dihentikan)
         run: |
           node tests/bridge_edge_test.js
@@ -55,6 +63,7 @@ jobs:
             echo "Ukuran: ${SIZE} byte"
             echo "Waktu build: ${WAKTU}"
             echo "Sintaks JS: OK"
+            echo "Perbaikan FBX (tulang tanpa bobot + dedupe): ADA"
             echo "Tes Node tests/bridge_edge_test.js: LULUS"
             echo "Tes Node tests/bridge_merge_test.js: LULUS"
           } > build-info.txt
