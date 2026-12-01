@@ -41,8 +41,8 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 
 - **Bug dari tes pengguna (01 Des 2026, file dari GLB rok_smk_v16 lalu FBX):**
   1. Tidak ada material di hasil impor FBX. **Diperbaiki di kode (commit ad2fe62):** ekspor FBX sekarang menulis node Material (warna difus) per mesh. Belum diuji di browser. File FBX lama tidak punya material, jadi ekspor ulang dulu.
-  2. Tulang tidak muncul di outliner. **Belum diperbaiki.** Akan direproduksi lewat tes.
-  3. Undo merusak file FBX (objek bertulang setelah undo tidak utuh). **Belum diperbaiki.** Akan direproduksi lewat tes.
+  2. Tulang tidak muncul di outliner. **Diperbaiki dan diuji (01 Des).** Penyebab: salinan tulang dari FBXLoader (satu per skin) menimpa induk tulang asli, sehingga setiap tulang menjadi induk dirinya sendiri. Sekarang salinan dilewati saat menentukan induk (`08.js`, commit terbaru).
+  3. Undo merusak file FBX. **Belum terbukti.** Tes hapus mesh ber-skin lalu undo: jumlah objek, skin, tulang, vertex, dan matriks tulang sama. Perlu langkah tepat dari pengguna sebelum undo. Skinning sekarang juga dihitung ulang setelah pemulihan snapshot (`06.js`).
   4. Teks kuning "Skin: ..." tetap ada setelah objek dihapus. **Diperbaiki di kode (commit ad2fe62):** teks dihitung ulang di `updateSkinHud()` (`09.js`) setiap outliner diperbarui.
   Ekspor FBX juga sudah dibuat tampil di menu (commit 97d53fb), dan nama file tidak lagi ditambah `.txt` (commit 6abd748).
 

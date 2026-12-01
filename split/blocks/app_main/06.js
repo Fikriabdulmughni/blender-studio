@@ -861,6 +861,9 @@
           created.mesh.quaternion.identity();
           created.mesh.scale.set(1, 1, 1);
         });
+        // Hitung ulang skinning dengan pose tulang yang sudah dipulihkan, supaya bentuk mesh sama seperti sebelum undo
+        scene.updateMatrixWorld(true);
+        state.objects.forEach(o => { if (o.skin && o.baseGeometry) evaluateSkinnedObject(o); });
         selectObject(data.selectedId && createdMap.has(data.selectedId) ? data.selectedId : (state.objects[0]?.id || null));
         // Kalau kamera yang sedang dilihat masih ada (berdasarkan nama), kembali ke Camera View dengan kamera itu
         const viewBack = viewName ? state.objects.find(o => o.isCamera && o.name === viewName) : null;

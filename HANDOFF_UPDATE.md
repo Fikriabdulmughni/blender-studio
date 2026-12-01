@@ -158,7 +158,8 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 **Bug dari tes pengguna (01 Des 2026, pukul 12.07 WIB):**
 - Diperbaiki di kode, belum diuji browser: ekspor FBX menulis node Material (warna difus) per mesh (`08.js`, commit `ad2fe62`). Teks "Skin: ..." di viewport dihitung ulang dari objek yang ada (`updateSkinHud()` di `09.js`, commit `ad2fe62`).
-- Belum diperbaiki, akan direproduksi: (a) tulang tidak muncul di outliner, (b) undo membuat ulang objek bertulang dengan rusak (`captureSceneSnapshot` dan `restoreSceneSnapshot` di `06.js`).
+- Diperbaiki dan diuji 01 Des: tulang tidak muncul di outliner (induk tulang menunjuk ke dirinya sendiri karena salinan dari FBXLoader; salinan sekarang dilewati di `08.js`).
+- Belum terbukti: undo merusak FBX. Tes hapus mesh ber-skin lalu Ctrl+Z tidak mengubah jumlah objek, skin, tulang, vertex, atau matriks tulang. Perlu langkah pasti dari pengguna. Skinning dihitung ulang setelah `restoreSceneSnapshot` (`06.js`).
 - Menu Export FBX sebelumnya disembunyikan CSS (`01.css`), sudah dibuka di commit `97d53fb`. Ekspor memakai `application/octet-stream` agar tidak jadi `.txt` (commit `6abd748`).
 
 ## 11. Jebakan teknis (dari sesi ini)

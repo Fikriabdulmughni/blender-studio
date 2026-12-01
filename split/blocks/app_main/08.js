@@ -290,10 +290,11 @@
 
         const nodeToCreated = new Map();
         const boneByName = new Map();
+        const dedupNodes = new Set(); // salinan tulang dari FBXLoader (satu per skin): induknya tidak boleh menimpa tulang asli
         nodesToImport.forEach((node, idx) => {
           const isMeshNode = Boolean(node.isMesh && node.geometry);
           const isBoneNode = Boolean(node.isBone || (node.userData && node.userData.blenderIsArmature));
-          if (isBoneNode && boneByName.has(node.name)) { nodeToCreated.set(node, boneByName.get(node.name)); return; }
+          if (isBoneNode && boneByName.has(node.name)) { nodeToCreated.set(node, boneByName.get(node.name)); dedupNodes.add(node); return; }
           let clonedGeo = null;
           let colorHex = '#cccccc';
 
@@ -342,9 +343,11 @@
         });
 
         nodesToImport.forEach(node => {
+          if (dedupNodes.has(node)) return;
           const created = nodeToCreated.get(node);
           if (node.parent && nodeToCreated.has(node.parent)) {
             const parentCreated = nodeToCreated.get(node.parent);
+            if (parentCreated === created) return; // jangan jadi induk diri sendiri
             parentCreated.mesh.add(created.mesh);
             created.parentId = parentCreated.id;
           }

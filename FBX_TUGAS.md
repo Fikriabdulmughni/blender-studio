@@ -31,9 +31,9 @@ Catatan: angka "sebelum" untuk Cluster (45) dihitung dari jumlah Cluster berisi 
 Output build sama persis (byte per byte) dengan build dari patch sebelumnya. Patch di `build.py` sudah dihapus.
 
 ## Bug dari tes pengguna (01 Des 2026)
-- Material hilang: diperbaiki di ekspor (node Material dengan DiffuseColor per mesh). Belum diuji ulang.
-- Tulang tidak muncul di outliner: belum diperbaiki. Perlu reproduksi.
-- Undo merusak objek bertulang: belum diperbaiki. Perlu reproduksi lewat snapshot di `06.js`.
+- Material hilang: diperbaiki dan diuji 01 Des. 4 material terekspor, warna terbaca lagi saat impor.
+- Tulang tidak muncul di outliner: diperbaiki dan diuji 01 Des. Induk tulang sebelumnya menunjuk ke dirinya sendiri karena salinan dari FBXLoader. Sekarang salinan dilewati (`08.js`).
+- Undo merusak objek bertulang: belum terbukti. Tes hapus mesh ber-skin lalu undo tidak mengubah apa pun yang diukur. Perlu langkah pasti dari pengguna.
 - Teks Skin di viewport: diperbaiki (`updateSkinHud()`).
 
 ## Yang belum
