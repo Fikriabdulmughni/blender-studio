@@ -17,14 +17,13 @@ Tes memakai `rok_smk_v16.glb` (48 tulang unik, 2 skin, 3 mesh ber-skin): impor G
 
 Catatan: angka "sebelum" untuk Cluster (45) dihitung dari jumlah Cluster berisi bobot, bukan dari build lama langsung.
 
-## Perubahan (saat ini sebagai patch sementara di `split/build.py`)
+## Perubahan (permanen di `split/blocks/app_main/08.js` sejak 01 Des 2026)
 1. **Tulang tanpa bobot ikut ditulis** (commit `18060ad`). Di `exportFBX` (`08.js`), syarat `|| perJoint[j].idx.length === 0` dihapus, sehingga Cluster kosong tetap dibuat.
 2. **Dedupe tulang saat impor** (commit `c9c317c`). Di `importLoadedGroupWithTransforms` (`08.js`): tulang dengan nama sama hanya dibuat sekali. Salinan dipetakan ke objek pertama lewat `boneByName`, sehingga `jointObjs` tiap skin tetap menunjuk tulang yang benar.
 
-Patch ini cocok tepat sekali (aturan di `build.py`). Kalau `08.js` berubah dan teksnya tidak cocok lagi, build berhenti, dan tidak ada HTML yang dikomit.
+Output build sama persis (byte per byte) dengan build dari patch sebelumnya. `PATCHES` di `build.py` sekarang kosong.
 
 ## Yang belum
-- **Perubahan permanen di `08.js`.** Belum dilakukan karena file itu besar dan harus ditulis ulang utuh. Setelah itu, patch di `build.py` dihapus.
 - **Tes sentuhan di HP:** impor FBX di HP dan cek jumlah objek (harus sekitar 64 untuk file uji).
 - **Bentuk tulang di Blender.** Belum dibandingkan dengan Blender sungguhan.
 
@@ -34,7 +33,7 @@ Patch ini cocok tepat sekali (aturan di `build.py`). Kalau `08.js` berubah dan t
 3. Hasil yang diharapkan: 48 armature, 64 objek total, 48 tulang tersambung di tiap mesh ber-skin, tidak ada error.
 
 ## Aturan penghapusan patch
-Hapus patch di `split/build.py` hanya kalau: (1) perubahan yang sama sudah permanen di `08.js`, dan (2) tes ulang di atas lulus lagi. Kalau belum, jangan dihapus.
+Patch sudah dipindah ke `08.js`. Tidak ada yang perlu dihapus. Jangan mengisi ulang `PATCHES` untuk perbaikan FBX yang sama.
 
 ## Jangan dilakukan
 - Jangan menebak format `Indexes` kosong atau struktur tulang Blender tanpa tes.

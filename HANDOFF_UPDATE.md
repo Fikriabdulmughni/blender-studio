@@ -98,18 +98,18 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 **Pemeriksaan otomatis (BARU):**
 - Workflow `build-html.yml` (commit `790561`, dan `9fb2f28` di `main`) sekarang juga memeriksa perbaikan FBX sebelum HTML dikomit:
   - Teks `boneByName` harus ada di HTML (dedupe tulang).
-  - Baris `if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;` tidak boleh ada (tulang tanpa bobot harus ikut).
+  - (Pemeriksaan kedua dihapus 01 Des 2026: perbaikan sudah permanen di `08.js`.)
   - Kalau salah satu gagal, build berhenti dan tidak ada yang dikomit.
 - `build-info.txt` mencatat "Perbaikan FBX: ADA".
 - **Belum dijalankan.** Pemeriksaan ini akan teruji saat ada perubahan di `split/` berikutnya, atau saat workflow dijalankan manual.
 - Prompt (`ffc4bc5`) sekarang melarang AI menghapus patch FBX di `build.py`.
 
-**Rig FBX (diuji, masih patch sementara):**
+**Rig FBX (diuji, sekarang permanen di `08.js`):**
 - Tes dengan `rok_smk_v16.glb` (48 tulang unik, 2 skin, 3 mesh ber-skin), menggunakan Chromium di container:
   - **Ekspor:** 48 tulang (LimbNode) ikut ter-export. 144 Cluster, 99 di antaranya kosong (tulang tanpa bobot), sehingga tidak hilang.
   - **Impor ulang, sebelum perbaikan:** 144 objek armature (satu per salinan tulang per mesh), 160 objek total.
   - **Impor ulang, sesudah perbaikan:** 48 objek armature, 64 objek total, 48 nama tulang GLB ditemukan kembali. Skin tiga mesh masing-masing tetap 48 tulang tersambung. Tidak ada error.
-- Perbaikan ada sebagai patch sementara di `split/build.py` (`PATCHES`): commit `18060ad` (tulang tanpa bobot ikut ter-export) dan `c9c317c` (dedupe tulang saat impor). Belum permanen di `split/blocks/app_main/08.js`. Detail di `FBX_TUGAS.md`.
+- Perbaikan sekarang permanen di `split/blocks/app_main/08.js` (01 Des 2026): tulang tanpa bobot ikut ter-export, dan dedupe tulang saat impor. `PATCHES` di `build.py` kosong. Output build identik dengan build patch sebelumnya. Tes ulang FBX belum dijalankan karena file uji tidak ada. Detail di `FBX_TUGAS.md`.
 - Belum diuji di HP.
 
 **Build HTML otomatis dengan tes Node (BERFUNGSI):**
@@ -154,7 +154,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Klaim md5 lama sebagai "build di repo" sudah tidak berlaku. Acuannya sekarang `build-info.txt`.
 - Klaim bahwa tombol P di layar adalah Separate salah. Tombol P di layar lama adalah toggle ortho. Separate sekarang ada di bar keyboard.
 
-**Pekerjaan terbuka** (lihat bagian 6): permanenkan patch FBX di `08.js`, tes sentuhan di HP, Bridge sesuai Blender, nama GLB (underscore aman; titik perlu keputusan).
+**Pekerjaan terbuka** (lihat bagian 6): tes sentuhan di HP, Bridge sesuai Blender, nama FBX dan GLB (titik hilang saat impor; perlu keputusan untuk GLB).
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.

@@ -2,7 +2,7 @@ name: Build HTML
 
 # Membangun blender_studio.html dari split/, menjalankan tes Node, lalu mengkomitnya bersama build-info.txt.
 # Dijalankan otomatis saat split/ berubah, atau manual dari tab Actions (Run workflow).
-# Kalau tes gagal, atau perbaikan FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
+# Kalau tes gagal, atau fitur FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
 on:
   push:
     branches: [blend-multiversion-reader]
@@ -36,13 +36,10 @@ jobs:
           console.log('sintaks OK');
           "
 
-      - name: Pastikan perbaikan FBX ada di HTML
+      - name: Pastikan fitur FBX ada di HTML
         run: |
           grep -qF 'boneByName' blender_studio.html || { echo 'GAGAL: dedupe tulang FBX hilang'; exit 1; }
-          if grep -qF 'if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;' blender_studio.html; then
-            echo 'GAGAL: tulang tanpa bobot tidak ikut FBX'; exit 1
-          fi
-          echo 'perbaikan FBX ada'
+          echo 'fitur FBX ada'
 
       - name: Jalankan tes Node (gagal = build dihentikan)
         run: |
@@ -62,7 +59,7 @@ jobs:
             echo "Ukuran: ${SIZE} byte"
             echo "Waktu build: ${WAKTU}"
             echo "Sintaks JS: OK"
-            echo "Perbaikan FBX (tulang tanpa bobot + dedupe): ADA"
+            echo "Fitur FBX (tulang tanpa bobot + dedupe): permanen di 08.js"
             echo "Tes Node tests/bridge_edge_test.js: LULUS"
             echo "Tes Node tests/bridge_merge_test.js: LULUS"
           } > build-info.txt

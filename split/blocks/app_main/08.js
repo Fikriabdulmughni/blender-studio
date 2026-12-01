@@ -50,7 +50,7 @@
               deformerNodes.push(`\n\tDeformer: ${skinUID}, "Deformer::${safeName}_Skin", "Skin" {\n\t\tVersion: 101\n\t\tLink_DeformAcrossNURBS: 0\n\t}`);
               connections.push(`\tC: "OO",${skinUID},${geoUID}`);
               sk.jointObjs.forEach((jo, j) => {
-                if (!jo || !uidById.has(jo.id) || perJoint[j].idx.length === 0) return;
+                if (!jo || !uidById.has(jo.id)) return;
                 const clusterUID = nextUID();
                 const boneUID = uidById.get(jo.id).modelUID;
                 const inv = sk.inverseBinds[j].clone().invert().elements; // transform link = bind world tulang
@@ -284,9 +284,11 @@
         }
 
         const nodeToCreated = new Map();
+        const boneByName = new Map();
         nodesToImport.forEach((node, idx) => {
           const isMeshNode = Boolean(node.isMesh && node.geometry);
           const isBoneNode = Boolean(node.isBone || (node.userData && node.userData.blenderIsArmature));
+          if (isBoneNode && boneByName.has(node.name)) { nodeToCreated.set(node, boneByName.get(node.name)); return; }
           let clonedGeo = null;
           let colorHex = '#cccccc';
 
@@ -330,6 +332,7 @@
           if (bKind === 'camera') { created.camera = Object.assign(defaultCameraData(), node.userData.camera || {}); updateCameraGizmo(created); }
           if (bKind === 'light' && node.userData.lamp) applyLampData(created, node.userData.lamp);
           nodeToCreated.set(node, created);
+          if (isBoneNode && !boneByName.has(node.name)) boneByName.set(node.name, created);
         if (node.userData && (node.userData.blenderKind === 'camera' || node.userData.blenderKind === 'light')) created.blendFrame = true;
         });
 
