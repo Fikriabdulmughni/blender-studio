@@ -96,6 +96,15 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 10. Status terbaru (sinkron dengan git log per 01 Des 2026)
 
+**Update 01 Des 2026, 14:28 WIB (sore lanjutan):**
+- Panel modular `app_custom/00_oplast.js` (commit 6807461). Cara menambah operator: lihat komentar di file dan `split/README.md`. Panel Bridge memakai sistem ini.
+- Tes browser panel Bridge: lulus. Tes kombinasi nilai: tidak ada error, NaN, atau face rusak. Undo dan redo lulus.
+- Tes ekspor (GLB dan FBX, impor ulang, hasil di scratchpad, tidak di repo): Bridge OK, modifier Array ikut terekspor (108 segitiga), tekstur checker tidak ikut.
+- Perlu cek ke Blender: Merge mengabaikan Number of Cuts dan Twist. Posisi Merge Factor belum dibandingkan.
+- Belum ada: Connect Loops, Smoothness, Profile Factor, Profile Shape, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve, tombol H.
+- Tekstur procedural: Blender punya Checker dan Brick sebagai node tekstur; Wood dan Marble tidak ada di daftar manual 5.0. Belum dikonfirmasi apakah Blender mengekspor tekstur ini ke glTF.
+
+
 **Select Random (sore 01 Des 2026):** F9 juga membuka atau menutup panel Adjust Last Operation (14.js). Ratio memakai skala 0 sampai 1 dengan default 0.5, sama seperti panel Adjust Last Operation di Blender. Perubahan di `split/blocks/app_main/14.js` (SEL_DEFAULTS, SEL_SCHEMA, dan tiga pemakaian `p.ratio`). Belum diuji di browser; perilaku seleksi yang sudah ada belum diverifikasi terhadap Blender.
 
 **Pemeriksaan otomatis (BARU):**

@@ -25,7 +25,13 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (01 Des 2026, 12:35 WIB)
+# STATUS TERAKHIR (01 Des 2026, 14:28 WIB)
+Update sore lanjutan (commit 6807461 dan 994ca86):
+- Panel opsi operator modular: `app_custom/00_oplast.js` (OpLastPanel). Panel Bridge memakai sistem ini: urutan field seperti Blender, tanpa tombol Close, pojok kiri bawah. Tes browser lulus (panel muncul, cuts memicu ulang bridge, panel tutup saat keluar Edit Mode).
+- Tes kombinasi panel Bridge: tidak ada crash, NaN, atau face rusak. Dua poin perlu cek ke Blender: Merge mengabaikan Cuts dan Twist.
+- Tes ekspor (GLB dan FBX, impor ulang): Bridge + cuts OK (36 segitiga), modifier Array OK (108 segitiga), undo/redo OK, tekstur checker TIDAK ikut (hanya warna dasar).
+- Belum ada: Connect Loops, Smoothness, Profile, Blend Path, Blend Surface, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve, tombol H.
+
 Update sore (basis: split, branch blend-multiversion-reader):
 - Adjust Last Operation Select: pengguna menyatakan sudah beres (01 Des 2026). Notifikasi "Belum ada operasi" belum diverifikasi di HP.
 - Shortcut F9 menampilkan atau menyembunyikan panel Adjust Last Operation Select (di 14.js). Tanpa operasi Select, F9 tidak membuka panel. Pattern di edit mode tetap tidak tampil.
