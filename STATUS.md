@@ -1,7 +1,7 @@
 # STATUS TERBARU
 
-Diperbarui: Selasa, 01 Desember 2026, sekitar 20:30 WIB (perkiraan). Commit terbaru: lihat `git log`.
-Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `UV_EDITOR.md`.
+Diperbarui: Selasa, 01 Desember 2026, sekitar 21:30 WIB (perkiraan). Commit terbaru: lihat `git log`.
+Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `UV_EDITOR.md`. Rencana preferensi: `PREFERENSI.md`.
 
 ## Build dan otomatisasi
 - **Build HTML otomatis: berfungsi.** Workflow membangun HTML, cek sintaks, cek fitur FBX, menjalankan tes Node, lalu mengkomitnya bersama `build-info.txt` dan `RIWAYAT_OTOMATIS.md`. Jika salah satu gagal, tidak ada yang dikomit.
@@ -21,9 +21,10 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 ## UV Editing
 **Tahap 1 (tampilan), sudah dikerjakan:**
 - **Layout UV (patch `patches.json`):** UV sekitar 42%, 3D sekitar 40%. **Menunggu pengecekan di HP.**
-- **Toolbar kiri UV (`app_custom/14_uv_toolbar.js`):** 8 tombol, sekarang berupa ikon (36 px), bukan teks. Putar dan Skala terhubung ke fungsi yang ada. Lainnya "belum tersedia". **Ikon baru ditulis sesi ini, belum dites di browser maupun HP.**
+- **Toolbar kiri UV (`app_custom/14_uv_toolbar.js`):** 8 tombol, sekarang berupa ikon (36 px), bukan teks. Putar dan Skala terhubung ke fungsi yang ada. Lainnya "belum tersedia". **Ikon baru ditulis sesi ini, belum dites di browser maupun HP.** Pegangan titik enam di atas toolbar bisa ditarik atas-bawah, posisi disimpan di `studio.uvtoolbar.top`. **Belum dites di HP.**
 - **Lebar minimum saat geser (patch `patches.json`, `app_main/14.js`):** tiap sisi split tidak bisa digeser lebih kecil dari 160 px (kolom UV tidak lagi menyempit sampai ~150 px). **Belum dites di HP.**
-- **Belum dikerjakan (UV, tampilan):** tombol maksimalkan area UV (seperti Ctrl+Space di Blender), dan header UV satu baris (menu View, Select, Image, UV tidak bertumpuk).
+- **Header UV satu baris (`app_custom/17_uv_header.js`):** menu View, Select, Image, UV tidak bertumpuk. **Ditulis sesi ini, belum dites di HP.**
+- **Maksimalkan area UV (`app_custom/17_uv_header.js`):** tombol di kanan header membuat area UV memenuhi layar. Ketuk lagi atau tekan Esc untuk kembali. **Ditulis sesi ini, belum dites di HP.**
 
 **Tahap 2a (tampilan), sudah dikerjakan:**
 - **Baris mode seleksi UV (`app_custom/15_uv_modebar.js`, commit `4b387d8`):** Titik, Sisi, Muka, Pulau. Titik dan Muka terhubung. Sisi dan Pulau sekarang memanggil `window.uvSetMode` (lihat tahap 2b). Tes browser lulus sebelum perubahan ini. **Menunggu pengecekan di HP.**
@@ -31,8 +32,8 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 **Tahap 2b (fungsi, sedang berjalan):**
 - **Patch ekspos `uvEd` (commit `0ced457`):** `uvEd` (mode dan seleksi UV) sekarang bisa dibaca dari `window.uvEd`. Perilaku tidak berubah. Build lolos sintaks.
 - **Mode Sisi dan Pulau (`app_custom/16_uv_edge_island.js`, ditulis sesi ini, belum dites di browser maupun HP):** tap untuk memilih. Sisi memilih dua sudut dari garis UV terdekat. Pulau memilih semua muka yang tersambung lewat tepi UV. Helper diekspos lewat `window.uvHelp` (patch `patches.json`). Tombol di `15_uv_modebar.js` sudah memanggilnya.
-- **Batasan sementara:** di mode Sisi dan Pulau, geser dan cubit (dua jari) belum aktif. Mode Titik dan Muka tidak berubah.
-- **Belum dikerjakan:** tes browser (menunggu persetujuan pengguna), penyorotan garis sisi terpilih, dan geser di mode Sisi dan Pulau.
+- **Dua jari di mode Sisi dan Pulau (`app_custom/16_uv_edge_island.js`):** satu jari memilih, dua jari geser dan cubit seperti mode Titik dan Muka. **Ditulis sesi ini, belum dites di HP.**
+- **Belum dikerjakan:** tes browser (menunggu persetujuan pengguna), dan penyorotan garis sisi yang terpilih.
 
 **Tahap 2c dan 2d (belum dikerjakan):**
 - **2c:** Pin, Stitch, Average Islands Scale. Butuh logika baru.
@@ -40,7 +41,7 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - Rincian ada di `UV_EDITOR.md` bagian 4.
 
 ## Sedang menunggu (menunggu pengguna)
-- **Cek di HP:** layout UV (42% dan 40%), toolbar kiri berikon, lebar minimum saat geser, dan baris mode seleksi (Sisi dan Pulau). Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari.
+- **Cek di HP:** layout UV (42% dan 40%), toolbar kiri berikon dan pegangan titik enam, lebar minimum saat geser, header UV satu baris, tombol maksimalkan, dan baris mode seleksi (Sisi dan Pulau) termasuk dua jari. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari.
 - **Ctrl+Z setelah New Scene:** pengguna perlu mencoba dan memberi tahu hasilnya. Jika tidak kembali, impor ulang dari `rok_smk_v16.glb`.
 - **Menu jenis area "Panel uji":** belum dikonfirmasi tampil di HP.
 - **Pose rest (`99a5fb9`):** commit lokal, belum di GitHub. Perlu di-push dari perangkat yang punya git.

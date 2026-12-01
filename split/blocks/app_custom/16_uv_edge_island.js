@@ -1,10 +1,9 @@
 // ===== Tahap 2b UV Editor: mode Sisi (edge) dan Pulau (island) =====
 // Tap untuk memilih. Mode Sisi memilih dua sudut dari garis UV terdekat.
 // Mode Pulau memilih semua muka yang tersambung lewat tepi UV (pulau).
+// Satu jari = tap pilih. Dua jari = geser dan cubit (seperti mode Titik dan Muka).
 // Memakai helper dari app_main/09.js (window.uvHelp) dan state window.uvEd.
 // Acuan: UV_EDITOR.md bagian 1 dan 4.
-// Batasan sementara: di mode Sisi dan Pulau, geser dan cubit belum aktif.
-// Mode Titik dan Muka tidak berubah.
 (function () {
 'use strict';
 var EPS = 1e-5;
@@ -127,22 +126,46 @@ window.uvSetMode = function (id) {
   return true;
 };
 
+// Jumlah jari yang sedang menyentuh kanvas, dan apakah sudah ada gerakan dua jari
+var ptrs = new Set();
+var gesture = false;
+
 function install() {
   var canvas = document.getElementById('uv-preview-canvas');
   if (!canvas || canvas.__uvSpecial || !H() || !E()) return false;
   canvas.__uvSpecial = true;
   var host = canvas.parentElement || canvas;
-  // Fase capture di induk: di mode Sisi dan Pulau, tekan kanvas tidak mulai geser
+
   host.addEventListener('pointerdown', function (ev) {
-    if (ev.target === canvas && special()) ev.stopPropagation();
+    if (ev.target !== canvas) return;
+    ptrs.add(ev.pointerId);
+    if (ptrs.size >= 2) gesture = true;
+    // Satu jari: biarkan kode bawaan mencatat sentuhan. Gerakannya dihentikan di bawah.
   }, true);
-  // Lepas jari di mode Sisi dan Pulau = tap pilih (tanpa listener kanvas bawaan)
-  host.addEventListener('pointerup', function (ev) {
+
+  host.addEventListener('pointermove', function (ev) {
     if (ev.target !== canvas || !special()) return;
-    ev.stopPropagation();
-    E().drag = null;
-    tap(canvas, ev);
+    // Satu jari di mode Sisi dan Pulau: jangan geser UV. Dua jari: biarkan (geser dan cubit).
+    if (ptrs.size <= 1 && !gesture) ev.stopPropagation();
   }, true);
+
+  host.addEventListener('pointerup', function (ev) {
+    if (ev.target !== canvas) return;
+    var satuJari = ptrs.size === 1 && !gesture;
+    ptrs.delete(ev.pointerId);
+    if (special() && satuJari) {
+      ev.stopPropagation();
+      E().drag = null;
+      tap(canvas, ev);
+    }
+    if (ptrs.size === 0) gesture = false;
+  }, true);
+
+  var batal = function (ev) {
+    ptrs.delete(ev.pointerId);
+    if (ptrs.size === 0) gesture = false;
+  };
+  host.addEventListener('pointercancel', batal, true);
   return true;
 }
 var tries = 0;
