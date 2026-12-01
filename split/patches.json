@@ -13,5 +13,10 @@
     "nama": "Tahap 2b UV: ekspos helper (uvAt, uvEditObj, drawUVPreview, dll) ke window.uvHelp untuk app_custom/16",
     "old": "      function uvPick(canvas, x, y, poly) {",
     "new": "      window.uvHelp = { uvAt, uvEnsure, uvEditObj, uvSelKeys, uvToCanvas, uvFromCanvas, uvEdgeList, uvSyncOut, drawUVPreview, uvFitView, getPoly };\n      function uvPick(canvas, x, y, poly) {"
+  },
+  {
+    "nama": "Lebar minimum area saat digeser (160 px per sisi, supaya kolom UV tidak mengecil sampai sempit)",
+    "old": "            ref.ratio = Math.min(0.9, Math.max(0.1, r));",
+    "new": "            const minR = eff === 'row' ? Math.min(0.45, 160 / Math.max(1, rc.width)) : 0.1;\n            ref.ratio = Math.min(1 - minR, Math.max(minR, r));"
   }
 ]
