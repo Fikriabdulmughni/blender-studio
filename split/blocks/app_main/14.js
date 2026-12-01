@@ -412,6 +412,7 @@
         seqProps: { label: 'Video Properties', el: () => { seqBuildPanels(); return seqEls.props; } },
         seqSide: { label: 'Video Side Bar', el: () => { seqBuildPanels(); return seqEls.side; } },
       });
+      if (window.AreaPanels) Object.assign(AREA_TYPES, window.AreaPanels.areaTypeEntries()); // panel AreaPanels di menu area
       const AREA_HIDEABLE_RIGHT = ['outliner', 'properties'];
       const AREA_WS_PRESET = { layout: 'layout', modeling: 'modeling', sculpting: 'sculpting', uv: 'uv', animation: 'animation', shading: 'shading', compositing: 'compositing', video: 'video' };
       const leafN = (type) => ({ t: 'leaf', type });
