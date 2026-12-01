@@ -3,7 +3,7 @@
 Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128) yang meniru Blender 5.0. Pengguna berbahasa Indonesia dan hanya memakai HP Android.
 
 ## Langkah pertama (wajib)
-1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per Selasa, 01 Desember 2026, 16:52 WIB HEAD adalah `e3c1e5f`.
+1. Cek commit terbaru pada branch `blend-multiversion-reader`. Itu sumber kebenaran untuk commit terbaru. Per Selasa, 01 Desember 2026, 16:55 WIB HEAD adalah `6d30982` (commit tes dan status ini ada di atasnya).
 2. Baca `build-info.txt` di root repo. Itu catatan otomatis dari GitHub Actions: commit sumber yang dibangun, md5 HTML, waktu build, status sintaks JS, status perbaikan FBX, dan hasil tes Node. Jika baris tes bukan "LULUS", jangan anggap fitur siap.
 3. Baca `HANDOFF_UPDATE.md` bagian 10 untuk status fitur.
 4. Tugas aktif ada di bagian "Tugas berikutnya" di bawah.
@@ -29,10 +29,10 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 11. **HEAD dan referensi commit otomatis.** Setiap commit yang mengubah repo wajib langsung memperbarui nilai HEAD di "Langkah pertama" nomor 1 dan di bagian Status ke commit terbaru, tanpa diminta pengguna. Jangan biarkan angka HEAD tertinggal.
 
 ## Status
-- **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Build terakhir yang tercatat di `build-info.txt` (Selasa, 01 Desember 2026, 16:38 WIB): commit sumber `2e18b3c`, md5 `cc374a0ac0fcd6f2e2a7e0c5ac3ab3f1`, ukuran 1.950.480 byte, sintaks JS OK, tes Node `bridge_edge_test.js` dan `bridge_merge_test.js` LULUS. Build dari `e3c1e5f` belum dicatat di `build-info.txt`.
-- **Commit terbaru di remote (HEAD):** `e3c1e5f` (Selasa, 01 Desember 2026, 16:52 WIB).
-- **API panel area (`AreaPanels`, Selasa, 01 Desember 2026, 16:52 WIB):** `app_custom/12_area_panels.js` dan dokumentasi `split/PANEL_API.md`. Modul lain (termasuk AI) bisa `register`, `mount`, `unmount`, `dispose`, dan `list` panel. Belum muncul di menu pilihan area: itu butuh satu baris di `app_main/14.js` (lihat `PANEL_API.md`, bagian "Integrasi menu").
-- **Area resize tahap 1 (Selasa, 01 Desember 2026, 16:37 WIB):** `app_custom/11_area_resize.js`, garis pemisah antar area 14 px dan terlihat. Logika geser di `buildAreaDom` tidak diubah. Belum dites di HP. Tahap 2 (split dan join dari sudut) belum ada.
+- **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Build terakhir yang tercatat di `build-info.txt` (Selasa, 01 Desember 2026, 16:42 WIB): commit sumber `e3c1e5f`, md5 `c310b37298916f06021913f67c629e0c`, ukuran 1.954.095 byte, sintaks JS OK, tes Node `bridge_edge_test.js` dan `bridge_merge_test.js` LULUS.
+- **Commit terbaru di remote (HEAD):** `6d30982` (Selasa, 01 Desember 2026, 16:52 WIB).
+- **API panel area (`AreaPanels`):** `app_custom/12_area_panels.js` dan `split/PANEL_API.md`. **Tes browser lulus (Selasa, 01 Desember 2026, 16:55 WIB), 10 cek:** register, list, mount, unmount, get, error di dalam panel tidak menghentikan aplikasi, dispose, validasi id, dan validasi mount. Belum ada di menu pilihan area: butuh satu baris di `14.js` (lewat git).
+- **Area resize tahap 1:** `app_custom/11_area_resize.js`, garis pemisah 14 px dan terlihat. **Tes browser desktop lulus (Selasa, 01 Desember 2026, 16:55 WIB):** lebar garis 14 px, geser mouse 120 px membuat area kiri 912 -> 1027 px dan kanan 354 -> 239 px, rasio tersimpan di `studioAreaLayout.v3`, tidak ada error. Belum dites di HP.
 - **Commit lokal `99a5fb9` (perbaikan pose rest di `08.js`) belum ada di GitHub.** Dicek 01 Des 2026, 16:40 WIB: commit itu tidak ditemukan di remote. Belum bisa di-push dari sesi ini karena tidak ada salinan repo lokal, dan `08.js` terlalu besar untuk diedit lewat konektor. Lihat tugas 1 di bawah.
 - **Bridge di HP:** dulu lewat tombol melayang (dikonfirmasi pengguna 01 Des 2026), sekarang lewat Ctrl+E (menu Edge). Tes browser lulus.
 - **Tombol P (Separate):** ada di bar keyboard lewat `StudioKeys.register`. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026): sudah beres.
