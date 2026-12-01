@@ -2,76 +2,77 @@
 
 File ini untuk AI berikutnya. Isinya singkat, dibagi per topik. Baca bagian yang kamu perlukan saja.
 
-## 1. Basis proyek
+## 1. Basis proyek dan sumber status
 - Basis resmi sekarang adalah folder `split/` (source modular).
-- `blender_studio.html` di root repo adalah hasil build dari `split/`. Jangan edit file HTML itu langsung.
-- Build: `cd split && python3 build.py ../blender_studio.html`
-- Build otomatis oleh GitHub Actions (lihat `build-info.txt`). Build terakhir yang tercatat: commit `41de980`, md5 `28b5b4cbf8b2a3541959e57ca7759345`.
+- `blender_studio.html` di root repo adalah hasil build dari `split/`. Jangan edit file HTML itu langsung. Dibangun otomatis oleh GitHub Actions.
+- Build lokal (hanya untuk pengecekan): `cd split && python3 build.py ../blender_studio.html`
+- **Status fitur:** `STATUS.md`.
+- **Riwayat perubahan:** `RIWAYAT_OTOMATIS.md` (dibuat otomatis dari `git log` setiap build, jangan diedit).
+- **Info build:** `build-info.txt`.
+- **Prompt untuk AI berikutnya:** `PROMPT_SESI_BERIKUTNYA.md`.
 
 ## 2. Tiga file inti
 Ini yang diminta pengguna untuk diserahkan saat kuota hampir habis:
-1. `split/` (source modular: template.html, blocks/, build.py, README.md)
-2. `tests/` (skrip tes dari sesi lain)
+1. `split/` (source modular: template.html, blocks/, build.py, README.md, patches.json)
+2. `tests/` (skrip tes)
 3. `HANDOFF.md` (catatan serah terima dan prosedur cepat)
 
-Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian PERINTAH CEPAT.
+Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian PERINTAH CEPAT. Jangan sertakan `blender_studio.html`, karena sudah dibangun otomatis di repo.
 
 ## 3. Aturan kerja dari pengguna (wajib)
-- **Commit dan push otomatis** setiap ada perubahan. Pengguna tidak perlu meminta.
-- **Setiap commit dan push WAJIB juga memperbarui `STATUS.md` dan `RIWAYAT.md`.** Status tidak lagi ditulis di file ini (lihat bagian 10). Tidak ada pengecualian.
+- **Commit dan push otomatis** setiap ada perubahan. Jangan tunggu diminta.
+- **Perintah "update" dari pengguna:** cocokkan `STATUS.md` dengan `git log` dan `build-info.txt`, perbaiki yang tidak cocok, lalu commit. Jangan ubah status fitur (misalnya "sudah dites di HP") tanpa bukti: hasil tes di chat atau konfirmasi langsung dari pengguna.
 - **Tes hanya dijalankan setelah pengguna setuju.** Jangan jalankan tes sendiri.
-- **Hemat token.** Jangan baca blok `vendor_*` kecuali benar-benar perlu. Jangan kirim HTML utuh kecuali diminta.
-- Jawab dalam bahasa Indonesia yang sederhana. Pengguna bukan programmer.
+- **Hemat token.** Jangan baca blok `vendor_*` kecuali perlu. Jangan kirim HTML utuh kecuali diminta.
+- Jawab dalam bahasa Indonesia sederhana. Pengguna bukan programmer. Di HP, beri langkah satu per satu.
 
-## 3b. Aturan jeda dan kuota
-Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang muncul (sekitar 90%), kadang tidak. Karena itu jangan bergantung pada angka token.
-1. **Peringatan kuota dari sistem jadi patokan utama.** Begitu muncul, berhenti, simpan kondisi, dan tulis masalah yang belum selesai di `STATUS.md` untuk sesi berikutnya.
-2. **Sebelum operasi besar, simpan dulu.** Operasi yang mengirim atau membangun file besar (misalnya `split/blocks/app_main/14.js` atau build `blender_studio.html`) didahului catatan status singkat di `STATUS.md`.
-3. **Tes yang lama dan boros ditanyakan dulu.** Sebutkan perkiraan biayanya, lalu tunggu jawaban pengguna.
-4. **Tanpa peringatan, kerjakan langkah kecil.** Setiap langkah dibuat kecil dan bisa berhenti kapan saja.
-5. **Jeda bukan kegagalan.** Berhenti dengan rapi lebih baik daripada memaksakan langkah besar yang bisa putus di tengah.
+## 3b. Kuota dan jeda
+- Pengguna tidak bisa melihat sisa token. Peringatan kuota dari sistem jadi patokan utama. Begitu muncul, berhenti, lalu tulis masalah yang belum selesai di `STATUS.md`.
+- Langkah dibuat kecil dan bisa berhenti kapan saja. Jeda bukan kegagalan.
 
 ## 4. Cara mengedit
-- Perubahan fitur baru ditulis di `split/blocks/app_custom/` lalu di-build.
-- Perubahan tampilan sebaiknya lewat CSS di `app_custom/`.
-- Perubahan pada blok inti (`app_main`, `app_keys`, dan lainnya) hanya bila perlu. Cek dulu dengan membaca `split/README.md` dan `split/INDEX.txt`.
+- Fitur baru ditulis sebagai file kecil di `split/blocks/app_custom/`, lalu dibangun otomatis.
+- **File besar** (`08.js`, `14.js`, `template.html`) tidak bisa diedit sebagian lewat konektor. Untuk perubahan kecil, tambahkan penggantian teks ke `split/patches.json`. Build hanya menerapkannya kalau teks lama cocok tepat sekali. Untuk perubahan besar, pakai git lokal.
+- Tampilan sebaiknya lewat CSS di `app_custom/`.
 - Jangan menghapus elemen HTML yang kodenya masih memanggil id-nya. Sembunyikan lewat CSS.
-- Setelah mengedit, build ulang, lalu commit dan push. Jangan commit file yang tidak berubah.
-- **Jangan menulis ulang file besar dari potongan.** Ambil file utuh dulu, periksa awal dan akhirnya, baru ubah.
-- **File besar (di atas sekitar 20 KB)** hanya lewat git dari perangkat yang punya kredensial, atau edit langsung di GitHub oleh pengguna. `14.js`, `08.js`, dan `template.html` termasuk.
+- Setelah mengedit: cek sintaks dari build lokal, commit, push.
 
-## 5. Status fitur
-- Sudah ada di basis: Data Kamera, DOF (di Camera View dan render), frame Camera View mengikuti resolusi output, gizmo, rotasi urutan Euler Blender, memori scroll panel saat undo dan redo, scrub angka di seluruh aplikasi, Pivot, Select, panel keyboard, 3D Cursor.
-- Status lengkap, termasuk yang sudah dites dan yang menunggu pengguna: lihat `STATUS.md`.
+## 5. Tes yang tersedia
+- `tests/bridge_edge_test.js`: tes Node untuk Bridge dan seleksi edge (7 kasus). Dijalankan otomatis oleh workflow.
+- `tests/bridge_merge_test.js`: tes Node untuk Merge dan Merge Factor (13 kasus). Dijalankan otomatis oleh workflow.
+- `tests/glb_roundtrip_test.py <model.glb>`: impor GLB, export, impor ulang. Butuh Playwright dan Chromium.
+- Tes browser lain (Bridge di HP, Separate, FBX, layout) dijalankan manual di container. Skripnya ada di `/home/claude` dan tidak disimpan di repo.
 
-## 6. Yang belum dikerjakan (opsional, pilih sesuai permintaan pengguna)
-- Daftar lengkap ada di `STATUS.md`, bagian "Belum dikerjakan" dan "Sedang menunggu".
-- Gizmo yang mirip Blender (perlu screenshot referensi dari pengguna).
-- Rig dan armature dari `.blend` belum didukung.
-- Bridge sesuai Blender: lihat `BRIDGE_TUGAS.md`.
+## 6. Jebakan teknis
+- `selectObject(id)` menerima **id**, bukan objek.
+- Undo membuat ulang objek dari snapshot. Setelah undo, referensi objek lama tidak berlaku. Cari ulang objek lewat `name` atau `id`.
+- Di Chromium headless, dialog simpan tidak bisa tampil. Nonaktifkan dengan `ctx.add_init_script("delete window.showSaveFilePicker;")`.
+- Ekspor FBX/GLB di tes: klik `[data-action="export-fbx"]` (atau `export-glb`), lalu klik `#exp-save`, dan tangkap download dengan `expect_download`.
+- Impor file di tes: `set_input_files('#import-file-input', path)`.
+- `window.studio.state` dan `window.studio.getPoly` tersedia di build biasa.
+- `PolyBridge` dan `BridgePanel` ada di `window`. `window.PolyLib.PolyMesh` adalah class asli.
+- `window.StudioKeys.register({ id, label, key, group, title })` menambah tombol ke bar keyboard.
+- Seleksi tes browser: set `state.editSelection` dengan `{ objId, vertIndices, faceIndices, poly: true, edges }`, lalu set `state.interactionMode = 'edit'`.
+- Tap di HP untuk tes: `pg.touchscreen.tap(x, y)` di Playwright.
+- Hasil tes browser yang "tidak berubah" bisa karena membaca objek lama. Cari ulang objek sebelum membaca hasil.
 
 ## 7. Catatan repo
-- Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`.
-- Sebelum menyatakan "belum dipush", cek dulu dengan `git rev-list --count @{u}..HEAD`.
-- Prompt untuk sesi AI berikutnya: `PROMPT_SESI_BERIKUTNYA.md`. Di sana ada cara membaca status, aturan kerja, dan tugas berikutnya.
+- Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`. Workflow juga ada di `main` agar tombolnya muncul di tab Actions.
+- Sebelum menyatakan "belum di-push", cek dengan `git fetch origin <branch>` lalu `git rev-list --count origin/<branch>..HEAD`.
+- Token yang pernah dibagikan di chat dianggap bocor. Jangan dipakai, dan jangan disimpan di repo, `.git/config`, atau file mana pun.
+- Commit dari bot (`github-actions[bot]`) bisa muncul di branch. Itu normal. Tarik dulu (`git pull`) sebelum push.
 
-## 8. Jika pengguna hanya memberi tiga zip (tanpa akses repo)
-1. Ekstrak tiap zip ke folder baru yang kosong, misalnya `incoming/split`, `incoming/tests`, `incoming/handoff`.
+## 8. Jika pengguna memberi tiga zip (tanpa akses repo)
+1. Ekstrak tiap zip ke folder kosong (`incoming/split`, `incoming/tests`, `incoming/handoff`).
 2. Pastikan repo bisa diakses. Jika tidak, beri tahu pengguna dan minta akses.
-3. Salin isi zip split ke `split/` di repo, salin tests ke `tests/`, dan salin HANDOFF.md ke root. Jika berisi perubahan dibanding repo, gabungkan dengan hati-hati.
-4. Bangun ulang `blender_studio.html`, lalu commit dan push otomatis sesuai aturan di bagian 3.
+3. Salin `split/` dan `tests/` ke repo. Gabungkan dengan hati-hati jika ada perubahan.
+4. Commit dan push. Build dilakukan otomatis oleh workflow.
 5. Jangan jalankan tes. Jangan kirim HTML utuh kecuali diminta.
 
-## 9. Aturan otomatis: setiap kali pengguna minta "3 file inti"
-1. Perbarui `STATUS.md` dan `RIWAYAT.md` dengan apa yang sudah dan belum selesai. Tulis tanggal dan jam (WIB) saat update.
-2. Build: `cd split && python3 build.py ../blender_studio.html`, lalu cek sintaks JS hasil build.
-3. Commit dan push otomatis (lihat bagian 3).
-4. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
+## 9. Saat pengguna minta "3 file inti"
+1. Perbarui `STATUS.md` jika ada status yang berubah.
+2. Commit dan push.
+3. Kirim tiga file inti ke pengguna: `split/` dan `tests/` sebagai zip, dan `HANDOFF.md`.
 
 ## 10. Status
-Status tidak lagi ditulis di file ini, supaya tidak ada dua sumber yang bisa tidak sinkron:
-- **`STATUS.md`**: apa yang sudah jadi, apa yang menunggu pengguna, dan apa yang belum dikerjakan.
-- **`RIWAYAT.md`**: catatan per commit, dengan hari, tanggal, tahun, dan jam WIB.
-- **`build-info.txt`**: hasil build otomatis terakhir (commit sumber, md5, tes).
-
-Ketiganya dibaca lebih dulu daripada file ini. Lihat `PROMPT_SESI_BERIKUTNYA.md`.
+Sudah tidak ada di file ini. Lihat `STATUS.md` (status) dan `RIWAYAT_OTOMATIS.md` (riwayat). Prompt untuk sesi berikutnya ada di `PROMPT_SESI_BERIKUTNYA.md`.
