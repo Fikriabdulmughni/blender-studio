@@ -4,7 +4,7 @@
 - `template.html`: kerangka HTML. Setiap `@@BLOCK nama@@` diganti isi folder `blocks/nama/`.
 - `blocks/<nama>/NN.js|css`: potongan kode. Digabung berurutan (01, 02, ...).
 - `build.py`: menggabung semuanya menjadi SATU file HTML (tetap satu file untuk dikirim ke HP).
-- **Build HTML sekarang otomatis** oleh GitHub Actions (`.github/workflows/build-html.yml`) setiap ada perubahan di folder ini. Jangan build manual.
+- **Build HTML sekarang otomatis** oleh GitHub Actions (`.github/workflows/build-html.yml`) setiap ada perubahan di folder ini. Tes Node dijalankan dulu. Kalau gagal, tidak ada yang dikomit. Jangan build manual.
 
 Perintah build (dari folder ini), hanya untuk pengecekan lokal:
     python3 build.py ../out/blender_studio.html
@@ -23,6 +23,6 @@ Verifikasi asal (harus identik dengan upload):
 
 ## Aturan
 - Baca `INDEX.txt` dulu untuk mencari fungsi, lalu buka hanya potongan yang relevan (offset/limit).
-- Tes yang tersedia di `tests/`: `bridge_edge_test.js` (7 kasus) dan `bridge_merge_test.js` (13 kasus), dijalankan dengan Node.
+- Tes yang tersedia di `tests/`: `bridge_edge_test.js` (7 kasus) dan `bridge_merge_test.js` (13 kasus), dijalankan dengan Node dan otomatis oleh workflow.
 - Perubahan kecil di `app_main`: cukup edit potongan terkait. Jangan menggabung ulang potongan menjadi satu file di sesi kerja.
 - Setelah tes sentuhan di HP oleh pengguna, status fitur dicatat di `HANDOFF_UPDATE.md` bagian 10.
