@@ -4,8 +4,9 @@
 - `template.html`: kerangka HTML. Setiap `@@BLOCK nama@@` diganti isi folder `blocks/nama/`.
 - `blocks/<nama>/NN.js|css`: potongan kode. Digabung berurutan (01, 02, ...).
 - `build.py`: menggabung semuanya menjadi SATU file HTML (tetap satu file untuk dikirim ke HP).
+- **Build HTML sekarang otomatis** oleh GitHub Actions (`.github/workflows/build-html.yml`) setiap ada perubahan di folder ini. Jangan build manual.
 
-Perintah build (dari folder ini):
+Perintah build (dari folder ini), hanya untuk pengecekan lokal:
     python3 build.py ../out/blender_studio.html
     python3 ../mkdbg.py        # (opsional) buat dbg.html untuk tes
 
@@ -17,9 +18,11 @@ Verifikasi asal (harus identik dengan upload):
   - `app_css_main`, `app_css_extra`: CSS.
   - `app_polylib`: model polygon (PolyLib).
   - `app_main/01..14.js`: logika utama (viewport, shading, kamera, render, dll). Daftar fungsi per potongan ada di `INDEX.txt`.
+  - `app_custom/`: fitur tambahan (Bridge, panel Bridge, tombol Bridge di HP).
 - `vendor_*`: PUSTAKA PIHAK KETIGA (Three.js addons: OrbitControls, TransformControls, GLTFLoader, ColladaLoader, GLTFExporter, dll). JANGAN dibaca atau diedit kecuali benar-benar perlu. Ini sumber utama pemborosan token.
 
 ## Aturan
 - Baca `INDEX.txt` dulu untuk mencari fungsi, lalu buka hanya potongan yang relevan (offset/limit).
-- Setelah edit, jalankan build, lalu tes: solid_ui_test.py (8/8), modstack_ui_test.py (13/13), subdiv_ui_test.py (12/12).
+- Tes yang tersedia di `tests/`: `bridge_edge_test.js` (7 kasus) dan `bridge_merge_test.js` (13 kasus), dijalankan dengan Node.
 - Perubahan kecil di `app_main`: cukup edit potongan terkait. Jangan menggabung ulang potongan menjadi satu file di sesi kerja.
+- Setelah tes sentuhan di HP oleh pengguna, status fitur dicatat di `HANDOFF_UPDATE.md` bagian 10.
