@@ -18,7 +18,7 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 ## Aturan (wajib, tanpa pengecualian)
 1. **Setiap perubahan kode di `split/` wajib diikuti pembaruan file ini** di commit berikutnya, sebelum sesi ditutup. Tidak perlu hash.
 2. **Sebelum mengubah kode**, baca `split/README.md`, `split/INDEX.txt`, dan daftar isi `tests/`. Tulis di chat file apa saja yang sudah dibaca.
-3. **HTML dibangun otomatis** oleh GitHub Actions (`.github/workflows/build-html.yml` di branch `blend-multiversion-reader`). Jangan build manual, jangan edit `blender_studio.html`, dan jangan kirim HTML lewat chat (sekitar 1,9 MB). Commit HTML dari bot diberi `[skip ci]`.
+3. **HTML dibangun otomatis** oleh GitHub Actions (`.github/workflows/build-html.yml` di branch `blend-multiversion-reader`). Setiap commit yang mengubah `split/` langsung menghasilkan `blender_studio.html` dan `build-info.txt`. Jangan build manual, jangan edit `blender_studio.html`, dan jangan kirim HTML lewat chat (sekitar 1,9 MB).
 4. **Tes hanya jika pengguna setuju.** Tes browser bisa dijalankan di container dengan Playwright (`PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`). Tes Node yang sudah ada: `tests/bridge_edge_test.js` (7 kasus) dan `tests/bridge_merge_test.js` (13 kasus).
 5. **Jangan mengarang perilaku Blender.** Ambil acuan dari manual resmi Blender atau screenshot dari pengguna.
 6. **File besar (di atas sekitar 20 KB)** hanya bisa ditulis ulang utuh lewat konektor GitHub. Jangan mengedit sebagian.
@@ -26,20 +26,17 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 8. Token GitHub yang pernah dibagikan di chat dianggap bocor. Jangan dipakai.
 
 ## Status
+- **Build HTML otomatis: BERFUNGSI.** Diuji dengan commit `8888f3e` (perubahan di `split/README.md`). Bot membuat commit `ee71454`, `build-info.txt` terbentuk, md5 HTML cocok dengan build lokal.
 - **Tombol Bridge di HP:** selesai (`split/blocks/app_custom/04_bridge_mobile.js`). Lulus tes browser: muncul di Edit Mode, bisa ditekan, menjalankan Bridge.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end.
-- **Build HTML otomatis:** workflow sudah dijalankan manual dan berhasil. Pemicu otomatis (saat `split/` berubah) **belum diuji**. Workflow sekarang juga menulis `build-info.txt`, tapi itu baru terbentuk setelah build berikutnya.
-- **Workflow juga disalin ke `main`** agar tombolnya muncul di tab Actions. Build tetap mengambil kode dari branch `blend-multiversion-reader`.
 - **Rig FBX:** belum selesai. Patch sementara ada di `split/build.py`. Detail di `FBX_TUGAS.md`.
 - **Bridge sesuai Blender:** Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, menu Edge belum ada. Detail di `BRIDGE_TUGAS.md`.
 - **Nama GLB:** underscore di awal hilang saat export (perbaikan aman, belum diterapkan). Titik hilang saat impor, menunggu keputusan pengguna.
 
 ## Tugas berikutnya (urut)
-1. Pengguna: jalankan workflow "Build HTML" sekali dari tab Actions (Run workflow, branch `blend-multiversion-reader`), supaya `build-info.txt` terbentuk.
-2. Pengguna: tes sentuhan di HP (pilih dua loop, tombol Bridge, panel Merge, menu Import, Safe Areas, Separate).
-3. Uji pemicu otomatis: setelah perubahan kode berikutnya di `split/`, pastikan tab Actions menampilkan run baru tanpa diklik manual.
-4. Rig FBX seperti Blender (menunggu izin pengguna untuk tes round-trip).
-5. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
+1. Pengguna: tes sentuhan di HP (buka HTML dari branch `blend-multiversion-reader`, pilih dua loop, tekan tombol Bridge di kanan bawah saat Edit Mode, centang Merge di panel, cek menu Import, Safe Areas, Separate).
+2. Rig FBX seperti Blender (menunggu izin pengguna untuk tes round-trip).
+3. Bridge sesuai Blender (menunggu screenshot Blender untuk Blend Path, Blend Surface, Profile).
 
 ## Aturan penghapusan setelah FBX selesai
 Hapus patch `PATCHES` di `split/build.py` dan `FBX_TUGAS.md` **hanya** kalau: (1) tes round-trip FBX sudah disetujui dan lulus, dan (2) `08.js` sudah diubah permanen (`|| perJoint[j].idx.length === 0` dihapus). Kalau syarat belum terpenuhi, jangan hapus apa pun.
