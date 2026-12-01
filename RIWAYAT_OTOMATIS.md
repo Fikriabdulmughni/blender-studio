@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 01 Dec 2026 20:15 WIB (`6c0c804`) UV toolbar: pegangan titik enam untuk memindah toolbar atas-bawah (posisi disimpan)
+- 01 Dec 2026 20:06 WIB (`e82e5e3`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 20:06 WIB (`3ad883c`) UV: toolbar kiri jadi ikon, lebar minimum area saat geser 160 px, status diperbarui
 - 01 Dec 2026 20:00 WIB (`cf03125`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 19:59 WIB (`049a4c6`) Tahap 2b UV: mode Sisi dan Pulau (app_custom/16), baris mode aktif, ekspos window.uvHelp via patches.json
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 15:07 WIB (`784d99f`) Prompt sesi berikutnya: catat perbaikan pose rest FBX (belum di-push, commit lokal 99a5fb9), status Safe Areas, dan langkah push lewat git karena 08.js terlalu besar untuk konektor
 - 01 Dec 2026 15:02 WIB (`0b22510`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 15:02 WIB (`dc570d1`) Dokumen: hapus catatan lama tentang tombol Bridge melayang
-- 01 Dec 2026 15:01 WIB (`9dc5c1c`) Dokumen: status terbaru (panel operasi, drag, menu Ctrl+E, bar keyboard, tes ekspor)
-- 01 Dec 2026 15:00 WIB (`77db2ab`) Build otomatis blender_studio.html [skip ci]
