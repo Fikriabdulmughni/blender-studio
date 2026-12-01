@@ -16,3 +16,4 @@ app_custom/00_oplast.js	panel opsi operator modular (OpLastPanel: register, open
 app_custom/03_bridge_panel.js	panel Bridge Edge Loops, memakai OpLastPanel (BridgePanel.open, snapshot)
 app_keys/01.js	bar tombol keyboard: StudioKeys (register, press, list, dispatch), kelompok otomatis, menu Atur
 app_custom/06_move_panel.js	panel Adjust Last Operation untuk Move (Object Mode, satu objek), memakai OpLastPanel
+app_custom/07_rotate_panel.js	panel Adjust Last Operation untuk Rotate (Object Mode, satu objek, Global)
