@@ -32734,7 +32734,7 @@ function css() {
   return '#opl-panel{position:fixed;left:8px;bottom:64px;width:270px;max-width:calc(100vw - 16px);z-index:140;' +
     'background:#2d2d2d;border:1px solid #1a1a1a;border-radius:4px;color:#e0e0e0;font:12px sans-serif;' +
     'box-shadow:0 4px 14px rgba(0,0,0,.55);display:none;user-select:none;}' +
-    '#opl-panel .opl-head{display:flex;align-items:center;gap:6px;padding:7px 8px;cursor:pointer;font-weight:600;}' +
+    '#opl-panel .opl-head{display:flex;align-items:center;gap:6px;padding:7px 8px;cursor:move;font-weight:600;touch-action:none;}' +
     '#opl-panel .opl-tri{font-size:10px;color:#bbb;width:10px;}' +
     '#opl-panel .opl-body{padding:0 8px 8px 8px;}' +
     '#opl-panel .opl-row{display:grid;grid-template-columns:1fr 1.1fr;align-items:center;gap:8px;margin:4px 0;}' +
@@ -32743,6 +32743,39 @@ function css() {
     'color:#eee;border:0;border-radius:3px;padding:0 6px;text-align:center;font:12px sans-serif;}' +
     '#opl-panel select{text-align:left;}' +
     '#opl-panel input[type=checkbox]{justify-self:start;width:14px;height:14px;margin:0;accent-color:#3d7ad6;}';
+}
+
+// Data panel yang disimpan di browser: posisi, lipat/buka, dan nilai terakhir per operator.
+// Aman kalau localStorage tidak tersedia (dibungkus try/catch).
+const STORE_KEY = 'studio.oplast.v1';
+let prefsCache = null;
+function prefs() {
+  if (!prefsCache) {
+    try { prefsCache = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { prefsCache = {}; }
+    if (!prefsCache.opts || typeof prefsCache.opts !== 'object') prefsCache.opts = {};
+  }
+  return prefsCache;
+}
+function savePrefs() { try { localStorage.setItem(STORE_KEY, JSON.stringify(prefs())); } catch (e) { /* abaikan */ } }
+
+// Posisi dijaga tetap di dalam layar
+function clampPos(left, top) {
+  const w = box && box.offsetWidth ? box.offsetWidth : 270;
+  const h = box && box.offsetHeight ? box.offsetHeight : 40;
+  return {
+    left: Math.min(Math.max(0, left), Math.max(0, window.innerWidth - w)),
+    top: Math.min(Math.max(0, top), Math.max(0, window.innerHeight - h))
+  };
+}
+function setPos(left, top) {
+  const c = clampPos(left, top);
+  box.style.left = c.left + 'px';
+  box.style.top = c.top + 'px';
+  box.style.bottom = 'auto';
+}
+function applySavedPos() {
+  const p = prefs().pos;
+  if (p && typeof p.left === 'number' && typeof p.top === 'number') setPos(p.left, p.top);
 }
 
 function ensureBox() {
@@ -32754,7 +32787,41 @@ function ensureBox() {
   box.id = 'opl-panel';
   box.innerHTML = '<div class="opl-head"><span class="opl-tri"></span><span class="opl-title"></span></div><div class="opl-body"></div>';
   document.body.appendChild(box);
-  box.querySelector('.opl-head').addEventListener('click', function () { collapsed = !collapsed; paint(); });
+  collapsed = !!prefs().collapsed;
+  applySavedPos();
+  window.addEventListener('resize', applySavedPos);
+
+  // Seret panel lewat judulnya. Ketuk tanpa geser = lipat atau buka.
+  const head = box.querySelector('.opl-head');
+  let drag = null;
+  head.addEventListener('pointerdown', function (e) {
+    const r = box.getBoundingClientRect();
+    drag = { x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false, id: e.pointerId };
+    try { head.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
+  });
+  head.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+    drag.moved = true;
+    setPos(drag.left + dx, drag.top + dy);
+  });
+  const end = function (e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    if (drag.moved) {
+      const r = box.getBoundingClientRect();
+      prefs().pos = { left: Math.round(r.left), top: Math.round(r.top) };
+    } else {
+      collapsed = !collapsed;
+      prefs().collapsed = collapsed;
+      paint();
+    }
+    savePrefs();
+    drag = null;
+  };
+  head.addEventListener('pointerup', end);
+  head.addEventListener('pointercancel', function () { drag = null; });
+
   box.addEventListener('change', onChange);
   return box;
 }
@@ -32804,6 +32871,8 @@ function onChange(e) {
   if (!def) return;
   const opts = readOpts(def);
   window.studio.state[stateKeyOf(def)] = opts;
+  prefs().opts[def.id] = opts;
+  savePrefs();
   try { cur.rerun(opts); } catch (err) { console.warn('OpLastPanel: rerun gagal', err); }
 }
 
@@ -32814,7 +32883,9 @@ function open(info) {
   if (!def) { console.warn('OpLastPanel: panel belum didaftarkan:', info.id); return; }
   ensureBox();
   const key = stateKeyOf(def);
-  const opts = normalize(def, Object.assign({}, def.defaults, window.studio.state[key] || {}));
+  // Nilai dari operasi ini didahulukan; kalau belum ada, pakai nilai terakhir yang disimpan
+  const saved = window.studio.state[key] || prefs().opts[def.id] || {};
+  const opts = normalize(def, Object.assign({}, def.defaults, saved));
   window.studio.state[key] = opts;
   cur = info;
   buildBody(def, opts);
