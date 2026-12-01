@@ -1,14 +1,14 @@
 # HANDOFF UPDATE: baca ini dulu sebelum mengerjakan apa pun
 
-File ini untuk AI berikutnya. Baca bagian yang diperlukan saja. Bagian 10 adalah status terbaru. Sumber kebenaran commit adalah `git log`, dan info build ada di `build-info.txt` (setelah workflow dijalankan).
+File ini untuk AI berikutnya. Baca bagian yang diperlukan saja. Bagian 10 adalah status terbaru. Sumber kebenaran commit adalah `git log`, dan info build ada di `build-info.txt`.
 
 ## 1. Basis proyek
 - Basis resmi adalah folder `split/` (source modular). Semua perubahan kode dilakukan di sana.
-- `blender_studio.html` di root adalah hasil build dari `split/`. **Dibangun otomatis oleh GitHub Actions** (`.github/workflows/build-html.yml`) setiap ada perubahan di `split/`. Bot mengkomitnya dengan pesan "Build otomatis blender_studio.html [skip ci]".
+- `blender_studio.html` di root adalah hasil build dari `split/`. **Dibangun otomatis oleh GitHub Actions** (`.github/workflows/build-html.yml`) setiap ada perubahan di `split/`, setelah tes Node lulus. Bot mengkomitnya dengan pesan "Build otomatis blender_studio.html [skip ci]", dan menulis `build-info.txt`.
   - **Jangan** build HTML secara manual, dan **jangan** mengirim HTML utuh lewat chat. File itu sekitar 1,9 MB.
   - **Jangan** mengedit `blender_studio.html` langsung.
-- **HTML terbaru di branch:** commit `237ebfc` (bot), md5 `8b15a44e69556a6b8f85b8a5124a87f4`, 1916622 byte. Ini cocok dengan build lokal dari kode `split/` pada commit yang sama. md5 `a0239714` dan `53221f04` yang pernah tertulis di dokumen lama sudah tidak berlaku.
-- Patch sementara rig FBX ada di `split/build.py` (lihat `FBX_TUGAS.md`).
+- HTML dan info build terbaru ada di `build-info.txt`. Angka md5 di dokumen lain bisa sudah tidak berlaku.
+- Patch sementara ada di `split/build.py` (bagian `PATCHES`). Lihat `FBX_TUGAS.md`.
 - Blok `app_main` adalah potongan dari satu IIFE. Jangan jalankan `node --check` langsung ke file blok. Cek sintaks dari HTML hasil build (ambil `<script>` terbesar, tanpa `src=`).
 - **Tes browser bisa dijalankan** di container: Playwright dan Chromium ada di `/opt/pw-browsers` (set `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`). Repo bisa di-clone dengan `git clone --branch blend-multiversion-reader --depth 1 https://github.com/Fikriabdulmughni/blender-studio.git`.
 
@@ -34,26 +34,23 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 3b. Kuota dan jeda
 - Peringatan kuota dari sistem adalah patokan utama. Begitu muncul, berhenti, catat kondisi di bagian 10, lalu beri tahu pengguna.
-- Langkah dibuat kecil dan bisa berhenti kapan saja. Jeda bukan kegagalan.
-- File besar (di atas sekitar 20 KB) tidak bisa diubah sebagian lewat konektor GitHub. Harus menulis ulang seluruh file.
+- File besar (di atas sekitar 20 KB) tidak bisa diubah sebagian lewat konektor GitHub. Harus menulis ulang seluruh file. Karena itu perbaikan kecil di file besar dilakukan lewat patch di `build.py`, lalu dipindah permanen kalau ada kesempatan.
 
 ## 4. Cara mengedit
 - Fitur baru ditulis di `split/blocks/app_custom/`, lalu dibangun otomatis. Build mengambil semua file di folder itu.
-- **Perhatian:** `app_custom` adalah `<script>` terpisah di scope global, sedangkan `app_main` dan `app_keys` berada dalam satu IIFE. Fungsi di `app_main` tidak bisa di-override dari `app_custom`, tapi `app_custom` bisa menjalankan aksi lewat DOM (misalnya `.click()` pada tombol) dan membaca `window.studio`.
+- **Perhatian:** `app_custom` adalah `<script>` terpisah di scope global, sedangkan `app_main` dan `app_keys` berada dalam satu IIFE. Fungsi di `app_main` tidak bisa di-override dari `app_custom`, tapi `app_custom` bisa menjalankan aksi lewat DOM (misalnya `.click()` pada tombol), membaca `window.studio`, dan mendaftarkan tombol ke `StudioKeys` (bar keyboard).
 - Perubahan di blok inti (`app_main`, `app_keys`, dll.) hanya bila perlu. Baca `split/README.md` dulu.
 - Setelah mengedit: cek sintaks dari build lokal (atau tunggu workflow), commit, push. Jangan commit file yang tidak berubah.
-- Jangan menulis ulang file besar dari potongan. Ambil file utuh dulu, cek awal dan akhirnya, baru ubah.
 
 ## 5. Status fitur
-- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo (dicek Subdivide dan Bridge), Camera View dengan Safe Areas dan Show Sensor (desktop), Separate (P) By Selection / By Loose Parts / By Material (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops dengan opsi Number of Cuts, Twist, Reverse, Interpolation Linear/Smooth, dan Merge, dan tombol Bridge yang terlihat di HP saat Edit Mode (lulus tes browser).
-- Import/export GLB: round-trip SAMA di model `rok_smk_v16.glb` (lihat bagian 12).
-- Import/export FBX: round-trip diuji untuk nama, vertex, dan transform. **Tulang (rig) FBX belum lengkap** (lihat `FBX_TUGAS.md`).
+- Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo, Camera View dengan Safe Areas dan Show Sensor (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (Number of Cuts, Twist, Reverse, Interpolation Linear/Smooth, Merge), tombol Bridge di HP yang muncul saat minimal dua loop edge terpilih, tombol P (Separate) di bar keyboard.
+- Import/export GLB: round-trip SAMA di `rok_smk_v16.glb`.
+- Import/export FBX: export menulis 48 tulang dan 144 Cluster (99 kosong). Impor ulang: 48 armature dan 64 objek total, 48 tulang tersambung di tiap mesh ber-skin. Diuji dengan Chromium di container. Perbaikan masih patch sementara.
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
-- **Verifikasi build otomatis:** jalankan workflow "Build HTML" sekali dari tab Actions (Run workflow, branch `blend-multiversion-reader`), supaya `build-info.txt` terbentuk. Setelah itu, uji pemicu otomatis dengan perubahan kode berikutnya di `split/`.
-- **Rig FBX** (tulang tanpa bobot ikut diekspor, dedupe tulang saat impor): patch sementara ada di `build.py`, perubahan permanen di `08.js` belum. Detail di `FBX_TUGAS.md`.
-- **Bridge Edge Loops sesuai Blender**: daftar lengkap ada di `BRIDGE_TUGAS.md`. Yang belum ada: Blend Path, Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops untuk lebih dari dua loop, Profile Factor, Profile Shape, dan menu Edge. Blend Path, Blend Surface, dan Profile butuh referensi perilaku Blender (screenshot) sebelum ditulis.
-- **Menu tahan layar Edit Mode** (`buildEditHoldMenu` di `app_main/12.js`) belum punya item Bridge. Tombol Bridge di HP sudah lewat `app_custom/04_bridge_mobile.js`, jadi ini opsional.
+- **Rig FBX: permanenkan patch.** Dua perubahan di `build.py` (tulang tanpa bobot dan dedupe tulang) harus ditulis permanen di `split/blocks/app_main/08.js`, lalu patch dihapus. Detail di `FBX_TUGAS.md`. Butuh izin pengguna karena menulis ulang file besar.
+- **Bridge Edge Loops sesuai Blender**: daftar lengkap ada di `BRIDGE_TUGAS.md`. Yang belum ada: Blend Path, Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops untuk lebih dari dua loop, Profile Factor, Profile Shape, dan menu Edge. Blend Path, Blend Surface, dan Profile butuh referensi perilaku Blender (screenshot).
+- **Menu tahan layar Edit Mode** (`buildEditHoldMenu` di `app_main/12.js`) belum punya item Bridge. Opsional, karena tombol Bridge di HP sudah ada.
 - **Nama GLB saat round-trip**:
   - Underscore di awal hilang saat export (`_rootJoint` jadi `rootJoint`). Penyebab: `sanitizeExportName` di `app_main/07.js`. Perbaikan aman, belum diterapkan.
   - Titik hilang saat impor (`72b...fbx` jadi tanpa titik). Penyebab: Three.js r128 `PropertyBinding.sanitizeNodeName`. Titik itu pemisah path animasi, jadi mengubahnya berisiko. Perlu keputusan pengguna.
@@ -65,12 +62,12 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - **Ortho di Camera View**: masih berupa pendekatan.
 - **Rig dan armature dari `.blend`**: belum didukung.
 - **Shortcut H** (sembunyikan objek): belum ada fungsinya. Cek dulu sebelum menambah tombol.
-- **Tes di HP** (dilakukan pengguna sendiri, belum dilakukan):
-  - Tombol Bridge di HP: pilih dua loop edge dengan sentuhan, lalu tekan tombol "Bridge" di kanan bawah saat Edit Mode.
-  - Merge di panel opsi.
-  - Menu Import (satu item "Import ›" yang dilipat).
-  - Overlay Safe Areas dan Show Sensor.
-  - Separate (P) dan DOF.
+- **Tes di HP** (dilakukan pengguna sendiri):
+  - Tombol Bridge di HP: pilih dua loop edge dengan sentuhan, tekan tombol Bridge di kanan bawah saat Edit Mode, centang Merge di panel.
+  - Tombol P di bar keyboard: buka bar keyboard, tekan P di Edit Mode, cek menu Separate.
+  - Impor FBX di HP: harus sekitar 64 objek untuk file uji.
+  - Menu Import, Safe Areas dan Show Sensor, Separate (P), DOF.
+- **Aset uji `rok_smk_v16.glb`**: ada di `/mnt/user-data/uploads` di sesi itu, bukan di repo. File biner tidak bisa dikomit lewat konektor GitHub.
 
 ## 7. Catatan repo dan push
 - Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`. Workflow juga ada di `main` agar tombolnya muncul di tab Actions. Build tetap mengambil kode dari branch `blend-multiversion-reader`.
@@ -93,25 +90,31 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 3. Commit dan push. Build HTML dilakukan otomatis oleh workflow.
 4. Kirim tiga file inti ke pengguna: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (sinkron dengan git log per 01 Des 2026, commit `aacd9c5`)
+## 10. Status terbaru (sinkron dengan git log per 01 Des 2026)
 
-**Build HTML otomatis:**
-- Workflow `.github/workflows/build-html.yml` ada di branch `blend-multiversion-reader` (commit `9586ac6`) dan di `main` (commit `f2e29ef`).
-- Sudah dijalankan manual dari tab Actions dengan hasil **Success**. Commit bot `237ebfc` berisi `blender_studio.html` dengan md5 `8b15a44e`, cocok dengan build lokal dari kode `split/`.
-- Workflow sekarang juga menulis `build-info.txt` (commit sumber, md5, ukuran, waktu). File itu **belum ada** karena workflow versi ini belum pernah dijalankan.
-- **Pemicu otomatis** (saat `split/` berubah) **belum diuji**.
-- Peringatan dari GitHub: Node.js 20 deprecated untuk sebagian action. Tidak memengaruhi hasil build.
+**Rig FBX (SEBAGIAN: diuji, masih patch sementara):**
+- Tes dengan `rok_smk_v16.glb` (48 tulang unik, 2 skin, 3 mesh ber-skin), menggunakan Chromium di container:
+  - **Ekspor:** 48 tulang (LimbNode) ikut ter-export. 144 Cluster, 99 di antaranya kosong (tulang tanpa bobot), sehingga tidak hilang.
+  - **Impor ulang, sebelum perbaikan:** 144 objek armature (satu per salinan tulang per mesh), 160 objek total.
+  - **Impor ulang, sesudah perbaikan:** 48 objek armature, 64 objek total, 48 nama tulang GLB ditemukan kembali. Skin tiga mesh masing-masing tetap 48 tulang tersambung. Tidak ada error.
+- Perbaikan ada sebagai patch sementara di `split/build.py` (`PATCHES`): commit `18060ad` (tulang tanpa bobot ikut ter-export) dan `c9c317c` (dedupe tulang saat impor). Belum permanen di `split/blocks/app_main/08.js`. Detail di `FBX_TUGAS.md`.
+- Belum diuji di HP.
+
+**Build HTML otomatis dengan tes Node (BERFUNGSI):**
+- `.github/workflows/build-html.yml` ada di branch `blend-multiversion-reader` dan di `main`.
+- Diuji dengan commit `37cbf3d`: tes Node lulus, `build-info.txt` terbentuk dengan commit sumber, md5, ukuran, waktu, dan status tes.
+- Workflow membangun HTML, cek sintaks, menjalankan dua tes Node, lalu mengkomit HTML dan `build-info.txt`. Jika tes gagal, build berhenti dan tidak ada yang dikomit.
 
 **Tombol Bridge di HP (SELESAI, lulus tes browser):**
-- File baru: `split/blocks/app_custom/04_bridge_mobile.js` (commit `e31c3df`).
-- Tombol "Bridge" kecil di kanan bawah. Muncul hanya saat `state.interactionMode === 'edit'`, dan memanggil `[data-editop="bridge"]` yang sudah ada.
-- Tes browser di container (mode HP 390x844, dengan sentuhan):
-  - Sebelum Edit Mode: tombol `display: none`.
-  - Di Edit Mode: tombol muncul di (309, 737) berukuran 69x35, masih dalam layar.
-  - Ditekan dengan sentuhan: 6 face jadi 10, panel opsi Bridge muncul.
-  - Kembali ke Object Mode: tombol hilang lagi.
-  - Tidak ada error halaman.
-- Catatan: tes ini memakai seleksi yang diset lewat kode (`state.editSelection`). Pemilihan loop dengan sentuhan di HP belum diuji.
+- File: `split/blocks/app_custom/04_bridge_mobile.js` (commit `33b0ef6`).
+- Muncul hanya di Edit Mode dan saat minimal dua loop edge terpilih (dicek dengan `PolyBridge.findSelectedLoops`). Memanggil `[data-editop="bridge"]` yang sudah ada.
+- Tes browser: tidak muncul di Object Mode, tidak muncul dengan satu ring, muncul dengan dua ring, dan menjalankan Bridge saat ditekan (6 face jadi 10).
+- Belum diuji dengan sentuhan pemilihan loop di HP.
+
+**Tombol P (Separate) di bar keyboard (SELESAI, lulus tes browser):**
+- File: `split/blocks/app_custom/05_separate_key.js` (commit `f361f3a`). Didaftarkan ke `StudioKeys` (bar keyboard).
+- Tes browser: terdaftar, tombol mengambang sudah tidak ada, menekan P di Edit Mode membuka menu By Selection, By Loose Parts, By Material.
+- Bar keyboard harus dibuka dulu lewat tombol keyboard di layar.
 
 **Merge Bridge (lulus tes Node dan browser):**
 - `tests/bridge_merge_test.js` (commit `4579e66`): 13 kasus Node, semua lulus.
@@ -120,11 +123,6 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 **Alur bridge (sudah dipetakan):**
 - `app_main/04.js` `polyExtraOp` cabang `bridge`: `PolyBridge.findSelectedLoops`, lalu `PolyBridge.bridgeLoops(..., state.bridgeOpts)`, lalu `BridgePanel.open`.
 - Dipanggil dari `polyOperation` dan `runEditSubElementOperation` (`app_main/06.js`).
-- Tombol bar Edit Mode disembunyikan oleh `setInteractionMode` (`app_main/10.js`). Itu tidak diubah, karena tombol baru sudah menutup kebutuhan di HP.
-
-**Rig FBX (tidak berubah):**
-- Keputusan pengguna: setiap tulang ditulis sebagai Cluster, termasuk tulang tanpa bobot.
-- Patch sementara ada di `split/build.py` (commit `18060ad`). Perubahan permanen di `08.js` belum ada. Aturan penghapusan ada di `PROMPT_SESI_BERIKUTNYA.md`.
 
 **Selesai dan dites (sebelum sesi ini):**
 - Bridge Edge Loops: operasi dengan data edge terpilih, jumlah titik beda (segitiga), Number of Cuts, Interpolation (Linear, Smooth), Reverse, Twist, panel opsi yang mengulang bridge dari snapshot dan menutup diri setelah undo. Tes Node `bridge_edge_test.js` 7 kasus lulus.
@@ -134,7 +132,6 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Undo berjalan benar.
 - Menu Import: satu item "Import ›" yang dilipat, 7 format. Lulus di desktop.
 - GLB round-trip (`rok_smk_v16.glb`): SAMA. 61 node, 3 mesh, 1 skin unik, 3592 segitiga.
-- Reverse dan Twist: mengubah pasangan di browser.
 
 **Selesai, belum dites:**
 - DOF Blades, Rotation, Ratio: tersimpan di data kamera. Efek visual belum.
@@ -143,24 +140,28 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Klaim "segitiga 2280 diperbaiki" sebelumnya salah. Penyebab yang benar: welding vertex berposisi sama. Sudah diatasi dengan vertex salinan (lulus tes Node).
 - Klaim "undo rusak" sebelumnya salah. Undo berjalan.
 - Klaim "hair_blonde tanpa skin" sebelumnya salah. Node memakai skin 1.
-- Klaim md5 "53221f04" sebagai "build di repo" sebelumnya salah. Itu build lokal yang tidak pernah dikomit.
+- Klaim md5 lama sebagai "build di repo" sudah tidak berlaku. Acuannya sekarang `build-info.txt`.
+- Klaim bahwa tombol P di layar adalah Separate salah. Tombol P di layar lama adalah toggle ortho. Separate sekarang ada di bar keyboard.
 
-**Pekerjaan terbuka** (lihat bagian 6): verifikasi build otomatis (jalankan sekali manual, lalu cek `build-info.txt`), tes sentuhan di HP oleh pengguna, rig FBX, Bridge sesuai Blender, nama GLB.
+**Pekerjaan terbuka** (lihat bagian 6): permanenkan patch FBX di `08.js`, tes sentuhan di HP, Bridge sesuai Blender, nama GLB (underscore aman; titik perlu keputusan).
 
 ## 11. Jebakan teknis (dari sesi ini)
 - `selectObject(id)` menerima **id**, bukan objek.
 - Undo membuat ulang objek dari snapshot. Setelah undo, referensi objek lama tidak berlaku. Cari ulang objek lewat `name` atau `id`.
 - Di Chromium headless, dialog simpan tidak bisa tampil. Nonaktifkan dengan `ctx.add_init_script("delete window.showSaveFilePicker;")`.
+- Ekspor FBX/GLB di tes: klik `[data-action="export-fbx"]` (atau `export-glb`), lalu klik `#exp-save`, dan tangkap download dengan `expect_download`.
+- Impor file di tes: `set_input_files('#import-file-input', path)`.
 - `window.studio.state` dan `window.studio.getPoly` tersedia di build biasa. `window.__st` hanya di build debug.
 - `window.studio.camView()` mengembalikan objek kamera aktif (atau null).
 - `PolyBridge` dan `BridgePanel` ada di `window`. `window.PolyLib.PolyMesh` adalah class asli: pakai untuk tes yang butuh `addVertex` asli (skin).
+- `window.StudioKeys.register({ id, label, key, group, title })` menambah tombol ke bar keyboard. `key` mengirim shortcut keyboard, `action` menjalankan fungsi.
 - Tes Node untuk blok app: baca `02_bridge.js` lewat `vm` (lihat `tests/bridge_edge_test.js`). File blok lain tidak bisa dibaca langsung karena potongan dari satu IIFE.
 - Hasil tes browser yang "tidak berubah" bisa karena membaca objek lama. Selalu cari ulang objek sebelum membaca hasil.
 - Seleksi tes browser: set `state.editSelection` dengan `{ objId, vertIndices, faceIndices, poly: true, edges }`, lalu set `state.interactionMode = 'edit'`. Pemilihan lewat sentuhan tidak dipakai di tes ini.
 - Tap di HP untuk tes: `pg.touchscreen.tap(x, y)` di Playwright bekerja pada tombol di pojok kanan bawah.
 
-## 12. Tes yang tersedia (di repo)
-- `tests/glb_roundtrip_test.py <model.glb>`: impor GLB, export, impor ulang, bandingkan triangle, mesh, skin unik, dan node (tanpa Cube). Butuh Playwright dan Chromium. Model tidak disimpan di repo. Status terakhir: SAMA.
-- `tests/bridge_edge_test.js`: tes Node untuk Bridge dan seleksi edge. Jalankan dengan `node tests/bridge_edge_test.js`. Status terakhir: 7 kasus LULUS.
-- `tests/bridge_merge_test.js`: tes Node untuk Merge dan Merge Factor. Jalankan dengan `node tests/bridge_merge_test.js`. Status terakhir: 13 kasus LULUS.
-- Tes browser (tombol Bridge HP, Merge end-to-end, panel Bridge, Separate, Camera View, Alt+klik, DOF, Import menu) belum disimpan sebagai file di repo. Skrip ada di container `/home/claude` dan isinya diringkas di bagian 10.
+## 12. Tes yang tersedia
+- `tests/glb_roundtrip_test.py <model.glb>`: impor GLB, export, impor ulang, bandingkan triangle, mesh, skin unik, dan node. Butuh Playwright dan Chromium. Model tidak disimpan di repo. Status terakhir: SAMA.
+- `tests/bridge_edge_test.js`: tes Node untuk Bridge dan seleksi edge. Status terakhir: 7 kasus LULUS. Dijalankan otomatis oleh workflow.
+- `tests/bridge_merge_test.js`: tes Node untuk Merge dan Merge Factor. Status terakhir: 13 kasus LULUS. Dijalankan otomatis oleh workflow.
+- Tes browser (tombol Bridge HP, tombol P, Merge end-to-end, impor dan ekspor FBX, panel Bridge, Camera View, Alt+klik, DOF, Import menu) belum disimpan sebagai file di repo. Skrip ada di container `/home/claude` (`btn_visibility.py`, `kb_p.py`, `merge_e2e.py`, `fbx_roundtrip.py`, `fbx_objects.py`, `skin_check.py`), dan isinya diringkas di bagian 10.
