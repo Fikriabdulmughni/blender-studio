@@ -25012,6 +25012,9 @@ function bevelEdges(mesh, pairs, w, segs) {
           created.mesh.quaternion.identity();
           created.mesh.scale.set(1, 1, 1);
         });
+        // Hitung ulang skinning dengan pose tulang yang sudah dipulihkan, supaya bentuk mesh sama seperti sebelum undo
+        scene.updateMatrixWorld(true);
+        state.objects.forEach(o => { if (o.skin && o.baseGeometry) evaluateSkinnedObject(o); });
         selectObject(data.selectedId && createdMap.has(data.selectedId) ? data.selectedId : (state.objects[0]?.id || null));
         // Kalau kamera yang sedang dilihat masih ada (berdasarkan nama), kembali ke Camera View dengan kamera itu
         const viewBack = viewName ? state.objects.find(o => o.isCamera && o.name === viewName) : null;
@@ -26251,10 +26254,11 @@ function writeGLTF(model, asBinary) {
 
         const nodeToCreated = new Map();
         const boneByName = new Map();
+        const dedupNodes = new Set(); // salinan tulang dari FBXLoader (satu per skin): induknya tidak boleh menimpa tulang asli
         nodesToImport.forEach((node, idx) => {
           const isMeshNode = Boolean(node.isMesh && node.geometry);
           const isBoneNode = Boolean(node.isBone || (node.userData && node.userData.blenderIsArmature));
-          if (isBoneNode && boneByName.has(node.name)) { nodeToCreated.set(node, boneByName.get(node.name)); return; }
+          if (isBoneNode && boneByName.has(node.name)) { nodeToCreated.set(node, boneByName.get(node.name)); dedupNodes.add(node); return; }
           let clonedGeo = null;
           let colorHex = '#cccccc';
 
@@ -26303,9 +26307,11 @@ function writeGLTF(model, asBinary) {
         });
 
         nodesToImport.forEach(node => {
+          if (dedupNodes.has(node)) return;
           const created = nodeToCreated.get(node);
           if (node.parent && nodeToCreated.has(node.parent)) {
             const parentCreated = nodeToCreated.get(node.parent);
+            if (parentCreated === created) return; // jangan jadi induk diri sendiri
             parentCreated.mesh.add(created.mesh);
             created.parentId = parentCreated.id;
           }
