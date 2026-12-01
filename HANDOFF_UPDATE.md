@@ -67,7 +67,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - **Rig dan armature dari `.blend`**: belum didukung.
 - **Shortcut H** (sembunyikan objek): belum ada fungsinya. Cek dulu sebelum menambah tombol.
 - **Tes di HP** (dilakukan pengguna sendiri):
-  - Tombol Bridge di HP: pilih dua loop edge dengan sentuhan, tekan tombol Bridge di kanan bawah saat Edit Mode, centang Merge di panel.
+  - Bridge di HP: pilih dua loop edge dengan sentuhan, tekan Ctrl+E (atau tombol Ctrl+E di bar keyboard), lalu pilih Bridge Edge Loops dari menu Edge. Centang Merge di panel.
   - Tombol P di bar keyboard: sudah dikonfirmasi pengguna beres (01 Des 2026).
   - Impor FBX di HP: sudah dikonfirmasi pengguna beres (01 Des 2026).
   - Menu Import, Safe Areas dan Show Sensor, Separate (P), DOF.
@@ -139,8 +139,8 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - `.github/workflows/build-html.yml` ada di branch `blend-multiversion-reader` dan di `main`.
 - Diuji dengan commit `37cbf3d`: tes Node lulus, `build-info.txt` terbentuk dengan commit sumber, md5, ukuran, waktu, dan status tes.
 
-**Tombol Bridge di HP (SELESAI, lulus tes browser):**
-- File: `split/blocks/app_custom/04_bridge_mobile.js` (commit `33b0ef6`).
+**Tombol Bridge di HP (DIHAPUS 01 Des 2026, diganti menu Ctrl+E):**
+- File lama: `split/blocks/app_custom/04_bridge_mobile.js` (commit `33b0ef6`), sudah dihapus. Pengganti: `04_edge_menu.js`.
 - Muncul hanya di Edit Mode dan saat minimal dua loop edge terpilih (dicek dengan `PolyBridge.findSelectedLoops`). Memanggil `[data-editop="bridge"]` yang sudah ada.
 - Tes browser: tidak muncul di Object Mode, tidak muncul dengan satu ring, muncul dengan dua ring, dan menjalankan Bridge saat ditekan (6 face jadi 10).
 - Sudah diuji dengan sentuhan di HP oleh pengguna (01 Des 2026): oke.

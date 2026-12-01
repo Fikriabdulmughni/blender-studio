@@ -18,7 +18,7 @@ Verifikasi asal (harus identik dengan upload):
   - `app_css_main`, `app_css_extra`: CSS.
   - `app_polylib`: model polygon (PolyLib).
   - `app_main/01..14.js`: logika utama (viewport, shading, kamera, render, dll). Daftar fungsi per potongan ada di `INDEX.txt`.
-  - `app_custom/`: fitur tambahan (Bridge, panel Bridge, tombol Bridge di HP).
+  - `app_custom/`: fitur tambahan (Bridge, panel operasi, menu Edge Ctrl+E).
 - `vendor_*`: PUSTAKA PIHAK KETIGA (Three.js addons: OrbitControls, TransformControls, GLTFLoader, ColladaLoader, GLTFExporter, dll). JANGAN dibaca atau diedit kecuali benar-benar perlu. Ini sumber utama pemborosan token.
 
 ## Aturan

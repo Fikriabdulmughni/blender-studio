@@ -28,7 +28,7 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 
 ## Status
 - **Build HTML otomatis:** berfungsi, dengan tes Node dan pemeriksaan perbaikan FBX. Pemeriksaan FBX sudah dijalankan dan sukses (commit 937f9a6, 01 Des 2026).
-- **Tombol Bridge di HP:** hanya muncul saat minimal dua loop edge terpilih. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026): tes oke.
+- **Bridge di HP:** dulu lewat tombol melayang (dikonfirmasi pengguna 01 Des 2026), sekarang lewat Ctrl+E (menu Edge). Tes browser lulus.
 - **Tombol P (Separate):** ada di bar keyboard lewat `StudioKeys.register`. Lulus tes browser. Dikonfirmasi pengguna di HP (01 Des 2026): sudah beres.
 - **Merge dan Merge Factor:** selesai di kode, lulus 13 tes Node dan tes browser end-to-end. Dikonfirmasi pengguna di HP (01 Des 2026): tes oke.
 - **Rig FBX (permanen di `08.js` sejak 01 Des 2026):**
