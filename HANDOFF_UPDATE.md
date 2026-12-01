@@ -67,8 +67,8 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - **Shortcut H** (sembunyikan objek): belum ada fungsinya. Cek dulu sebelum menambah tombol.
 - **Tes di HP** (dilakukan pengguna sendiri):
   - Tombol Bridge di HP: pilih dua loop edge dengan sentuhan, tekan tombol Bridge di kanan bawah saat Edit Mode, centang Merge di panel.
-  - Tombol P di bar keyboard: buka bar keyboard, tekan P di Edit Mode, cek menu Separate.
-  - Impor FBX di HP: harus sekitar 64 objek untuk file uji.
+  - Tombol P di bar keyboard: sudah dikonfirmasi pengguna beres (01 Des 2026).
+  - Impor FBX di HP: sudah dikonfirmasi pengguna beres (01 Des 2026).
   - Menu Import, Safe Areas dan Show Sensor, Separate (P), DOF.
 - **Aset uji `rok_smk_v16.glb`**: ada di `/mnt/user-data/uploads` di sesi itu, bukan di repo. File biner tidak bisa dikomit lewat konektor GitHub.
 

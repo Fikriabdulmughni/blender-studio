@@ -51,7 +51,7 @@ Update dini hari (basis: split, branch blend-multiversion-reader):
 - Separate (mode edit, tekan P): By Selection, By Loose Parts, By Material (commit ad52bcf). Belum dites di browser.
 - BELUM: Show Mist; Bridge Edge Loops, Spin, Screw, Shrink/Fatten, Limited Dissolve, Dissolve; tombol H (sembunyikan objek).
 - BELUM SELESAI, FBX: verifikasi geometri (jumlah vertex, posisi, bounding box) dan transform setelah round-trip belum dibandingkan.
-- Adjust Last Operation untuk Select: kode sudah ada, tes belum selesai.
+- Adjust Last Operation untuk Select: sudah diuji pengguna (01 Des 2026, selesai).
 - Belum dikerjakan: impor OBJ .mtl dan tekstur eksternal (OBJ/FBX/DAE), impor multi-file.
 
 Update malam (basis: split, commit terbaru di branch blend-multiversion-reader):
@@ -190,7 +190,7 @@ Pengguna TIDAK perlu mengedit dokumen ini. Jika pengguna meminta sesuatu yang be
 - 01 Des 2026 (sore, lanjutan): pengguna mengonfirmasi impor FBX dan tombol P sudah beres. Tinggal tes sentuhan Bridge dan Merge di HP.
 - 01 Des 2026 (sore): pengguna menyatakan tes Adjust Last Operation selesai. Dokumen diperbarui di repo, tanpa kirim file ke chat.
 - 01 Des 2026 (sore, lanjutan): F9 untuk panel Adjust Last Operation. Tes headless lolos. Notifikasi "Belum ada operasi" belum diverifikasi.
-- 01 Des 2026 (sore): Select Random memakai Ratio 0 sampai 1 (default 0.5) seperti Blender di 14.js. Build dan cek syntax lolos. Belum diuji di browser.
+- 01 Des 2026 (sore): Select Random memakai Ratio 0 sampai 1 (default 0.5) seperti Blender di 14.js. Build dan cek syntax lolos. Tes headless Ratio 0 dan 1 lolos.
 - Sesi ini (2026-11-30): modifier stack selesai; perbaikan shading, environment, Rendered engine, Studio ringan, kamera (objek, geser lensa, undo, freeze Camera View). Basis diganti ke upload 1125c4ab (md5 d254b4b5...). Proyek dipecah ke `split/` (14 blok, 11 vendor + app). Gizmo dan fitur kamera lanjutan belum dikerjakan.
 
 ## 11. Catatan lingkungan
