@@ -33880,6 +33880,81 @@ hook();
   ].join('\n');
   document.head.appendChild(st);
 })();
+// ===== API panel area (AreaPanels): untuk menambah dan mengatur isi panel dari modul lain (termasuk AI) =====
+// Pemakaian dari modul lain (app_custom/NN_nama.js):
+//   AreaPanels.register('id-panel', {
+//     label: 'Nama Panel',                 // tampil di menu pilihan area (setelah integrasi menu)
+//     mount(el) { el.innerHTML = '...'; }, // isi panel: dipanggil saat panel dibuka
+//     unmount(el) { }                      // opsional: bersih-bersih saat panel ditutup
+//   });
+//   AreaPanels.mount('id-panel', containerEl);  // tampilkan di elemen mana pun
+//   AreaPanels.unmount('id-panel');             // lepas dari tampilan (data tetap terdaftar)
+//   AreaPanels.dispose('id-panel');             // lepas dan hapus pendaftaran
+//   AreaPanels.list();                          // [{id, label}]
+// Detail dan aturan: split/PANEL_API.md
+// Catatan: panel ini belum muncul di menu pilihan area. Itu butuh satu baris di app_main/14.js
+// (lihat PANEL_API.md, bagian "Integrasi menu").
+(function (root) {
+  'use strict';
+  const panels = new Map(); // id -> { id, label, mount, unmount, el }
+  const ID_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+
+  function errBox(el, msg) {
+    if (!el) return;
+    const d = document.createElement('div');
+    d.className = 'area-panel-error';
+    d.style.cssText = 'padding:8px;color:#f88;font:12px sans-serif;';
+    d.textContent = 'Panel gagal: ' + msg;
+    el.appendChild(d);
+  }
+
+  function register(id, def) {
+    if (typeof id !== 'string' || !ID_RE.test(id)) throw new Error('AreaPanels: id harus huruf kecil, angka, - atau _ (maks 40 karakter)');
+    if (!def || typeof def.mount !== 'function') throw new Error('AreaPanels: def.mount(el) wajib berupa fungsi');
+    const label = typeof def.label === 'string' && def.label.trim() ? def.label.trim() : id;
+    const prev = panels.get(id);
+    if (prev && prev.el) unmount(id);
+    panels.set(id, { id, label, mount: def.mount, unmount: typeof def.unmount === 'function' ? def.unmount : null, el: null });
+    return api;
+  }
+
+  // Tampilkan panel di container. Mengembalikan elemen host, atau null jika id tidak ada.
+  function mount(id, container) {
+    const p = panels.get(id);
+    if (!p || !container) return null;
+    if (p.el) unmount(id);
+    const host = document.createElement('div');
+    host.className = 'area-panel-custom';
+    host.dataset.panel = id;
+    host.style.cssText = 'width:100%;height:100%;overflow:auto;box-sizing:border-box;';
+    container.appendChild(host);
+    p.el = host;
+    try { p.mount(host); } catch (e) { console.error('AreaPanels mount', id, e); errBox(host, String(e && e.message || e)); }
+    return host;
+  }
+
+  function unmount(id) {
+    const p = panels.get(id);
+    if (!p || !p.el) return false;
+    try { if (p.unmount) p.unmount(p.el); } catch (e) { console.error('AreaPanels unmount', id, e); }
+    p.el.remove();
+    p.el = null;
+    return true;
+  }
+
+  function dispose(id) { unmount(id); return panels.delete(id); }
+  function list() { return Array.from(panels.values()).map(p => ({ id: p.id, label: p.label })); }
+  function get(id) { const p = panels.get(id); return p ? { id: p.id, label: p.label, mounted: !!p.el } : null; }
+  // Entri untuk digabungkan ke daftar pilihan area (dipakai saat integrasi menu).
+  function areaTypeEntries() {
+    const out = {};
+    panels.forEach(p => { out[p.id] = { label: p.label, el: () => (p.el ? p.el.parentNode : null) }; });
+    return out;
+  }
+
+  const api = { version: 1, register, mount, unmount, dispose, list, get, areaTypeEntries };
+  root.AreaPanels = api;
+})(typeof window !== 'undefined' ? window : globalThis);
   </script>
 <div id="export-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
   <div style="background:#1e1e22;color:#eee;padding:16px;border-radius:10px;width:min(90vw,340px);font-family:sans-serif;">
