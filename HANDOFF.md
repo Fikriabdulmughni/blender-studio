@@ -187,6 +187,7 @@ Belum selesai (urutkan sesuai prioritas pengguna):
 Pengguna TIDAK perlu mengedit dokumen ini. Jika pengguna meminta sesuatu yang bertentangan dengan bagian 2, ikuti bagian 2 dan jelaskan alasannya.
 
 ## 10. Log sesi
+- 01 Des 2026 (sore, lanjutan): pengguna mengonfirmasi tes Bridge dan Merge di HP oke. Tugas tes sentuhan di HP selesai.
 - 01 Des 2026 (sore, lanjutan): pengguna mengonfirmasi impor FBX dan tombol P sudah beres. Tinggal tes sentuhan Bridge dan Merge di HP.
 - 01 Des 2026 (sore): pengguna menyatakan tes Adjust Last Operation selesai. Dokumen diperbarui di repo, tanpa kirim file ke chat.
 - 01 Des 2026 (sore, lanjutan): F9 untuk panel Adjust Last Operation. Tes headless lolos. Notifikasi "Belum ada operasi" belum diverifikasi.

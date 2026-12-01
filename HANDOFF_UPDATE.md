@@ -122,7 +122,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - File: `split/blocks/app_custom/04_bridge_mobile.js` (commit `33b0ef6`).
 - Muncul hanya di Edit Mode dan saat minimal dua loop edge terpilih (dicek dengan `PolyBridge.findSelectedLoops`). Memanggil `[data-editop="bridge"]` yang sudah ada.
 - Tes browser: tidak muncul di Object Mode, tidak muncul dengan satu ring, muncul dengan dua ring, dan menjalankan Bridge saat ditekan (6 face jadi 10).
-- Belum diuji dengan sentuhan pemilihan loop di HP.
+- Sudah diuji dengan sentuhan di HP oleh pengguna (01 Des 2026): oke.
 
 **Tombol P (Separate) di bar keyboard (SELESAI, lulus tes browser):**
 - File: `split/blocks/app_custom/05_separate_key.js` (commit `f361f3a`). Didaftarkan ke `StudioKeys` (bar keyboard).
@@ -159,7 +159,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 - Empty tampil sebagai Plain Axes (`05.js`, commit `5b06824`, belum diuji di browser).
 - Belum didukung: tekstur GLB/FBX (impor hanya membawa warna dasar).
 
-**Pekerjaan terbuka** (lihat bagian 6): tes sentuhan Bridge dan Merge di HP (impor FBX dan tombol P sudah dikonfirmasi pengguna, 01 Des 2026), Bridge sesuai Blender, nama FBX dan GLB (titik hilang saat impor; perlu keputusan untuk GLB).
+**Pekerjaan terbuka** (lihat bagian 6): Bridge sesuai Blender (tes sentuhan Bridge dan Merge di HP sudah oke, impor FBX dan tombol P juga sudah dikonfirmasi pengguna, 01 Des 2026), nama FBX dan GLB (titik hilang saat impor; perlu keputusan untuk GLB).
 
 **Bug dari tes pengguna (01 Des 2026, pukul 12.07 WIB):**
 - Diperbaiki di kode, belum diuji browser: ekspor FBX menulis node Material (warna difus) per mesh (`08.js`, commit `ad2fe62`). Teks "Skin: ..." di viewport dihitung ulang dari objek yang ada (`updateSkinHud()` di `09.js`, commit `ad2fe62`).
