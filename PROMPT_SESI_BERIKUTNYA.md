@@ -40,7 +40,7 @@ Kalau pengguna hanya mengetik "update", lakukan ini tanpa bertanya lagi:
 - **Nama FBX:** titik hilang saat impor (`FBXLoader` memakai `sanitizeNodeName`, jadi `Cube.001` menjadi `Cube001`). Belum diperbaiki.
 
 - **Bug dari tes pengguna (01 Des 2026, file dari GLB rok_smk_v16 lalu FBX):**
-  1. Tidak ada material di hasil impor FBX. **Diperbaiki di kode (commit ad2fe62):** ekspor FBX sekarang menulis node Material (warna difus) per mesh. Belum diuji di browser. File FBX lama tidak punya material, jadi ekspor ulang dulu.
+  1. Tidak ada material di hasil impor FBX. **Diperbaiki di kode (commit ad2fe62):** ekspor FBX sekarang menulis node Material (warna difus) per mesh. Dikonfirmasi pengguna di HP (01 Des 12.29): warna material tampil di FBX. Tekstur belum didukung (impor hanya membaca warna dasar).
   2. Tulang tidak muncul di outliner. **Diperbaiki dan diuji (01 Des).** Penyebab: salinan tulang dari FBXLoader (satu per skin) menimpa induk tulang asli, sehingga setiap tulang menjadi induk dirinya sendiri. Sekarang salinan dilewati saat menentukan induk (`08.js`, commit terbaru).
   3. Undo merusak file FBX. **Dikonfirmasi pengguna (01 Des): setelah undo, file FBX tidak rusak lagi di build terbaru.** Penyebab yang paling mungkin: induk tulang yang menunjuk diri sendiri (lihat butir 2). Skinning juga dihitung ulang setelah pemulihan snapshot (`06.js`).
   4. Teks kuning "Skin: ..." tetap ada setelah objek dihapus. **Diperbaiki di kode (commit ad2fe62):** teks dihitung ulang di `updateSkinHud()` (`09.js`) setiap outliner diperbarui.
