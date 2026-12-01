@@ -191,7 +191,8 @@
           mesh.add(buildCameraFrustum());
         } else if (isEmpty) {
           const geo = new THREE.OctahedronGeometry(0.22, 0);
-          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xff9900, wireframe: true });
+          // Empty tampil seperti Plain Axes (Blender): bentuk octahedron disembunyikan, tapi tetap ada untuk seleksi
+          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xff9900, wireframe: true, visible: false });
           solidMaterial = pbrMaterial;
           xrayMaterial = pbrMaterial;
           weightMaterial = pbrMaterial;
