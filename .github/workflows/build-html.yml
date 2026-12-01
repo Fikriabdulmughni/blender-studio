@@ -1,7 +1,7 @@
 name: Build HTML
 
-# Membangun blender_studio.html dari split/, menjalankan tes Node, lalu mengkomitnya bersama build-info.txt.
-# Dijalankan otomatis saat split/ berubah, atau manual dari tab Actions (Run workflow).
+# Membangun blender_studio.html dari split/, menjalankan tes Node, mencatat riwayat dari git log,
+# lalu mengkomitnya. Dijalankan otomatis saat split/ berubah, atau manual dari tab Actions.
 # Kalau tes gagal, atau fitur FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
 on:
   push:
@@ -17,6 +17,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -65,11 +67,24 @@ jobs:
           } > build-info.txt
           cat build-info.txt
 
+      - name: Buat RIWAYAT_OTOMATIS.md dari git log
+        run: |
+          {
+            echo "# RIWAYAT OTOMATIS"
+            echo ""
+            echo "Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build."
+            echo ""
+            git log --format='%ct|%h|%s' -n 80 | while IFS='|' read -r ts h s; do
+              echo "- $(TZ=Asia/Jakarta date -d @${ts} '+%d %b %Y %H:%M WIB') (\`${h}\`) ${s}"
+            done
+          } > RIWAYAT_OTOMATIS.md
+          head -12 RIWAYAT_OTOMATIS.md
+
       - name: Komit hasil build
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add blender_studio.html build-info.txt
+          git add blender_studio.html build-info.txt RIWAYAT_OTOMATIS.md
           if git diff --cached --quiet; then
             echo "Tidak ada perubahan"
             exit 0
