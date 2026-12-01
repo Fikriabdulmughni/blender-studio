@@ -1,11 +1,11 @@
 # STATUS TERBARU
 
-Diperbarui: Selasa, 01 Desember 2026, sekitar 19:15 WIB (perkiraan). Commit terbaru: lihat `git log`.
+Diperbarui: Selasa, 01 Desember 2026, sekitar 19:25 WIB (perkiraan). Commit terbaru: lihat `git log`.
 Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `UV_EDITOR.md`.
 
 ## Build dan otomatisasi
 - **Build HTML otomatis: berfungsi.** Workflow membangun HTML, cek sintaks, cek fitur FBX, menjalankan tes Node, lalu mengkomitnya bersama `build-info.txt` dan `RIWAYAT_OTOMATIS.md`. Jika salah satu gagal, tidak ada yang dikomit.
-- **Penggantian teks untuk file besar (`split/patches.json`): berfungsi.** Dipakai untuk layout UV.
+- **Penggantian teks untuk file besar (`split/patches.json`): berfungsi.** Dipakai untuk layout UV dan ekspos `uvEd`.
 - **Tidak ada patch FBX sementara.** Perbaikan rig FBX permanen di `08.js`.
 
 ## Fitur yang sudah jadi
@@ -20,20 +20,23 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 
 ## UV Editing
 **Tahap 1 (tampilan), sudah dikerjakan:**
-- **Layout UV (patch `patches.json`):** UV sekitar 42%, 3D sekitar 40%. Sudah masuk build. **Menunggu pengecekan di HP.**
-- **Toolbar kiri UV (`app_custom/14_uv_toolbar.js`, commit `60fd2a3`):** 8 tombol (Pilih, Kursor, Geser, Putar, Skala, Trans, Catat, Sampel). Putar dan Skala terhubung ke fungsi yang ada. Lainnya "belum tersedia". Tes browser lulus, tanpa error. **Menunggu pengecekan di HP.**
+- **Layout UV (patch `patches.json`):** UV sekitar 42%, 3D sekitar 40%. **Menunggu pengecekan di HP.**
+- **Toolbar kiri UV (`app_custom/14_uv_toolbar.js`, commit `60fd2a3`):** 8 tombol. Putar dan Skala terhubung ke fungsi yang ada. Lainnya "belum tersedia". Tes browser lulus. **Menunggu pengecekan di HP.**
 
 **Tahap 2a (tampilan), sudah dikerjakan:**
-- **Baris mode seleksi UV (`app_custom/15_uv_modebar.js`, commit `4b387d8`):** di bawah menu header, ada Titik, Sisi, Muka, Pulau. Titik dan Muka terhubung ke mode yang ada. Sisi dan Pulau "belum tersedia". Tes browser lulus, tanpa error. **Menunggu pengecekan di HP.**
+- **Baris mode seleksi UV (`app_custom/15_uv_modebar.js`, commit `4b387d8`):** Titik, Sisi, Muka, Pulau. Titik dan Muka terhubung. Sisi dan Pulau "belum tersedia". Tes browser lulus. **Menunggu pengecekan di HP.**
 
-**Tahap 2b sampai 2d (fungsi nyata), belum dikerjakan:**
-- **2b:** mode Sisi dan Pulau yang sungguhan. Butuh perubahan di `09.js` dan `10.js`, lewat patch kecil atau git lokal.
+**Tahap 2b (fungsi, sedang berjalan):**
+- **Patch ekspos `uvEd` (commit `0ced457`):** `uvEd` (mode dan seleksi UV) sekarang bisa dibaca dari `window.uvEd`. Perilaku tidak berubah. Build lolos sintaks.
+- **Belum dikerjakan:** logika mode Sisi (edge) dan Pulau (island) yang sungguhan. Perlu membaca `uvPick` dan `drawUVPreview` di `09.js` (sekitar baris 748 dan 821), lalu menulis logika pemilihan dan penggambaran di `app_custom/`.
+
+**Tahap 2c dan 2d (belum dikerjakan):**
 - **2c:** Pin, Stitch, Average Islands Scale. Butuh logika baru.
 - **2d:** Unwrap dan Pack Islands. Paling besar, butuh algoritma sungguhan.
 - Rincian ada di `UV_EDITOR.md` bagian 4.
 
 ## Sedang menunggu (menunggu pengguna)
-- **Cek di HP:** layout UV (42% dan 40%), toolbar kiri, dan baris mode seleksi. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari apakah sudah pas.
+- **Cek di HP:** layout UV (42% dan 40%), toolbar kiri, dan baris mode seleksi. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari.
 - **Ctrl+Z setelah New Scene:** pengguna perlu mencoba dan memberi tahu hasilnya. Jika tidak kembali, impor ulang dari `rok_smk_v16.glb`.
 - **Menu jenis area "Panel uji":** belum dikonfirmasi tampil di HP.
 - **Pose rest (`99a5fb9`):** commit lokal, belum di GitHub. Perlu di-push dari perangkat yang punya git.
