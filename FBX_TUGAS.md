@@ -22,13 +22,13 @@ Catatan: angka "sebelum" untuk Cluster (45) dihitung dari jumlah Cluster berisi 
 - Hasil impor ulang: 64 objek, 48 armature, 3 mesh ber-skin, tiap skin tersambung 48 tulang. Target terpenuhi.
 - Mesh asli (termasuk 3 mesh ber-skin, Object_7) sama vertex dan ukuran bounding box-nya.
 - Selisih vertex +20 berasal dari Cube bawaan yang ikut ter-export dan terimpor sebagai "Cube.001" (halaman baru juga punya Cube bawaan). Tes memang mengabaikan Cube.
-- Selisih bounding box tersisa pada 48 objek armature (bentuk tampilan tulang). Sumber: sumber GLB memakai panjang tulang tetap 0.12, sedangkan hasil FBX memakai panjang dari jarak antar tulang. Ini hanya tampilan, belum diverifikasi apakah transform tulang sama. Belum diperbaiki.
+- Selisih bounding box tersisa pada 48 objek armature (bentuk tampilan tulang). Sumber: sumber GLB memakai panjang tulang tetap 0.12, sedangkan hasil FBX memakai panjang dari jarak antar tulang. Ini hanya tampilan. Transform 48 tulang (posisi, skala, rotasi lokal dan dunia) sudah dibandingkan dan sama. Selisih quaternion sebelumnya hanya tanda yang terbalik. Belum diperbaiki.
 
 ## Perubahan (permanen di `split/blocks/app_main/08.js` sejak 01 Des 2026)
 1. **Tulang tanpa bobot ikut ditulis** (commit `18060ad`). Di `exportFBX` (`08.js`), syarat `|| perJoint[j].idx.length === 0` dihapus, sehingga Cluster kosong tetap dibuat.
 2. **Dedupe tulang saat impor** (commit `c9c317c`). Di `importLoadedGroupWithTransforms` (`08.js`): tulang dengan nama sama hanya dibuat sekali. Salinan dipetakan ke objek pertama lewat `boneByName`, sehingga `jointObjs` tiap skin tetap menunjuk tulang yang benar.
 
-Output build sama persis (byte per byte) dengan build dari patch sebelumnya. `PATCHES` di `build.py` sekarang kosong.
+Output build sama persis (byte per byte) dengan build dari patch sebelumnya. Patch di `build.py` sudah dihapus.
 
 ## Yang belum
 - **Tes sentuhan di HP:** impor FBX di HP dan cek jumlah objek (harus sekitar 64 untuk file uji).
@@ -39,8 +39,8 @@ Output build sama persis (byte per byte) dengan build dari patch sebelumnya. `PA
 2. Skrip yang dipakai: `fbx_roundtrip.py` dan `fbx_objects.py` di `/home/claude` (belum di repo).
 3. Hasil yang diharapkan: 48 armature, 64 objek total, 48 tulang tersambung di tiap mesh ber-skin, tidak ada error.
 
-## Aturan penghapusan patch
-Patch sudah dipindah ke `08.js`. Tidak ada yang perlu dihapus. Jangan mengisi ulang `PATCHES` untuk perbaikan FBX yang sama.
+## Status patch
+Patch sudah dipindah ke `08.js` dan dihapus dari `build.py` (01 Des 2026). Tidak ada patch sementara lagi.
 
 ## Jangan dilakukan
 - Jangan menebak format `Indexes` kosong atau struktur tulang Blender tanpa tes.

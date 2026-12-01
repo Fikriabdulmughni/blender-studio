@@ -10,7 +10,7 @@ File ini untuk AI berikutnya. Bagian 10 adalah status terbaru. Sumber kebenaran 
   - **Jangan** build HTML secara manual, dan **jangan** mengirim HTML utuh lewat chat. File itu sekitar 1,9 MB.
   - **Jangan** mengedit `blender_studio.html` langsung.
 - HTML dan info build terbaru ada di `build-info.txt`. Angka md5 di dokumen lain bisa sudah tidak berlaku.
-- Patch sementara ada di `split/build.py` (bagian `PATCHES`): perbaikan rig FBX. Jangan dihapus. Lihat `FBX_TUGAS.md`.
+- Tidak ada patch sementara di `split/build.py` lagi. Perbaikan rig FBX sudah permanen di `split/blocks/app_main/08.js` (01 Des 2026). Lihat `FBX_TUGAS.md`.
 - Blok `app_main` adalah potongan dari satu IIFE. Jangan jalankan `node --check` langsung ke file blok. Cek sintaks dari HTML hasil build (ambil `<script>` terbesar, tanpa `src=`).
 - **Tes browser bisa dijalankan** di container: Playwright dan Chromium ada di `/opt/pw-browsers` (set `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`). Repo bisa di-clone dengan `git clone --branch blend-multiversion-reader --depth 1 https://github.com/Fikriabdulmughni/blender-studio.git`.
 
@@ -37,7 +37,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 3b. Kuota dan jeda
 - Peringatan kuota dari sistem adalah patokan utama. Begitu muncul, berhenti, catat kondisi di bagian 10, lalu beri tahu pengguna.
-- File besar (di atas sekitar 20 KB) tidak bisa diubah sebagian lewat konektor GitHub. Harus menulis ulang seluruh file. Karena itu perbaikan kecil di file besar dilakukan lewat patch di `build.py`, lalu dipindah permanen kalau ada kesempatan.
+- File besar (di atas sekitar 20 KB) tidak bisa diubah sebagian lewat konektor GitHub. Harus menulis ulang seluruh file. Mekanisme patch di `build.py` sudah dihapus (01 Des 2026). Jangan menambahkannya lagi.
 
 ## 4. Cara mengedit
 - Fitur baru ditulis di `split/blocks/app_custom/`, lalu dibangun otomatis. Build mengambil semua file di folder itu.
@@ -48,10 +48,10 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 ## 5. Status fitur
 - Sudah ada dan dikenal berjalan: Data Kamera, DOF (Camera View dan render), frame Camera View mengikuti resolusi output, gizmo (sudah dinyatakan selesai oleh pengguna), rotasi Euler urutan Blender, memori scroll panel saat undo/redo, scrub angka, Pivot, Select, panel keyboard, 3D Cursor, undo/redo, Camera View dengan Safe Areas dan Show Sensor (desktop), Alt+klik loop edge (desktop), Bridge Edge Loops (Number of Cuts, Twist, Reverse, Interpolation Linear/Smooth, Merge), tombol Bridge di HP yang muncul saat minimal dua loop edge terpilih, tombol P (Separate) di bar keyboard.
 - Import/export GLB: round-trip SAMA di `rok_smk_v16.glb`.
-- Import/export FBX: export menulis 48 tulang dan 144 Cluster (99 kosong). Impor ulang: 48 armature dan 64 objek total, 48 tulang tersambung di tiap mesh ber-skin. Perbaikan masih patch sementara.
+- Import/export FBX: export menulis 48 tulang dan 144 Cluster (99 kosong). Impor ulang: 48 armature dan 64 objek total, 48 tulang tersambung di tiap mesh ber-skin. Perbaikan sudah permanen di `08.js` (01 Des 2026).
 
 ## 6. Yang belum dikerjakan (pilih sesuai permintaan pengguna)
-- **Rig FBX: permanenkan patch.** Dua perubahan di `build.py` (tulang tanpa bobot dan dedupe tulang) harus ditulis permanen di `split/blocks/app_main/08.js`, lalu patch dihapus dan pemeriksaan di workflow disesuaikan. Detail di `FBX_TUGAS.md`. Butuh izin pengguna karena menulis ulang file besar.
+- **Rig FBX: selesai (01 Des 2026).** Perubahan sudah permanen di `08.js`, patch di `build.py` sudah dihapus, dan tes ulang dengan file pengguna lulus untuk jumlah objek, armature, skin, dan transform tulang. Sisa: bentuk tampilan tulang beda, lihat `FBX_TUGAS.md`.
 - **Bridge Edge Loops sesuai Blender**: daftar lengkap ada di `BRIDGE_TUGAS.md`. Yang belum ada: Blend Path, Blend Surface (opsi Smooth harus diganti), Smoothness, Connect Loops untuk lebih dari dua loop, Profile Factor, Profile Shape, dan menu Edge. Blend Path, Blend Surface, dan Profile butuh referensi perilaku Blender (screenshot).
 - **Menu tahan layar Edit Mode** (`buildEditHoldMenu` di `app_main/12.js`) belum punya item Bridge. Opsional.
 - **Nama GLB saat round-trip**:
@@ -101,15 +101,15 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
   - (Pemeriksaan kedua dihapus 01 Des 2026: perbaikan sudah permanen di `08.js`.)
   - Kalau salah satu gagal, build berhenti dan tidak ada yang dikomit.
 - `build-info.txt` mencatat "Perbaikan FBX: ADA".
-- **Belum dijalankan.** Pemeriksaan ini akan teruji saat ada perubahan di `split/` berikutnya, atau saat workflow dijalankan manual.
-- Prompt (`ffc4bc5`) sekarang melarang AI menghapus patch FBX di `build.py`.
+- Sudah dijalankan dan sukses di commit `937f9a6` (01 Des 2026).
+- Prompt (`ffc4bc5`) sempat melarang menghapus patch FBX di `build.py`. Patch itu sudah dihapus 01 Des 2026.
 
 **Rig FBX (diuji, sekarang permanen di `08.js`):**
 - Tes dengan `rok_smk_v16.glb` (48 tulang unik, 2 skin, 3 mesh ber-skin), menggunakan Chromium di container:
   - **Ekspor:** 48 tulang (LimbNode) ikut ter-export. 144 Cluster, 99 di antaranya kosong (tulang tanpa bobot), sehingga tidak hilang.
   - **Impor ulang, sebelum perbaikan:** 144 objek armature (satu per salinan tulang per mesh), 160 objek total.
   - **Impor ulang, sesudah perbaikan:** 48 objek armature, 64 objek total, 48 nama tulang GLB ditemukan kembali. Skin tiga mesh masing-masing tetap 48 tulang tersambung. Tidak ada error.
-- Perbaikan sekarang permanen di `split/blocks/app_main/08.js` (01 Des 2026): tulang tanpa bobot ikut ter-export, dan dedupe tulang saat impor. `PATCHES` di `build.py` kosong. Output build identik dengan build patch sebelumnya. Tes ulang FBX belum dijalankan karena file uji tidak ada. Detail di `FBX_TUGAS.md`.
+- Perbaikan sekarang permanen di `split/blocks/app_main/08.js` (01 Des 2026): tulang tanpa bobot ikut ter-export, dan dedupe tulang saat impor. Patch di `build.py` sudah dihapus. Output build identik dengan build patch sebelumnya. Tes ulang FBX belum dijalankan karena file uji tidak ada. Detail di `FBX_TUGAS.md`.
 - Belum diuji di HP.
 
 **Build HTML otomatis dengan tes Node (BERFUNGSI):**

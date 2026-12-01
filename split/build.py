@@ -12,15 +12,5 @@ def sub(m):
 res=re.sub(r'^@@BLOCK (\w+)@@\n', sub, tpl, flags=re.M)
 assert '@@BLOCK' not in res, 'marker belum terganti'
 
-# Patch sementara untuk impor FBX (lihat FBX_TUGAS.md). Dihapus setelah perubahan yang sama
-# ditulis permanen di app_main/08.js. Setiap patch harus cocok tepat sekali, kalau tidak build berhenti.
-# Patch FBX sudah permanen di blocks/app_main/08.js (01 Des 2026).
-# Daftar ini dibiarkan kosong; jangan isi ulang kecuali ada perbaikan sementara baru.
-PATCHES = []
-for old, new in PATCHES:
-    n = res.count(old)
-    assert n == 1, 'patch tidak cocok tepat sekali (ditemukan ' + str(n) + 'x): ' + old[:60]
-    res = res.replace(old, new)
-
 with open(out,'w',encoding='utf-8',newline='') as f: f.write(res)
 print('wrote', os.path.abspath(out), len(res), 'bytes')
