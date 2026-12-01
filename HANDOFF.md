@@ -27,6 +27,8 @@ Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event k
 
 # STATUS TERAKHIR (01 Des 2026, 12:35 WIB)
 Update sore (basis: split, branch blend-multiversion-reader):
+- Shortcut F9 menampilkan atau menyembunyikan panel Adjust Last Operation Select (di 14.js). Tanpa operasi Select, F9 tidak membuka panel. Pattern di edit mode tetap tidak tampil.
+- Tes headless (tes sementara, tidak ada di repo): Ratio 0 membuat seleksi kosong, Ratio 1 memilih semua vertex; F9 membuka dan menutup panel.
 - Panel Adjust Last Operation Select, Random: Ratio sekarang skala 0 sampai 1 dengan default 0.5, sama seperti Blender (sebelumnya 0 sampai 100 dengan label "Ratio %"). Nilai di kode (`p.ratio`) ikut berubah.
 - Belum diuji di browser. Belum diverifikasi: apakah Blender mengabaikan seleksi yang sudah ada saat Random dijalankan.
 Update siang (basis: split, branch blend-multiversion-reader, lihat git log untuk commit terbaru):
@@ -184,6 +186,7 @@ Belum selesai (urutkan sesuai prioritas pengguna):
 Pengguna TIDAK perlu mengedit dokumen ini. Jika pengguna meminta sesuatu yang bertentangan dengan bagian 2, ikuti bagian 2 dan jelaskan alasannya.
 
 ## 10. Log sesi
+- 01 Des 2026 (sore, lanjutan): F9 untuk panel Adjust Last Operation. Tes headless lolos. Notifikasi "Belum ada operasi" belum diverifikasi.
 - 01 Des 2026 (sore): Select Random memakai Ratio 0 sampai 1 (default 0.5) seperti Blender di 14.js. Build dan cek syntax lolos. Belum diuji di browser.
 - Sesi ini (2026-11-30): modifier stack selesai; perbaikan shading, environment, Rendered engine, Studio ringan, kamera (objek, geser lensa, undo, freeze Camera View). Basis diganti ke upload 1125c4ab (md5 d254b4b5...). Proyek dipecah ke `split/` (14 blok, 11 vendor + app). Gizmo dan fitur kamera lanjutan belum dikerjakan.
 

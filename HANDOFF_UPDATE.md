@@ -95,7 +95,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti bagian 9. Jangan sertakan `blende
 
 ## 10. Status terbaru (sinkron dengan git log per 01 Des 2026)
 
-**Select Random (sore 01 Des 2026):** Ratio memakai skala 0 sampai 1 dengan default 0.5, sama seperti panel Adjust Last Operation di Blender. Perubahan di `split/blocks/app_main/14.js` (SEL_DEFAULTS, SEL_SCHEMA, dan tiga pemakaian `p.ratio`). Belum diuji di browser; perilaku seleksi yang sudah ada belum diverifikasi terhadap Blender.
+**Select Random (sore 01 Des 2026):** F9 juga membuka atau menutup panel Adjust Last Operation (14.js). Ratio memakai skala 0 sampai 1 dengan default 0.5, sama seperti panel Adjust Last Operation di Blender. Perubahan di `split/blocks/app_main/14.js` (SEL_DEFAULTS, SEL_SCHEMA, dan tiga pemakaian `p.ratio`). Belum diuji di browser; perilaku seleksi yang sudah ada belum diverifikasi terhadap Blender.
 
 **Pemeriksaan otomatis (BARU):**
 - Workflow `build-html.yml` (commit `790561`, dan `9fb2f28` di `main`) sekarang juga memeriksa perbaikan FBX sebelum HTML dikomit:

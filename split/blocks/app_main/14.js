@@ -1037,6 +1037,15 @@
         selRedo({ [key]: v });
       });
       window.addEventListener('keydown', (e) => { if (e.key === 'Tab') setTimeout(selPanelRefresh, 0); }, true);
+      // F9: tampilkan/sembunyikan panel Adjust Last Operation (seperti Blender)
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'F9' || e.ctrlKey || e.altKey || e.metaKey) return;
+        e.preventDefault();
+        if (!selPanel.hidden) { selPanel.hidden = true; return; }
+        if (!selLast.kind) { showToast('Belum ada operasi yang bisa diatur'); return; }
+        selPanelRefresh();
+        if (selPanel.hidden) showToast('Panel ini tidak tersedia di mode sekarang');
+      });
 
       // Tombol Select di toolbar: menu muncul dulu
       const selBtn = document.getElementById('btn-tool-select');
