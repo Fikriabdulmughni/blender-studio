@@ -36,14 +36,14 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Perubahan pada blok inti (`app_main`, `app_keys`, dan lainnya) hanya bila perlu. Cek dulu dengan membaca `split/README.md` dan `split/INDEX.txt`.
 - Setelah mengedit, build ulang, lalu commit dan push. Jangan commit file yang tidak berubah.
 - **Jangan menulis ulang file besar dari potongan.** Ambil file utuh dulu, periksa awal dan akhirnya, baru ubah.
-- **File besar (di atas sekitar 20 KB)** hanya lewat git dari perangkat yang punya kredensial. `14.js` dan `08.js` termasuk.
+- **File besar (di atas sekitar 20 KB)** hanya lewat git dari perangkat yang punya kredensial. `14.js` (sekitar 64 KB) dan `08.js` termasuk.
 
 ## 5. Status fitur
 - Sudah ada di basis: Data Kamera, DOF (di Camera View dan render), frame Camera View mengikuti resolusi output, gizmo, rotasi urutan Euler Blender, memori scroll panel saat undo dan redo, scrub angka di seluruh aplikasi, Pivot, Select, panel keyboard, 3D Cursor.
 - Belum selesai atau belum diverifikasi: lihat daftar lengkap di `PROMPT_SESI_BERIKUTNYA.md` bagian Status.
 
 ## 6. Yang belum dikerjakan (opsional, pilih sesuai permintaan pengguna)
-- **API panel area (`AreaPanels`):** modul `split/blocks/app_custom/12_area_panels.js`, dokumentasi `split/PANEL_API.md`. Modul lain (termasuk AI) bisa `register`, `mount`, `unmount`, `dispose`, dan `list` panel. Tes browser lulus (10 cek). Belum muncul di menu pilihan area. Integrasi menu butuh satu baris di `app_main/14.js` (dekat `AREA_TYPES`, sekitar baris 399), dan dilakukan lewat git.
+- **API panel area (`AreaPanels`, versi 2):** modul `split/blocks/app_custom/12_area_panels.js`, dokumentasi `split/PANEL_API.md`. Setiap panel punya satu wadah tetap. Tes Node logika (7 cek) lulus. Tes browser versi 1 (10 cek) lulus, versi 2 belum dites di browser. Belum muncul di menu pilihan area. Integrasi menu butuh satu baris di `app_main/14.js`, sekitar baris 414 (teks barisnya di `PANEL_API.md`), dan dilakukan lewat git.
 - **Area resize:** tahap 1 sudah ada dan lulus tes desktop (`app_custom/11_area_resize.js`): garis pemisah 14 px dan terlihat, geser mouse mengubah lebar area, rasio tersimpan. Belum diuji di HP. Tahap 2 (split dan join dari sudut) belum ada. Butuh perubahan model layout di `app_main` (`renderAreas`, `buildAreaDom`, `areaLayout`).
 - **Tata letak UV Editing mirip Blender:** modul `split/blocks/app_custom/10_uv_layout.js` (commit `2927bd8`). Sudah dicoba di HP (screenshot 01 Des 2026, 16:07 WIB): menu View, Select, Image, UV muncul di atas UV Editor, dan grid tombol besar hilang. Masih ada masalah lebar: UV Editor kadang melebar dan 3D Viewport mengecil, dan menu bisa menumpuk ke bawah saat panel sempit. Ini ditangani bersama area resize.
 - **Fitur UV yang belum ada (dibanding Blender):** Unwrap sungguhan (Smart UV yang ada hanya proyeksi sederhana), Pack Islands, Average Islands Scale, mode Edge di UV Editor, Pin, Stitch, Snap dan Pivot untuk UV, panel sidebar UV, dan shortcut gaya Blender.
@@ -78,13 +78,14 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:55 WIB)
-- **Tes browser (disetujui pengguna, Selasa, 01 Desember 2026, 16:55 WIB):**
-  - API `AreaPanels`: 10 cek lulus (register, list, mount, unmount, get, error di panel tidak menghentikan aplikasi, dispose, validasi id dan mount). Tidak ada error di halaman.
+## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 17:03 WIB)
+- **AreaPanels versi 2 (`f253101`, 17:03 WIB):** setiap panel punya satu wadah tetap, dan `areaTypeEntries()` mengembalikan wadah itu. Versi 1 mengembalikan `null` sebelum panel tampil, itu bug dan sudah diperbaiki. Tes logika di Node (DOM tiruan, 7 cek) lulus. Belum dites di browser.
+- **Baris integrasi menu (belum di repo):** satu baris di `app_main/14.js` sekitar baris 414, teksnya di `split/PANEL_API.md`. Sudah dicek: build dengan baris itu lulus sintaks dan baris itu masuk HTML. Hanya bisa dimasukkan lewat git dari perangkat yang punya kredensial. Batasan: panel yang didaftarkan setelah aplikasi siap tidak muncul di menu sampai halaman dibuka ulang.
+- **Tes browser (disetujui pengguna, 01 Desember 2026, 16:55 WIB):**
+  - API `AreaPanels` versi 1: 10 cek lulus. Tidak ada error di halaman.
   - Area resize desktop: lulus. Garis 14 px. Geser 120 px mengubah area kiri 912 -> 1027 px dan kanan 354 -> 239 px. Rasio tersimpan di `studioAreaLayout.v3`. Tidak ada error.
   - Belum dites di HP.
-- **API panel area `AreaPanels` (`e3c1e5f`, 16:52 WIB):** `app_custom/12_area_panels.js` dan `split/PANEL_API.md`. Build otomatis dari commit ini lulus (sintaks OK, tes Node LULUS).
-- **Area resize tahap 1 (`2e18b3c`, 16:37 WIB):** `app_custom/11_area_resize.js`, garis pemisah 14 px dan terlihat. Build otomatis dari commit ini lulus.
+- **Area resize tahap 1 (`2e18b3c`, 16:37 WIB):** `app_custom/11_area_resize.js`. Build otomatis dari commit ini lulus.
 - **Sesi prompt (Selasa, 01 Desember 2026, 16:22 WIB):** prompt dibaca dan diikuti. Tugas 1 (pose rest, `99a5fb9`) belum bisa dari sesi ini.
 - Tugas 2 (tes HP H/Alt+H, Safe Areas, garis pemisah area, screenshot Show Sensor dari Blender) menunggu pengguna.
 - Tugas 4 (Shrink/Fatten dan seterusnya): acuan manual sudah ada di prompt (aturan 6). Yang menghambat adalah `refreshWireAndVertHelpers` yang belum diekspos di `window.studio` (`app_main/14.js`, file besar: lewat git).
