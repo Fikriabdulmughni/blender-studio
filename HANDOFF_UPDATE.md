@@ -42,7 +42,7 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 - Belum selesai atau belum diverifikasi: lihat daftar lengkap di `HANDOFF.md` bagian STATUS TERAKHIR.
 
 ## 6. Yang belum dikerjakan (opsional, pilih sesuai permintaan pengguna)
-- **Area resize (garis pemisah bisa ditarik):** modul `app_custom/11_area_resize.js` (rencana). Pengguna minta seperti Blender: garis pemisah antar area bisa ditarik untuk melebar atau menyempit, dan sudut bisa dibelah atau digabung. Tahap 1 (drag garis, rasio disimpan di browser) dikerjakan dulu. Tahap 2 (split dan join dari sudut) butuh sistem area baru, karena mengubah model layout di `app_main`. Belum dibaca: `renderAreas` dan `applyAreaPreset` di `app_main`.
+- **Area resize:** tahap 1 sudah ada (`app_custom/11_area_resize.js`): garis pemisah 14 px dan terlihat. Logika geser sudah ada di `buildAreaDom` (`app_main/14.js`) dan rasio tersimpan. Belum diuji di HP. Tahap 2 (split dan join dari sudut) belum ada. Butuh perubahan model layout di `app_main` (`renderAreas`, `buildAreaDom`, `areaLayout`).
 - **Tata letak UV Editing mirip Blender:** modul `split/blocks/app_custom/10_uv_layout.js` (commit `2927bd8`). Sudah dicoba di HP (screenshot 01 Des 2026, 16:07 WIB): menu View, Select, Image, UV muncul di atas UV Editor, dan grid tombol besar hilang. Masih ada masalah lebar: UV Editor kadang melebar dan 3D Viewport mengecil, dan menu bisa menumpuk ke bawah saat panel sempit. Ini ditangani bersama area resize.
 - **Fitur UV yang belum ada (dibanding Blender):** Unwrap sungguhan (Smart UV yang ada hanya proyeksi sederhana), Pack Islands, Average Islands Scale, mode Edge di UV Editor, Pin, Stitch, Snap dan Pivot untuk UV, panel sidebar UV, dan shortcut gaya Blender.
 - Bridge Edge Loops: fungsi inti ada di `split/blocks/app_custom/02_bridge.js` sebagai `window.PolyBridge`, sudah diuji di Node. Menu Edge > Bridge Edge Loops dan operasinya belum ada. Jalur yang disarankan: ambil `split/blocks/app_main/14.js` UTUH dari repo, tambahkan `getPoly` dan `syncPolyToGeometry` ke `window.studio`, buat `03_bridge_op.js`, lalu build dan push. Tes hanya setelah pengguna setuju.
@@ -77,20 +77,17 @@ Pengguna TIDAK bisa melihat sisa token. Peringatan kuota dari sistem kadang munc
 4. Commit dan push otomatis (lihat bagian 3).
 5. Kirim tiga file inti ke pengguna dengan SendUserFile: `HANDOFF.md`, `blender_studio_split.zip`, `blender_studio_tests.zip`.
 
-## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:22 WIB)
+## 10. Status terbaru (diperbarui Selasa, 01 Desember 2026, 16:37 WIB)
+- **Area resize tahap 1 (Selasa, 01 Desember 2026, 16:37 WIB):** `app_custom/11_area_resize.js` ditambahkan. Hanya CSS: garis pemisah antar area jadi 14 px dengan garis tipis terlihat. Logika geser yang sudah ada tidak diubah. Build lokal dan cek sintaks OK. Belum dites di browser atau HP (tes menunggu persetujuan pengguna). Tahap 2 (split dan join dari sudut) belum dikerjakan.
 - **Sesi prompt (Selasa, 01 Desember 2026, 16:22 WIB):** prompt `PROMPT_SESI_BERIKUTNYA.md` dibaca dan diikuti. HEAD diperbarui ke `a5c44fc`. Build terakhir di `build-info.txt`: `2927bd8`, md5 `79dd16e74a43cfe52f768f2b68b8aea0`, 1949389 byte, tes Node LULUS.
-- Tidak ada kode yang diubah. Tidak ada tes yang dijalankan.
-- Tugas 1 (pose rest, `99a5fb9`) belum bisa: commit tidak ada di repo sesi ini, dan token lama tidak dipakai. Perlu diff dari pengguna atau push dari perangkatnya.
+- Tugas 1 (pose rest, `99a5fb9`) belum bisa: commit tidak ada di repo sesi ini. Perlu diff dari pengguna atau push dari perangkatnya.
 - Tugas 2 (tes HP H/Alt+H, Safe Areas, screenshot Show Sensor dari Blender) menunggu pengguna.
-- Tugas 4 (Shrink/Fatten dan seterusnya) butuh pembacaan manual Blender. Biaya token pembacaan belum dikonfirmasi pengguna.
+- Tugas 4 (Shrink/Fatten dan seterusnya): acuan manual sudah ada di prompt (aturan 6). Yang menghambat adalah `refreshWireAndVertHelpers` yang belum diekspos di `window.studio` (`app_main/14.js`, file besar: lewat git).
 - Commit `0882841`: aturan jeda dan kuota ditambahkan ke bagian 3b.
 - Commit `1a9b29e`: prompt sesi berikutnya disimpan sebagai `PROMPT_SESI_BERIKUTNYA.md`.
 - Commit `3d8f2ec`: setiap commit dan push wajib memperbarui bagian 10.
 - Commit `5cdb11b`: modul `split/blocks/app_custom/02_bridge.js` (`window.PolyBridge`) ditambahkan.
 - Commit `01b8de5`: bagian 6 dan 10 diperbarui (jalur B untuk menu Bridge, temuan `14.js` tidak utuh).
 - Commit `2927bd8`: modul `split/blocks/app_custom/10_uv_layout.js` ditambahkan (menu header UV, grid tombol UV disembunyikan).
-- Commit ini (status saja, tanpa kode): bagian 6 dan 10 diperbarui.
 - **Hasil uji HP (screenshot 01 Des 2026, 16:07 WIB, build dari `blender_studio.html`):** menu View, Select, Image, UV muncul di atas UV Editor, grid tombol UV hilang. Masih bermasalah: lebar UV Editor dan 3D Viewport berubah-ubah, dan menu menumpuk ke bawah saat panel sempit.
-- **Permintaan pengguna berikutnya (16:20 WIB):** garis pemisah antar area bisa ditarik seperti Blender, dan sudut bisa dibelah atau digabung. Tahap 1 (drag garis, rasio disimpan di browser) dikerjakan dulu sebagai `app_custom/11_area_resize.js`.
-- **Langkah berikutnya:** baca `renderAreas` dan `applyAreaPreset` di `app_main`, lalu tulis `11_area_resize.js`. Sebelum itu, tunggu konfirmasi pengguna soal biaya token pembacaan.
 - Tidak ada tes yang dijalankan di sesi ini.
