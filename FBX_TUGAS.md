@@ -36,6 +36,9 @@ Output build sama persis (byte per byte) dengan build dari patch sebelumnya. Pat
 - Undo merusak objek bertulang: dikonfirmasi pengguna 01 Des, sudah tidak rusak setelah undo di build terbaru.
 - Teks Skin di viewport: diperbaiki (`updateSkinHud()`).
 
+- Empty tampil sebagai Plain Axes (`05.js`, commit `5b06824`, belum diuji di browser).
+- Tekstur GLB/FBX belum dibawa saat impor (hanya warna dasar).
+
 ## Yang belum
 - **Tes sentuhan di HP:** impor FBX di HP dan cek jumlah objek (harus sekitar 64 untuk file uji).
 - **Bentuk tulang di Blender.** Belum dibandingkan dengan Blender sungguhan.
