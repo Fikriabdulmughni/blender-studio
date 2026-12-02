@@ -85,3 +85,12 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
   - split = jumlah salinan total di semua chart > 1: hampir semua titik split, semua chart gagal.
 - Jumlah tepi seam di oracle: 197 dari 214 di `seams_hasilunwarp1.json` (sisanya tidak ada di oracle).
 - Langkah berikutnya: baca `p_edge_connect_pair`, `p_split_charts`, dan urutan panggilan `p_split_vert` di 3.4.1 (baris 1000 ke atas). Alternatif: build Blender dengan printf di `p_chart_symmetry_pins` di CI (butuh workflow baru).
+
+## 8. Tes 03 Des 2026: PVERT_SPLIT global (commit `51b4ab3`)
+- Build: GitHub Actions dari sumber `51b4ab3` (md5 `6de03621f1f73247b6336d0c725be0dd`). Dump: `dump_rok.js` di Chromium headless, seam `seams_hasilunwarp1.json` (214 seam). Pembanding: `cmp_rok.py` dari klon remote.
+- Hasil: muka acuan 874, cocok 874 (100%). Chart acuan yang cocok (RMS < 0,005): 16 dari 21. Ini sama dengan `a757c28`.
+- RMS per chart identik dengan `a757c28`: 138 muka (0,42894), 134 muka (0,00723), 83 muka (0,06756 dan 0,08232), 43 muka (0,2564), 40 muka (0,00091). Chart 114, 41, dan 12 tetap persis (RMS 0,0).
+- Muka terbalik: acuan 4, aplikasi 3. Sama dengan `a757c28`.
+- Kesimpulan: aturan "PVERT_SPLIT global (split jika punya salinan >1 di chart mana pun)" TIDAK mengubah hasil. Hipotesis ini ditolak. Tercatat sebagai hasil nol, bukan kemajuan.
+- Catatan: dump menghitung 880 muka di aplikasi, sedangkan pembanding hanya mencocokkan 874 muka acuan (sesuai, tidak ada muka acuan yang hilang).
+- Langkah berikutnya: bandingkan `p_edge_has_pair` dan `p_connect_pairs` (baris 816 sampai 930 di 3.4.1) dengan `salinanSemua`, terutama cara pasangan tepi dicari dan urutan kipas dibangun. Atau instrumentasi Blender 3.4.1 (printf di `p_chart_symmetry_pins`) lewat workflow baru.
