@@ -6,7 +6,7 @@ Kolom "Cek acuan" = hasil pemeriksaan pemetaan ke Blender. "Uji fungsi" = hasil 
 
 | Modul | Cek acuan | Uji fungsi | Konfirmasi HP | Catatan |
 |---|---|---|---|---|
-| UV Unwrap (LSCM, Fill Holes, pin simetri) | OK (4/4) | Belum dibandingkan dengan Blender: tidak ada output Blender 3.4.1. Snapshot lama (`Hasilunwarp1.glb`) tidak cocok: 18/35 chart, 118 flip | Belum | UV-1 dan UV-2 di `ISU.md` |
+| UV Unwrap (LSCM, Fill Holes, pin simetri) | OK (4/4) | Acuan Blender 3.4.1 sudah dibuat di CI (`acuan-uv.yml`), belum dibandingkan dengan aplikasi. Snapshot lama (`Hasilunwarp1.glb`) tidak cocok: 18/35 chart, 118 flip | Acuan ada | UV-1 di `ISU.md` |
 | Select (Random, More, Less, Ratio 0,5) | OK | Ratio 0 dan 1 lulus tes headless | Belum (notifikasi F9) | HP-6 di `ISU.md` |
 | Bridge Edge Loops | OK | Tes Node 7 kasus, Merge 13 kasus lulus | Oke (01 Des 2026) | BR-1 sampai BR-3 |
 | Separate | OK | Lulus tes browser | Oke (01 Des 2026) | |

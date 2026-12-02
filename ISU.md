@@ -16,7 +16,7 @@ Status per modul ada di `MODULES.md`. Pemetaan ke Blender 3.4.1 ada di `modules/
 
 | ID | Area | Isu | Status | Siapa | Langkah berikutnya | Sumber |
 |---|---|---|---|---|---|---|
-| UV-1 | UV | Unwrap `Object_7` belum sama dengan Blender 3.4.1. Referensi lama tidak cocok: 18/35 chart, 118 flip. | Terbuka | AI | Dapatkan output Blender 3.4.1 sebagai acuan. Opsi: `bpy` 3.4 di CI (belum dicoba). | `REFERENSI.md`, `MODULES.md` |
+| UV-1 | UV | Output acuan Blender 3.4.1 untuk `Object_7` sudah ada (CI `acuan-uv.yml`, artifact `blender-uv-object7`, 880 muka, seam cocok 197/214). Belum dibandingkan dengan output aplikasi. | Terbuka | AI | Bandingkan `blender_uv_object7.json` dengan UV aplikasi per chart; 17 seam belum cocok perlu diselidiki. | `REFERENSI.md`, `MODULES.md`, `tests/acuan/blender_uv_oracle.py` |
 | UV-2 | UV | Hash pembuat referensi dianggap hilang. | Ditutup | - | Tidak dicari lagi. Acuan diganti Blender 3.4.1 (UV-1). | `REFERENSI.md` bagian 5 |
 | UV-3 | UV | Tahap 2c: Stitch dan Average Islands Scale belum dibuat. | Belum dimulai | AI | Ikuti `UV_EDITOR.md` bagian 4. | `UV_EDITOR.md` |
 | UV-4 | UV | Pin tidak tersimpan ke file (hanya di memori halaman). | Terbuka | AI | Tentukan format penyimpanan setelah UV-1 selesai. | `STATUS.md` |
