@@ -46,7 +46,9 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
   - Tes solver: grid datar 10x10 menghasilkan 0 muka terbalik dan UV tepat.
   - Tes `rok_smk_v16.glb` (objek `hair_blonde`, 1.239 vertex, 2.010 muka, tanpa seam): tidak ada NaN, sekitar 0,3 detik. Ada 48 muka dengan luas 3D nol dan normal tidak searah, jadi jumlah muka 'terbalik' (32 tanpa seam, 12 dengan seam otomatis) belum bisa dibaca sebagai bug.
   - Belum dibandingkan dengan hasil Blender untuk file yang sama.
-  - Keputusan lisensi belum diambil: rumus dan urutan pin mengikuti kode Blender dari dekat.
+  - Lisensi proyek: **GPL-2.0-or-later** (file `LICENSE`, dipilih pengguna). Modul ini memakai rumus dari kode Blender, jadi lisensi itu sesuai.
+  - Tes: `node tests/uv_lscm_grid_test.js 10` (solver) dan `tests/uv_unwrap_browser_check.js` (browser, butuh persetujuan).
+  - Belum ada: ABF, Minimum Stretch, pin simetri, Fill Holes, dan pembanding Blender untuk file yang sama.
   - Temuan: metode default Unwrap di Blender main saat ini adalah **Conformal (LSCM)**, bukan Angle Based (`DNA_scene_types.h`, `tool_settings_default.unwrapper`).
   - Kode utama: `source/blender/geometry/intern/uv_parametrizer.cc` (sekitar 5.500 baris) dan `source/blender/editors/uvedit/uvedit_unwrap_ops.cc`.
   - Belum diputuskan: menyalin kode (proyek ikut GPL) atau menulis ulang dari paper dengan kode Blender sebagai acuan perilaku.

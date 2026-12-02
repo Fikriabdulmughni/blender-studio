@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Rumus dan urutan langkah LSCM diturunkan dari kode Blender (Blender Authors, GPL-2.0-or-later):
+// source/blender/geometry/intern/uv_parametrizer.cc. Lisensi proyek ini: GPL-2.0-or-later (lihat LICENSE).
 // ===== Tahap 2d UV: Unwrap, metode Conformal (LSCM) =====
 // Rumus dan urutan langkah mengikuti Blender (geometry/intern/uv_parametrizer.cc: p_chart_lscm_solve,
 // p_chart_pin_positions, p_chart_extrema_verts, p_chart_rotate_minimum_area). Kodenya ditulis ulang.
