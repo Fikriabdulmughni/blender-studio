@@ -1,0 +1,34 @@
+# REFERENSI: catatan file uji dan versi yang sudah dicek
+
+Dokumen ini mencatat file uji, versi yang sudah dicek, dan hasilnya, supaya tidak ada informasi yang tertinggal.
+
+## 1. File uji
+| Berkas | md5 | Catatan |
+|---|---|---|
+| `rok_smk_v16.glb` (input) | `20001d66729d3ed47ce499ff5eb21a2b` | Dua salinan di upload, isinya identik. |
+| `Hasilunwarp1.glb` (referensi UV) | `80efd698f36ca18acc33e751f8a5fc50` | `asset.generator` = "Blender Web Studio". Dibuat oleh aplikasi kita sendiri, versi tidak diketahui. BUKAN Blender. |
+| `seams.json` (seam dari referensi) | `943c1fb21889eb33ebd8bd6e5cc0fe41` | 214 tepi 3D yang UV-nya terputus di `Object_7`. Dibuat dari referensi. |
+
+Objek uji: `Object_7` (671 vertex dan 880 segitiga di referensi, 35 chart).
+
+## 2. Versi yang sudah dicek (Object_7, seam dari referensi)
+Semua build di bawah menghasilkan UV yang sama persis per chart. Hasilnya: 18 dari 35 chart cocok dengan referensi setelah transformasi kemiripan per chart (residu median 0,0009). 17 chart lain belum cocok.
+
+| Commit | Keterangan | Hasil |
+|---|---|---|
+| `d980889` | Unwrap LSCM pertama (sumber dari `uvUnwrapApi`) | 18/35 chart cocok |
+| `2d7a4f0` | Pembanding dengan referensi | sama dengan d980889 |
+| `b84c58b` | Lisensi dan tes LSCM | sama dengan d980889 |
+| `18ecc0f` | Perbaikan SHIFT3 | sama dengan d980889 |
+| `ae18ac9` | Fill holes (versi terbaru saat diuji) | sama dengan d980889 |
+| `1d2ec5c` | Commit build otomatis, HTML dari sumber `d980889` | identik dengan d980889 (vertex, muka, UV) |
+
+Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML lama `v12` dan `v27` dari upload tidak punya kode unwrap.
+
+## 3. Yang belum diketahui
+- Versi aplikasi yang membuat `Hasilunwarp1.glb` belum ditemukan di repo ini. Kemungkinan ada di commit lokal di perangkat pengguna yang belum di-push (contoh catatan lama: `99a5fb9`, tidak ada di repo ini).
+
+## 4. Cara mencatat output baru (mulai build setelah commit ini)
+- Metadata GLB sekarang memuat hash commit sumber: `asset.generator` = "Blender Web Studio <7 karakter hash>".
+- Dengan itu, setiap file hasil bisa dilacak ke commit yang membuatnya. Contoh: `generator: "Blender Web Studio f31a76a"`.
+- Tag git (`uv-ok-...`) hanya dibuat setelah versi dikonfirmasi benar. Sampai sekarang belum ada versi yang terkonfirmasi benar untuk UV.

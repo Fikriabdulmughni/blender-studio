@@ -12,6 +12,16 @@ def sub(m):
     return block(m.group(1))
 res=re.sub(r'^@@BLOCK (\w+)@@\n', sub, tpl, flags=re.M)
 assert '@@BLOCK' not in res, 'marker belum terganti'
+# Hash commit sumber (7 karakter) ditanam ke HTML. Dipakai di metadata GLB (asset.generator).
+# Ini substitusi teks saat build, bukan patch: tidak mengubah logika apa pun.
+import subprocess
+def _build_commit():
+    c = os.environ.get('BUILD_COMMIT', '').strip()
+    if not c:
+        try: c = subprocess.check_output(['git', 'rev-parse', '--short=7', 'HEAD'], cwd=HERE, stderr=subprocess.DEVNULL).decode().strip()
+        except Exception: c = 'unknown'
+    return c[:7] or 'unknown'
+res = res.replace('@@BUILD_COMMIT@@', _build_commit())
 
 # Penggantian teks dari split/patches.json. Setiap "old" harus ada tepat sekali di HTML hasil gabungan.
 # Kalau tidak, build berhenti dan tidak ada yang dikomit.

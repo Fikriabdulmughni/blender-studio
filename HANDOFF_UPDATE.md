@@ -26,6 +26,12 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 - **Hemat token.** Jangan baca blok `vendor_*` kecuali perlu. Jangan kirim HTML utuh kecuali diminta.
 - Jawab dalam bahasa Indonesia sederhana. Pengguna bukan programmer. Di HP, beri langkah satu per satu.
 
+## 3a. Catatan referensi (baru, 02 Des 2026)
+- Setiap uji hasil (UV, ekspor, dan sejenisnya) dicatat di `REFERENSI.md`: file uji dengan md5, commit yang diuji, dan hasilnya.
+- Output GLB memuat hash commit di `asset.generator`. Saat membandingkan hasil, cek hash itu dulu.
+- Jangan menyebut file referensi sebagai acuan Blender. `Hasilunwarp1.glb` buatan aplikasi kita.
+- Tag `uv-ok-...` hanya untuk versi yang sudah dikonfirmasi benar.
+
 ## 3b. Kuota dan jeda
 - Pengguna tidak bisa melihat sisa token. Peringatan kuota dari sistem jadi patokan utama. Begitu muncul, berhenti, lalu tulis masalah yang belum selesai di `STATUS.md`.
 - Langkah dibuat kecil dan bisa berhenti kapan saja. Jeda bukan kegagalan.
