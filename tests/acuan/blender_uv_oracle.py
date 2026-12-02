@@ -12,6 +12,17 @@ bpy.ops.import_scene.gltf(filepath=glb)
 seams = set(json.load(open(seams_path)))
 
 cands = [o for o in bpy.data.objects if o.type == 'MESH' and o.name.split('.')[0] == 'Object_7']
+# Importer glTF membuat vertex terpisah per muka (2640 vertex untuk 443 posisi). Gabungkan dulu,
+# supaya sisi antar muka tersambung dan seam punya arti. UV tetap per sudut muka.
+for o in cands:
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.remove_doubles(threshold=1e-5)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    o.select_set(False)
+    print('setelah gabung', o.name, 'vertex', len(o.data.vertices), 'sisi', len(o.data.edges))
 print('kandidat:', [(o.name, len(o.data.vertices), len(o.data.edges)) for o in cands])
 
 def key(a, b):
@@ -53,6 +64,7 @@ for e in mesh.edges:
         p = [(v.x, v.y, v.z) for v in p]
     e.use_seam = key(pk(*p[0]), pk(*p[1])) in seams
 
+print('vertex unik dipakai:', len(mesh.vertices), 'sisi:', len(mesh.edges), 'seam ditandai:', sum(e.use_seam for e in mesh.edges))
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.unwrap(method='CONFORMAL', fill_holes=True, correct_aspect=True, margin=0.001)
@@ -65,6 +77,6 @@ for poly in mesh.polygons:
     faces.append([mesh.loops[i].vertex_index for i in poly.loop_indices])
     uvs.append([list(uv[i].uv) for i in poly.loop_indices])
 json.dump({'verts': verts, 'faces': faces, 'uv': uvs, 'blender': bpy.app.version_string,
-           'seam_cocok': match, 'seam_total': len(seams), 'mode': mode, 'objek': obj.name},
+           'seam_cocok': match, 'vertex_unik': len(mesh.vertices), 'seam_total': len(seams), 'mode': mode, 'objek': obj.name},
           open(out_path, 'w'))
 print('ok', bpy.app.version_string, 'muka', len(faces))
