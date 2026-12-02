@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 11:40 WIB (`d980889`) UV Unwrap Conformal (LSCM) mengikuti rumus Blender: pin extrema, baris sinus, least squares, rotasi minimum area; tes solver grid dan GLB; status diperbarui
+- 02 Dec 2026 11:35 WIB (`3f43afb`) Status dan handoff: Unwrap butuh clone blender/blender (read-only); default Blender sekarang Conformal; keputusan lisensi belum diambil
+- 02 Dec 2026 11:25 WIB (`0143364`) Status: rapikan baris Pack Islands (hapus teks lama yang terduplikasi)
+- 02 Dec 2026 11:25 WIB (`14ea4dc`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:24 WIB (`ec877a2`) UV Pack Islands: skala penuh, rotasi 90 derajat, bentuk bounding box (sesuai dokumen Blender 4.2); status diperbarui
 - 02 Dec 2026 11:21 WIB (`0e4d26f`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:21 WIB (`b241a01`) UV 2d: Pack Islands versi sederhana (rak tanpa rotasi, lewat menu UV); status diperbarui
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 16:11 WIB (`a5c44fc`) Handoff: bagian 6 dan 10 diperbarui (hasil uji HP 10_uv_layout, rencana area resize)
 - 01 Dec 2026 16:04 WIB (`7c4d2d8`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 16:03 WIB (`2927bd8`) UV Editing: tata letak mirip Blender (menu header, grid tombol disembunyikan); handoff bagian 6 dan 10 diperbarui
-- 01 Dec 2026 15:40 WIB (`6faa557`) Prompt: HEAD diperbarui ke 8031b5b dan tambah aturan 11 (HEAD dan referensi commit otomatis diperbarui)
-- 01 Dec 2026 15:35 WIB (`8031b5b`) Tambah aturan: setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB), sinkron dengan PROMPT_SESI_BERIKUTNYA
-- 01 Dec 2026 15:35 WIB (`7c92831`) Tambah aturan: setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)
-- 01 Dec 2026 15:33 WIB (`ba91c35`) Update HANDOFF_UPDATE: catat status sesi 01 Des 2026 sore (PROMPT 5718ca7, 99a5fb9 belum di remote, tugas H dan Alt+H, rencana modelling)
