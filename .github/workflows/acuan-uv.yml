@@ -1,0 +1,24 @@
+name: Acuan UV Blender 3.4
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [blend-multiversion-reader]
+    paths: ['tests/acuan/**', 'REFERENSI/**', '.github/workflows/acuan-uv.yml']
+
+jobs:
+  oracle:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Pasang bpy 3.4.0
+        run: pip install bpy==3.4.0
+      - name: Jalankan unwrap Blender pada Object_7
+        run: python3 tests/acuan/blender_uv_oracle.py REFERENSI/rok_smk_v16.glb REFERENSI/seams_hasilunwarp1.json blender_uv_object7.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: blender-uv-object7
+          path: blender_uv_object7.json
