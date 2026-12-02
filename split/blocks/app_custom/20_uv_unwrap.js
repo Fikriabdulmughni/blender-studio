@@ -63,6 +63,105 @@ function kumpulChart(h, poly) {
   return { chart: chart, jumlah: jumlah };
 }
 
+// Loop batas chart: tepi yang tidak punya pasangan berlawanan, dirangkai jadi loop berurutan
+function loopBatas(tris) {
+  var dir = {};
+  tris.forEach(function (t) { [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]].forEach(function (e) { dir[e[0] + '>' + e[1]] = true; }); });
+  var nxt = {};
+  Object.keys(dir).forEach(function (k) {
+    var p = k.split('>').map(Number);
+    if (!dir[p[1] + '>' + p[0]] && nxt[p[0]] === undefined) nxt[p[0]] = p[1];
+  });
+  var sudah = {}, loops = [];
+  Object.keys(nxt).forEach(function (k) {
+    var a = Number(k); if (sudah[a]) return;
+    var loop = [], cur = a, guard = 0;
+    while (!sudah[cur] && nxt[cur] !== undefined && guard++ < 1000000) {
+      sudah[cur] = true; loop.push(cur); cur = nxt[cur];
+      if (cur === a) break;
+    }
+    if (loop.length >= 3) loops.push(loop);
+  });
+  return loops;
+}
+
+// Isi lubang chart (p_chart_fill_boundaries Blender): loop selain yang terluar ditutup
+// dengan segitiga virtual (ear clipping pada bidang loop). Tidak menambah vertex.
+function tutupLubang(pos, tris) {
+  var loops = loopBatas(tris);
+  if (loops.length <= 1) return tris;
+  var dist = function (a, b) { var x = a[0]-b[0], y = a[1]-b[1], z = a[2]-b[2]; return Math.sqrt(x*x + y*y + z*z); };
+  var panjang = function (l) { var t = 0; for (var i = 0; i < l.length; i++) t += dist(pos[l[i]], pos[l[(i + 1) % l.length]]); return t; };
+  var outer = 0, best = -1;
+  loops.forEach(function (l, i) { var t = panjang(l); if (t > best) { best = t; outer = i; } });
+  var hasil = tris.slice();
+  loops.forEach(function (l, i) { if (i !== outer) hasil = hasil.concat(isiLubang(pos, l)); });
+  return hasil;
+}
+
+function isiLubang(pos, L) {
+  var m = L.length, i, n = [0, 0, 0];
+  for (i = 0; i < m; i++) {
+    var p = pos[L[i]], q = pos[L[(i + 1) % m]];
+    n[0] += (p[1] - q[1]) * (p[2] + q[2]);
+    n[1] += (p[2] - q[2]) * (p[0] + q[0]);
+    n[2] += (p[0] - q[0]) * (p[1] + q[1]);
+  }
+  var nl = Math.sqrt(n[0]*n[0] + n[1]*n[1] + n[2]*n[2]);
+  if (nl < 1e-12) return [];
+  n = [n[0]/nl, n[1]/nl, n[2]/nl];
+  var ax = Math.abs(n[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+  var cr = function (a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; };
+  var u = cr(n, ax), ul = Math.sqrt(u[0]*u[0] + u[1]*u[1] + u[2]*u[2]);
+  u = [u[0]/ul, u[1]/ul, u[2]/ul];
+  var v = cr(n, u);
+  var x = [], y = [];
+  for (i = 0; i < m; i++) {
+    var pp = pos[L[i]];
+    x.push(pp[0]*u[0] + pp[1]*u[1] + pp[2]*u[2]);
+    y.push(pp[0]*v[0] + pp[1]*v[1] + pp[2]*v[2]);
+  }
+  var area = 0;
+  for (i = 0; i < m; i++) { var j = (i + 1) % m; area += x[i]*y[j] - x[j]*y[i]; }
+  var s = area >= 0 ? 1 : -1;
+  var crs = function (a, b, c) { return (x[b]-x[a])*(y[c]-y[b]) - (y[b]-y[a])*(x[c]-x[b]); };
+  var dalam = function (p, a, b, c) {
+    var d1 = (x[b]-x[a])*(y[p]-y[a]) - (y[b]-y[a])*(x[p]-x[a]);
+    var d2 = (x[c]-x[b])*(y[p]-y[b]) - (y[c]-y[b])*(x[p]-x[b]);
+    var d3 = (x[a]-x[c])*(y[p]-y[c]) - (y[a]-y[c])*(x[p]-x[c]);
+    var eps = 1e-12;
+    var neg = d1 < -eps || d2 < -eps || d3 < -eps, pos2 = d1 > eps || d2 > eps || d3 > eps;
+    return !(neg && pos2);
+  };
+  var idx = []; for (i = 0; i < m; i++) idx.push(i);
+  var out = [];
+  var guard = 0;
+  while (idx.length > 3 && guard++ < 100000) {
+    var len = idx.length, dapat = false;
+    for (var k = 0; k < len; k++) {
+      var ip = idx[(k - 1 + len) % len], ic = idx[k], inx = idx[(k + 1) % len];
+      if (s * crs(ip, ic, inx) <= 0) continue;
+      var kosong = true;
+      for (var q = 0; q < len; q++) {
+        var j2 = idx[q];
+        if (j2 === ip || j2 === ic || j2 === inx) continue;
+        if (dalam(j2, ip, ic, inx)) { kosong = false; break; }
+      }
+      if (!kosong) continue;
+      out.push([L[inx], L[ic], L[ip]]);   // arah dibalik: tepi loop ip->ic dipasangkan di chart
+      idx.splice(k, 1); dapat = true; break;
+    }
+    if (!dapat) break;
+  }
+  if (idx.length === 3) {
+    out.push([L[idx[2]], L[idx[1]], L[idx[0]]]);
+  } else if (idx.length > 3) {
+    // cadangan bila ear clipping gagal (poligon tidak sederhana): kipas dari satu vertex
+    for (k = 1; k + 1 < idx.length; k++) out.push([L[idx[k+1]], L[idx[k]], L[idx[0]]]);
+  }
+  return out;
+}
+
 // Pin dari extrema (p_chart_extrema_verts): dua vertex ujung pada sumbu terpanjang
 function ekstremaPin(pos, verts) {
   var minv = [1e20, 1e20, 1e20], maxv = [-1e20, -1e20, -1e20], minvert = [null, null, null], maxvert = [null, null, null];
@@ -300,7 +399,7 @@ function unwrapSemua() {
     var g = tiapChart[c];
     var verts = Object.keys(g.verts).map(Number);
     if (g.tris.length === 0) continue;
-    hasil[c] = selesaikanChart(pos, verts, g.tris, poly.seams);
+    hasil[c] = selesaikanChart(pos, verts, tutupLubang(pos, g.tris), poly.seams);
   }
   poly.faces.forEach(function (f, fi) {
     var c = pemetaan.chart[fi], uvc = hasil[c];

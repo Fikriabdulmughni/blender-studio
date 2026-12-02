@@ -42,7 +42,9 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **2d, Pack Islands (`app_custom/19_uv_pack.js`, menu UV > Pack Islands):** mengikuti dokumen Blender 4.2: Scale aktif (pulau memenuhi kotak), rotasi 90 derajat per pulau, bentuk Bounding Box. Margin 0.01 buatan sendiri. Belum ada Exact/Convex, Lock Pinned, Merge Overlapping, dan Pack To. Lulus tes browser (persegi dan persegi panjang: tidak tumpang tindih, di dalam kotak). Belum dites di HP. 
 - **2d, Unwrap Conformal/LSCM (`app_custom/20_uv_unwrap.js`, menu UV > Unwrap):** dibuat sekarang, belum dites di HP.
   - Rumus dan urutan langkah mengikuti Blender `uv_parametrizer.cc` (sudut dari 3D, baris sinus, pin dari extrema, rotasi minimum area). Kode ditulis ulang.
-  - Pin simetri (`simetriPin`, port `p_chart_symmetry_pins`) sudah ada, dengan cadangan pin ekstrema. Hasil uji: pada `Object_7` semua batas chart berupa seam, jadi loop seam penuh gagal di kode Blender juga dan jatuh ke ekstrema. Partisi chart kita (28 pulau) belum sama dengan Blender (25), dan ini kandidat penyebab utama, bukan pin.
+  - Pin simetri (`simetriPin`, port `p_chart_symmetry_pins`) sudah ada, dengan cadangan pin ekstrema. Pada `Object_7` semua loop batas chart berupa seam, jadi pin simetri gagal di kode Blender juga dan jatuh ke ekstrema (sama).
+  - Isi lubang (`tutupLubang`, port `p_chart_fill_boundaries`, Fill Holes default Blender = aktif) sudah ada. Terverifikasi di Node: 5 chart berlubang (χ = 0) menjadi disk (χ = 1). Flip turun dari 120 ke 118, jadi belum cukup.
+  - Temuan partisi: hitungan "25 pulau" sebelumnya keliru. Itu dari pencocokan koordinat UV (bisa menggabung potongan 3D yang tidak tersambung). Dengan seam dari perbedaan UV per tepi 3D, Blender punya 35 chart, dan kita juga 35 chart. Partisi cocok.
   - Perbedaan: rotasi dicoba di 180 sudut, tanpa Fill Holes, tanpa ABF dan Minimum Stretch. Unwrap tidak mengemas pulau (sama seperti Blender).
   - Tes solver: grid datar 10x10 menghasilkan 0 muka terbalik dan UV tepat.
   - Tes `rok_smk_v16.glb` (objek `hair_blonde`, 1.239 vertex, 2.010 muka, tanpa seam): tidak ada NaN, sekitar 0,3 detik. Ada 48 muka dengan luas 3D nol dan normal tidak searah, jadi jumlah muka 'terbalik' (32 tanpa seam, 12 dengan seam otomatis) belum bisa dibaca sebagai bug.
@@ -50,8 +52,10 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
   - Skrip pembanding: `tests/uv_blender_compare/`.
   - Lisensi proyek: **GPL-2.0-or-later** (file `LICENSE`, dipilih pengguna). Modul ini memakai rumus dari kode Blender, jadi lisensi itu sesuai.
   - Tes: `node tests/uv_lscm_grid_test.js 10` (solver) dan `tests/uv_unwrap_browser_check.js` (browser, butuh persetujuan).
-  - Hasil terbaru dengan seam dari Blender: `Object_7` 120 muka terbalik, 28 pulau (Blender 25), spread 8,59 (Blender 1,43). `hair_blonde` 13 muka terbalik, 33 segitiga kecil, spread 1,68 (Blender 3,38).
-  - Belum ada: ABF, Minimum Stretch, Fill Holes, dan penyamaan partisi chart dengan Blender (langkah berikutnya: cek kenapa chart `Object_7` 28, bukan 25).
+  - Hasil terbaru (`Object_7`, seam dari perbedaan UV Blender): 35 chart, sama dengan Blender. Flip per chart: kita 118, Blender 0. Semua flip ada di 5 chart berlubang (134, 55, 55, 40, 40 muka). Metrik lama `unwrap_vs_obj2.js` menghitung per pulau UV output dan melebih-lebihkan flip. Pakai `tests/uv_blender_compare/chart_flips.js`.
+  - Perbandingan posisi UV per chart (similaritas, cermin diperbolehkan): 10 dari 23 chart residu ≤ 0,04. Artinya matriks, pin, dan sudut sudah sama dengan Blender. Chart lain residunya besar, dan belum diselidiki.
+  - Dugaan sisa untuk chart berlubang: triangulasi lubang berbeda (Blender pakai polyfill 2D dengan urutan vertex lain), atau pemilihan pin pada chart berlubang.
+  - Belum ada: ABF, Minimum Stretch, dan Fill Holes yang identik dengan Blender.
   - Temuan: metode default Unwrap di Blender main saat ini adalah **Conformal (LSCM)**, bukan Angle Based (`DNA_scene_types.h`, `tool_settings_default.unwrapper`).
   - Kode utama: `source/blender/geometry/intern/uv_parametrizer.cc` (sekitar 5.500 baris) dan `source/blender/editors/uvedit/uvedit_unwrap_ops.cc`.
   - Belum diputuskan: menyalin kode (proyek ikut GPL) atau menulis ulang dari paper dengan kode Blender sebagai acuan perilaku.
