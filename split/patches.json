@@ -28,5 +28,10 @@
     "nama": "UV-1 (koreksi): splitGlobal = titik punya lebih dari satu salinan TOTAL di semua chart (bukan per chart); dihitung sebelum menyelesaikan chart satu per satu. Belum dites browser.",
     "old": "  for (c = 0; c < pemetaan.jumlah; c++) {\n    var g = tiapChart[c];",
     "new": "  var splitGlobal = {};\n  var totalSalinan = {};\n  for (var cg = 0; cg < pemetaan.jumlah; cg++) Object.keys(tiapChart[cg].verts).forEach(function (k) { var vv = sal.vid[Number(k)]; totalSalinan[vv] = (totalSalinan[vv] || 0) + 1; });\n  Object.keys(totalSalinan).forEach(function (k) { if (totalSalinan[k] > 1) splitGlobal[k] = true; });\n  for (c = 0; c < pemetaan.jumlah; c++) {\n    var g = tiapChart[c];"
+  },
+  {
+    "nama": "UV-1 (topologi): salinan vertex dikelompokkan lewat sisi yang bukan seam di chart yang sama, tanpa membandingkan UV (seperti p_edge_has_pair / wheel Blender). Belum dites browser.",
+    "old": "    if (!sama(h.uvAt(poly, A[0], ka), h.uvAt(poly, B[0], ja))) return;\n    if (!sama(h.uvAt(poly, A[0], kb), h.uvAt(poly, B[0], jb))) return;",
+    "new": "    if (poly.seams && poly.seams.has(kunci)) return;"
   }
 ]
