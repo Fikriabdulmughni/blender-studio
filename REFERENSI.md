@@ -6,7 +6,7 @@ Dokumen ini mencatat file uji, versi yang sudah dicek, dan hasilnya, supaya tida
 Salinan file disimpan di repo: `REFERENSI/Hasilunwarp1.glb` dan `REFERENSI/rok_smk_v16.glb`. Md5 di bawah dicek ulang dengan `md5sum REFERENSI/*.glb`.
 | Berkas | md5 | Catatan |
 |---|---|---|
-| `rok_smk_v16.glb` (input) | `20001d66729d3ed47ce499ff5eb21a2b` | Dua salinan di upload, isinya identik. |
+| `rok_smk_v16.glb` (input) | `20001d66729d3ed47ce499ff5eb21a2b` | Dua salinan di upload, isinya identik. Dicek ulang 02 Des 2026: sama dengan `REFERENSI/rok_smk_v16.glb`. |
 | `Hasilunwarp1.glb` (referensi UV) | `80efd698f36ca18acc33e751f8a5fc50` | `asset.generator` = "Blender Web Studio". Dibuat oleh aplikasi kita sendiri, versi tidak diketahui. BUKAN Blender. |
 | `seams.json` (seam dari referensi) | `943c1fb21889eb33ebd8bd6e5cc0fe41` | 214 tepi 3D yang UV-nya terputus di `Object_7`. Dibuat dari referensi. |
 
@@ -94,3 +94,15 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Kesimpulan: aturan "PVERT_SPLIT global (split jika punya salinan >1 di chart mana pun)" TIDAK mengubah hasil. Hipotesis ini ditolak. Tercatat sebagai hasil nol, bukan kemajuan.
 - Catatan: dump menghitung 880 muka di aplikasi, sedangkan pembanding hanya mencocokkan 874 muka acuan (sesuai, tidak ada muka acuan yang hilang).
 - Langkah berikutnya: bandingkan `p_edge_has_pair` dan `p_connect_pairs` (baris 816 sampai 930 di 3.4.1) dengan `salinanSemua`, terutama cara pasangan tepi dicari dan urutan kipas dibangun. Atau instrumentasi Blender 3.4.1 (printf di `p_chart_symmetry_pins`) lewat workflow baru.
+
+## 9. Tes 02 Des 2026 (sesi lanjutan): salinan vertex berdasarkan topologi sisi (commit `9a4c067`)
+- Build: branch `blend-multiversion-reader` pada commit `84aee1e` (build otomatis, sudah memuat patch `9a4c067`). Dump: `dump_rok.js` di Chromium headless (swiftshader), GLB `rok_smk_v16.glb` (md5 `20001d66729d3ed47ce499ff5eb21a2b`), seam `REFERENSI/seams_hasilunwarp1.json` (214 seam). Pembanding: `cmp_rok.py` terhadap `REFERENSI/oracle/blender_uv_object7.json`.
+- Perubahan kode: salinan vertex per chart dikelompokkan lewat sisi yang bukan seam dan berada dalam chart yang sama (`salinanSemua` di `split/blocks/app_custom/20_uv_unwrap.js`), tanpa membandingkan UV. Sebelumnya memakai kesamaan UV di kedua ujung sisi, yang bergantung pada UV yang ada sebelum unwrap.
+- Hasil: muka acuan 874, cocok 874 (100%). Muka aplikasi 880, tidak ada error di halaman.
+- Chart acuan yang cocok (RMS < 0,005): 17 dari 21 (naik dari 16). Chart 134 muka sekarang RMS 0,00209 (sebelumnya 0,00723).
+- Chart yang belum: 138 muka (RMS 0,42894), 43 muka (0,2564), 83 muka (0,06756 dan 0,08232).
+- Chart persis (RMS 0,0): 114, 114, 41, 41, 12, 12 muka. Chart 40 muka (0,00091) sudah di bawah ambang.
+- Muka terbalik: acuan 4, aplikasi 3.
+- Catatan: 6 muka aplikasi (880 vs 874) belum diselidiki; kemungkinan dari pengisi lubang atau duplikasi saat impor.
+- Kesimpulan: pengelompokan topologi memperbaiki satu chart. Empat chart yang belum cocok (138, 43, dua chart 83) belum diperbaiki. Penyebab sisa belum ditemukan.
+- Langkah berikutnya: bandingkan `p_connect_pairs` dan pemilihan `v->edge` (3.4.1 baris 930 ke atas) dengan urutan kipas di aplikasi. Pemilihan vertex asli menentukan indeks salinan yang dipakai pin simetri.
