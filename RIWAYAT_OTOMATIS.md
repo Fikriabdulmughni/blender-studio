@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 12:16 WIB (`ae18ac9`) UV Unwrap: isi lubang chart (port p_chart_fill_boundaries); alat analisis per chart; koreksi status partisi 35 chart
+- 02 Dec 2026 12:11 WIB (`e469132`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 12:11 WIB (`061b458`) UV Unwrap: tambah pin simetri (port p_chart_symmetry_pins) dengan cadangan ekstrema; status: Object_7 tetap 120 muka terbalik, dugaan partisi chart
 - 02 Dec 2026 12:07 WIB (`6a50d4d`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 12:06 WIB (`18ecc0f`) UV Unwrap: perbaiki arah SHIFT3 (sesuai Blender); status: Object_7 dan celah pin simetri
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 16:56 WIB (`c879fa1`) Selasa, 01 Desember 2026, 16:55 WIB: hasil tes AreaPanels (10 cek) dan area resize desktop (lulus) dicatat; HEAD prompt diperbarui ke 6d30982
 - 01 Dec 2026 16:42 WIB (`6d30982`) Selasa, 01 Desember 2026, 16:52 WIB: bagian 6 dan 10 diperbarui untuk API panel AreaPanels (12_area_panels.js) dan area resize tahap 1
 - 01 Dec 2026 16:42 WIB (`f32cf54`) Selasa, 01 Desember 2026, 16:52 WIB: HEAD prompt diperbarui ke e3c1e5f, status AreaPanels dan tugas integrasi menu dicatat
-- 01 Dec 2026 16:42 WIB (`ace170d`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 16:42 WIB (`e3c1e5f`) Selasa, 01 Desember 2026, 16:52 WIB: API panel area (AreaPanels) sebagai modul terpisah app_custom/12_area_panels.js, dokumentasi split/PANEL_API.md (integrasi menu menunggu satu baris di 14.js)
