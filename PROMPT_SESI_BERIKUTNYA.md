@@ -17,7 +17,7 @@ Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128
    - Tulis logika baru di `split/blocks/app_custom/` sebagai file kecil. Jangan mengubah `09.js` atau `10.js` langsung.
    - Tombol Sisi dan Pulau ada di `15_uv_modebar.js`. Saat ini menampilkan "belum tersedia". Hubungkan ke logika baru setelah berfungsi.
    - Tes browser: bisa dijalankan di container. Minta persetujuan pengguna dulu.
-2. **Cek di HP (menunggu pengguna):** layout UV (42% dan 40%), toolbar kiri, baris mode seleksi, tes Bridge dan Merge, tombol P, dan impor FBX. Jangan menyatakan "sudah dites di HP" tanpa konfirmasi pengguna.
+2. **Cek di HP (menunggu pengguna):** layout UV (42% dan 40%), toolbar kiri, baris mode seleksi. Tes Bridge dan Merge, tombol P, dan impor FBX sudah dikonfirmasi beres (01 Des 2026). Jangan menyatakan "sudah dites di HP" tanpa konfirmasi pengguna.
 3. **Tahap 2c dan 2d (belum dimulai):** Pin, Stitch, Average, lalu Unwrap dan Pack Islands. Lihat `UV_EDITOR.md` bagian 4. Butuh kerja bertahap.
 4. **Ctrl+Z setelah New Scene:** pengguna perlu memberi tahu hasilnya.
 5. **Pose rest (`99a5fb9`):** commit lokal, belum di GitHub. Perlu di-push pengguna dari perangkat yang punya git.

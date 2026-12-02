@@ -14,6 +14,7 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Tombol P (Separate) di bar keyboard:** lulus tes browser. Dikonfirmasi pengguna di HP.
 - **Header Outliner:** bisa digeser. Tombol +Parent, Unparent, dan CTRL disembunyikan lewat CSS. Dikonfirmasi pengguna di HP.
 - **Panel opsi modular (`app_custom/00_oplast.js`):** untuk Move, Rotate, Scale, Select, dan Bridge.
+- **Adjust Last Operation Select (`14.js`):** Random memakai Ratio 0 sampai 1 (default 0.5). F9 membuka atau menutup panel. Dikonfirmasi pengguna selesai (01 Des 2026). Notifikasi "Belum ada operasi" belum dicek di HP.
 - **Bar keyboard, tombol H dan Alt+H, Safe Areas dan Show Sensor:** tes browser lulus. Belum semuanya dicek di HP.
 - **Area resize (`app_custom/11_area_resize.js`):** dikonfirmasi nyaman di HP.
 - **Panel area (`AreaPanels`):** tes logika lulus.
@@ -84,4 +85,5 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Ekspor data modeling:** belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan.
 - **Nama GLB dan FBX:** underscore di awal hilang saat export (belum diterapkan). Titik hilang saat impor (menunggu keputusan pengguna).
 - **Material FBX:** tekstur belum didukung.
-- **Tes di HP yang belum dilakukan:** impor FBX, Menu Import, DOF, dan panel Move, Rotate, Scale.
+- **Impor FBX di HP:** dikonfirmasi pengguna beres (01 Des 2026).
+- **Tes di HP yang belum dilakukan:** Menu Import, DOF, dan panel Move, Rotate, Scale.
