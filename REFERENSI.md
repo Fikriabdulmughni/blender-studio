@@ -52,3 +52,13 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Polygon aplikasi: 880 segitiga, tanpa quad. Muka acuan 874 cocok 874 (100%, toleransi 1e-4).
 - Chart acuan 21: yang cocok (RMS < 0,005) naik dari 11 ke 15. Chart besar: 138 muka RMS 0,128; 134 muka 0,021; 83 muka 0,103 dan 0,112; 43 muka 0,269. Sisanya 0 atau kecil.
 - Muka terbalik: acuan 4, aplikasi 118 (sebelumnya 110). Penyebab tersisa ada di solver (pemilihan pin, atau urutan LSCM), bukan di topologi.
+
+## 7. Penyelidikan solver LSCM (02 Des 2026): salinan vertex per chart
+- Blender membuat salinan vertex per chart (`PVERT_SPLIT`): satu titik 3D bisa punya lebih dari satu UV di chart yang sama. Ini terbukti di `rok_smk_v16` Object_7: chart 0, 2, 6, 7, 9, 10, 11, 15 punya titik dengan lebih dari satu UV (total 71). Chart 3, 8, 12, 16 tidak punya.
+- Aplikasi menggabungkan vertex per titik 3D (per chart). Itu penyebab utama selisih chart.
+- Uji dengan salinan per fan (sisi dalam chart yang UV-nya sama): pin ekstrema menghasilkan kecocokan persis (RMS 1e-6) untuk chart 2, 3, 6, 8, 11, 12, 16. Chart 0 (RMS 9e-4), 9 (2e-4), 10 (6e-4) sudah dekat. Chart 7 dan 15 masih 4e-3 sampai 8e-3.
+- Pin acuan: untuk chart 0, 7, 10, 15 ada pasangan pin yang persis mereproduksi UV Blender (uji brute force). Pin itu berbeda dari ekstrema di satu ujung, jadi Blender memakai pin simetri.
+- Port `p_chart_symmetry_pins` (dengan PVERT_SPLIT = titik punya lebih dari satu salinan) cocok di ujung pin2 untuk chart 0, tapi pin1 berbeda (acuan memilih indeks 3 di batas, port memilih indeks 6). Belum selesai.
+- Port hole filling (`p_chart_fill_boundaries`, heap sudut terkecil) ditulis ulang di `fill_holes_py.py`. Belum dibandingkan ke JS.
+- Skrip ada di `tests/uv_blender_compare/` (`copies_chart.py`, `fill_holes_py.py`, `sym_pins_py.py`, `pin_search_py.py`, `pin2_copies_py.py`, `cmp_rok.py`, `dump_rok.js`). Jalur file di dalamnya masih absolut ke folder scratch, perlu disesuaikan.
+- Sumber Blender 3.4.1 (tag `v3.4.1`) sudah diambil ke `/home/claude/blender/blender` (sesi ini saja). Kunci: `uv_parametrizer.cc` (`p_chart_lscm_begin` baris 3044, `p_chart_symmetry_pins` 2883, `p_chart_extrema_verts` 2990, `p_chart_fill_boundary` 1241, `p_triangle_angles` dengan batas 179 derajat).
