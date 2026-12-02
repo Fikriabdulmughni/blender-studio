@@ -1,4 +1,4 @@
-name: Acuan UV Blender 3.4
+name: Acuan UV Blender 3.4.1
 
 on:
   workflow_dispatch:
@@ -11,13 +11,13 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-      - name: Pasang bpy 3.4.0
-        run: pip install bpy==3.4.0
+      - name: Unduh Blender 3.4.1 resmi
+        run: |
+          curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender3.4/blender-3.4.1-linux-x64.tar.xz
+          tar -xf blender.tar.xz
+          echo "$PWD/blender-3.4.1-linux-x64" >> "$GITHUB_PATH"
       - name: Jalankan unwrap Blender pada Object_7
-        run: python3 tests/acuan/blender_uv_oracle.py REFERENSI/rok_smk_v16.glb REFERENSI/seams_hasilunwarp1.json blender_uv_object7.json
+        run: blender-3.4.1-linux-x64/blender -b --factory-startup --python tests/acuan/blender_uv_oracle.py -- REFERENSI/rok_smk_v16.glb REFERENSI/seams_hasilunwarp1.json blender_uv_object7.json
       - uses: actions/upload-artifact@v4
         with:
           name: blender-uv-object7
