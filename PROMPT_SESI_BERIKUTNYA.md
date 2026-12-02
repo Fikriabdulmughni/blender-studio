@@ -49,3 +49,42 @@ Cocokkan `STATUS.md` dengan `git log` dan `build-info.txt`, perbaiki yang tidak 
 - `UV_EDITOR.md`: acuan dan peta kode UV.
 - `BRIDGE_TUGAS.md`, `FBX_TUGAS.md`: detail tugas masing-masing.
 - `split/PANEL_API.md`: cara menambah panel lewat `AreaPanels`.
+
+---
+
+## Serah terima: sesi 02 Des 2026 (dihentikan pengguna, lanjutkan dari sini)
+
+**Keadaan repo:** branch `blend-multiversion-reader` sudah sinkron dengan remote. Commit terakhir dari sesi: `c5a3157`. Semua perubahan sudah di-push. Jangan pakai `git add -A` (ada `tests/acuan/__pycache__/*.pyc` yang ikut berubah setiap kali skrip dijalankan). Kalau `git status` menunjukkan pyc, jalankan `git checkout -- tests/acuan/__pycache__`.
+
+**Lingkup yang disepakati pengguna:** UV Unwrap dulu. Tujuan: semua chart di `REFERENSI/rok_smk_v16.glb` (Object_7) cocok dengan acuan Blender 3.4.1 (`REFERENSI/oracle/blender_uv_object7.json`). Setelah itu lanjut ke Stitch dan fungsi UV lain di `ISU.md`.
+
+**Hasil terakhir (tes browser setelah commit `a757c28`):**
+- Muka 874 dari 874 cocok (topologi sama).
+- 16 dari 21 chart cocok (RMS < 0,005). 6 chart persis (RMS 0): 114, 114, 41, 41, 12, 12 muka.
+- Chart belum cocok: 138 muka (RMS 0,43), 43 muka (0,26), 83 muka (0,07 dan 0,08), 134 muka (0,007), 40 muka (0,0009).
+- Muka terbalik: aplikasi 3, acuan 4.
+- Rincian: `REFERENSI.md` bagian 6 dan 7.
+
+**Sudah diperbaiki di kode (`split/blocks/app_custom/20_uv_unwrap.js`):**
+- Salinan vertex per chart (`salinanSemua`): satu titik 3D bisa punya beberapa UV di chart yang sama.
+- Hole filling ala Blender (`tutupLubangBlender`, sudut batas terkecil).
+- Pin simetri memakai salinan (`simetriPin(pos, verts, tris, split)`).
+- Impor GLB/FBX mempertahankan segitiga asli (`app_polylib/01.js` `joinCoplanar`, `app_main/03.js`).
+
+**Yang masih salah: pin pertama pada pin simetri (`p_chart_symmetry_pins`).**
+- Contoh chart 0: pasangan pin acuan yang persis cocok adalah (12, 23). Port kita memberi (1, 23). Pin kedua sudah cocok.
+- Definisi `PVERT_SPLIT` yang sudah dicoba dan TIDAK cocok (lihat `REFERENSI.md` bagian 7): (a) jumlah salinan per chart > 1 (sekarang), (b) titik di tepi seam, (c) jumlah salinan total di semua chart > 1.
+- Kode 3.4.1: `p_split_vert` (baris ~939), `p_split_charts` (~1000), `p_edge_connect_pair` (865), `p_edge_has_pair`, `p_connect_pairs`. Belum selesai dibaca. Pembacaan berikutnya: `p_edge_has_pair` dan urutan `p_connect_pairs` di sekitar baris 820 sampai 930.
+
+**Tugas berikutnya (urut):**
+1. Baca `p_edge_has_pair`, `p_connect_pairs`, `p_split_charts`. Cari apa yang membuat dua salinan berada di chart yang sama atau berbeda, dan kapan `PVERT_SPLIT` diset. Hanya baca kode, belum tes browser.
+2. Terapkan aturan yang ditemukan di `simetriPin` dan `salinanSemua`, lalu cek sintaks.
+3. Tes browser ulang HARUS SETELAH PERSETUJUAN PENGGUNA. Skrip: `tests/uv_blender_compare/dump_rok.js` lalu `cmp_rok.py`. Di sesi baru, jalur di skrip mungkin perlu diperbaiki (masih menunjuk ke folder scratch sesi lama).
+4. Setelah semua 21 chart cocok: perbarui `ISU.md` (UV-1), `REFERENSI.md`, dan `MODULES.md`.
+
+**Catatan teknis:**
+- Klon Blender (`/home/claude/blender/blender`) hanya ada di sesi lama. Di sesi baru, klon lagi: `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/blender/blender`, lalu `git fetch --depth 1 origin tag v3.4.1` agar kode sesuai acuan 3.4.1. File penting: `source/blender/geometry/intern/uv_parametrizer.cc` dan `source/blender/editors/uvedit/uvedit_unwrap_ops.c`.
+- Blender 3.4.1 binary tidak bisa diunduh dari sandbox (proxy memblokir `download.blender.org`), jadi acuan hanya lewat JSON CI dan kode sumber.
+- Skrip penyelidikan ada di `tests/uv_blender_compare/` (`copies_chart.py`, `fill_holes_py.py`, `sym_pins_py.py`, `pin_search_py.py`, `pin2_copies_py.py`, `cmp_rok.py`, `dump_rok.js`). Jalur file di dalamnya masih absolut.
+- Fitur baru yang belum dites browser: Average Islands Scale (`app_custom/21_uv_average.js`, menu UV). Commit `c6d2e8b`.
+- Aturan kerja pengguna tetap: commit dan push setiap ada perubahan; tes browser hanya setelah pengguna setuju; jangan kirim HTML utuh lewat chat.
