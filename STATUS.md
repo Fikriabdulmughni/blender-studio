@@ -39,7 +39,7 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **2c:** Pin (`app_custom/18_uv_pin.js`, menu UV > Pin / Unpin): sudut terpilih di-pin dan digambar titik merah. Lulus tes browser (pin, unpin, dan jumlah sudut tercatat). Pin hanya di memori halaman, belum tersimpan ke file. Belum dites di HP.
   - Catatan: kanvas UV dan bar alat kiri saling tumpang tindih di HP, jadi sudut di kiri bisa tertutup bar alat.
   - Stitch dan Average Islands Scale belum dikerjakan.
-- **2d, Pack Islands versi sederhana (`app_custom/19_uv_pack.js`, menu UV > Pack Islands):** semua pulau dikemas ke 0..1 dengan rak, tanpa rotasi, diperkecil bersama kalau tidak muat. Lulus tes browser (6 pulau, tidak ada yang tumpang tindih, semua di dalam kotak). Bukan algoritma Blender: belum ada rotasi, margin, dan pengaturan skala. Belum dites di HP.
+- **2d, Pack Islands (`app_custom/19_uv_pack.js`, menu UV > Pack Islands):** mengikuti dokumen Blender 4.2: Scale aktif (pulau memenuhi kotak), rotasi 90 derajat per pulau, bentuk Bounding Box. Margin 0.01 buatan sendiri. Belum ada Exact/Convex, Lock Pinned, Merge Overlapping, dan Pack To. Lulus tes browser (persegi dan persegi panjang: tidak tumpang tindih, di dalam kotak). Belum dites di HP. Lulus tes browser (6 pulau, tidak ada yang tumpang tindih, semua di dalam kotak). 
 - **2d, Unwrap:** belum dikerjakan. Perlu keputusan metode (Blender memakai metode bersudut, bukan proyeksi sederhana).
 - Rincian ada di `UV_EDITOR.md` bagian 4.
 
