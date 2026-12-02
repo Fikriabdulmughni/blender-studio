@@ -62,3 +62,11 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Port hole filling (`p_chart_fill_boundaries`, heap sudut terkecil) ditulis ulang di `fill_holes_py.py`. Belum dibandingkan ke JS.
 - Skrip ada di `tests/uv_blender_compare/` (`copies_chart.py`, `fill_holes_py.py`, `sym_pins_py.py`, `pin_search_py.py`, `pin2_copies_py.py`, `cmp_rok.py`, `dump_rok.js`). Jalur file di dalamnya masih absolut ke folder scratch, perlu disesuaikan.
 - Sumber Blender 3.4.1 (tag `v3.4.1`) sudah diambil ke `/home/claude/blender/blender` (sesi ini saja). Kunci: `uv_parametrizer.cc` (`p_chart_lscm_begin` baris 3044, `p_chart_symmetry_pins` 2883, `p_chart_extrema_verts` 2990, `p_chart_fill_boundary` 1241, `p_triangle_angles` dengan batas 179 derajat).
+
+### Tes ulang setelah salinan per chart, hole filling ala Blender, pin simetri (commit `a757c28`, 02 Des 2026)
+- Muka acuan 874, cocok 874 (100%).
+- Chart acuan yang cocok (RMS < 0,005): 16 dari 21 (naik dari 15).
+- Chart yang persis cocok (RMS 0,0): 114, 114, 41, 41, 12, 12 muka.
+- Chart yang belum: 138 muka (RMS 0,429), 43 muka (0,256), 83 muka (0,068 dan 0,082), 134 muka (0,007), 40 muka (0,0009).
+- Muka terbalik: acuan 4, aplikasi 3 (sebelumnya 118).
+- Dugaan sisa selisih: pin pertama pada pin simetri (lihat bagian 7), kemungkinan di chart 138 dan 43.
