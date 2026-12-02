@@ -3,6 +3,7 @@
 Dokumen ini mencatat file uji, versi yang sudah dicek, dan hasilnya, supaya tidak ada informasi yang tertinggal.
 
 ## 1. File uji
+Salinan file disimpan di repo: `REFERENSI/Hasilunwarp1.glb` dan `REFERENSI/rok_smk_v16.glb`. Md5 di bawah dicek ulang dengan `md5sum REFERENSI/*.glb`.
 | Berkas | md5 | Catatan |
 |---|---|---|
 | `rok_smk_v16.glb` (input) | `20001d66729d3ed47ce499ff5eb21a2b` | Dua salinan di upload, isinya identik. |

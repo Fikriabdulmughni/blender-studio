@@ -3,6 +3,7 @@
 Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128) yang meniru Blender 5.0. Pengguna berbahasa Indonesia, hanya memakai HP Android, dan bukan programmer.
 
 ## Langkah pertama (wajib, baca dari awal sampai akhir)
+-1. **Cek sinkron dulu.** Jalankan `git fetch origin` lalu `git status -sb`. Kalau ada tulisan "ahead" atau commit lokal yang belum ada di remote, push dulu dan laporkan ke pengguna sebelum mengerjakan apa pun. Sandbox bersifat sementara; yang aman hanya yang ada di GitHub.
 0. Baca `MODULES.md` (status semua modul dan acuan Blender 3.4.1), lalu `ISU.md`. Itu daftar semua isu terbuka dan sumber tunggal untuk pekerjaan berikutnya.
 1. Jalankan `git log --oneline -5` pada branch `blend-multiversion-reader`. Itu sumber kebenaran commit terbaru.
 2. Baca `build-info.txt`. Itu catatan build otomatis: commit sumber, md5 HTML, sintaks JS, perbaikan FBX, dan hasil tes Node. Jika baris tes bukan "LULUS", jangan anggap fitur siap.
