@@ -1,5 +1,8 @@
 name: Diagnosa bpy
-on: workflow_dispatch
+on:
+  push:
+    branches: [blend-multiversion-reader]
+    paths: [".github/workflows/acuan-uv-diag.yml"]
 jobs:
   diag:
     runs-on: ubuntu-22.04
