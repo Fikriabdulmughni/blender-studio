@@ -111,8 +111,9 @@ function selesaikanChart(pos, verts, tris) {
     var a1 = ang[0], a2 = ang[1], a3 = ang[2];
     var s1 = Math.sin(a1), s2 = Math.sin(a2), s3 = Math.sin(a3);
     var smax = Math.max(s1, s2, s3);
-    var geser = function () { var t1 = ids[0]; ids[0] = ids[1]; ids[1] = ids[2]; ids[2] = t1;
-      var ta = a1; a1 = a2; a2 = a3; a3 = ta; var tb = s1; s1 = s2; s2 = s3; s3 = tb; };
+    // SHIFT3 Blender: (a,b,c) menjadi (c,a,b)
+    var geser = function () { var t1 = ids[2]; ids[2] = ids[1]; ids[1] = ids[0]; ids[0] = t1;
+      var ta = a3; a3 = a2; a2 = a1; a1 = ta; var tb = s3; s3 = s2; s2 = s1; s1 = tb; };
     if (s3 !== smax) { geser(); if (s2 === smax) geser(); }
     var rasio = (s3 === 0) ? 1 : s2 / s3;
     var kos = Math.cos(a1) * rasio, sin = s1 * rasio;
