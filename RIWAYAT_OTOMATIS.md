@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 16:16 WIB (`c6d2e8b`) UV-3: Average Islands Scale (ikut Blender 3.4.1, Scale UV, tanpa Shear) lewat menu UV; belum dites di browser
+- 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
+- 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
+- 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 19:45 WIB (`d2da2d8`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 19:45 WIB (`4b387d8`) Tahap 2a UV: baris mode seleksi (Titik, Sisi, Muka, Pulau) di bawah menu header, tampilan saja
 - 01 Dec 2026 19:42 WIB (`d25d9f0`) Status: tahap 1 UV (layout dan toolbar) menunggu cek HP; rincian tahap 2 bertahap
-- 01 Dec 2026 19:41 WIB (`c923639`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 19:41 WIB (`60fd2a3`) Tahap 1 UV: toolbar kiri ala Blender (tampilan), tombol terhubung ke fungsi yang sudah ada, sisanya ditandai belum tersedia
-- 01 Dec 2026 18:50 WIB (`004e145`) Status: diperbarui setelah layout UV, perapian dokumen, dan riwayat otomatis (Selasa, 01 Desember 2026, 18:55 WIB)
-- 01 Dec 2026 18:48 WIB (`b63215d`) Rapikan handoff: sumber status dan riwayat diarahkan ke STATUS.md dan RIWAYAT_OTOMATIS.md
