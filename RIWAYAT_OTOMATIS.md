@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 12:11 WIB (`061b458`) UV Unwrap: tambah pin simetri (port p_chart_symmetry_pins) dengan cadangan ekstrema; status: Object_7 tetap 120 muka terbalik, dugaan partisi chart
+- 02 Dec 2026 12:07 WIB (`6a50d4d`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 12:06 WIB (`18ecc0f`) UV Unwrap: perbaiki arah SHIFT3 (sesuai Blender); status: Object_7 dan celah pin simetri
 - 02 Dec 2026 12:04 WIB (`2d7a4f0`) UV: pembanding dengan Hasilunwarp1.glb (seam dari batas pulau Blender, 2 pulau sama, keseragaman skala lebih baik); skrip pembanding; status diperbarui
 - 02 Dec 2026 11:49 WIB (`2647579`) Build otomatis blender_studio.html [skip ci]
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 16:42 WIB (`f32cf54`) Selasa, 01 Desember 2026, 16:52 WIB: HEAD prompt diperbarui ke e3c1e5f, status AreaPanels dan tugas integrasi menu dicatat
 - 01 Dec 2026 16:42 WIB (`ace170d`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 16:42 WIB (`e3c1e5f`) Selasa, 01 Desember 2026, 16:52 WIB: API panel area (AreaPanels) sebagai modul terpisah app_custom/12_area_panels.js, dokumentasi split/PANEL_API.md (integrasi menu menunggu satu baris di 14.js)
-- 01 Dec 2026 16:38 WIB (`dc1693b`) Selasa, 01 Desember 2026, 16:37 WIB: HEAD prompt diperbarui ke 2e18b3c, status area resize tahap 1 ditambahkan
-- 01 Dec 2026 16:38 WIB (`add180b`) Build otomatis blender_studio.html [skip ci]
