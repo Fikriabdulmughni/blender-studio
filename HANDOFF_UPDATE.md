@@ -59,6 +59,7 @@ Saat pengguna minta "kirim 3 file inti", ikuti prosedur di `HANDOFF.md` bagian P
 ## 7. Catatan repo
 - Repo: `Fikriabdulmughni/blender-studio`, branch `blend-multiversion-reader`. Workflow juga ada di `main` agar tombolnya muncul di tab Actions.
 - Sebelum menyatakan "belum di-push", cek dengan `git fetch origin <branch>` lalu `git rev-list --count origin/<branch>..HEAD`.
+- **Untuk mengerjakan UV Unwrap (atau fitur yang mengacu ke Blender): clone sumber Blender dulu.** Repo: `https://github.com/blender/blender` (publik, GPL-2.0-or-later). Akses baca lewat `add_repo` dengan `access: read`. Clone dangkal: `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/blender/blender /home/claude/blender/blender`. Flag `GIT_LFS_SKIP_SMUDGE=1` wajib. Lokasi `/home/claude/blender/blender` hanya berlaku di sesi itu, jadi clone ulang kalau sesi baru. Jangan salin kode GPL ke repo ini tanpa keputusan lisensi.
 - Token yang pernah dibagikan di chat dianggap bocor. Jangan dipakai, dan jangan disimpan di repo, `.git/config`, atau file mana pun.
 - Commit dari bot (`github-actions[bot]`) bisa muncul di branch. Itu normal. Tarik dulu (`git pull`) sebelum push.
 
