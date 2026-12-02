@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 11:21 WIB (`b241a01`) UV 2d: Pack Islands versi sederhana (rak tanpa rotasi, lewat menu UV); status diperbarui
+- 02 Dec 2026 11:20 WIB (`e390a58`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:19 WIB (`d922f25`) UV 2c: Pin dan Unpin lewat menu UV, titik merah di kanvas; status diperbarui
 - 01 Dec 2026 20:59 WIB (`0136b85`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 20:59 WIB (`bec1473`) UV maksimal: induk kanvas jadi kolom flex penuh tinggi sehingga kanvas ikut membesar (392 ke 650 px di tes 412x800); status diperbarui
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 15:33 WIB (`ba91c35`) Update HANDOFF_UPDATE: catat status sesi 01 Des 2026 sore (PROMPT 5718ca7, 99a5fb9 belum di remote, tugas H dan Alt+H, rencana modelling)
 - 01 Dec 2026 15:33 WIB (`5718ca7`) Update prompt sesi berikutnya: status 01 Des 2026 (HEAD 9aff4cd, build 82f2ee1, commit 99a5fb9 belum di remote)
 - 01 Dec 2026 15:16 WIB (`9aff4cd`) Prompt sesi berikutnya: catat hasil tes browser H dan Alt+H (9 cek, build lokal 82f2ee1) dan perbaikan H pada objek tersembunyi
-- 01 Dec 2026 15:16 WIB (`011cdf2`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 15:16 WIB (`82f2ee1`) H tidak menampilkan kembali objek yang sudah tersembunyi (sesuai perilaku Blender)
