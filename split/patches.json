@@ -18,5 +18,15 @@
     "nama": "Lebar minimum area saat digeser (160 px per sisi, supaya kolom UV tidak mengecil sampai sempit)",
     "old": "            ref.ratio = Math.min(0.9, Math.max(0.1, r));",
     "new": "            const minR = eff === 'row' ? Math.min(0.45, 160 / Math.max(1, rc.width)) : 0.1;\n            ref.ratio = Math.min(1 - minR, Math.max(minR, r));"
+  },
+  {
+    "nama": "UV-1: PVERT_SPLIT global (seperti Blender): titik dianggap split jika punya lebih dari satu salinan di chart mana pun (flag objek titik dipakai bersama antar chart, p_split_vert di uv_parametrizer.cc 3.4.1)",
+    "old": "verts.forEach(function (cid) { split[cid] = g.banyak[sal.vid[cid]] > 1; });",
+    "new": "verts.forEach(function (cid) { split[cid] = !!splitGlobal[sal.vid[cid]]; });"
+  },
+  {
+    "nama": "UV-1: hitung splitGlobal (titik split di chart mana pun) sebelum menyelesaikan chart satu per satu",
+    "old": "  for (c = 0; c < pemetaan.jumlah; c++) {\n    var g = tiapChart[c];",
+    "new": "  var splitGlobal = {};\n  for (var cg = 0; cg < pemetaan.jumlah; cg++) Object.keys(tiapChart[cg].banyak).forEach(function (k) { if (tiapChart[cg].banyak[k] > 1) splitGlobal[k] = true; });\n  for (c = 0; c < pemetaan.jumlah; c++) {\n    var g = tiapChart[c];"
   }
 ]
