@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 11:48 WIB (`b84c58b`) Lisensi GPL-2.0-or-later; header SPDX dan atribusi di Unwrap; tes LSCM (grid dan browser); status dan handoff untuk AI berikutnya
+- 02 Dec 2026 11:40 WIB (`1d2ec5c`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:40 WIB (`d980889`) UV Unwrap Conformal (LSCM) mengikuti rumus Blender: pin extrema, baris sinus, least squares, rotasi minimum area; tes solver grid dan GLB; status diperbarui
 - 02 Dec 2026 11:35 WIB (`3f43afb`) Status dan handoff: Unwrap butuh clone blender/blender (read-only); default Blender sekarang Conformal; keputusan lisensi belum diambil
 - 02 Dec 2026 11:25 WIB (`0143364`) Status: rapikan baris Pack Islands (hapus teks lama yang terduplikasi)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 16:38 WIB (`2e18b3c`) Selasa, 01 Desember 2026, 16:37 WIB: area resize tahap 1 (garis pemisah 14 px terlihat, app_custom/11_area_resize.js); bagian 6 dan 10 diperbarui
 - 01 Dec 2026 16:33 WIB (`48686aa`) Selasa, 01 Desember 2026, 16:22 WIB: HEAD prompt diperbarui ke a5c44fc, build terakhir 2927bd8 dicatat, catatan sesi di bagian 10 (tanpa perubahan kode)
 - 01 Dec 2026 16:11 WIB (`a5c44fc`) Handoff: bagian 6 dan 10 diperbarui (hasil uji HP 10_uv_layout, rencana area resize)
-- 01 Dec 2026 16:04 WIB (`7c4d2d8`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 16:03 WIB (`2927bd8`) UV Editing: tata letak mirip Blender (menu header, grid tombol disembunyikan); handoff bagian 6 dan 10 diperbarui
