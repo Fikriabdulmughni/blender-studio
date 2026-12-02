@@ -47,3 +47,8 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Chart acuan: 21. Yang cocok (RMS < 0,005): 11. Chart besar (138, 134, 114, 83 muka) belum cocok karena muka hilang.
 - Muka terbalik (UV negatif): acuan 4, aplikasi 110.
 - Skrip: `scratchpad/uv1/dump_rok.js` (dump UV) dan `cmp_rok.py` (pembanding). Skrip ini belum ada di repo.
+
+### Tes ulang setelah impor mempertahankan segitiga (commit `a730d7a`, 02 Des 2026)
+- Polygon aplikasi: 880 segitiga, tanpa quad. Muka acuan 874 cocok 874 (100%, toleransi 1e-4).
+- Chart acuan 21: yang cocok (RMS < 0,005) naik dari 11 ke 15. Chart besar: 138 muka RMS 0,128; 134 muka 0,021; 83 muka 0,103 dan 0,112; 43 muka 0,269. Sisanya 0 atau kecil.
+- Muka terbalik: acuan 4, aplikasi 118 (sebelumnya 110). Penyebab tersisa ada di solver (pemilihan pin, atau urutan LSCM), bukan di topologi.
