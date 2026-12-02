@@ -36,7 +36,9 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Belum dikerjakan:** tap di mode Sisi belum dites, cubit dua jari belum dites, dan penyorotan garis sisi yang terpilih. 
 
 **Tahap 2c dan 2d (belum dikerjakan):**
-- **2c:** Pin, Stitch, Average Islands Scale. Butuh logika baru.
+- **2c:** Pin (`app_custom/18_uv_pin.js`, menu UV > Pin / Unpin): sudut terpilih di-pin dan digambar titik merah. Lulus tes browser (pin, unpin, dan jumlah sudut tercatat). Pin hanya di memori halaman, belum tersimpan ke file. Belum dites di HP.
+  - Catatan: kanvas UV dan bar alat kiri saling tumpang tindih di HP, jadi sudut di kiri bisa tertutup bar alat.
+  - Stitch dan Average Islands Scale belum dikerjakan.
 - **2d:** Unwrap dan Pack Islands. Paling besar, butuh algoritma sungguhan.
 - Rincian ada di `UV_EDITOR.md` bagian 4.
 
