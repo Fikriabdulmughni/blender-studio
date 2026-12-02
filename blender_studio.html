@@ -25522,7 +25522,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio c6d2e8b' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 51b4ab3' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -35137,12 +35137,14 @@ function unwrapSemua() {
       g.tris.push([sal.corner[fi][t[0][0]], sal.corner[fi][t[1][0]], sal.corner[fi][t[2][0]]]);
     });
   });
+  var splitGlobal = {};
+  for (var cg = 0; cg < pemetaan.jumlah; cg++) Object.keys(tiapChart[cg].banyak).forEach(function (k) { if (tiapChart[cg].banyak[k] > 1) splitGlobal[k] = true; });
   for (c = 0; c < pemetaan.jumlah; c++) {
     var g = tiapChart[c];
     var verts = Object.keys(g.verts).map(Number);
     if (g.tris.length === 0) continue;
     var split = {};
-    verts.forEach(function (cid) { split[cid] = g.banyak[sal.vid[cid]] > 1; });
+    verts.forEach(function (cid) { split[cid] = !!splitGlobal[sal.vid[cid]]; });
     hasil[c] = selesaikanChart(cpos, verts, tutupLubang(cpos, g.tris), split);
   }
   poly.faces.forEach(function (f, fi) {
