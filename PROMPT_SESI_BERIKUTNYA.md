@@ -88,3 +88,25 @@ Cocokkan `STATUS.md` dengan `git log` dan `build-info.txt`, perbaiki yang tidak 
 - Skrip penyelidikan ada di `tests/uv_blender_compare/` (`copies_chart.py`, `fill_holes_py.py`, `sym_pins_py.py`, `pin_search_py.py`, `pin2_copies_py.py`, `cmp_rok.py`, `dump_rok.js`). Jalur file di dalamnya masih absolut.
 - Fitur baru yang belum dites browser: Average Islands Scale (`app_custom/21_uv_average.js`, menu UV). Commit `c6d2e8b`.
 - Aturan kerja pengguna tetap: commit dan push setiap ada perubahan; tes browser hanya setelah pengguna setuju; jangan kirim HTML utuh lewat chat.
+
+---
+
+## Pembaruan: sesi 03 Des 2026 (UV-1, langkah 1 dan patch PVERT_SPLIT global)
+
+**Langkah yang sudah dikerjakan (tanpa tes browser):**
+- Dibaca di chat: `MODULES.md`, `ISU.md`, `STATUS.md`, `RIWAYAT_OTOMATIS.md`, `UV_EDITOR.md`, `REFERENSI.md` (bagian 5 dan 7), `HANDOFF_UPDATE.md` (bagian UV). `split/README.md` dan `split/INDEX.txt` belum dibaca untuk perubahan ini (perubahan hanya di `split/patches.json`).
+- Sumber Blender 3.4.1 diambil lewat `raw.githubusercontent.com` (tag `v3.4.1`, `source/blender/geometry/intern/uv_parametrizer.cc`, 4453 baris). Tidak perlu klon penuh.
+
+**Temuan dari kode 3.4.1:**
+- `PVERT_SPLIT` diset di `p_split_vert` (baris 939 sampai 982) hanya ketika sebuah vertex punya kipas (fan) yang tidak memuat `v->edge` dalam sebuah chart. Ketika itu vertex asli dan salinannya diberi flag.
+- Flag itu ada di objek vertex (`PVert`) yang dipakai bersama antar chart. `p_vert_copy` menurunkan flag ke salinan. Karena itu flag berlaku global: vertex yang split di satu chart dianggap split di chart lain juga.
+- `p_chart_symmetry_pins` (baris 2883) membaca flag ini, dan dipanggil setelah semua chart selesai dibangun, jadi flag sudah final.
+- Aturan yang sebelumnya belum diuji: split = vertex punya lebih dari satu salinan di chart mana pun (bukan per chart, bukan total salinan).
+
+**Perubahan kode:**
+- `split/patches.json`: dua entri patch UV-1 (commit `51b4ab3`, sudah di-push). Entri pertama membuat `split[cid] = !!splitGlobal[sal.vid[cid]]`. Entri kedua menghitung `splitGlobal` dari semua chart sebelum loop penyelesaian chart.
+- Build lokal dengan `build.py` berhasil menerapkan semua patch. Sintaks JS hasil gabungan lolos `node --check`.
+
+**Belum dites:** hasil di browser (`dump_rok.js` lalu `cmp_rok.py`) belum dijalankan. Menunggu persetujuan pengguna. Jika hasilnya belum 21 dari 21 chart, lanjutkan dengan membandingkan `p_edge_has_pair` dan `p_connect_pairs` (baris 816 sampai 930) dengan `salinanSemua`.
+
+**Catatan sinkron:** repo lokal sudah sama dengan remote (`51b4ab3`). Tidak ada commit lokal yang tertinggal. `tests/__pycache__/` tidak ikut commit.
