@@ -5,6 +5,7 @@ Diperbarui: 02 Des 2026. Dokumen ini mengumpulkan semua isu dari `STATUS.md`, `H
 Kolom "Siapa": **AI** = bisa dikerjakan sesi tanpa pengguna. **Pengguna** = butuh tes HP, keputusan, atau data dari pengguna. **Keduanya** = AI menyiapkan, pengguna mengecek.
 
 ## A. Urutan prioritas (saran)
+Status per modul ada di `MODULES.md`. Pemetaan ke Blender 3.4.1 ada di `modules/blender_ref.json`.
 1. Unwrap UV (ID UV-1): butuh hash commit lokal dari pengguna untuk menemukan versi pembuat referensi.
 2. Verifikasi di HP untuk fitur yang sudah dikodekan (ID HP-1 sampai HP-4), supaya tidak ada yang tertumpuk.
 3. Bridge sesuai Blender (BR-1 sampai BR-4), lalu Kamera (CAM-1 sampai CAM-6).
