@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
+- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
+- 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
+- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 19:41 WIB (`60fd2a3`) Tahap 1 UV: toolbar kiri ala Blender (tampilan), tombol terhubung ke fungsi yang sudah ada, sisanya ditandai belum tersedia
 - 01 Dec 2026 18:50 WIB (`004e145`) Status: diperbarui setelah layout UV, perapian dokumen, dan riwayat otomatis (Selasa, 01 Desember 2026, 18:55 WIB)
 - 01 Dec 2026 18:48 WIB (`b63215d`) Rapikan handoff: sumber status dan riwayat diarahkan ke STATUS.md dan RIWAYAT_OTOMATIS.md
-- 01 Dec 2026 18:48 WIB (`ae52f38`) Rapikan dokumen: hapus RIWAYAT.md manual (digantikan RIWAYAT_OTOMATIS.md yang dibuat otomatis)
-- 01 Dec 2026 18:39 WIB (`edc0e2a`) Prompt: cara mengubah file besar lewat split/patches.json tanpa menulis ulang file besar
-- 01 Dec 2026 18:38 WIB (`b478b32`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 18:38 WIB (`3c9dfac`) split/patches.json: patch pertama, proporsi layout UV (42% / 40%), tepat sekali di 14.js
