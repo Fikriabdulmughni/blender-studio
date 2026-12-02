@@ -12,13 +12,13 @@ Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128
 7. Tulis di chat bahwa keenam file di atas sudah dibaca.
 
 ## Tugas aktif (urut)
-1. **Tahap 2b, mode Sisi dan Pulau UV (sedang berjalan).** Patch ekspos `uvEd` sudah masuk (`window.uvEd`). Belum dikerjakan: logika pemilihan dan penggambaran mode Sisi (edge) dan Pulau (island).
-   - Baca dulu `uvPick` dan `drawUVPreview` di `split/blocks/app_main/09.js` (sekitar baris 748 dan 821), dan `bindUVButtons` di `10.js`.
-   - Tulis logika baru di `split/blocks/app_custom/` sebagai file kecil. Jangan mengubah `09.js` atau `10.js` langsung.
-   - Tombol Sisi dan Pulau ada di `15_uv_modebar.js`. Saat ini menampilkan "belum tersedia". Hubungkan ke logika baru setelah berfungsi.
-   - Tes browser: bisa dijalankan di container. Minta persetujuan pengguna dulu.
-2. **Cek di HP (menunggu pengguna):** layout UV (42% dan 40%), toolbar kiri, baris mode seleksi. Tes Bridge dan Merge, tombol P, dan impor FBX sudah dikonfirmasi beres (01 Des 2026). Jangan menyatakan "sudah dites di HP" tanpa konfirmasi pengguna.
-3. **Tahap 2c dan 2d (belum dimulai):** Pin, Stitch, Average, lalu Unwrap dan Pack Islands. Lihat `UV_EDITOR.md` bagian 4. Butuh kerja bertahap.
+1. **Unwrap: cari versi pembuat referensi (sedang berjalan, dihentikan sementara).** Referensi `Hasilunwarp1.glb` ternyata output aplikasi kita sendiri (`generator: "Blender Web Studio"`), bukan Blender. File itu bebas flip, sedangkan unwrap sekarang punya 118 flip pada `Object_7`. Pengguna akan mengirim file referensi.
+   - Build versi historis dari git: `d980889`, `2d7a4f0`, `b84c58b`, `18ecc0f` (lewat `git archive <commit> split`, lalu `python3 build.py <out>`).
+   - Untuk tiap versi, jalankan unwrap pada `Object_7` dengan seam dari `tests/uv_blender_compare/` (atau dari perbedaan UV referensi), lalu bandingkan UV per sudut dengan referensi. Versi yang identik adalah pembuat referensi.
+   - Selisih kode versi itu dengan sekarang adalah penyebab flip. Perbaiki di `20_uv_unwrap.js`, lalu tes `tests/uv_lscm_grid_test.js` dan metrik `tests/uv_blender_compare/chart_flips.js`.
+   - Sebelum mulai, jalankan `pgrep -fa "dump_any|chromium"` untuk memastikan tidak ada proses tertinggal.
+2. **Cek di HP (menunggu pengguna):** layout UV (42% dan 40%), toolbar kiri, baris mode seleksi. Tes Bridge dan Merge, tombol P, dan impor FBX sudah dikonfirmasi beres (01 Des 2026). Belum dikonfirmasi di HP: Sisi dan Pulau, Pin, Pack Islands, Unwrap. Jangan menyatakan "sudah dites di HP" tanpa konfirmasi pengguna.
+3. **Tahap 2c (belum dimulai):** Stitch dan Average Islands Scale. Lihat `UV_EDITOR.md` bagian 4.
 4. **Ctrl+Z setelah New Scene:** pengguna perlu memberi tahu hasilnya.
 5. **Pose rest (`99a5fb9`):** commit lokal, belum di GitHub. Perlu di-push pengguna dari perangkat yang punya git.
 
