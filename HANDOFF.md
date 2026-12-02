@@ -25,7 +25,16 @@ Tambahkan `pushHistory('Nama')` sebelum mengubah data supaya bisa di-undo.
 Tes: buat file seperti `tests/custom_test.py` (contoh ada di blender_studio_tests.zip), pakai `dbg_gz.html`.
 Tombol tanpa `action` tetap bisa dipakai: `key` dan `mods` akan mengirim event keyboard.
 
-# STATUS TERAKHIR (01 Des 2026, 15:01 WIB)
+# STATUS TERAKHIR (02 Des 2026, 12:52 WIB)
+Update terbaru (sampai commit cc26665). Rincian lengkap di `STATUS.md` dan `HANDOFF_UPDATE.md`:
+- UV Editor: header satu baris, maksimalkan, mode Sisi dan Pulau (tap dan dua jari), Pin, Pack Islands sudah jadi. Tes HP untuk Pin dan Pack Islands belum dikonfirmasi pengguna.
+- Unwrap (LSCM, `app_custom/20_uv_unwrap.js`): ada pin ekstrema, pin simetri (dengan cadangan ekstrema), dan isi lubang (Fill Holes). Solver lolos `tests/uv_lscm_grid_test.js` (0 muka terbalik).
+- Unwrap belum benar pada `Object_7`: 118 muka terbalik, semuanya di 5 chart berlubang. Blender (dan referensi) tidak punya flip.
+- Referensi `Hasilunwarp1.glb` ternyata dibuat oleh aplikasi kita sendiri (generator "Blender Web Studio"), BUKAN Blender. File itu bebas flip. Langkah berikutnya: build versi historis dari git dan cari versi pembuatnya (lihat `PROMPT_SESI_BERIKUTNYA.md`).
+- Belum ada: ABF, Minimum Stretch, Stitch, Average Islands Scale.
+- Dari sesi sebelumnya (masih berlaku): Bridge, Merge, tombol P, impor FBX sudah dikonfirmasi pengguna (01 Des 2026).
+
+# STATUS SEBELUMNYA (sampai commit ce6f55f, 01 Des 2026, 15:01 WIB)
 Update terbaru (sampai commit ce6f55f):
 - Panel operasi modular (OpLastPanel, `00_oplast.js`): Bridge, Move, Rotate, Resize (Scale). Bisa diseret dan menyimpan posisi, lipat, dan nilai terakhir. Angka di panel bisa diseret (2 px = 1 langkah).
 - Panel Select bisa diseret, posisinya disimpan (`00a_float.js`).
