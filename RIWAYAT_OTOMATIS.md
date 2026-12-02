@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 12:06 WIB (`18ecc0f`) UV Unwrap: perbaiki arah SHIFT3 (sesuai Blender); status: Object_7 dan celah pin simetri
+- 02 Dec 2026 12:04 WIB (`2d7a4f0`) UV: pembanding dengan Hasilunwarp1.glb (seam dari batas pulau Blender, 2 pulau sama, keseragaman skala lebih baik); skrip pembanding; status diperbarui
+- 02 Dec 2026 11:49 WIB (`2647579`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:48 WIB (`b84c58b`) Lisensi GPL-2.0-or-later; header SPDX dan atribusi di Unwrap; tes LSCM (grid dan browser); status dan handoff untuk AI berikutnya
 - 02 Dec 2026 11:40 WIB (`1d2ec5c`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:40 WIB (`d980889`) UV Unwrap Conformal (LSCM) mengikuti rumus Blender: pin extrema, baris sinus, least squares, rotasi minimum area; tes solver grid dan GLB; status diperbarui
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 16:42 WIB (`e3c1e5f`) Selasa, 01 Desember 2026, 16:52 WIB: API panel area (AreaPanels) sebagai modul terpisah app_custom/12_area_panels.js, dokumentasi split/PANEL_API.md (integrasi menu menunggu satu baris di 14.js)
 - 01 Dec 2026 16:38 WIB (`dc1693b`) Selasa, 01 Desember 2026, 16:37 WIB: HEAD prompt diperbarui ke 2e18b3c, status area resize tahap 1 ditambahkan
 - 01 Dec 2026 16:38 WIB (`add180b`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 16:38 WIB (`2e18b3c`) Selasa, 01 Desember 2026, 16:37 WIB: area resize tahap 1 (garis pemisah 14 px terlihat, app_custom/11_area_resize.js); bagian 6 dan 10 diperbarui
-- 01 Dec 2026 16:33 WIB (`48686aa`) Selasa, 01 Desember 2026, 16:22 WIB: HEAD prompt diperbarui ke a5c44fc, build terakhir 2927bd8 dicatat, catatan sesi di bagian 10 (tanpa perubahan kode)
-- 01 Dec 2026 16:11 WIB (`a5c44fc`) Handoff: bagian 6 dan 10 diperbarui (hasil uji HP 10_uv_layout, rencana area resize)
