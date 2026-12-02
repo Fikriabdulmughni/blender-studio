@@ -27,6 +27,7 @@ Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128
 Cocokkan `STATUS.md` dengan `git log` dan `build-info.txt`, perbaiki yang tidak cocok, commit, lalu beri tahu pengguna dalam dua kalimat apa yang diperbarui. Jangan ubah status fitur tanpa bukti.
 
 ## Aturan kerja (wajib)
+0. **Commit harus sampai ke remote.** Setiap commit wajib di-push. Di perangkat pengguna, aktifkan sekali dengan `git config core.hooksPath .githooks`. Kalau ada commit yang tertinggal, jalankan `sh scripts/cek_belum_push.sh`.
 1. **Sebelum mengubah kode di `split/`**, baca `split/README.md` dan `split/INDEX.txt`. Tulis di chat file apa saja yang sudah dibaca.
 2. **HTML dibangun otomatis** (`.github/workflows/build-html.yml`). Jangan build manual untuk dikomit, jangan edit `blender_studio.html`, dan jangan kirim HTML lewat chat (sekitar 1,9 MB).
 3. **File besar** (`08.js`, `09.js`, `10.js`, `14.js`, `template.html`, di atas sekitar 20 KB) tidak bisa diedit sebagian lewat konektor. Untuk perubahan kecil dan pasti, tambahkan penggantian teks ke `split/patches.json`. Untuk perubahan lebih besar, tulis fitur sebagai file kecil di `split/blocks/app_custom/`.

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Setelah setiap commit, coba push cabang yang sama ke remote.
+# Kalau gagal, commit tetap ada; pesan ini mengingatkan untuk menjalankan scripts/cek_belum_push.sh.
+b=$(git symbolic-ref -q --short HEAD)
+if [ -z "$b" ]; then echo "[auto-push] Bukan di cabang (detached HEAD). Dilewati."; exit 0; fi
+if git push -q origin "HEAD:refs/heads/$b" >/dev/null 2>&1; then
+  echo "[auto-push] $b sudah terkirim ke remote."
+else
+  echo "[auto-push] GAGAL: $b belum terkirim. Jalankan: sh scripts/cek_belum_push.sh"
+fi
+exit 0
