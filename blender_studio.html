@@ -25522,7 +25522,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio aeb02a2' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9a4c067' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -35091,8 +35091,7 @@ function salinanSemua(h, poly, pemetaan) {
     var ka = A[1], kb = (A[1] + 1) % fa.length;
     var ja = fb.indexOf(fa[ka]), jb = fb.indexOf(fa[kb]);
     if (ja < 0 || jb < 0) return;
-    if (!sama(h.uvAt(poly, A[0], ka), h.uvAt(poly, B[0], ja))) return;
-    if (!sama(h.uvAt(poly, A[0], kb), h.uvAt(poly, B[0], jb))) return;
+    if (poly.seams && poly.seams.has(kunci)) return;
     gabung(A[0] + ':' + ka, B[0] + ':' + ja);
     gabung(A[0] + ':' + kb, B[0] + ':' + jb);
   });

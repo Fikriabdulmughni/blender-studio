@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 17:13 WIB (`9a4c067`) UV-1: salinan vertex berdasarkan topologi sisi (seperti p_split_vert Blender 3.4.1), bukan kesamaan UV. Belum dites browser.
+- 02 Dec 2026 17:06 WIB (`4badd00`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 17:06 WIB (`aeb02a2`) UV-1 koreksi: PVERT_SPLIT dihitung total salinan lintas chart (bukan per chart); belum dites browser
 - 02 Dec 2026 16:29 WIB (`5449854`) REFERENSI bagian 8: tes PVERT_SPLIT global (51b4ab3) tidak mengubah hasil, 16 dari 21 chart tetap
 - 02 Dec 2026 16:27 WIB (`bc2efe6`) Prompt sesi berikutnya: catat langkah 1 UV-1 (temuan PVERT_SPLIT dari kode Blender 3.4.1) dan patch global 51b4ab3, belum dites browser
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 20:16 WIB (`1de974d`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 20:15 WIB (`6c0c804`) UV toolbar: pegangan titik enam untuk memindah toolbar atas-bawah (posisi disimpan)
 - 01 Dec 2026 20:06 WIB (`e82e5e3`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 20:06 WIB (`3ad883c`) UV: toolbar kiri jadi ikon, lebar minimum area saat geser 160 px, status diperbarui
-- 01 Dec 2026 20:00 WIB (`cf03125`) Build otomatis blender_studio.html [skip ci]
