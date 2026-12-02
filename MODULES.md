@@ -6,13 +6,13 @@ Kolom "Cek acuan" = hasil pemeriksaan pemetaan ke Blender. "Uji fungsi" = hasil 
 
 | Modul | Cek acuan | Uji fungsi | Konfirmasi HP | Catatan |
 |---|---|---|---|---|
-| UV Unwrap (LSCM, Fill Holes, pin simetri) | OK (3/3 + default) | Belum sama dengan referensi: 18/35 chart cocok, 118 flip | Belum | UV-1 di `ISU.md` |
+| UV Unwrap (LSCM, Fill Holes, pin simetri) | OK (4/4) | Belum dibandingkan dengan Blender: tidak ada output Blender 3.4.1. Snapshot lama (`Hasilunwarp1.glb`) tidak cocok: 18/35 chart, 118 flip | Belum | UV-1 dan UV-2 di `ISU.md` |
 | Select (Random, More, Less, Ratio 0,5) | OK | Ratio 0 dan 1 lulus tes headless | Belum (notifikasi F9) | HP-6 di `ISU.md` |
 | Bridge Edge Loops | OK | Tes Node 7 kasus, Merge 13 kasus lulus | Oke (01 Des 2026) | BR-1 sampai BR-3 |
 | Separate | OK | Lulus tes browser | Oke (01 Des 2026) | |
-| FBX (import dan ekspor rig) | Belum dipetakan | 64 objek, 48 armature, 3 skin tetap tersambung | Impor oke (01 Des 2026) | IO-4, IO-5 |
-| GLB (import dan ekspor) | Belum dipetakan | Round trip sama | Belum | IO-1, IO-2, IO-3 |
-| Kamera | Belum dipetakan | Sebagian | Belum | CAM-1 sampai CAM-6 |
+| FBX (ekspor dan impor) | OK (2/2) | 64 objek, 48 armature, 3 skin tetap tersambung | Impor oke (01 Des 2026) | IO-4, IO-5 |
+| GLB (ekspor) | OK (1/1) | Round trip sama (uji lama) | Belum | IO-1, IO-2, IO-3 |
+| Kamera (Camera View) | OK (1/1) | Sebagian: Safe Areas dan Show Sensor lulus tes desktop | Belum | CAM-1 sampai CAM-6 |
 | Gizmo | Belum dipetakan | Belum | Belum | GZ-1 |
 | Render (EEVEE, kabut) | Belum dipetakan | Belum sebab | Belum | RND-1, RND-2 |
 | Modelling lain (Shrink, Spin, Screw, dst.) | Belum dipetakan | Belum dibuat | Belum | MOD-1, MOD-2 |

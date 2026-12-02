@@ -14,7 +14,7 @@ Kamu melanjutkan proyek **Blender Web Studio**: satu aplikasi web (Three.js r128
 7. Tulis di chat bahwa keenam file di atas sudah dibaca.
 
 ## Tugas aktif (urut)
-1. **Unwrap: cari versi pembuat referensi (sedang berjalan, dihentikan sementara).** Referensi `Hasilunwarp1.glb` ternyata output aplikasi kita sendiri (`generator: "Blender Web Studio"`), bukan Blender. File itu bebas flip, sedangkan unwrap sekarang punya 118 flip pada `Object_7`. Pengguna akan mengirim file referensi.
+1. **Unwrap: acuan Blender 3.4.1 (hash referensi dianggap hilang, lihat REFERENSI.md bagian 5).** Belum ada output Blender untuk dibandingkan. Langkah berikutnya: dapatkan output Blender 3.4.1 (opsi: `bpy` 3.4 di CI, belum dicoba), lalu bandingkan UV per sudut.
    - Build versi historis SUDAH dijalankan (02 Des 2026): `d980889`, `2d7a4f0`, `b84c58b`, `18ecc0f`, `ae18ac9`, `1d2ec5c`. Hasilnya di `REFERENSI.md` (18 dari 35 chart cocok, semua sama). Versi pembuat belum ditemukan. Minta hash commit lokal dari perangkat pengguna.
    - Tes per chart sudah dijalankan (`/tmp/uvcmp`, sekarang hilang, lihat `REFERENSI.md` untuk cara ulang).
    - Selisih kode versi itu dengan sekarang adalah penyebab flip. Perbaiki di `20_uv_unwrap.js`, lalu tes `tests/uv_lscm_grid_test.js` dan metrik `tests/uv_blender_compare/chart_flips.js`.

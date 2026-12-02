@@ -15,7 +15,12 @@ jobs:
         env:
           GIT_LFS_SKIP_SMUDGE: '1'
         run: git clone --depth 1 --branch v3.4.1 https://github.com/blender/blender "$RUNNER_TEMP/blender"
+      - name: Klon blender-addons 3.4.1 (dangkal, tanpa LFS)
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        run: git clone --depth 1 --branch v3.4.1 https://github.com/blender/blender-addons "$RUNNER_TEMP/blender-addons"
       - name: Periksa pemetaan fitur ke Blender
         env:
           BLENDER_SRC: ${{ runner.temp }}/blender
+          BLENDER_ADDONS_SRC: ${{ runner.temp }}/blender-addons
         run: python3 modules/check_refs.py

@@ -16,8 +16,8 @@ Status per modul ada di `MODULES.md`. Pemetaan ke Blender 3.4.1 ada di `modules/
 
 | ID | Area | Isu | Status | Siapa | Langkah berikutnya | Sumber |
 |---|---|---|---|---|---|---|
-| UV-1 | UV | Unwrap `Object_7` tidak cocok dengan referensi: 118 flip sekarang, referensi 0 flip. 18 dari 35 chart cocok. | Terbuka | Keduanya | Pengguna kirim hash commit lokal yang membuat `Hasilunwarp1.glb`. Cari dengan `git log --all -S "uvUnwrapApi" --oneline`. | `REFERENSI.md`, `STATUS.md` |
-| UV-2 | UV | Referensi `Hasilunwarp1.glb` belum punya versi pembuat. | Terbuka | Pengguna | Sama dengan UV-1. | `REFERENSI.md` |
+| UV-1 | UV | Unwrap `Object_7` belum sama dengan Blender 3.4.1. Referensi lama tidak cocok: 18/35 chart, 118 flip. | Terbuka | AI | Dapatkan output Blender 3.4.1 sebagai acuan. Opsi: `bpy` 3.4 di CI (belum dicoba). | `REFERENSI.md`, `MODULES.md` |
+| UV-2 | UV | Hash pembuat referensi dianggap hilang. | Ditutup | - | Tidak dicari lagi. Acuan diganti Blender 3.4.1 (UV-1). | `REFERENSI.md` bagian 5 |
 | UV-3 | UV | Tahap 2c: Stitch dan Average Islands Scale belum dibuat. | Belum dimulai | AI | Ikuti `UV_EDITOR.md` bagian 4. | `UV_EDITOR.md` |
 | UV-4 | UV | Pin tidak tersimpan ke file (hanya di memori halaman). | Terbuka | AI | Tentukan format penyimpanan setelah UV-1 selesai. | `STATUS.md` |
 | UV-5 | UV | Pack Islands belum punya Exact/Convex, Lock Pinned, Merge Overlapping, Pack To. | Belum dimulai | AI | Tunggu acuan Blender dari pengguna. | `STATUS.md` |
@@ -57,6 +57,8 @@ Status per modul ada di `MODULES.md`. Pemetaan ke Blender 3.4.1 ada di `modules/
 | HDR-3 | Header | Menu tahan layar Edit Mode belum punya item Bridge. Opsional. | Opsional | AI | Tambahkan bila pengguna minta. | `HANDOFF_UPDATE.md` |
 | GIT-1 | Proses | Pose rest `99a5fb9` adalah commit lokal, belum di GitHub. | Menunggu pengguna | Pengguna | Push dari perangkat yang punya git. | `STATUS.md` |
 | GIT-2 | Proses | Dokumen diedit banyak sesi sekaligus. Status bisa saling bertabrakan. | Terbuka | Keduanya | Satu sesi per dokumen. ISU.md jadi sumber tunggal. | `HANDOFF.md` |
+| CI-1 | Modul | Tes fungsi otomatis di CI belum ada (UV, FBX, Select). Butuh Chrome di runner GitHub. | Belum dimulai | AI | Tambahkan workflow tes browser dengan file di `REFERENSI/`. | `MODULES.md` |
+| CI-2 | Modul | Pemetaan FBX, glTF, Kamera, dan Separate sudah ada di acuan. Modul lain (Shrink, Spin, Screw, Decimate, dan lainnya) belum dipetakan. | Terbuka | AI | Pilih fitur, cari file Blender-nya, lalu tambahkan ke `blender_ref.json`. | `MODULES.md` |
 | GIT-3 | Proses | Commit lokal `0103e73` di repo sesi ini belum di-push dan sudah tidak relevan. | Bisa dibuang | AI | Hapus cabang lokal bila tidak diperlukan. | sesi ini |
 
 ## C. Sudah selesai (jangan dikerjakan ulang)

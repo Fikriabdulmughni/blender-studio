@@ -33,3 +33,8 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Metadata GLB sekarang memuat hash commit sumber: `asset.generator` = "Blender Web Studio <7 karakter hash>".
 - Dengan itu, setiap file hasil bisa dilacak ke commit yang membuatnya. Contoh: `generator: "Blender Web Studio f31a76a"`.
 - Tag git (`uv-ok-...`) hanya dibuat setelah versi dikonfirmasi benar. Sampai sekarang belum ada versi yang terkonfirmasi benar untuk UV.
+
+## 5. Keputusan (02 Des 2026): hash pembuat referensi dianggap hilang
+- Hash commit yang membuat `Hasilunwarp1.glb` dianggap hilang dan tidak akan dicari lagi.
+- `Hasilunwarp1.glb` diperlakukan sebagai snapshot perilaku lama aplikasi, bukan kebenaran.
+- Acuan kebenaran UV sekarang adalah Blender 3.4.1 (`ef9ca44`). Untuk itu perlu output Blender 3.4.1 yang bisa dibandingkan. Belum ada, dan belum dicoba.

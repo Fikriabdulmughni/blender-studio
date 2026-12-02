@@ -1,17 +1,135 @@
 {
   "blender_tag": "v3.4.1",
   "blender_commit": "ef9ca44",
-  "catatan": "Acuan perilaku Blender 3.4.1. Setiap item memetakan fitur di aplikasi ke file dan simbol di sumber Blender. Sumber baru dipakai sebagai acuan; menyalin kode tetap butuh keputusan lisensi (GPL-2.0-or-later, sudah dipilih).",
+  "catatan": "Acuan perilaku Blender 3.4.1. Setiap item memetakan fitur di aplikasi ke file dan simbol di sumber Blender. Sumber baru dipakai sebagai acuan; menyalin kode tetap butuh keputusan lisensi (GPL-2.0-or-later, sudah dipilih). Repo 'blender' (blender/blender) dan 'addons' (blender/blender-addons, tag v3.4.1, commit 7408fc7).",
   "items": [
-    {"id": "uv-lscm", "fitur": "UV Unwrap Conformal (LSCM)", "blender_file": "source/blender/geometry/intern/uv_parametrizer.cc", "blender_regex": "p_chart_lscm_solve", "app_file": "split/blocks/app_custom/20_uv_unwrap.js", "app_regex": "function unwrapSemua"},
-    {"id": "uv-fill-holes", "fitur": "Isi lubang chart (Fill Holes)", "blender_file": "source/blender/geometry/intern/uv_parametrizer.cc", "blender_regex": "p_chart_fill_boundaries", "app_file": "split/blocks/app_custom/20_uv_unwrap.js", "app_regex": "tutupLubang"},
-    {"id": "uv-symmetry-pins", "fitur": "Pin simetri", "blender_file": "source/blender/geometry/intern/uv_parametrizer.cc", "blender_regex": "p_chart_symmetry_pins", "app_file": "split/blocks/app_custom/20_uv_unwrap.js", "app_regex": "simetriPin"},
-    {"id": "uv-default-unwrapper", "fitur": "Default unwrapper = Conformal", "blender_file": "source/blender/makesdna/DNA_scene_defaults.h", "blender_regex": "unwrapper = 1", "app_file": "split/blocks/app_custom/20_uv_unwrap.js", "app_regex": "Conformal|LSCM"},
-    {"id": "select-random", "fitur": "Select Random", "blender_file": "source/blender/editors/mesh/editmesh_select.cc", "blender_regex": "edbm_select_random_exec", "app_file": "split/blocks/app_main/14.js", "app_regex": "random: \\{ ratio: 0\\.5"},
-    {"id": "select-random-ratio-default", "fitur": "Ratio Random default 0.5", "blender_file": "source/blender/windowmanager/intern/wm_operator_props.c", "blender_regex": "\"ratio\",\\s+0\\.5f", "app_file": "split/blocks/app_main/14.js", "app_regex": "ratio: 0\\.5"},
-    {"id": "select-more", "fitur": "Select More", "blender_file": "source/blender/editors/mesh/editmesh_select.cc", "blender_regex": "edbm_select_more_exec", "app_file": "split/blocks/app_main/14.js", "app_regex": "more:"},
-    {"id": "select-less", "fitur": "Select Less", "blender_file": "source/blender/editors/mesh/editmesh_select.cc", "blender_regex": "edbm_select_less_exec", "app_file": "split/blocks/app_main/14.js", "app_regex": "less:"},
-    {"id": "bridge-edge-loops", "fitur": "Bridge Edge Loops", "blender_file": "source/blender/editors/mesh/editmesh_tools.c", "blender_regex": "edbm_bridge_edge_loops_exec", "app_file": "split/blocks/app_main/04.js", "app_regex": "PolyBridge"},
-    {"id": "separate", "fitur": "Separate", "blender_file": "source/blender/editors/mesh/editmesh_tools.c", "blender_regex": "edbm_separate_exec", "app_file": "split/blocks/app_custom/05_separate_key.js", "app_regex": "By Selection|Separate"}
-  ]
+    {
+      "id": "uv-lscm",
+      "fitur": "UV Unwrap Conformal (LSCM)",
+      "blender_file": "source/blender/geometry/intern/uv_parametrizer.cc",
+      "blender_regex": "p_chart_lscm_solve",
+      "app_file": "split/blocks/app_custom/20_uv_unwrap.js",
+      "app_regex": "function unwrapSemua",
+      "repo": "blender"
+    },
+    {
+      "id": "uv-fill-holes",
+      "fitur": "Isi lubang chart (Fill Holes)",
+      "blender_file": "source/blender/geometry/intern/uv_parametrizer.cc",
+      "blender_regex": "p_chart_fill_boundaries",
+      "app_file": "split/blocks/app_custom/20_uv_unwrap.js",
+      "app_regex": "tutupLubang",
+      "repo": "blender"
+    },
+    {
+      "id": "uv-symmetry-pins",
+      "fitur": "Pin simetri",
+      "blender_file": "source/blender/geometry/intern/uv_parametrizer.cc",
+      "blender_regex": "p_chart_symmetry_pins",
+      "app_file": "split/blocks/app_custom/20_uv_unwrap.js",
+      "app_regex": "simetriPin",
+      "repo": "blender"
+    },
+    {
+      "id": "uv-default-unwrapper",
+      "fitur": "Default unwrapper = Conformal",
+      "blender_file": "source/blender/makesdna/DNA_scene_defaults.h",
+      "blender_regex": "unwrapper = 1",
+      "app_file": "split/blocks/app_custom/20_uv_unwrap.js",
+      "app_regex": "Conformal|LSCM",
+      "repo": "blender"
+    },
+    {
+      "id": "select-random",
+      "fitur": "Select Random",
+      "blender_file": "source/blender/editors/mesh/editmesh_select.cc",
+      "blender_regex": "edbm_select_random_exec",
+      "app_file": "split/blocks/app_main/14.js",
+      "app_regex": "random: \\{ ratio: 0\\.5",
+      "repo": "blender"
+    },
+    {
+      "id": "select-random-ratio-default",
+      "fitur": "Ratio Random default 0.5",
+      "blender_file": "source/blender/windowmanager/intern/wm_operator_props.c",
+      "blender_regex": "\"ratio\",\\s+0\\.5f",
+      "app_file": "split/blocks/app_main/14.js",
+      "app_regex": "ratio: 0\\.5",
+      "repo": "blender"
+    },
+    {
+      "id": "select-more",
+      "fitur": "Select More",
+      "blender_file": "source/blender/editors/mesh/editmesh_select.cc",
+      "blender_regex": "edbm_select_more_exec",
+      "app_file": "split/blocks/app_main/14.js",
+      "app_regex": "more:",
+      "repo": "blender"
+    },
+    {
+      "id": "select-less",
+      "fitur": "Select Less",
+      "blender_file": "source/blender/editors/mesh/editmesh_select.cc",
+      "blender_regex": "edbm_select_less_exec",
+      "app_file": "split/blocks/app_main/14.js",
+      "app_regex": "less:",
+      "repo": "blender"
+    },
+    {
+      "id": "bridge-edge-loops",
+      "fitur": "Bridge Edge Loops",
+      "blender_file": "source/blender/editors/mesh/editmesh_tools.c",
+      "blender_regex": "edbm_bridge_edge_loops_exec",
+      "app_file": "split/blocks/app_main/04.js",
+      "app_regex": "PolyBridge",
+      "repo": "blender"
+    },
+    {
+      "id": "separate",
+      "fitur": "Separate",
+      "blender_file": "source/blender/editors/mesh/editmesh_tools.c",
+      "blender_regex": "edbm_separate_exec",
+      "app_file": "split/blocks/app_custom/05_separate_key.js",
+      "app_regex": "By Selection|Separate",
+      "repo": "blender"
+    },
+    {
+      "id": "camera-view",
+      "fitur": "Camera View (Numpad 0)",
+      "repo": "blender",
+      "blender_file": "source/blender/editors/space_view3d/view3d_view.c",
+      "blender_regex": "VIEW3D_OT_object_as_camera",
+      "app_file": "split/blocks/app_main/01.js",
+      "app_regex": "Camera View"
+    },
+    {
+      "id": "fbx-export",
+      "fitur": "Ekspor FBX",
+      "repo": "addons",
+      "blender_file": "io_scene_fbx/export_fbx_bin.py",
+      "blender_regex": "def save_single",
+      "app_file": "split/blocks/app_main/08.js",
+      "app_regex": "function exportFBX"
+    },
+    {
+      "id": "fbx-import",
+      "fitur": "Impor FBX",
+      "repo": "addons",
+      "blender_file": "io_scene_fbx/import_fbx.py",
+      "blender_regex": "def load\\(",
+      "app_file": "split/blocks/app_main/09.js",
+      "app_regex": "FBXLoader"
+    },
+    {
+      "id": "glb-export",
+      "fitur": "Ekspor glTF/GLB",
+      "repo": "addons",
+      "blender_file": "io_scene_gltf2/blender/exp/gltf2_blender_export.py",
+      "blender_regex": "def save\\(",
+      "app_file": "split/blocks/app_main/07.js",
+      "app_regex": "generator: 'Blender Web Studio"
+    }
+  ],
+  "blender_addons_tag": "v3.4.1",
+  "blender_addons_commit": "7408fc7"
 }
