@@ -76,3 +76,12 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Pasangan pin yang persis cocok (uji brute force, RMS < 1e-5, salinan per fan): chart 0 (12, 23), chart 7 (25, 54), chart 10 (11, 20), chart 15 (22, 54). Pin simetri port kita cocok di satu ujung (23 atau 25, dsb.), tapi ujung lainnya belum.
 - Pada chart 7, pin acuan 54 punya satu salinan saja di chart ini (tidak split). Menurut kode Blender, pin pertama harus dari seri titik split. Jadi definisi PVERT_SPLIT di Blender kemungkinan berbeda dari jumlah salinan per chart. Penyebab pastinya belum ditemukan (perlu telusuri `p_split_charts` dan `p_vert_copy` di `uv_parametrizer.cc`).
 - Dampak: chart 138 dan 43 muka belum cocok. Ini sisa dari 16/21 chart.
+
+### Penyelidikan PVERT_SPLIT (02 Des 2026, lanjutan): belum ketemu aturan yang tepat
+- Kode 3.4.1 (`p_split_vert`, baris 939): salinan dibuat untuk tiap kipas (fan) yang tidak memuat `v->edge`. Flag `PVERT_SPLIT` diset pada objek `v` bersama dan pada salinan. Jadi flag bisa berlaku di chart lain (global), tidak hanya di chart tempat salinan dibuat.
+- Dicoba, tidak ada yang cocok dengan pasangan pin acuan (chart 0 (12,23), 7 (25,54), 10 (11,20), 15 (22,54)):
+  - split = jumlah salinan per chart > 1 (sekarang): pin pertama chart 0 salah.
+  - split = titik ada di tepi seam (hitungan >= 1 atau >= 2 tepi seam global): semua chart gagal.
+  - split = jumlah salinan total di semua chart > 1: hampir semua titik split, semua chart gagal.
+- Jumlah tepi seam di oracle: 197 dari 214 di `seams_hasilunwarp1.json` (sisanya tidak ada di oracle).
+- Langkah berikutnya: baca `p_edge_connect_pair`, `p_split_charts`, dan urutan panggilan `p_split_vert` di 3.4.1 (baris 1000 ke atas). Alternatif: build Blender dengan printf di `p_chart_symmetry_pins` di CI (butuh workflow baru).
