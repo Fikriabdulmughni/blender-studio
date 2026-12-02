@@ -87,17 +87,52 @@ function loopBatas(tris) {
 
 // Isi lubang chart (p_chart_fill_boundaries Blender): loop selain yang terluar ditutup
 // dengan segitiga virtual (ear clipping pada bidang loop). Tidak menambah vertex.
-function tutupLubang(pos, tris) {
+// p_chart_fill_boundary Blender: tiap langkah membuang vertex dengan sudut batas terkecil
+// (sudut batas = pi - jumlah sudut muka di vertex itu). Muka pengisi tidak menambah vertex.
+function tutupLubangBlender(pos, tris) {
   var loops = loopBatas(tris);
   if (loops.length <= 1) return tris;
-  var dist = function (a, b) { var x = a[0]-b[0], y = a[1]-b[1], z = a[2]-b[2]; return Math.sqrt(x*x + y*y + z*z); };
-  var panjang = function (l) { var t = 0; for (var i = 0; i < l.length; i++) t += dist(pos[l[i]], pos[l[(i + 1) % l.length]]); return t; };
+  var panjang = function (l) {
+    var t = 0;
+    for (var i = 0; i < l.length; i++) {
+      var p = pos[l[i]], q = pos[l[(i + 1) % l.length]];
+      t += Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    }
+    return t;
+  };
   var outer = 0, best = -1;
   loops.forEach(function (l, i) { var t = panjang(l); if (t > best) { best = t; outer = i; } });
+  var sudut = function (v, a, b) {
+    var p = pos[v], q = pos[a], r = pos[b];
+    var u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], w = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+    var den = Math.hypot(u[0], u[1], u[2]) * Math.hypot(w[0], w[1], w[2]) || 1e-300;
+    return Math.acos(Math.max(-1, Math.min(1, (u[0] * w[0] + u[1] * w[1] + u[2] * w[2]) / den)));
+  };
+  var wheel = {};
+  tris.forEach(function (t) {
+    for (var k = 0; k < 3; k++) wheel[t[k]] = (wheel[t[k]] || 0) + sudut(t[k], t[(k + 1) % 3], t[(k + 2) % 3]);
+  });
   var hasil = tris.slice();
-  loops.forEach(function (l, i) { if (i !== outer) hasil = hasil.concat(isiLubang(pos, l)); });
+  loops.forEach(function (l, li) {
+    if (li === outer) return;
+    var L = l.slice();
+    while (L.length > 2) {
+      var n = L.length, bi = 0, bk = Infinity;
+      for (var j = 0; j < n; j++) {
+        var kunci = Math.PI - (wheel[L[j]] || 0);
+        if (kunci < bk) { bk = kunci; bi = j; }
+      }
+      var A = L[bi], B = L[(bi + 1) % n], P = L[(bi - 1 + n) % n];
+      var tri = [A, P, B];
+      hasil.push(tri);
+      for (var k2 = 0; k2 < 3; k2++) wheel[tri[k2]] = (wheel[tri[k2]] || 0) + sudut(tri[k2], tri[(k2 + 1) % 3], tri[(k2 + 2) % 3]);
+      L.splice(bi, 1);
+    }
+  });
   return hasil;
 }
+
+function tutupLubang(pos, tris) { return tutupLubangBlender(pos, tris); }
 
 function isiLubang(pos, L) {
   var m = L.length, i, n = [0, 0, 0];
@@ -179,7 +214,7 @@ function ekstremaPin(pos, verts) {
 
 // Pin simetri (p_chart_symmetry_pins): cari seri vertex hasil potongan seam terpanjang di batas luar.
 // Mengembalikan [pin1, pin2] atau null (lalu dipakai ekstrema).
-function simetriPin(pos, verts, tris, seams) {
+function simetriPin(pos, verts, tris, split) {
   var dist = function (a, b) { var x = a[0]-b[0], y = a[1]-b[1], z = a[2]-b[2]; return Math.sqrt(x*x + y*y + z*z); };
   var dir = {};
   tris.forEach(function (t) { [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]].forEach(function (e) { dir[e[0] + '>' + e[1]] = true; }); });
@@ -205,13 +240,8 @@ function simetriPin(pos, verts, tris, seams) {
   var n = L.length;
   var elen = L.map(function (v, i) { return dist(pos[v], pos[L[(i + 1) % n]]); });
   var totlen = elen.reduce(function (a, b) { return a + b; }, 0);
-  // vertex terpotong seam = ujung tepi batas yang merupakan seam
-  var split = {};
-  for (var i = 0; i < n; i++) {
-    var a = L[i], b = L[(i + 1) % n];
-    var key = (a < b ? a + '|' + b : b + '|' + a);
-    if (seams.has(key)) { split[a] = true; split[b] = true; }
-  }
+  // PVERT_SPLIT Blender: split[id] = true bila titik punya lebih dari satu salinan di chart ini
+  // (dihitung pemanggil, lihat salinanSemua)
   var prev = function (e) { return (e - 1 + n) % n; }, next = function (e) { return (e + 1) % n; };
   var cure = null, firste1 = null, firste2 = null, curlen = 0, maxlen = 0, firstlen = 0;
   var maxe1 = null, maxe2 = null;
@@ -254,14 +284,14 @@ function simetriPin(pos, verts, tris, seams) {
 }
 
 // Solusi LSCM untuk satu chart. verts: daftar id vertex 3D di chart. tris: [[i1,i2,i3],...] (id 3D)
-function selesaikanChart(pos, verts, tris, seams) {
-  seams = seams || new Set();
+function selesaikanChart(pos, verts, tris, split) {
+  split = split || {};
   var uv = {};       // id -> [u,v]
   var locked = {};   // id -> true
   var idx = {};
   verts.forEach(function (id, j) { idx[id] = j; });
 
-  var pinDipilih = simetriPin(pos, verts, tris, seams) || ekstremaPin(pos, verts);
+  var pinDipilih = simetriPin(pos, verts, tris, split) || ekstremaPin(pos, verts);
   var pin1 = pinDipilih[0], pin2 = pinDipilih[1];
 
   if (pin1 === null || pin2 === null || pin1 === pin2) {
@@ -381,30 +411,93 @@ function selesaikanChart(pos, verts, tris, seams) {
   return uv;
 }
 
+// Salinan vertex per chart (PVERT_SPLIT Blender): satu titik 3D bisa punya beberapa salinan di chart
+// yang sama (UV berbeda). Salinan = kelompok sudut (muka, vertex) yang tersambung lewat tepi yang
+// UV-nya sama di kedua ujung. Mengembalikan posisi per salinan dan sudut per muka.
+function salinanSemua(h, poly, pemetaan) {
+  var parent = {};
+  function cari(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+  function gabung(a, b) { parent[cari(a)] = cari(b); }
+  var sama = function (p, q) { return Math.abs(p[0] - q[0]) < 1e-5 && Math.abs(p[1] - q[1]) < 1e-5; };
+  poly.faces.forEach(function (f, fi) { for (var k = 0; k < f.length; k++) parent[fi + ':' + k] = fi + ':' + k; });
+  var tepi = {};
+  poly.faces.forEach(function (f, fi) {
+    for (var k = 0; k < f.length; k++) {
+      var a = f[k], b = f[(k + 1) % f.length];
+      var kunci = a < b ? a + '|' + b : b + '|' + a;
+      (tepi[kunci] = tepi[kunci] || []).push([fi, k]);
+    }
+  });
+  Object.keys(tepi).forEach(function (kunci) {
+    var l = tepi[kunci];
+    if (l.length !== 2) return;
+    var A = l[0], B = l[1];
+    if (pemetaan.chart[A[0]] !== pemetaan.chart[B[0]]) return;
+    var fa = poly.faces[A[0]], fb = poly.faces[B[0]];
+    var ka = A[1], kb = (A[1] + 1) % fa.length;
+    var ja = fb.indexOf(fa[ka]), jb = fb.indexOf(fa[kb]);
+    if (ja < 0 || jb < 0) return;
+    if (!sama(h.uvAt(poly, A[0], ka), h.uvAt(poly, B[0], ja))) return;
+    if (!sama(h.uvAt(poly, A[0], kb), h.uvAt(poly, B[0], jb))) return;
+    gabung(A[0] + ':' + ka, B[0] + ':' + ja);
+    gabung(A[0] + ':' + kb, B[0] + ':' + jb);
+  });
+  var cid = 0, akar = {}, corner = [], pos = [], vid = [];
+  poly.faces.forEach(function (f, fi) {
+    corner[fi] = [];
+    for (var k = 0; k < f.length; k++) {
+      var r = cari(fi + ':' + k);
+      var kunci2 = f[k] + '@' + r;
+      if (akar[kunci2] === undefined) {
+        akar[kunci2] = cid++;
+        pos[akar[kunci2]] = poly.verts[f[k]];
+        vid[akar[kunci2]] = f[k];
+      }
+      corner[fi][k] = akar[kunci2];
+    }
+  });
+  return { corner: corner, pos: pos, vid: vid };
+}
+
 function unwrapSemua() {
   var h = H(); if (!h) return false;
   var o = h.uvEditObj(); if (!o) return false;
   var poly = h.getPoly(o);
   var pos = poly.verts;
   var pemetaan = kumpulChart(h, poly);
-  var hasil = {};                      // chart -> {id: [u,v]}
+  var sal = salinanSemua(h, poly, pemetaan);   // salinan vertex per chart (seperti Blender)
+  var cpos = sal.pos;
+  var hasil = {};                      // chart -> {salinan: [u,v]}
   var tiapChart = {};
-  for (var c = 0; c < pemetaan.jumlah; c++) tiapChart[c] = { verts: {}, tris: [] };
+  for (var c = 0; c < pemetaan.jumlah; c++) tiapChart[c] = { verts: {}, tris: [], banyak: {} };
   poly.faces.forEach(function (f, fi) {
     var c = pemetaan.chart[fi], g = tiapChart[c];
-    f.forEach(function (id) { g.verts[id] = true; });
-    segitigaMuka(poly, fi).forEach(function (t) { g.tris.push([t[0][1], t[1][1], t[2][1]]); });
+    f.forEach(function (id, k) {
+      var cid = sal.corner[fi][k];
+      if (!g.verts[cid]) {
+        g.verts[cid] = true;
+        g.banyak[sal.vid[cid]] = (g.banyak[sal.vid[cid]] || 0) + 1;
+      }
+    });
+    segitigaMuka(poly, fi).forEach(function (t) {
+      g.tris.push([sal.corner[fi][t[0][0]], sal.corner[fi][t[1][0]], sal.corner[fi][t[2][0]]]);
+    });
   });
   for (c = 0; c < pemetaan.jumlah; c++) {
     var g = tiapChart[c];
     var verts = Object.keys(g.verts).map(Number);
     if (g.tris.length === 0) continue;
-    hasil[c] = selesaikanChart(pos, verts, tutupLubang(pos, g.tris), poly.seams);
+    var split = {};
+    verts.forEach(function (cid) { split[cid] = g.banyak[sal.vid[cid]] > 1; });
+    hasil[c] = selesaikanChart(cpos, verts, tutupLubang(cpos, g.tris), split);
   }
   poly.faces.forEach(function (f, fi) {
     var c = pemetaan.chart[fi], uvc = hasil[c];
     var arr = h.uvEnsure(poly, fi);
-    f.forEach(function (id, k) { arr[k] = uvc ? uvc[id].slice() : [0, 0]; });
+    f.forEach(function (id, k) {
+      var cid = sal.corner[fi][k];
+      arr[k] = (uvc && uvc[cid]) ? uvc[cid].slice() : [0, 0];
+    });
   });
   h.drawUVPreview();
   return true;
