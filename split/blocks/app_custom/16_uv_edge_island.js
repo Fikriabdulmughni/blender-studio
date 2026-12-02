@@ -83,6 +83,8 @@ function islandFaces(poly, start) {
   return out;
 }
 
+// Dipakai ulang oleh Pack Islands (app_custom/19_uv_pack.js)
+window.uvIslandFaces = islandFaces;
 function applySel(keys, add) {
   var e = E();
   if (!add) { e.sel = new Set(keys); return; }
