@@ -34519,14 +34519,17 @@ var tries = 0;
   if (tries++ < 120) setTimeout(tunggu, 250);
 })();
 })();
-// ===== Tahap 2d UV: Pack Islands versi sederhana (tanpa rotasi) =====
-// Semua pulau UV dikemas ke kotak 0..1 dengan rak sederhana (tinggi terbesar dulu).
-// Kalau tidak muat, semua pulau diperkecil dengan skala yang sama.
-// Ini BUKAN algoritma Pack Islands Blender: tidak ada rotasi dan tidak ada pengaturan margin.
+// ===== Tahap 2d UV: Pack Islands (mendekati Blender, bukan sama persis) =====
+// Mengikuti dokumen resmi Blender 4.2 (UV > Pack Islands):
+//   - Scale aktif: islands diperbesar sampai memenuhi kotak 0..1 (default Blender: aktif).
+//   - Rotate aktif, rotasi 90 derajat (metode "Cardinal"): tiap pulau boleh diputar 90 derajat.
+//   - Shape Method: hanya "Bounding Box" (paling cepat di dokumen). Exact dan Convex belum ada.
+//   - Margin: nilai sendiri (0.01), bukan default Blender yang tidak tercantum di dokumen.
+// Belum ada: Lock Pinned Islands, Merge Overlapping, Pack To UDIM, dan rotasi "Any".
 // Memakai window.uvHelp (app_main/09.js) dan window.uvIslandFaces (app_custom/16).
 (function () {
 'use strict';
-var GAP = 0.02, MARGIN = 0.02;
+var GAP = 0.01, MARGIN = 0.01;
 
 function H() { return window.uvHelp; }
 
@@ -34549,26 +34552,35 @@ function kumpulPulau(h, poly) {
   return pulau;
 }
 
-// Rak sederhana pada skala s. Mengembalikan posisi, atau null kalau tidak muat.
+// Rak pada skala s, dengan rotasi 90 derajat per pulau. Null kalau tidak muat.
 function rak(pulau, s) {
-  var urut = pulau.slice().sort(function (a, b) { return b.h - a.h; });
+  var urut = pulau.slice().sort(function (a, b) {
+    return Math.max(b.w, b.h) - Math.max(a.w, a.h);
+  });
   var x = MARGIN, y = MARGIN, tinggiRak = 0, batas = 1 - MARGIN, hasil = [];
   for (var i = 0; i < urut.length; i++) {
-    var p = urut[i], w = p.w * s, t = p.h * s;
-    if (x + w > batas) { x = MARGIN; y += tinggiRak + GAP; tinggiRak = 0; }
-    if (y + t > batas) return null;
-    hasil.push({ p: p, x: x, y: y });
-    x += w + GAP;
-    if (t > tinggiRak) tinggiRak = t;
+    var p = urut[i];
+    var opsi = [{ w: p.w * s, h: p.h * s, rot: false }, { w: p.h * s, h: p.w * s, rot: true }];
+    var pilih = null;
+    opsi.forEach(function (c) { if (x + c.w <= batas && (!pilih || c.h < pilih.h)) pilih = c; });
+    if (!pilih) {
+      x = MARGIN; y += tinggiRak + GAP; tinggiRak = 0;
+      opsi.forEach(function (c) { if (MARGIN + c.w <= batas && (!pilih || c.h < pilih.h)) pilih = c; });
+      if (!pilih) return null;
+    }
+    if (y + pilih.h > batas) return null;
+    hasil.push({ p: p, x: x, y: y, rot: pilih.rot });
+    x += pilih.w + GAP;
+    if (pilih.h > tinggiRak) tinggiRak = pilih.h;
   }
   return hasil;
 }
 
+// Skala terbesar yang masih muat (Scale aktif, jadi bisa lebih besar dari 1)
 function cariSkala(pulau) {
-  if (rak(pulau, 1)) return 1;
-  var lo = 0, hi = 1;
-  for (var i = 0; i < 40; i++) {
-    var mid = (lo + hi) / 2;
+  var lo = 1e-6, hi = 1e3;
+  for (var i = 0; i < 60; i++) {
+    var mid = Math.sqrt(lo * hi);
     if (rak(pulau, mid)) lo = mid; else hi = mid;
   }
   return lo;
@@ -34588,7 +34600,10 @@ function packSemua() {
       var arr = h.uvEnsure(poly, x);
       poly.faces[x].forEach(function (_, k) {
         var uv = h.uvAt(poly, x, k);
-        arr[k] = [(uv[0] - p.minU) * s + it.x, (uv[1] - p.minV) * s + it.y];
+        var a = uv[0] - p.minU, b = uv[1] - p.minV;
+        arr[k] = it.rot
+          ? [b * s + it.x, (p.w - a) * s + it.y]
+          : [a * s + it.x, b * s + it.y];
       });
     });
   });
@@ -34611,7 +34626,7 @@ function pasangMenu() {
   return true;
 }
 
-// Untuk tes: kemas semua pulau, dan kembalikan daftar kotak pulau [minU,minV,maxU,maxV]
+// Untuk tes: kemas semua pulau, dan kembalikan kotak tiap pulau [minU,minV,maxU,maxV]
 window.uvPackApi = {
   pack: packSemua,
   kotak: function () {

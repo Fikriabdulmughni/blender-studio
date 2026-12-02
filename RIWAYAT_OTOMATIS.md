@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 11:24 WIB (`ec877a2`) UV Pack Islands: skala penuh, rotasi 90 derajat, bentuk bounding box (sesuai dokumen Blender 4.2); status diperbarui
+- 02 Dec 2026 11:21 WIB (`0e4d26f`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:21 WIB (`b241a01`) UV 2d: Pack Islands versi sederhana (rak tanpa rotasi, lewat menu UV); status diperbarui
 - 02 Dec 2026 11:20 WIB (`e390a58`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 11:19 WIB (`d922f25`) UV 2c: Pin dan Unpin lewat menu UV, titik merah di kanvas; status diperbarui
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 15:35 WIB (`8031b5b`) Tambah aturan: setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB), sinkron dengan PROMPT_SESI_BERIKUTNYA
 - 01 Dec 2026 15:35 WIB (`7c92831`) Tambah aturan: setiap perubahan wajib dicatat dengan hari, tanggal, tahun, dan jam (WIB)
 - 01 Dec 2026 15:33 WIB (`ba91c35`) Update HANDOFF_UPDATE: catat status sesi 01 Des 2026 sore (PROMPT 5718ca7, 99a5fb9 belum di remote, tugas H dan Alt+H, rencana modelling)
-- 01 Dec 2026 15:33 WIB (`5718ca7`) Update prompt sesi berikutnya: status 01 Des 2026 (HEAD 9aff4cd, build 82f2ee1, commit 99a5fb9 belum di remote)
-- 01 Dec 2026 15:16 WIB (`9aff4cd`) Prompt sesi berikutnya: catat hasil tes browser H dan Alt+H (9 cek, build lokal 82f2ee1) dan perbaikan H pada objek tersembunyi
