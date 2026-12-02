@@ -4,6 +4,7 @@ Diperbarui: Selasa, 01 Desember 2026, sekitar 21:30 WIB (perkiraan). Commit terb
 Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `UV_EDITOR.md`. Rencana preferensi: `PREFERENSI.md`.
 
 ## Build dan otomatisasi
+- **Daftar semua isu:** `ISU.md` (sumber tunggal, dengan ID dan langkah berikutnya).
 - **Hash commit di GLB (baru, 02 Des 2026):** `asset.generator` memuat hash commit sumber build, misalnya "Blender Web Studio f31a76a". Diisi saat build lewat `build.py` (placeholder `@@BUILD_COMMIT@@`). Daftar file uji dan versi yang sudah dicek ada di `REFERENSI.md`.
 - **Build HTML otomatis: berfungsi.** Workflow membangun HTML, cek sintaks, cek fitur FBX, menjalankan tes Node, lalu mengkomitnya bersama `build-info.txt` dan `RIWAYAT_OTOMATIS.md`. Jika salah satu gagal, tidak ada yang dikomit.
 - **Penggantian teks untuk file besar (`split/patches.json`): berfungsi.** Dipakai untuk layout UV, ekspos `uvEd` dan `uvHelp`, dan lebar minimum saat geser.

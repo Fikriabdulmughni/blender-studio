@@ -212,6 +212,7 @@ Belum selesai (urutkan sesuai prioritas pengguna):
 Pengguna TIDAK perlu mengedit dokumen ini. Jika pengguna meminta sesuatu yang bertentangan dengan bagian 2, ikuti bagian 2 dan jelaskan alasannya.
 
 ## 10. Log sesi
+- 02 Des 2026: semua isu terbuka dikumpulkan ke `ISU.md` (sumber tunggal).
 - 02 Des 2026: hash commit ditanam ke metadata GLB (`asset.generator`, lewat `build.py`). Catatan uji dipindah ke `REFERENSI.md`. Versi pembuat `Hasilunwarp1.glb` belum ketemu.
 - 01 Des 2026 (sore, akhir): isu ekspor data modeling dicatat sebagai tugas terbuka. Modifier dan hasil ekspor belum diverifikasi.
 - 01 Des 2026 (sore, lanjutan): pengguna mengonfirmasi tes Bridge dan Merge di HP oke. Tugas tes sentuhan di HP selesai.
