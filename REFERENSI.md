@@ -70,3 +70,9 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Chart yang belum: 138 muka (RMS 0,429), 43 muka (0,256), 83 muka (0,068 dan 0,082), 134 muka (0,007), 40 muka (0,0009).
 - Muka terbalik: acuan 4, aplikasi 3 (sebelumnya 118).
 - Dugaan sisa selisih: pin pertama pada pin simetri (lihat bagian 7), kemungkinan di chart 138 dan 43.
+
+### Penyelidikan pin simetri (02 Des 2026, setelah commit `a757c28`): belum selesai
+- Uji varian: (a) aturan sama, tapi ikatan `len1 <= len2`: tidak mengubah hasil; (b) split = semua titik batas: tidak menghasilkan pin; (c) split = titik yang berada di tepi seam mana pun di mesh: tidak menghasilkan pin.
+- Pasangan pin yang persis cocok (uji brute force, RMS < 1e-5, salinan per fan): chart 0 (12, 23), chart 7 (25, 54), chart 10 (11, 20), chart 15 (22, 54). Pin simetri port kita cocok di satu ujung (23 atau 25, dsb.), tapi ujung lainnya belum.
+- Pada chart 7, pin acuan 54 punya satu salinan saja di chart ini (tidak split). Menurut kode Blender, pin pertama harus dari seri titik split. Jadi definisi PVERT_SPLIT di Blender kemungkinan berbeda dari jumlah salinan per chart. Penyebab pastinya belum ditemukan (perlu telusuri `p_split_charts` dan `p_vert_copy` di `uv_parametrizer.cc`).
+- Dampak: chart 138 dan 43 muka belum cocok. Ini sisa dari 16/21 chart.
