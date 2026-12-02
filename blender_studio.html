@@ -19155,7 +19155,8 @@ class PolyMesh {
   // Bangun ulang PolyMesh dari triangle soup (array posisi datar, 9 angka per segitiga).
   // Vertex dilas berdasarkan posisi. Segitiga yang bertetangga dan satu bidang digabung jadi polygon.
   // uvs (opsional): 6 angka per segitiga (u,v untuk tiap dari 3 sudut), searah dengan positions
-  static fromTriangleSoup(positions, eps = 1e-5, uvs = null) {
+  // joinCoplanar = false: segitiga dibiarkan tetap segitiga (seperti Blender saat impor GLB/FBX)
+  static fromTriangleSoup(positions, eps = 1e-5, uvs = null, joinCoplanar = true) {
     const m = new PolyMesh();
     const keyToIdx = new Map();
     const q = (v) => Math.round(v / eps);
@@ -19212,7 +19213,7 @@ class PolyMesh {
         if (edgeOwner.has(k)) {
           const tj = edgeOwner.get(k);
           const d = normals[ti][0] * normals[tj][0] + normals[ti][1] * normals[tj][1] + normals[ti][2] * normals[tj][2];
-          if (d > 0.9999) union(ti, tj);
+          if (joinCoplanar && d > 0.9999) union(ti, tj);
         } else {
           edgeOwner.set(k, ti);
         }
@@ -21764,10 +21765,10 @@ function bevelEdges(mesh, pairs, w, segs) {
       function nonIndexedOf(geo) { return geo.index ? geo.toNonIndexed() : geo; }
 
       // Model polygon dari geometri apa pun (indexed atau tidak), termasuk UV per sudut
-      function buildPlainPolyFromGeometry(geo) {
+      function buildPlainPolyFromGeometry(geo, keepTris) {
         const src = nonIndexedOf(geo);
         const uvAttr = src.attributes.uv;
-        return PL.compactPoly(PL.PolyMesh.fromTriangleSoup(src.attributes.position.array, 1e-5, uvAttr ? uvAttr.array : null));
+        return PL.compactPoly(PL.PolyMesh.fromTriangleSoup(src.attributes.position.array, 1e-5, uvAttr ? uvAttr.array : null, !keepTris));
       }
 
       // Geometri GPU indexed dari model polygon. Titik unik = kombinasi (posisi, UV). Tanpa UV, dipakai UV proyeksi box.
@@ -21872,7 +21873,8 @@ function bevelEdges(mesh, pairs, w, segs) {
       function getPoly(obj) {
         const g = obj.mesh.geometry;
         if (!obj.poly || obj.polyGeoId !== g.uuid) {
-          obj.poly = buildPlainPolyFromGeometry(g);
+          // Objek hasil impor: segitiga asli dipertahankan (diagonal quad sama dengan file, seperti Blender)
+          obj.poly = buildPlainPolyFromGeometry(g, obj.type === 'imported');
           // Mesh ber-skin yang data skin-nya belum dipasang (masih di tengah impor): jangan ganti geometrinya,
           // karena geometri baru akan kehilangan skinIndex/skinWeight dan mesh terlepas dari tulang
           if (!obj.skin && g.attributes.skinIndex) { obj.polyGeoId = g.uuid; return obj.poly; }
@@ -25520,7 +25522,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 70ec8fe' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio a730d7a' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView

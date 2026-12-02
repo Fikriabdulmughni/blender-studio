@@ -2,6 +2,31 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
+- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
+- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
+- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
+- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
+- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
+- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
+- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
+- 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
+- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
+- 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
+- 02 Dec 2026 14:01 WIB (`dcb4343`) Docs: UV-1 acuan Blender 3.4.1 sudah dibuat di CI
+- 02 Dec 2026 13:57 WIB (`0a1df27`) Acuan UV: perbaiki pemilihan objek Object_7 (ada dua node bernama sama)
+- 02 Dec 2026 13:52 WIB (`166e77c`) Acuan UV: pakai Blender 3.4.1 resmi (bukan bpy dari PyPI yang tidak tersedia)
+- 02 Dec 2026 13:49 WIB (`c8b0c8b`) Diagnosa bpy: perbaiki YAML (sementara)
+- 02 Dec 2026 13:45 WIB (`e73b5a3`) Diagnosa: jalankan saat push (sementara)
+- 02 Dec 2026 13:40 WIB (`592a0b7`) Diagnosa: versi bpy di PyPI (sementara)
+- 02 Dec 2026 13:37 WIB (`d43050a`) Acuan UV: unwrap Object_7 oleh Blender 3.4 (bpy) di CI sebagai pembanding
+- 02 Dec 2026 13:32 WIB (`38d2f0e`) Modul: tambah acuan Kamera, FBX, glTF (repo blender-addons 3.4.1); hash referensi dianggap hilang
+- 02 Dec 2026 13:26 WIB (`c0b45bf`) Referensi: simpan file uji di repo dan cek sinkron di awal sesi
+- 02 Dec 2026 13:21 WIB (`83bc2dc`) Sistem anti commit tertinggal: auto-push setelah commit dan cek belum terkirim
+- 02 Dec 2026 13:16 WIB (`47a7874`) Dokumen: tautkan MODULES.md dan acuan Blender 3.4.1 di prompt, ISU, dan handoff
+- 02 Dec 2026 13:15 WIB (`2ed32e9`) Modul: acuan Blender 3.4.1 terpetakan, cek otomatis di CI, dan MODULES.md
+- 02 Dec 2026 13:06 WIB (`ba7924d`) Dokumen: ISU.md sebagai daftar tunggal semua isu terbuka
+- 02 Dec 2026 13:02 WIB (`0c6a864`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 13:02 WIB (`70ec8fe`) Build: hash commit sumber di metadata GLB; catatan referensi dan semua dokumen diperbarui
 - 02 Dec 2026 12:54 WIB (`f31a76a`) Status: hasil uji versi historis untuk Hasilunwarp1 (18 dari 35 chart cocok, versi pembuat belum ditemukan)
 - 02 Dec 2026 12:53 WIB (`4e9fa65`) HANDOFF.md: status terakhir diperbarui (UV, Unwrap, referensi bukan Blender)
@@ -57,28 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 18:39 WIB (`edc0e2a`) Prompt: cara mengubah file besar lewat split/patches.json tanpa menulis ulang file besar
 - 01 Dec 2026 18:38 WIB (`b478b32`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 18:38 WIB (`3c9dfac`) split/patches.json: patch pertama, proporsi layout UV (42% / 40%), tepat sekali di 14.js
-- 01 Dec 2026 18:38 WIB (`4ca5c03`) build.py: terapkan penggantian teks dari split/patches.json (tepat sekali, kalau tidak build berhenti)
-- 01 Dec 2026 18:38 WIB (`9708856`) Prompt disederhanakan: riwayat otomatis dari git log, tidak perlu catatan manual per commit
-- 01 Dec 2026 18:37 WIB (`d07fa76`) Workflow: buat RIWAYAT_OTOMATIS.md otomatis dari git log setiap build
-- 01 Dec 2026 18:33 WIB (`d71af9f`) Selasa, 01 Desember 2026, 18:51 WIB: catat pembaruan UV_EDITOR.md di RIWAYAT.md
-- 01 Dec 2026 18:33 WIB (`6401ce8`) Selasa, 01 Desember 2026, 18:50 WIB: UV_EDITOR.md: proporsi layout ada di 14.js (preset uv), langkah ganti rasio dicatat
-- 01 Dec 2026 18:31 WIB (`ca04427`) Selasa, 01 Desember 2026, 18:46 WIB: catat UV_EDITOR.md di RIWAYAT.md
-- 01 Dec 2026 18:31 WIB (`10ff205`) Selasa, 01 Desember 2026, 18:45 WIB: UV_EDITOR.md (acuan Blender 3.4.1, keadaan app, peta kode, rencana bertahap)
-- 01 Dec 2026 18:27 WIB (`140db85`) Selasa, 01 Desember 2026, 18:40 WIB: riwayat tampilan (layout, area, header, UV, panel) dilengkapi dari git log
-- 01 Dec 2026 18:25 WIB (`63b2891`) Selasa, 01 Desember 2026, 18:31 WIB: catat konfirmasi header Outliner di RIWAYAT.md
-- 01 Dec 2026 18:25 WIB (`7e3c0e6`) Selasa, 01 Desember 2026, 18:30 WIB: header Outliner dikonfirmasi pengguna di HP (tombol tidak terlihat)
-- 01 Dec 2026 18:19 WIB (`8bc73c0`) Selasa, 01 Desember 2026, 18:21 WIB: catat perubahan handoff di RIWAYAT.md
-- 01 Dec 2026 18:19 WIB (`6c77374`) Selasa, 01 Desember 2026, 18:20 WIB: bagian 10 handoff diganti penunjuk ke STATUS.md dan RIWAYAT.md; aturan pembaruan disesuaikan
-- 01 Dec 2026 18:17 WIB (`daf91b1`) Selasa, 01 Desember 2026, 18:12 WIB: prompt dirampingkan; status dan riwayat pindah ke STATUS.md dan RIWAYAT.md
-- 01 Dec 2026 18:16 WIB (`d3cfd79`) Selasa, 01 Desember 2026, 18:11 WIB: buat RIWAYAT.md (catatan perubahan per commit)
-- 01 Dec 2026 18:16 WIB (`3e53061`) Selasa, 01 Desember 2026, 18:10 WIB: buat STATUS.md (status terbaru terpisah)
-- 01 Dec 2026 18:15 WIB (`e24b0e0`) Selasa, 01 Desember 2026, 18:05 WIB: prompt diperbarui; HEAD ke bff3024; patch FBX terverifikasi permanen
-- 01 Dec 2026 18:01 WIB (`bff3024`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 18:00 WIB (`55e9e71`) Selasa, 01 Desember 2026, 18:00 WIB: tombol +Parent, Unparent, CTRL disembunyikan dari header Outliner (CSS, kode tetap ada); status dan aturan diperbarui
-- 01 Dec 2026 17:43 WIB (`3ca1302`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 17:43 WIB (`41de980`) Selasa, 01 Desember 2026, 17:42 WIB: header Outliner digeser (13_outliner_header.js); status layout dari pengguna (1caead6) dan kejadian New Scene dicatat
-- 01 Dec 2026 17:37 WIB (`a43cf68`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 17:37 WIB (`1caead6`) Update 14.js
-- 01 Dec 2026 17:23 WIB (`d18302d`) Selasa, 01 Desember 2026, 17:23 WIB: status diperbarui: update 14.js oleh pengguna (88d8987) lulus build; area resize dikonfirmasi nyaman di HP; UI belum sama dengan Blender (menunggu screenshot Blender)
-- 01 Dec 2026 17:14 WIB (`1838886`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 17:14 WIB (`88d8987`) Update 14.js
