@@ -2,6 +2,14 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 13:02 WIB (`70ec8fe`) Build: hash commit sumber di metadata GLB; catatan referensi dan semua dokumen diperbarui
+- 02 Dec 2026 12:54 WIB (`f31a76a`) Status: hasil uji versi historis untuk Hasilunwarp1 (18 dari 35 chart cocok, versi pembuat belum ditemukan)
+- 02 Dec 2026 12:53 WIB (`4e9fa65`) HANDOFF.md: status terakhir diperbarui (UV, Unwrap, referensi bukan Blender)
+- 02 Dec 2026 12:52 WIB (`cc26665`) Handoff dan prompt sesi berikutnya diperbarui: tugas aktif Unwrap (cari versi pembuat referensi), koreksi referensi bukan Blender, alat analisis per chart
+- 02 Dec 2026 12:43 WIB (`c0184a7`) Status: sinkron impor FBX, tombol P, Bridge, Merge, dan Adjust Last Operation di STATUS dan PROMPT
+- 02 Dec 2026 12:26 WIB (`4f070ab`) Status: Hasilunwarp1.glb ternyata output aplikasi kita (generator Blender Web Studio), bukan Blender; langkah berikutnya: cari versi pembuatnya
+- 02 Dec 2026 12:21 WIB (`62d5bfa`) UV Unwrap: status hasil uji pin dan triangulasi lubang; metode Blender untuk Hasilunwarp1 perlu dikonfirmasi
+- 02 Dec 2026 12:17 WIB (`31ea9b5`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 12:16 WIB (`ae18ac9`) UV Unwrap: isi lubang chart (port p_chart_fill_boundaries); alat analisis per chart; koreksi status partisi 35 chart
 - 02 Dec 2026 12:11 WIB (`e469132`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 12:11 WIB (`061b458`) UV Unwrap: tambah pin simetri (port p_chart_symmetry_pins) dengan cadangan ekstrema; status: Object_7 tetap 120 muka terbalik, dugaan partisi chart
@@ -74,11 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 17:23 WIB (`d18302d`) Selasa, 01 Desember 2026, 17:23 WIB: status diperbarui: update 14.js oleh pengguna (88d8987) lulus build; area resize dikonfirmasi nyaman di HP; UI belum sama dengan Blender (menunggu screenshot Blender)
 - 01 Dec 2026 17:14 WIB (`1838886`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 17:14 WIB (`88d8987`) Update 14.js
-- 01 Dec 2026 17:04 WIB (`28b23fb`) Selasa, 01 Desember 2026, 17:03 WIB: bagian 6 dan 10 diperbarui untuk AreaPanels v2 (wadah tetap) dan baris integrasi 14.js
-- 01 Dec 2026 17:04 WIB (`2f74537`) Selasa, 01 Desember 2026, 17:03 WIB: HEAD prompt diperbarui ke f253101; status AreaPanels v2 dan baris integrasi 14.js dicatat
-- 01 Dec 2026 17:03 WIB (`a2c18b7`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 17:03 WIB (`f253101`) Selasa, 01 Desember 2026, 17:03 WIB: AreaPanels v2 (wadah tetap per panel, el() tidak lagi null); dokumentasi dan baris integrasi menu untuk 14.js ditulis (14.js belum diubah di repo)
-- 01 Dec 2026 16:56 WIB (`a7ed0b2`) Selasa, 01 Desember 2026, 16:55 WIB: bagian 6 dan 10 diperbarui dengan hasil tes AreaPanels (10 cek lulus) dan area resize desktop (lulus)
-- 01 Dec 2026 16:56 WIB (`c879fa1`) Selasa, 01 Desember 2026, 16:55 WIB: hasil tes AreaPanels (10 cek) dan area resize desktop (lulus) dicatat; HEAD prompt diperbarui ke 6d30982
-- 01 Dec 2026 16:42 WIB (`6d30982`) Selasa, 01 Desember 2026, 16:52 WIB: bagian 6 dan 10 diperbarui untuk API panel AreaPanels (12_area_panels.js) dan area resize tahap 1
-- 01 Dec 2026 16:42 WIB (`f32cf54`) Selasa, 01 Desember 2026, 16:52 WIB: HEAD prompt diperbarui ke e3c1e5f, status AreaPanels dan tugas integrasi menu dicatat
