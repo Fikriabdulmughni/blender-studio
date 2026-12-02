@@ -1,0 +1,21 @@
+name: Modul dan acuan Blender
+
+on:
+  push:
+    branches: [blend-multiversion-reader]
+    paths: ['modules/**', 'split/**', '.github/workflows/modules.yml']
+  workflow_dispatch:
+
+jobs:
+  cek-acuan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Klon Blender 3.4.1 (dangkal, tanpa LFS)
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        run: git clone --depth 1 --branch v3.4.1 https://github.com/blender/blender "$RUNNER_TEMP/blender"
+      - name: Periksa pemetaan fitur ke Blender
+        env:
+          BLENDER_SRC: ${{ runner.temp }}/blender
+        run: python3 modules/check_refs.py
