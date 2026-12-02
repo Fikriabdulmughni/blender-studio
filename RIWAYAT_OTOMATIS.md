@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 02 Dec 2026 17:06 WIB (`aeb02a2`) UV-1 koreksi: PVERT_SPLIT dihitung total salinan lintas chart (bukan per chart); belum dites browser
+- 02 Dec 2026 16:29 WIB (`5449854`) REFERENSI bagian 8: tes PVERT_SPLIT global (51b4ab3) tidak mengubah hasil, 16 dari 21 chart tetap
+- 02 Dec 2026 16:27 WIB (`bc2efe6`) Prompt sesi berikutnya: catat langkah 1 UV-1 (temuan PVERT_SPLIT dari kode Blender 3.4.1) dan patch global 51b4ab3, belum dites browser
+- 02 Dec 2026 16:27 WIB (`9487e30`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 16:27 WIB (`51b4ab3`) UV-1: PVERT_SPLIT global seperti Blender 3.4.1 (titik split jika punya salinan >1 di chart mana pun); belum dites browser
 - 02 Dec 2026 16:22 WIB (`b8bea4a`) Serah terima: status sesi 02 Des 2026, tugas berikutnya UV Unwrap (pin simetri PVERT_SPLIT)
 - 02 Dec 2026 16:18 WIB (`c5a3157`) UV-1: penyelidikan PVERT_SPLIT lanjutan; empat definisi split dicoba, belum cocok
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 01 Dec 2026 20:06 WIB (`e82e5e3`) Build otomatis blender_studio.html [skip ci]
 - 01 Dec 2026 20:06 WIB (`3ad883c`) UV: toolbar kiri jadi ikon, lebar minimum area saat geser 160 px, status diperbarui
 - 01 Dec 2026 20:00 WIB (`cf03125`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 19:59 WIB (`049a4c6`) Tahap 2b UV: mode Sisi dan Pulau (app_custom/16), baris mode aktif, ekspos window.uvHelp via patches.json
-- 01 Dec 2026 19:47 WIB (`f83ff52`) Prompt: tugas aktif tahap 2b UV (mode Sisi dan Pulau) dan daftar cek HP untuk sesi berikutnya
-- 01 Dec 2026 19:46 WIB (`955a47e`) Status: tahap 2b dimulai (uvEd diekspos ke window); logika mode Sisi dan Pulau belum dikerjakan
-- 01 Dec 2026 19:45 WIB (`0ced457`) Tahap 2b UV: patch kecil untuk mengekspos uvEd ke window (tanpa mengubah perilaku)
