@@ -92,7 +92,8 @@ class PolyMesh {
   // Bangun ulang PolyMesh dari triangle soup (array posisi datar, 9 angka per segitiga).
   // Vertex dilas berdasarkan posisi. Segitiga yang bertetangga dan satu bidang digabung jadi polygon.
   // uvs (opsional): 6 angka per segitiga (u,v untuk tiap dari 3 sudut), searah dengan positions
-  static fromTriangleSoup(positions, eps = 1e-5, uvs = null) {
+  // joinCoplanar = false: segitiga dibiarkan tetap segitiga (seperti Blender saat impor GLB/FBX)
+  static fromTriangleSoup(positions, eps = 1e-5, uvs = null, joinCoplanar = true) {
     const m = new PolyMesh();
     const keyToIdx = new Map();
     const q = (v) => Math.round(v / eps);
@@ -149,7 +150,7 @@ class PolyMesh {
         if (edgeOwner.has(k)) {
           const tj = edgeOwner.get(k);
           const d = normals[ti][0] * normals[tj][0] + normals[ti][1] * normals[tj][1] + normals[ti][2] * normals[tj][2];
-          if (d > 0.9999) union(ti, tj);
+          if (joinCoplanar && d > 0.9999) union(ti, tj);
         } else {
           edgeOwner.set(k, ti);
         }

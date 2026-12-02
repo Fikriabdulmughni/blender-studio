@@ -61,10 +61,10 @@
       function nonIndexedOf(geo) { return geo.index ? geo.toNonIndexed() : geo; }
 
       // Model polygon dari geometri apa pun (indexed atau tidak), termasuk UV per sudut
-      function buildPlainPolyFromGeometry(geo) {
+      function buildPlainPolyFromGeometry(geo, keepTris) {
         const src = nonIndexedOf(geo);
         const uvAttr = src.attributes.uv;
-        return PL.compactPoly(PL.PolyMesh.fromTriangleSoup(src.attributes.position.array, 1e-5, uvAttr ? uvAttr.array : null));
+        return PL.compactPoly(PL.PolyMesh.fromTriangleSoup(src.attributes.position.array, 1e-5, uvAttr ? uvAttr.array : null, !keepTris));
       }
 
       // Geometri GPU indexed dari model polygon. Titik unik = kombinasi (posisi, UV). Tanpa UV, dipakai UV proyeksi box.
@@ -169,7 +169,8 @@
       function getPoly(obj) {
         const g = obj.mesh.geometry;
         if (!obj.poly || obj.polyGeoId !== g.uuid) {
-          obj.poly = buildPlainPolyFromGeometry(g);
+          // Objek hasil impor: segitiga asli dipertahankan (diagonal quad sama dengan file, seperti Blender)
+          obj.poly = buildPlainPolyFromGeometry(g, obj.type === 'imported');
           // Mesh ber-skin yang data skin-nya belum dipasang (masih di tengah impor): jangan ganti geometrinya,
           // karena geometri baru akan kehilangan skinIndex/skinWeight dan mesh terlepas dari tulang
           if (!obj.skin && g.attributes.skinIndex) { obj.polyGeoId = g.uuid; return obj.poly; }
