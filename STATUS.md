@@ -54,7 +54,8 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
   - Tes: `node tests/uv_lscm_grid_test.js 10` (solver) dan `tests/uv_unwrap_browser_check.js` (browser, butuh persetujuan).
   - Hasil terbaru (`Object_7`, seam dari perbedaan UV Blender): 35 chart, sama dengan Blender. Flip per chart: kita 118, Blender 0. Semua flip ada di 5 chart berlubang (134, 55, 55, 40, 40 muka). Metrik lama `unwrap_vs_obj2.js` menghitung per pulau UV output dan melebih-lebihkan flip. Pakai `tests/uv_blender_compare/chart_flips.js`.
   - Perbandingan posisi UV per chart (similaritas, cermin diperbolehkan): 10 dari 23 chart residu ≤ 0,04. Artinya matriks, pin, dan sudut sudah sama dengan Blender. Chart lain residunya besar, dan belum diselidiki.
-  - Dugaan sisa untuk chart berlubang: triangulasi lubang berbeda (Blender pakai polyfill 2D dengan urutan vertex lain), atau pemilihan pin pada chart berlubang.
+  - Uji lanjutan (chart 134 muka, berlubang): triangulasi lubang (kipas dari setiap vertex) tidak mengubah hasil (48–50 flip). Dari 2.628 pasangan pin (semua vertex chart), tidak ada yang menghasilkan 0 flip (minimum 2). Tidak ada pasangan pin yang mereproduksi UV Blender (residu terbaik 0,73). Kesimpulan: LSCM dua pin tidak bisa menghasilkan hasil itu, jadi `Hasilunwarp1.glb` kemungkinan dibuat dengan metode lain (Angle Based atau Minimum Stretch, belum dikonfirmasi).
+  - Perlu konfirmasi: metode Unwrap apa yang dipakai untuk `Hasilunwarp1.glb` di Blender.
   - Belum ada: ABF, Minimum Stretch, dan Fill Holes yang identik dengan Blender.
   - Temuan: metode default Unwrap di Blender main saat ini adalah **Conformal (LSCM)**, bukan Angle Based (`DNA_scene_types.h`, `tool_settings_default.unwrapper`).
   - Kode utama: `source/blender/geometry/intern/uv_parametrizer.cc` (sekitar 5.500 baris) dan `source/blender/editors/uvedit/uvedit_unwrap_ops.cc`.
