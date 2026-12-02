@@ -38,3 +38,10 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Hash commit yang membuat `Hasilunwarp1.glb` dianggap hilang dan tidak akan dicari lagi.
 - `Hasilunwarp1.glb` diperlakukan sebagai snapshot perilaku lama aplikasi, bukan kebenaran.
 - Acuan kebenaran UV sekarang adalah Blender 3.4.1 (`ef9ca44`). Untuk itu perlu output Blender 3.4.1 yang bisa dibandingkan. Belum ada, dan belum dicoba.
+
+## 6. Tes 02 Des 2026: unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16, Object_7)
+- Build: lokal dari `split/` (commit `c73eb22` untuk isi ISU, sumber `split/` tidak berubah). Seam: `seams_hasilunwarp1.json` (214 seam, sama dengan acuan).
+- Hasil: muka acuan 874, cocok ke muka aplikasi 802 (toleransi 1e-4). Aplikasi punya 833 muka, bukan 880 seperti file input. Belum diketahui kenapa 47 muka hilang saat impor atau sebelum unwrap.
+- Chart acuan: 21. Yang cocok (RMS < 0,005): 11. Chart besar (138, 134, 114, 83 muka) belum cocok karena muka hilang.
+- Muka terbalik (UV negatif): acuan 4, aplikasi 110.
+- Skrip: `scratchpad/uv1/dump_rok.js` (dump UV) dan `cmp_rok.py` (pembanding). Skrip ini belum ada di repo.
