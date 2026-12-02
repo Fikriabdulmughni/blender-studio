@@ -42,14 +42,16 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **2d, Pack Islands (`app_custom/19_uv_pack.js`, menu UV > Pack Islands):** mengikuti dokumen Blender 4.2: Scale aktif (pulau memenuhi kotak), rotasi 90 derajat per pulau, bentuk Bounding Box. Margin 0.01 buatan sendiri. Belum ada Exact/Convex, Lock Pinned, Merge Overlapping, dan Pack To. Lulus tes browser (persegi dan persegi panjang: tidak tumpang tindih, di dalam kotak). Belum dites di HP. 
 - **2d, Unwrap Conformal/LSCM (`app_custom/20_uv_unwrap.js`, menu UV > Unwrap):** dibuat sekarang, belum dites di HP.
   - Rumus dan urutan langkah mengikuti Blender `uv_parametrizer.cc` (sudut dari 3D, baris sinus, pin dari extrema, rotasi minimum area). Kode ditulis ulang.
-  - Perbedaan: tanpa pin simetri, rotasi dicoba di 180 sudut, tanpa Fill Holes, tanpa ABF dan Minimum Stretch. Unwrap tidak mengemas pulau (sama seperti Blender).
+  - Pin simetri (`simetriPin`, port `p_chart_symmetry_pins`) sudah ada, dengan cadangan pin ekstrema. Hasil uji: pada `Object_7` semua batas chart berupa seam, jadi loop seam penuh gagal di kode Blender juga dan jatuh ke ekstrema. Partisi chart kita (28 pulau) belum sama dengan Blender (25), dan ini kandidat penyebab utama, bukan pin.
+  - Perbedaan: rotasi dicoba di 180 sudut, tanpa Fill Holes, tanpa ABF dan Minimum Stretch. Unwrap tidak mengemas pulau (sama seperti Blender).
   - Tes solver: grid datar 10x10 menghasilkan 0 muka terbalik dan UV tepat.
   - Tes `rok_smk_v16.glb` (objek `hair_blonde`, 1.239 vertex, 2.010 muka, tanpa seam): tidak ada NaN, sekitar 0,3 detik. Ada 48 muka dengan luas 3D nol dan normal tidak searah, jadi jumlah muka 'terbalik' (32 tanpa seam, 12 dengan seam otomatis) belum bisa dibaca sebagai bug.
   - Pembanding Blender: `Hasilunwarp1.glb` (hasil dari pengguna). `hair_blonde` punya 2 pulau. Seam diambil dari batas pulau itu (150 tepi 3D), lalu dipakai di unwrap kita: 2 pulau juga. Keseragaman skala per segitiga (p90/p10, makin kecil makin seragam): Blender 3,38; kita 1,74. Metode dan pengaturan Blender untuk file itu belum diketahui (mungkin ABF, Minimum Stretch, atau ada Pack).
   - Skrip pembanding: `tests/uv_blender_compare/`.
   - Lisensi proyek: **GPL-2.0-or-later** (file `LICENSE`, dipilih pengguna). Modul ini memakai rumus dari kode Blender, jadi lisensi itu sesuai.
   - Tes: `node tests/uv_lscm_grid_test.js 10` (solver) dan `tests/uv_unwrap_browser_check.js` (browser, butuh persetujuan).
-  - Belum ada: ABF, Minimum Stretch, pin simetri, Fill Holes, dan pembanding Blender untuk file yang sama.
+  - Hasil terbaru dengan seam dari Blender: `Object_7` 120 muka terbalik, 28 pulau (Blender 25), spread 8,59 (Blender 1,43). `hair_blonde` 13 muka terbalik, 33 segitiga kecil, spread 1,68 (Blender 3,38).
+  - Belum ada: ABF, Minimum Stretch, Fill Holes, dan penyamaan partisi chart dengan Blender (langkah berikutnya: cek kenapa chart `Object_7` 28, bukan 25).
   - Temuan: metode default Unwrap di Blender main saat ini adalah **Conformal (LSCM)**, bukan Angle Based (`DNA_scene_types.h`, `tool_settings_default.unwrapper`).
   - Kode utama: `source/blender/geometry/intern/uv_parametrizer.cc` (sekitar 5.500 baris) dan `source/blender/editors/uvedit/uvedit_unwrap_ops.cc`.
   - Belum diputuskan: menyalin kode (proyek ikut GPL) atau menulis ulang dari paper dengan kode Blender sebagai acuan perilaku.

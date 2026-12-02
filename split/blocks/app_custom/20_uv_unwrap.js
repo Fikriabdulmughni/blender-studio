@@ -63,14 +63,8 @@ function kumpulChart(h, poly) {
   return { chart: chart, jumlah: jumlah };
 }
 
-// Solusi LSCM untuk satu chart. verts: daftar id vertex 3D di chart. tris: [[i1,i2,i3],...] (id 3D)
-function selesaikanChart(pos, verts, tris) {
-  var uv = {};       // id -> [u,v]
-  var locked = {};   // id -> true
-  var idx = {};
-  verts.forEach(function (id, j) { idx[id] = j; });
-
-  // Pin dari extrema (p_chart_extrema_verts)
+// Pin dari extrema (p_chart_extrema_verts): dua vertex ujung pada sumbu terpanjang
+function ekstremaPin(pos, verts) {
   var minv = [1e20, 1e20, 1e20], maxv = [-1e20, -1e20, -1e20], minvert = [null, null, null], maxvert = [null, null, null];
   verts.forEach(function (id) {
     var p = pos[id];
@@ -81,7 +75,95 @@ function selesaikanChart(pos, verts, tris) {
   });
   var dir = 0, dirlen = -1;
   for (var d2 = 0; d2 < 3; d2++) if (maxv[d2] - minv[d2] > dirlen) { dir = d2; dirlen = maxv[d2] - minv[d2]; }
-  var pin1 = minvert[dir], pin2 = maxvert[dir];
+  return [minvert[dir], maxvert[dir]];
+}
+
+// Pin simetri (p_chart_symmetry_pins): cari seri vertex hasil potongan seam terpanjang di batas luar.
+// Mengembalikan [pin1, pin2] atau null (lalu dipakai ekstrema).
+function simetriPin(pos, verts, tris, seams) {
+  var dist = function (a, b) { var x = a[0]-b[0], y = a[1]-b[1], z = a[2]-b[2]; return Math.sqrt(x*x + y*y + z*z); };
+  var dir = {};
+  tris.forEach(function (t) { [[t[0], t[1]], [t[1], t[2]], [t[2], t[0]]].forEach(function (e) { dir[e[0] + '>' + e[1]] = true; }); });
+  var nxt = {};
+  Object.keys(dir).forEach(function (k) {
+    var parts = k.split('>').map(Number);
+    if (!dir[parts[1] + '>' + parts[0]] && nxt[parts[0]] === undefined) nxt[parts[0]] = parts[1];
+  });
+  var sudah = {}, loops = [];
+  Object.keys(nxt).forEach(function (k) {
+    var a = Number(k); if (sudah[a]) return;
+    var loop = [], cur = a, guard = 0;
+    while (!sudah[cur] && nxt[cur] !== undefined && guard++ < 1000000) {
+      sudah[cur] = true; loop.push(cur); cur = nxt[cur];
+      if (cur === a) break;
+    }
+    if (loop.length >= 3) loops.push(loop);
+  });
+  if (!loops.length) return null;
+  var panjangLoop = function (l) { var t = 0; for (var i = 0; i < l.length; i++) t += dist(pos[l[i]], pos[l[(i + 1) % l.length]]); return t; };
+  var L = loops[0], best = panjangLoop(L);
+  loops.forEach(function (l) { var t = panjangLoop(l); if (t > best) { best = t; L = l; } });
+  var n = L.length;
+  var elen = L.map(function (v, i) { return dist(pos[v], pos[L[(i + 1) % n]]); });
+  var totlen = elen.reduce(function (a, b) { return a + b; }, 0);
+  // vertex terpotong seam = ujung tepi batas yang merupakan seam
+  var split = {};
+  for (var i = 0; i < n; i++) {
+    var a = L[i], b = L[(i + 1) % n];
+    var key = (a < b ? a + '|' + b : b + '|' + a);
+    if (seams.has(key)) { split[a] = true; split[b] = true; }
+  }
+  var prev = function (e) { return (e - 1 + n) % n; }, next = function (e) { return (e + 1) % n; };
+  var cure = null, firste1 = null, firste2 = null, curlen = 0, maxlen = 0, firstlen = 0;
+  var maxe1 = null, maxe2 = null;
+  var be = 0, lastbe = prev(0);
+  do {
+    var nextbe = next(be);
+    if (split[L[be]] || (split[L[lastbe]] && split[L[nextbe]])) {
+      if (cure === null) { if (be === 0) firste1 = be; cure = be; }
+      else curlen += elen[lastbe];
+    } else if (cure !== null) {
+      if (curlen > maxlen) { maxlen = curlen; maxe1 = cure; maxe2 = lastbe; }
+      if (firste1 === cure) { firstlen = curlen; firste2 = lastbe; }
+      curlen = 0; cure = null;
+    }
+    lastbe = be; be = nextbe;
+  } while (be !== 0);
+  if (cure !== null && cure !== 0) {
+    firstlen += curlen + elen[be];
+    if (firstlen > maxlen) { maxlen = firstlen; maxe1 = cure; maxe2 = firste2; }
+  }
+  if (maxe1 === null || maxe2 === null || maxlen < 0.5 * totlen) return null;
+
+  var be1 = maxe1, be2 = maxe2, len1 = 0, len2 = 0, guard2 = 0;
+  do {
+    if (len1 < len2) { len1 += elen[be1]; be1 = next(be1); }
+    else { be2 = prev(be2); len2 += elen[be2]; }
+  } while (be1 !== be2 && guard2++ < 4 * n);
+  var pin1 = L[be1];
+
+  be1 = maxe1; be2 = maxe2; len1 = 0; len2 = 0; guard2 = 0;
+  do {
+    if (len1 < len2) { be1 = prev(be1); len1 += elen[be1]; }
+    else { len2 += elen[be2]; be2 = next(be2); }
+  } while (be1 !== be2 && guard2++ < 4 * n);
+  var pin2 = L[be1];
+
+  var a2 = pos[pin1], b2 = pos[pin2];
+  if (pin1 === pin2 || (a2[0] === b2[0] && a2[1] === b2[1] && a2[2] === b2[2])) return null;
+  return [pin1, pin2];
+}
+
+// Solusi LSCM untuk satu chart. verts: daftar id vertex 3D di chart. tris: [[i1,i2,i3],...] (id 3D)
+function selesaikanChart(pos, verts, tris, seams) {
+  seams = seams || new Set();
+  var uv = {};       // id -> [u,v]
+  var locked = {};   // id -> true
+  var idx = {};
+  verts.forEach(function (id, j) { idx[id] = j; });
+
+  var pinDipilih = simetriPin(pos, verts, tris, seams) || ekstremaPin(pos, verts);
+  var pin1 = pinDipilih[0], pin2 = pinDipilih[1];
 
   if (pin1 === null || pin2 === null || pin1 === pin2) {
     // kasus khusus Blender: muka pertama dipaku ke (0,0.5) dan (1,0.5)
@@ -218,7 +300,7 @@ function unwrapSemua() {
     var g = tiapChart[c];
     var verts = Object.keys(g.verts).map(Number);
     if (g.tris.length === 0) continue;
-    hasil[c] = selesaikanChart(pos, verts, g.tris);
+    hasil[c] = selesaikanChart(pos, verts, g.tris, poly.seams);
   }
   poly.faces.forEach(function (f, fi) {
     var c = pemetaan.chart[fi], uvc = hasil[c];
