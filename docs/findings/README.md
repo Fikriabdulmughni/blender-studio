@@ -1,0 +1,41 @@
+# Temuan (findings)
+
+Catatan penyebab error yang sudah ditemukan. Ditulis **segera** setelah penyebab ketemu, sebelum perbaikan dikirim.
+
+Tujuannya: kalau sesi AI habis token, AI berikutnya tidak mengulang penyelidikan yang sama.
+
+## Aturan
+- Satu file per temuan. Nama: `YYYY-MM-DD-topik.md`, misalnya `2026-12-03-bridge-tombol.md`.
+- File ini daftar isi. Setiap temuan baru ditambahkan di bagian **Daftar** di bawah.
+- Jangan membaca semua file temuan. Baca daftar ini, lalu buka hanya yang cocok dengan area kode yang sedang diselidiki.
+- Status diperbarui di file temuannya sendiri, bukan di sini. Di sini cukup judul dan status.
+
+## Template
+
+```
+# <judul singkat>
+
+- **Tanggal:** YYYY-MM-DD
+- **Status:** belum diperbaiki | sedang diperbaiki | sudah diperbaiki (commit <sha>)
+
+## Gejala
+Apa yang terlihat saat error.
+
+## Penyebab
+File dan baris yang bermasalah, dan kenapa.
+
+## Bukti
+Cara memastikan penyebab itu: tes yang gagal, output log, atau langkah reproduksi.
+
+## Sudah dicoba
+Hal yang sudah dicoba dan tidak berhasil. Jangan diulang.
+
+## Langkah berikutnya
+Satu langkah konkret.
+```
+
+## Daftar
+
+| Tanggal | Topik | Status | File |
+|---|---|---|---|
+| (belum ada) | | | |
