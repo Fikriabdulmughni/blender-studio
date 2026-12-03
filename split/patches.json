@@ -113,5 +113,10 @@
     "nama": "Status lipat panel operasi mengikuti pilihan pengguna: tidak dibuka paksa setiap operasi dijalankan (Issue #21)",
     "old": "  // Setiap operator yang baru dijalankan membuka isi panelnya, supaya parameternya langsung terlihat.\n  // Pengguna tetap bisa melipat dengan mengetuk judul selama panel terbuka.\n  collapsed = false;\n  prefs().collapsed = false;\n  savePrefs();",
     "new": "  // Status lipat mengikuti pilihan pengguna (tersimpan di prefs), tidak dibuka paksa saat operator dijalankan."
+  },
+  {
+    "nama": "Tahap 3 UV: ekspos pushHistory, syncPolyToGeometry, showToast ke window.uvHelp untuk app_custom/23 (Stitch)",
+    "old": "drawUVPreview, uvFitView, getPoly };",
+    "new": "drawUVPreview, uvFitView, getPoly, pushHistory, syncPolyToGeometry, showToast };"
   }
 ]
