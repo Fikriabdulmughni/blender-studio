@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 15:37 WIB (`1620d9c`) UV: menu UV ramah ponsel (Issue #15)
+- 03 Dec 2026 15:33 WIB (`67b38a8`) Update 2026-12-03-build-push-ditolak.md
+- 03 Dec 2026 15:32 WIB (`7a2fdcd`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:31 WIB (`9ef438b`) UV: Snap Selection Pixel dan Adjacent Unselected (Issue #15)
 - 03 Dec 2026 15:21 WIB (`ef70154`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:21 WIB (`adc1fa1`) UV: Stitch versi terbatas mode Titik (Issue #15)
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
 - 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
 - 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
-- 02 Dec 2026 14:01 WIB (`dcb4343`) Docs: UV-1 acuan Blender 3.4.1 sudah dibuat di CI
-- 02 Dec 2026 13:57 WIB (`0a1df27`) Acuan UV: perbaiki pemilihan objek Object_7 (ada dua node bernama sama)
-- 02 Dec 2026 13:52 WIB (`166e77c`) Acuan UV: pakai Blender 3.4.1 resmi (bukan bpy dari PyPI yang tidak tersedia)
