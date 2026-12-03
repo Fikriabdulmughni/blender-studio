@@ -2,6 +2,12 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 11:25 WIB (`10dc77d`) split: picu ulang build robot/6 (Issue #6). Logika tidak berubah.
+- 03 Dec 2026 11:25 WIB (`4d7fe95`) build-html.yml: lewati folder docs/archive yang tidak ada saat membuat INDEX.md
+- 03 Dec 2026 11:23 WIB (`b58e5b4`) split: perjelas komentar 04_edge_menu.js (Issue #6). Logika tidak berubah.
+- 03 Dec 2026 11:23 WIB (`057381f`) robot/6: salin build-html.yml versi terbaru agar pemicu robot/** aktif
+- 03 Dec 2026 11:21 WIB (`ecf0794`) split: rapikan komentar 04_edge_menu.js, catat penghapusan tombol Bridge (Issue #6). Logika tidak berubah.
+- 03 Dec 2026 09:02 WIB (`017f4fc`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 09:01 WIB (`6be0cde`) Dokumen UV: catatan split/README dan REFERENSI untuk UV Core di HP
 - 03 Dec 2026 09:01 WIB (`152936c`) Dokumen UV: status UV Core di HP, HANDOFF UV-1 diperbarui
 - 03 Dec 2026 08:53 WIB (`37ab62b`) Build otomatis blender_studio.html [skip ci]
@@ -76,9 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 13:02 WIB (`0c6a864`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 13:02 WIB (`70ec8fe`) Build: hash commit sumber di metadata GLB; catatan referensi dan semua dokumen diperbarui
 - 02 Dec 2026 12:54 WIB (`f31a76a`) Status: hasil uji versi historis untuk Hasilunwarp1 (18 dari 35 chart cocok, versi pembuat belum ditemukan)
-- 02 Dec 2026 12:53 WIB (`4e9fa65`) HANDOFF.md: status terakhir diperbarui (UV, Unwrap, referensi bukan Blender)
-- 02 Dec 2026 12:52 WIB (`cc26665`) Handoff dan prompt sesi berikutnya diperbarui: tugas aktif Unwrap (cari versi pembuat referensi), koreksi referensi bukan Blender, alat analisis per chart
-- 02 Dec 2026 12:43 WIB (`c0184a7`) Status: sinkron impor FBX, tombol P, Bridge, Merge, dan Adjust Last Operation di STATUS dan PROMPT
-- 02 Dec 2026 12:26 WIB (`4f070ab`) Status: Hasilunwarp1.glb ternyata output aplikasi kita (generator Blender Web Studio), bukan Blender; langkah berikutnya: cari versi pembuatnya
-- 02 Dec 2026 12:21 WIB (`62d5bfa`) UV Unwrap: status hasil uji pin dan triangulasi lubang; metode Blender untuk Hasilunwarp1 perlu dikonfirmasi
-- 02 Dec 2026 12:17 WIB (`31ea9b5`) Build otomatis blender_studio.html [skip ci]
