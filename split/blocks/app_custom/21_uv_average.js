@@ -3,9 +3,11 @@
 // Mengikuti GEO_uv_parametrizer_average Blender 3.4.1 (uv_parametrizer.cc) dengan Scale UV aktif
 // dan Shear nonaktif (default Blender). Tiap pulau diubah skalanya sampai rasio texel 3D:UV
 // sama untuk semua pulau, lalu pusat pulau dikembalikan ke posisi semula.
-// Perbedaan yang diketahui: Blender hanya memakai muka yang terpilih; di sini seluruh pulau
-// yang punya UV terpilih. Shear belum ada.
-// Memakai window.uvHelp (app_main/09.js), window.uvEd, dan window.uvIslandFaces (app_custom/16).
+// Seperti Blender (only_selected_uvs): hanya muka yang punya minimal satu sudut UV terpilih yang ikut.
+// Tiap kelompok muka yang tersambung lewat tepi UV menjadi satu chart, sama seperti parametrizer Blender.
+// Perbedaan yang diketahui: Blender juga mensyaratkan muka terpilih di 3D (only_selected_faces).
+// Di sini seleksi UV yang dipakai sebagai sumber kebenaran. Shear belum ada.
+// Memakai window.uvHelp (app_main/09.js) dan window.uvEd.
 (function () {
 'use strict';
 
@@ -83,6 +85,48 @@ function seimbangkanPulau(pl) {
   return { area3: a3, areaUV: auv };
 }
 
+// Komponen muka yang ikut (punya sudut UV terpilih), tersambung lewat tepi UV yang posisinya sama.
+// Hanya muka yang ikut yang dihubungkan, jadi pulau yang terbelah oleh muka tak terpilih menjadi beberapa chart.
+function komponenMuka(h, poly, terpilih) {
+  var EPS_UV = 1e-5;
+  function titik(u, v) { return Math.round(u / EPS_UV) + ',' + Math.round(v / EPS_UV); }
+  function tepi(a, b) {
+    var ka = titik(a[0], a[1]), kb = titik(b[0], b[1]);
+    return ka < kb ? ka + '|' + kb : kb + '|' + ka;
+  }
+  var ikut = poly.faces.map(function (f, fi) {
+    return f.some(function (_, k) { return !!terpilih[fi + ':' + k]; });
+  });
+  var byEdge = {};
+  poly.faces.forEach(function (f, fi) {
+    if (!ikut[fi]) return;
+    var n = f.length;
+    for (var k = 0; k < n; k++) {
+      var key = tepi(h.uvAt(poly, fi, k), h.uvAt(poly, fi, (k + 1) % n));
+      (byEdge[key] = byEdge[key] || []).push(fi);
+    }
+  });
+  var seen = {}, komponen = [];
+  for (var start = 0; start < poly.faces.length; start++) {
+    if (!ikut[start] || seen[start]) continue;
+    var isi = [], stack = [start];
+    seen[start] = true;
+    while (stack.length) {
+      var cur = stack.pop();
+      isi.push(cur);
+      var f = poly.faces[cur], n = f.length;
+      for (var k = 0; k < n; k++) {
+        var key = tepi(h.uvAt(poly, cur, k), h.uvAt(poly, cur, (k + 1) % n));
+        (byEdge[key] || []).forEach(function (nf) {
+          if (!seen[nf]) { seen[nf] = true; stack.push(nf); }
+        });
+      }
+    }
+    komponen.push(isi);
+  }
+  return komponen;
+}
+
 function rataRataSemua(h) {
   var e = window.uvEd;
   var o = h.uvEditObj(); if (!o) return false;
@@ -91,13 +135,8 @@ function rataRataSemua(h) {
   if (e && e.sel) e.sel.forEach(function (key) { terpilih[key] = true; });
   if (!Object.keys(terpilih).length) return false;
 
-  var seen = {}, pulau = [];
-  poly.faces.forEach(function (f, fi) {
-    if (seen[fi]) return;
-    var isi = window.uvIslandFaces(poly, fi);
-    isi.forEach(function (x) { seen[x] = true; });
-    var pl = bangunPulau(h, poly, isi, terpilih);
-    if (pl.terpilih) pulau.push(pl);
+  var pulau = komponenMuka(h, poly, terpilih).map(function (isi) {
+    return bangunPulau(h, poly, isi, terpilih);
   });
   if (!pulau.length) return false;
 
