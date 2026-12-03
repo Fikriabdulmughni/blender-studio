@@ -43,3 +43,4 @@ Satu langkah konkret.
 | 2026-12-03 | Toolbar kiri viewport 3D tidak bisa di-scroll dan kecil di HP (Issue #21) | sedang diperbaiki | [2026-12-03-toolbar-viewport-hp.md](2026-12-03-toolbar-viewport-hp.md) |
 | 2026-12-03 | Push hasil build ditolak karena branch robot/* bergerak saat build berjalan (Issue #21) | belum diperbaiki | [2026-12-03-build-push-ditolak.md](2026-12-03-build-push-ditolak.md) |
 | 2026-12-03 | Popup viewport dan menu Pivot terpotong di bawah saat layar horizontal (Issue #21) | sedang diperbaiki | [2026-12-03-popup-landscape.md](2026-12-03-popup-landscape.md) |
+| 2026-12-03 | Panel operasi hilang saat ketuk area kosong dan tidak bisa dibuka lagi (Issue #21) | sedang diperbaiki | [2026-12-03-panel-operasi-hilang.md](2026-12-03-panel-operasi-hilang.md) |
