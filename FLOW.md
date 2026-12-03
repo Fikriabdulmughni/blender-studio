@@ -1,65 +1,65 @@
 # FLOW
 
-Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun atau sesi yang tidak punya ingatan sebelumnya.
+Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun atau AI yang tidak punya ingatan sebelumnya.
 
 ## Struktur repo
-- **Root:** `STATUS.md` (status terkini), `FLOW.md` (file ini), `README.md`, `LICENSE`, `.gitignore`, `blender_studio.html` (hasil build), `build-info.txt` dan `RIWAYAT_OTOMATIS.md` (ditulis workflow build, jangan diedit manual).
+- **Root:** `STATUS.md` (status terkini), `FLOW.md` (file ini), `INDEX.md` (daftar dokumen), `README.md`, `LICENSE`, `.gitignore`, `blender_studio.html` (hasil build), `build-info.txt` dan `RIWAYAT_OTOMATIS.md` (ditulis build, jangan diedit manual).
 - **`docs/`:** dokumen catatan. Daftar isu di `docs/issues.md`, modul di `docs/modules.md`, acuan di `docs/references.md`, dan seterusnya.
 - **`archive/`:** dokumen usang. Jangan dibaca kecuali diminta.
-- **Folder kode:** `split/` (sumber aplikasi), `tests/`, `tools/`, `modules/`, `scripts/`, `REFERENSI/`, `inbox/`.
+- **`tools/`:** skrip pendukung, termasuk `tools/make_index.py` (pembuat `INDEX.md`).
+- **Folder kode:** `split/` (sumber aplikasi), `tests/`, `modules/`, `scripts/`, `REFERENSI/`, `inbox/`.
 
 ## Branch
-- `blend-multiversion-reader`: branch utama kerja aplikasi.
-- `chore/*`: perubahan dokumen, workflow, atau rapi-rapi.
-- `robot/<nomor-issue>`: perubahan dari permintaan Issue, misalnya `robot/6`.
-- `main`: branch default. Hanya dipakai untuk formulir Issue dan hal yang harus ada di default.
+- `blend-multiversion-reader`: branch utama, sekaligus branch dasar untuk semua pekerjaan.
+- `robot/<nomor-issue>`: perubahan dari satu Issue, misalnya `robot/7`. Dibuat dari `blend-multiversion-reader`.
+- `chore/*`: dokumen, workflow, atau rapi-rapi. Dibuat dari `blend-multiversion-reader`.
+- `main`: branch default. Hanya untuk formulir Issue. Jangan dipakai untuk kerja lain.
+- Branch kerja dihapus otomatis setelah di-merge (pengaturan "Automatically delete head branches" di Settings → General).
 
-## Membuat branch kerja
-- Branch `robot/<nomor>` harus dibuat dari branch yang sudah punya `build-html.yml` terbaru. Saat ini itu `chore/flow-otomatis`, bukan `blend-multiversion-reader`.
-- Kalau dibuat dari branch yang salah, build tidak akan berjalan seperti yang diharapkan.
+## Alur satu Issue
+1. Issue dibuat dari formulir "Permintaan robot" di `main`. Label `robot` otomatis terpasang.
+2. Buat branch `robot/<nomor>` dari `blend-multiversion-reader`.
+3. Ubah kode di `split/` dengan batas pembacaan di bawah.
+4. Push. Build HTML berjalan otomatis. Hasilnya masuk ke Issue sebagai komentar, dengan tautan HTML.
+5. Cek HTML di HP. Kalau sesuai, buat PR `robot/<nomor>` ke `blend-multiversion-reader`.
+6. Di deskripsi PR, tulis `Closes #<nomor>`. Issue akan tertutup otomatis saat PR di-merge.
+7. Merge dengan **Squash and merge**. Judul PR harus menjelaskan perubahannya, bukan nama branch.
 
-## Pembagian kerja
-- **AI (chat):** memahami permintaan, memilih file yang relevan, dan mengubah kode di `split/`.
-- **GitHub Actions:** build HTML, tes, `build-info.txt`, `RIWAYAT_OTOMATIS.md`, bagian AUTO di `STATUS.md`, `INDEX.md`, dan komentar hasil di Issue.
+## Membuat PR
+- PR dibuat manual lewat tab **Pull requests → New pull request**. Formulir PR dari chat tidak muncul di aplikasi.
+- Judul PR harus menjelaskan perubahan, misalnya `Hapus tombol Bridge di HP (Issue #7)`.
 
 ## Aturan pembacaan
 - Setiap langkah menyebut file yang boleh dibaca dan yang tidak boleh.
 - Maksimal tiga file dibaca per langkah. Kalau butuh lebih, langkah dipecah.
 - Satu sumber per topik: status di `STATUS.md`, daftar isu di `docs/issues.md`, riwayat dari git log.
-- Jika sesi sudah membaca file di luar daftar, berhenti, catat di checklist, lalu lanjut di sesi baru.
+- Jika sesi sudah membaca file di luar daftar, berhenti, lalu lanjut di sesi baru.
 
 ## Aturan build
-- Chat tidak pernah membangun atau membaca `blender_studio.html`.
-- Build HTML hanya berjalan saat `split/` berubah. Commit yang hanya mengubah workflow atau dokumen tidak memicu build. Kalau perlu uji ulang, tambahkan satu commit kecil di `split/`.
+- Build HTML berjalan saat `split/` berubah di `blend-multiversion-reader`, `chore/**`, atau `robot/**`. Perubahan yang hanya menyentuh dokumen atau workflow tidak memicu build.
+- Build menulis `blender_studio.html`, `build-info.txt`, `RIWAYAT_OTOMATIS.md`, blok AUTO di `STATUS.md`, dan `INDEX.md`.
+- Jika build gagal, perbaiki satu kali. Jika masih gagal, tulis penyebabnya di Issue dan berhenti.
 - Jangan rerun run lama. Run lama memakai workflow dari commit lama. Selalu push commit baru.
-- Setelah kode dikirim, chat memicu workflow dan berhenti. Hasil dicek dari Issue atau tab Actions.
-- Jika build gagal, perbaiki satu kali. Jika masih gagal, tulis penyebabnya di checklist dan berhenti.
-- Folder yang tidak ada di branch harus dilewati, bukan membuat build gagal.
+- Folder yang tidak ada di branch dilewati, bukan membuat build gagal.
 
-## Alur satu Issue
-1. Issue dibuat dari formulir "Permintaan robot" di `main`, dengan label `robot`.
-2. Buat branch `robot/<nomor>` dari `chore/flow-otomatis`.
-3. Ubah kode di `split/` dengan batas pembacaan di atas.
-4. Push, tunggu build hijau, lalu cek komentar di Issue dan HTML di HP.
-5. Buka PR `robot/<nomor>` ke `blend-multiversion-reader`, merge manual setelah dicek.
+## Peran AI dan pengguna
+- **AI (chat):** membaca permintaan, memilih file, mengubah kode di `split/`, dan memperbarui dokumen ini.
+- **GitHub Actions:** build, tes, status, indeks, komentar Issue, dan penutupan Issue.
+- **Pengguna:** membuat Issue, mengecek HTML di HP, dan merge PR.
+- Tidak ada robot yang membaca Issue dan mengubah kode tanpa AI. Jalur tanpa AI sudah dinilai dan tidak dibuat.
 
-## Checklist
-- Progres disimpan di `FLOW.md` atau di Issue, bukan di chat.
-- Setiap langkah ditulis dulu, lalu dicentang setelah selesai.
-- Kalau sesi habis di tengah, centang terakhir menunjukkan posisi terakhir yang pasti.
+## Pengecualian `build-html.yml`
+- Aturan penegakan di bawah berlaku untuk PR dari robot. Perubahan `build-html.yml` oleh pemilik repo atau AI di chat diizinkan, asalkan dicatat di commit message.
 
 ## Penegakan oleh workflow
 - PR dari robot tidak boleh menyentuh `.github/**` atau `LICENSE`.
-- Bagian AUTO di `STATUS.md` hanya ditulis oleh script.
+- Blok AUTO di `STATUS.md` hanya ditulis oleh build.
 
-## Pengecualian `build-html.yml`
-- Aturan di atas berlaku untuk PR dari robot. Perubahan pada `build-html.yml` oleh pemilik repo atau sesi chat diizinkan, asalkan dicatat di sini dan di commit message.
-- Perubahan terakhir: pemicu diperluas ke `chore/**` dan `robot/**`, dan bagian AUTO serta komentar Issue ditambahkan.
+## Konsistensi lintas AI dan akun
+- Aturan ini ada di file ini. Setiap AI atau akun yang bekerja di proyek ini perlu membaca `FLOW.md` sebelum mengerjakan apa pun.
+- Pengguna menambahkan satu baris di pengaturan instruksi AI, misalnya:
+  "Untuk proyek blender-studio (github.com/Fikriabdulmughni/blender-studio), baca FLOW.md di branch blend-multiversion-reader sebelum mengerjakan apa pun, lalu ikuti aturannya."
+- Setiap perubahan aturan dicatat di sini, dengan tanggal.
 
-## Konsistensi lintas akun
-- Aturan ini ada di file ini. Setiap akun menambahkan satu baris pemicu di pengaturannya, misalnya:
-  "Untuk proyek blender-studio, baca FLOW.md di branch chore/flow-otomatis sebelum mengerjakan apa pun."
-
-## Keputusan PR
-- Mulai dengan PR dibuka dan merge manual oleh pemilik repo.
-- Merge otomatis dipertimbangkan setelah beberapa PR hasilnya stabil.
+## Riwayat perubahan aturan
+- 03 Des 2026: branch dasar diubah dari `chore/flow-otomatis` ke `blend-multiversion-reader`. Penutupan Issue otomatis dan hapus branch otomatis ditambahkan.
