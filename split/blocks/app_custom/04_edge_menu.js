@@ -1,6 +1,6 @@
 // ===== Menu Edge (Ctrl+E di Edit Mode) =====
 // Menu ini berisi operasi edge yang sudah ada. Saat ini hanya Bridge Edge Loops.
-// Tombol Bridge yang melayang sudah dihapus (Issue #6, lihat FLOW.md). Operasi tetap dijalankan lewat [data-editop="bridge"].
+// Tombol Bridge yang melayang sudah dihapus (Issue #6). Operasi tetap dijalankan lewat [data-editop="bridge"].
 // Di bar keyboard tersedia tombol Ctrl+E yang membuka menu ini.
 (function () {
 'use strict';
