@@ -215,6 +215,11 @@ function open(info) {
   const def = registry[info.id];
   if (!def) { console.warn('OpLastPanel: panel belum didaftarkan:', info.id); return; }
   ensureBox();
+  // Setiap operator yang baru dijalankan membuka isi panelnya, supaya parameternya langsung terlihat.
+  // Pengguna tetap bisa melipat dengan mengetuk judul selama panel terbuka.
+  collapsed = false;
+  prefs().collapsed = false;
+  savePrefs();
   const key = stateKeyOf(def);
   // Nilai dari operasi ini didahulukan; kalau belum ada, pakai nilai terakhir yang disimpan
   const saved = window.studio.state[key] || prefs().opts[def.id] || {};

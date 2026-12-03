@@ -38,4 +38,4 @@ Satu langkah konkret.
 
 | Tanggal | Topik | Status | File |
 |---|---|---|---|
-| (belum ada) | | | |
+| 2026-12-03 | Panel Adjust Last Operation Bridge terlipat, field tidak tampil (Issue #12) | sedang diperbaiki | [2026-12-03-panel-bridge-terlipat.md](2026-12-03-panel-bridge-terlipat.md) |

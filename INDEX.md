@@ -1,21 +1,21 @@
 # INDEX
 
-Dibuat otomatis oleh build pada 03 Des 2026 12:18 WIB. Jangan diedit manual.
+Dibuat otomatis oleh build pada 03 Des 2026 13:03 WIB. Jangan diedit manual.
 
 ## Ringkasan
 
 - Total dokumen: 14
-- Total ukuran: 118 KB
+- Total ukuran: 119 KB
 - Perlu dicek (tidak diubah 30 hari atau lebih): 0
 
 ## Root
 
 | Judul | File | Ukuran | Terakhir diubah | Commit |
 |---|---|---|---|---|
-| FLOW | `FLOW.md` | 3 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |
+| FLOW | `FLOW.md` | 5 KB | 03 Des 2026 12:47 WIB | `5332ec1` FLOW.md: tambah aturan temuan penyebab error (docs/findings) |
 | blender-studio | `README.md` | 0 KB | 29 Nov 2026 17:35 WIB | `8663a50` Initial commit |
-| RIWAYAT OTOMATIS | `RIWAYAT_OTOMATIS.md` | 9 KB | 03 Des 2026 11:48 WIB | `850f502` robot/6: rapikan komentar Bridge (Issue #6) (#7) |
-| STATUS TERBARU | `STATUS.md` | 8 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |
+| RIWAYAT OTOMATIS | `RIWAYAT_OTOMATIS.md` | 9 KB | 03 Des 2026 12:20 WIB | `ac5cb14` INDEX.md lebih detail (#10) |
+| STATUS TERBARU | `STATUS.md` | 8 KB | 03 Des 2026 12:20 WIB | `ac5cb14` INDEX.md lebih detail (#10) |
 
 ## docs/
 
