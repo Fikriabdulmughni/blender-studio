@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 14:58 WIB (`ee7fbf9`) Status lipat panel operasi mengikuti pilihan pengguna, tidak dibuka paksa lagi (Issue #21)
+- 03 Dec 2026 14:58 WIB (`adb0c97`) Tambah temuan panel operasi terbuka lagi setelah dilipat ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:58 WIB (`c0c473f`) Catat temuan: panel operasi terbuka lagi setelah dilipat pengguna (Issue #21)
+- 03 Dec 2026 14:55 WIB (`9b3e760`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 14:55 WIB (`d44ed35`) Panel operasi menyimpan operasi terakhir dan bisa dibuka lagi dengan F9; menu Pivot dan Select lebih kecil (Issue #21)
 - 03 Dec 2026 14:55 WIB (`a65974a`) Tambah temuan panel operasi hilang ke daftar temuan (Issue #21)
 - 03 Dec 2026 14:54 WIB (`02a5528`) Catat temuan: panel operasi hilang saat ketuk area kosong dan tidak bisa dibuka lagi (Issue #21, dikerjakan bersama)
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
-- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
-- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
