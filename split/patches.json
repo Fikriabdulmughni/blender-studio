@@ -118,5 +118,15 @@
     "nama": "Tahap 3 UV: ekspos pushHistory, syncPolyToGeometry, showToast ke window.uvHelp untuk app_custom/23 (Stitch)",
     "old": "drawUVPreview, uvFitView, getPoly };",
     "new": "drawUVPreview, uvFitView, getPoly, pushHistory, syncPolyToGeometry, showToast };"
+  },
+  {
+    "nama": "Tahap 2c UV: pin ikut riwayat undo (packPoly): simpan poly.pins",
+    "old": "seams: poly.seams ? [...poly.seams] : [], faceMat:",
+    "new": "seams: poly.seams ? [...poly.seams] : [], pins: poly.pins ? [...poly.pins] : [], faceMat:"
+  },
+  {
+    "nama": "Tahap 2c UV: pin ikut riwayat undo (unpackPoly): pulihkan poly.pins",
+    "old": "poly.seams = new Set(pk.seams || []);",
+    "new": "poly.seams = new Set(pk.seams || []);\n        poly.pins = new Set(pk.pins || []);"
   }
 ]
