@@ -1,11 +1,11 @@
 # STATUS TERBARU
 
 Diperbarui: Rabu, 03 Desember 2026. Commit terbaru: lihat `git log`.
-Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `UV_EDITOR.md`. Rencana preferensi: `PREFERENSI.md`.
+Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `docs/uv-editor.md`. Rencana preferensi: `docs/preferences.md`.
 
 ## Build dan otomatisasi
-- **Daftar semua isu:** `ISU.md` (sumber tunggal, dengan ID dan langkah berikutnya).
-- **Hash commit di GLB (baru, 02 Des 2026):** `asset.generator` memuat hash commit sumber build, misalnya "Blender Web Studio f31a76a". Diisi saat build lewat `build.py` (placeholder `@@BUILD_COMMIT@@`). Daftar file uji dan versi yang sudah dicek ada di `REFERENSI.md`.
+- **Daftar semua isu:** `docs/issues.md` (sumber tunggal, dengan ID dan langkah berikutnya).
+- **Hash commit di GLB (baru, 02 Des 2026):** `asset.generator` memuat hash commit sumber build, misalnya "Blender Web Studio f31a76a". Diisi saat build lewat `build.py` (placeholder `@@BUILD_COMMIT@@`). Daftar file uji dan versi yang sudah dicek ada di `docs/references.md`.
 - **Build HTML otomatis: berfungsi.** Workflow membangun HTML, cek sintaks, cek fitur FBX, menjalankan tes Node, lalu mengkomitnya bersama `build-info.txt` dan `RIWAYAT_OTOMATIS.md`. Jika salah satu gagal, tidak ada yang dikomit.
 - **Penggantian teks untuk file besar (`split/patches.json`): berfungsi.** Dipakai untuk layout UV, ekspos `uvEd` dan `uvHelp`, lebar minimum saat geser, dan koreksi split UV.
 - **Tidak ada patch FBX sementara.** Perbaikan rig FBX permanen di `08.js`.
@@ -41,19 +41,19 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 **Tahap 2c dan 2d (belum dikerjakan):**
 - **2c:** Pin (`app_custom/18_uv_pin.js`, menu UV > Pin / Unpin): sudut terpilih di-pin dan digambar titik merah. Lulus tes browser (pin, unpin, dan jumlah sudut tercatat). Pin hanya di memori halaman, belum tersimpan ke file. Belum dites di HP.
   - Catatan: kanvas UV dan bar alat kiri saling tumpang tindih di HP, jadi sudut di kiri bisa tertutup bar alat.
-  - Stitch dan Average Islands Scale belum dikerjakan. (Average Islands Scale ada di `app_custom/21_uv_average.js`, belum dites browser. Lihat `ISU.md` UV-3.)
+  - Stitch dan Average Islands Scale belum dikerjakan. (Average Islands Scale ada di `app_custom/21_uv_average.js`, belum dites browser. Lihat `docs/issues.md` UV-3.)
 - **2d, Pack Islands (`app_custom/19_uv_pack.js`, menu UV > Pack Islands):** mengikuti dokumen Blender 4.2: Scale aktif (pulau memenuhi kotak), rotasi 90 derajat per pulau, bentuk Bounding Box. Margin 0.01 buatan sendiri. Belum ada Exact/Convex, Lock Pinned, Merge Overlapping, dan Pack To. Lulus tes browser (persegi dan persegi panjang: tidak tumpang tindih, di dalam kotak). Belum dites di HP.
 
 **2d, Unwrap Conformal/LSCM (`app_custom/20_uv_unwrap.js`, menu UV > Unwrap). Status yang berlaku sekarang:**
 - Versi di app masih solver lama (per chart, tanpa pin dan salinan topologi seperti Blender). Patch topologi (`9a4c067`) dan patch `splitGlobal` (`51b4ab3`) sudah masuk, tapi tes browser terakhir (`a757c28`) hanya 16 dari 21 chart cocok. `51b4ab3` tidak mengubah hasil.
 - **Acuan yang benar: Blender 3.4.1, bukan `Hasilunwarp1.glb`.** `Hasilunwarp1.glb` adalah output aplikasi sendiri. Semua klaim lama "sama dengan Blender" yang memakai file itu tidak valid.
 - **Port Blender di Node (`tests/uv_blender_compare/uvcore/core.js`, commit `078bdc7`):** 19 dari 21 chart cocok dengan acuan CI (RMS < 0,005), 874 dari 874 muka cocok. Chart 21 sama dengan Blender. Belum diintegrasikan ke app dan belum dites browser.
-- **Sisa:** dua chart 83 muka (RMS 0,017 dan 0,015). Partisi salinan sudah sama. Pin pertama dari `p_chart_symmetry_pins` berbeda. Penyebab belum ketemu. Detail di `REFERENSI.md` bagian 10.
+- **Sisa:** dua chart 83 muka (RMS 0,017 dan 0,015). Partisi salinan sudah sama. Pin pertama dari `p_chart_symmetry_pins` berbeda. Penyebab belum ketemu. Detail di `docs/references.md` bagian 10.
 - **Seam:** Blender memakai 197 tepi (UV terputus di kedua sisi), bukan 214 tepi di `seams_hasilunwarp1.json`. Keputusan pengguna: ikuti Blender atau tanda manual.
 - **Muka terbalik:** aplikasi 5, acuan 4. Selisihnya noise dari satu muka UV hampir nol luasnya. Tidak ada muka yang orientasinya salah.
 - **Lisensi proyek: GPL-2.0-or-later** (file `LICENSE`). Modul ini memakai rumus dari kode Blender, jadi lisensi itu sesuai.
 - **Metode default Unwrap di Blender main saat ini adalah Conformal (LSCM)** (`DNA_scene_types.h`, `tool_settings_default.unwrapper`).
-- Rincian ada di `UV_EDITOR.md` bagian 4 dan `REFERENSI.md` bagian 10.
+- Rincian ada di `docs/uv-editor.md` bagian 4 dan `docs/references.md` bagian 10.
 
 ## Sedang menunggu (menunggu pengguna)
 - **Cek di HP:** layout UV (42% dan 40%), toolbar kiri berikon dan pegangan titik enam, lebar minimum saat geser, header UV satu baris, tombol maksimalkan, dan baris mode seleksi (Sisi dan Pulau) termasuk dua jari. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari.
@@ -65,7 +65,7 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 ## Belum dikerjakan
 - **Header 3D Viewport** belum sama dengan Blender (View, Select, Add, Object).
 - **Header lain** (Timeline, Properties, Outliner) belum disamakan.
-- **Bridge sesuai Blender:** Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, dan menu Edge. Detail di `BRIDGE_TUGAS.md`.
+- **Bridge sesuai Blender:** Blend Path, Blend Surface, Smoothness, Profile, Connect Loops, dan menu Edge. Detail di `docs/bridge-tasks.md`.
 - **Rencana modelling:** Shrink/Fatten, Show Mist, Spin dan Screw, Dissolve, Decimate.
 - **Ekspor data modeling:** belum dipastikan apakah modifier ikut diekspor sebagai hasil terapan.
 - **Nama GLB dan FBX:** underscore di awal hilang saat export (belum diterapkan). Titik hilang saat impor (menunggu keputusan pengguna).
