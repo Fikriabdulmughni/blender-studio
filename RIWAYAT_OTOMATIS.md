@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 14:00 WIB (`1b3c007`) Uji coba: workflow build-html.yml dengan unduhan aset release di robot/14 (atas permintaan pengguna)
+- 03 Dec 2026 13:20 WIB (`b4fb84f`) Tambah temuan ketuk area kosong ke daftar temuan (Issue #14)
+- 03 Dec 2026 13:20 WIB (`5708e36`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 13:20 WIB (`14c2762`) Ketuk area kosong: tutup panel operasi dan hapus seleksi di Object Mode (Issue #14)
 - 03 Dec 2026 13:19 WIB (`140e05a`) Catat temuan: ketuk area kosong tidak menutup panel dan gizmo tetap ada (Issue #14)
 - 03 Dec 2026 13:06 WIB (`0eea871`) Robot/12 (#13)
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 13:45 WIB (`e73b5a3`) Diagnosa: jalankan saat push (sementara)
 - 02 Dec 2026 13:40 WIB (`592a0b7`) Diagnosa: versi bpy di PyPI (sementara)
 - 02 Dec 2026 13:37 WIB (`d43050a`) Acuan UV: unwrap Object_7 oleh Blender 3.4 (bpy) di CI sebagai pembanding
-- 02 Dec 2026 13:32 WIB (`38d2f0e`) Modul: tambah acuan Kamera, FBX, glTF (repo blender-addons 3.4.1); hash referensi dianggap hilang
-- 02 Dec 2026 13:26 WIB (`c0b45bf`) Referensi: simpan file uji di repo dan cek sinkron di awal sesi
-- 02 Dec 2026 13:21 WIB (`83bc2dc`) Sistem anti commit tertinggal: auto-push setelah commit dan cek belum terkirim
