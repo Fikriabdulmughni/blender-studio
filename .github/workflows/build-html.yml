@@ -1,7 +1,7 @@
 name: Build HTML
 
 # Membangun blender_studio.html dari split/, menjalankan tes Node, mencatat riwayat dari git log,
-# memperbarui bagian AUTO di STATUS.md, membuat INDEX.md, lalu mengkomitnya.
+# memperbarui bagian AUTO di STATUS.md, membuat INDEX.md (tools/make_index.py), lalu mengkomitnya.
 # Dijalankan otomatis saat split/ berubah di branch kerja, atau manual dari tab Actions.
 # Kalau tes gagal, atau fitur FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
 # Di branch robot/<nomor>, hasilnya juga dikirim sebagai komentar ke Issue <nomor>.
@@ -70,23 +70,21 @@ jobs:
           } > build-info.txt
           cat build-info.txt
 
-      - name: Perbarui bagian AUTO di STATUS.md dan buat INDEX.md
+      - name: Perbarui bagian AUTO di STATUS.md
         env:
           BRANCH: ${{ github.ref_name }}
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
           python3 - <<'PYEOF'
-          import os, re, subprocess, time
+          import os, re, time
 
           branch = os.environ["BRANCH"]
           repo = os.environ["REPO"]
           sha = os.environ["SHA"]
           wib = time.strftime("%d %b %Y %H:%M WIB", time.gmtime(time.time() + 7 * 3600))
           html_url = f"https://github.com/{repo}/blob/{branch}/blender_studio.html"
-          STALE_DAYS = 30
 
-          # 1. Bagian AUTO di STATUS.md
           block = "\n".join([
               "<!-- AUTO:START -->",
               "## Status otomatis (build terakhir)",
@@ -103,42 +101,10 @@ jobs:
           else:
               status = status.rstrip() + "\n\n" + block + "\n"
           open("STATUS.md", "w", encoding="utf-8").write(status)
-
-          # 2. INDEX.md (folder yang tidak ada dilewati)
-          def last_commit(path):
-              out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", path],
-                                   capture_output=True, text=True).stdout.strip()
-              return int(out) if out else 0
-
-          rows, stale = [], []
-          for folder in [".", "docs", "archive"]:
-              if not os.path.isdir(folder):
-                  continue
-              for name in sorted(os.listdir(folder)):
-                  path = name if folder == "." else os.path.join(folder, name)
-                  if not (os.path.isfile(path) and path.endswith(".md")) or path == "INDEX.md":
-                      continue
-                  ts = last_commit(path)
-                  age = int((time.time() - ts) / 86400) if ts else -1
-                  rows.append(f"| `{path}` | {os.path.getsize(path) // 1024} KB | {age} hari lalu |")
-                  if age >= STALE_DAYS:
-                      stale.append(f"- `{path}`: {age} hari tidak diubah")
-
-          lines = [
-              "# INDEX",
-              "",
-              "Dibuat otomatis oleh build. Jangan diedit manual.",
-              "",
-              "| File | Ukuran | Terakhir diubah |",
-              "|---|---|---|",
-              *rows,
-              "",
-              "## Perlu dicek",
-              *(stale or ["- (tidak ada)"]),
-              "",
-          ]
-          open("INDEX.md", "w", encoding="utf-8").write("\n".join(lines))
           PYEOF
+
+      - name: Buat INDEX.md
+        run: python3 tools/make_index.py
 
       - name: Kirim hasil ke Issue (hanya branch robot/<nomor>)
         if: startsWith(github.ref_name, 'robot/')
