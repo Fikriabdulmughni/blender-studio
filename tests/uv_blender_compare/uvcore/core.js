@@ -156,18 +156,20 @@ function unwrapTriangles(pos, faces, seamKeys) {
   for (const ch of charts) {
     const verts = ch.verts.slice().reverse();          // urutan list kepala-dulu
     const edgesHead = ch.edges.slice().reverse();       // chart->edges kepala-dulu
-    const facesHead = ch.faces.slice().reverse();       // chart->faces kepala-dulu
+    let facesHead = ch.faces.slice().reverse();         // chart->faces kepala-dulu
 
     // p_chart_boundaries
-    let outer = null, maxlen = -1;
+    let outer = null, maxlen = -1, nb = 0;
     for (const e of edgesHead) {
       if (e.pair || e.done) continue;
+      nb++;
       let len = 0, be = e, g = 0;
       do { be.done = true; len += elen(be); be = nextB(be); } while (be !== e && be && g++ < 1e6);
       if (len > maxlen) { maxlen = len; outer = e; }
     }
     for (const e of edgesHead) e.done = false;
 
+    if (nb > 1 && outer) { fillBoundaries(ch, outer); facesHead = ch.faces.slice().reverse(); }
     if (root.__outerPick && outer) { const arr=[]; let bq=outer, gq=0; do { arr.push(bq); bq=nextB(bq); } while (bq!==outer && bq && gq++<1e5); const alt=root.__outerPick(ch.faces.length, arr.length); if (alt!=null && arr[alt]) outer=arr[alt]; }
     // p_chart_pin_positions
     function pinPositions(p1, p2) {
@@ -259,10 +261,74 @@ function unwrapTriangles(pos, faces, seamKeys) {
       tris.push([f.edge.vert, f.edge.next.vert, f.edge.next.next.vert]);
     }
 
-    // isi lubang (p_chart_fill_boundaries): loop selain yang terluar, tanpa menambah vertex
-    fillHoles(tris);
-
     lscmSolve(verts, tris, pin1, pin2);
+  }
+
+  function angleAt(q, p, r) { // sudut di titik q antara p dan r
+    const ux = p[0] - q[0], uy = p[1] - q[1], uz = p[2] - q[2];
+    const vx = r[0] - q[0], vy = r[1] - q[1], vz = r[2] - q[2];
+    const lu = Math.hypot(ux, uy, uz), lv = Math.hypot(vx, vy, vz);
+    const c2 = lu * lv > 0 ? (ux * vx + uy * vy + uz * vz) / (lu * lv) : 1;
+    return Math.acos(Math.max(-1, Math.min(1, c2)));
+  }
+  function edgeBoundaryAngle(e) { // p_edge_boundary_angle
+    const v = e.vert;
+    let angle = Math.PI, we = v.edge, g = 0;
+    do {
+      const v1 = we.next.vert, v2 = we.next.next.vert;
+      angle -= angleAt(v.co, v1.co, v2.co);
+      we = we.next.next.pair;
+    } while (we && we !== v.edge && g++ < 1e6);
+    return angle;
+  }
+  function newFillFace(ch, v1, v2, v3) { // p_face_add_fill
+    const mk = () => ({ face: null, vert: null, next: null, pair: null, seam: false, vsplit: false, done: false, corner: -1 });
+    const es = [mk(), mk(), mk()];
+    es[0].next = es[1]; es[1].next = es[2]; es[2].next = es[0];
+    const f = { index: -1, edge: es[0], connected: true, chart: -1, filled: true };
+    es.forEach(e => { e.face = f; });
+    es[0].vert = v1; es[1].vert = v2; es[2].vert = v3;
+    ch.faces.push(f); ch.edges.push(es[0], es[1], es[2]);
+    return f;
+  }
+  function fillBoundary(ch, be, nedges) { // p_chart_fill_boundary
+    const heap = new Map(); // edge -> sudut
+    let e = be, g = 0;
+    do { heap.set(e, edgeBoundaryAngle(e)); e = nextB(e); } while (e !== be && e && g++ < 1e6);
+    if (nedges === 2) { // isolated seam
+      const ee = nextB(be);
+      ee.pair = be; be.pair = ee;
+      heap.delete(ee); heap.delete(be);
+      return;
+    }
+    while (nedges > 2) {
+      let emin = null, best = Infinity;
+      for (const [k, a] of heap) if (a < best) { best = a; emin = k; }
+      heap.delete(emin);
+      const e0 = emin, e1 = prevB(e0), e2 = nextB(e0);
+      heap.delete(e1); heap.delete(e2);
+      const f = newFillFace(ch, e0.vert, e1.vert, e2.vert);
+      const ne = f.edge.next.next, ne1 = f.edge, ne2 = f.edge.next;
+      e0.pair = ne; ne.pair = e0;
+      e1.pair = ne1; ne1.pair = e1;
+      if (nedges === 3) { e2.pair = ne2; ne2.pair = e2; }
+      else {
+        ne2.vert.edge = ne2;
+        heap.set(ne2, edgeBoundaryAngle(ne2));
+        heap.set(e2, edgeBoundaryAngle(e2));
+      }
+      nedges--;
+    }
+  }
+  function fillBoundaries(ch, outer) { // p_chart_fill_boundaries
+    const done = new Set();
+    const list = ch.edges.slice().reverse();
+    for (const e0 of list) {
+      if (e0.pair || done.has(e0)) continue;
+      let nedges = 0, be = e0, g = 0;
+      do { done.add(be); be = nextB(be); nedges++; } while (be !== e0 && be && g++ < 1e6);
+      if (e0 !== outer) fillBoundary(ch, e0, nedges);
+    }
   }
 
   function fillHoles(tris) {
@@ -316,7 +382,16 @@ function unwrapTriangles(pos, faces, seamKeys) {
     const n = verts.length, idx = new Map();
     verts.forEach((v, i) => idx.set(v, i));
     const rows = [];
+    const pinnedSet = new Set([pin1, pin2]);
+    let areaUp = 0, areaDown = 0;
     for (const t of tris) {
+      if (!t.every(v => pinnedSet.has(v))) continue;
+      const a = 0.5 * ((t[1].uv[0] - t[0].uv[0]) * (t[2].uv[1] - t[0].uv[1]) - (t[2].uv[0] - t[0].uv[0]) * (t[1].uv[1] - t[0].uv[1]));
+      if (a > 0) areaUp += a; else areaDown -= a;
+    }
+    const flipFaces = areaDown > areaUp;
+    for (const t0 of tris) {
+      const t = flipFaces ? [t0[0], t0[2], t0[1]] : t0;
       let ids = [t[0], t[1], t[2]];
       let ang = angles3(ids[0].co, ids[1].co, ids[2].co);
       let a1 = ang[0], a2 = ang[1], a3 = ang[2];
