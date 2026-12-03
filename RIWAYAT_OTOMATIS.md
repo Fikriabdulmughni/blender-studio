@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 14:55 WIB (`d44ed35`) Panel operasi menyimpan operasi terakhir dan bisa dibuka lagi dengan F9; menu Pivot dan Select lebih kecil (Issue #21)
+- 03 Dec 2026 14:55 WIB (`a65974a`) Tambah temuan panel operasi hilang ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:54 WIB (`02a5528`) Catat temuan: panel operasi hilang saat ketuk area kosong dan tidak bisa dibuka lagi (Issue #21, dikerjakan bersama)
+- 03 Dec 2026 14:39 WIB (`85bcad8`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 14:39 WIB (`cc0c4e5`) Menu Select toolbar tidak melewati bawah layar saat horizontal (Issue #21)
 - 03 Dec 2026 14:38 WIB (`9a7feb6`) Perbarui temuan popup horizontal: menu Select juga terkena (Issue #21)
 - 03 Dec 2026 14:34 WIB (`c50d095`) Tambah temuan popup horizontal ke daftar temuan (Issue #21)
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]

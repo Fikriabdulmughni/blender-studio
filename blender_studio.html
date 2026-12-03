@@ -1700,8 +1700,8 @@
 .pivot-menu hr { border: 0; border-top: 1px solid #444; margin: 2px 0; }
 
 /* Ramah sentuh: menu pivot dan tombol lebih besar */
-.pivot-menu { min-width: 230px; padding: 8px; gap: 6px; max-height: calc(100vh - 16px); overflow-y: auto; }
-.pivot-menu button { min-height: 46px; font-size: 15px; padding: 10px 14px; }
+.pivot-menu { min-width: 190px; padding: 6px; gap: 4px; max-height: calc(100vh - 16px); overflow-y: auto; }
+.pivot-menu button { min-height: 34px; font-size: 13px; padding: 6px 10px; }
 
 .sk-hint { float: right; opacity: .55; font-size: 11px; margin-left: 12px; }
 
@@ -25530,7 +25530,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio cc0c4e5' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio d44ed35' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -32359,6 +32359,9 @@ function writeGLTF(model, asBinary) {
         if (e.key !== 'F9' || e.ctrlKey || e.altKey || e.metaKey) return;
         e.preventDefault();
         if (!selPanel.hidden) { selPanel.hidden = true; return; }
+        // Panel operasi transform/Bridge: F9 menutup kalau sudah terbuka, atau membuka lagi operasi terakhir
+        if (window.OpLastPanel && window.OpLastPanel.isOpen()) { window.OpLastPanel.close(); return; }
+        if (window.OpLastPanel && window.OpLastPanel.reopenLast()) return;
         if (!selLast.kind) { showToast('Belum ada operasi yang bisa diatur'); return; }
         selPanelRefresh();
         if (selPanel.hidden) showToast('Panel ini tidak tersedia di mode sekarang');
@@ -32896,6 +32899,7 @@ function onChange(e) {
 
 function stateKeyOf(def) { return def.stateKey || (def.id + 'Opts'); }
 
+let last = null; // operasi terakhir yang panelnya pernah dibuka (tetap ada walau panel ditutup)
 function open(info) {
   const def = registry[info.id];
   if (!def) { console.warn('OpLastPanel: panel belum didaftarkan:', info.id); return; }
@@ -32911,6 +32915,7 @@ function open(info) {
   const opts = normalize(def, Object.assign({}, def.defaults, saved));
   window.studio.state[key] = opts;
   cur = info;
+  last = info;
   buildBody(def, opts);
   box.style.display = 'block';
 }
@@ -32918,6 +32923,13 @@ function open(info) {
 function close() {
   if (box) box.style.display = 'none';
   cur = null;
+}
+function isOpen() { return !!cur; }
+// Buka lagi operasi terakhir dengan nilai yang tersimpan. Hanya kalau operasi itu masih berlaku.
+function reopenLast() {
+  if (!last || typeof last.isValid !== 'function' || !last.isValid()) return false;
+  open(last);
+  return true;
 }
 
 // Tutup panel kalau operator sudah tidak berlaku (mesh berubah, undo, atau keluar Edit Mode)
@@ -32934,7 +32946,7 @@ function sig(obj3d) {
   return [p.x, p.y, p.z, q.x, q.y, q.z, q.w, sc.x, sc.y, sc.z].map(r).join(',');
 }
 
-root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig };
+root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig, isOpen: isOpen, reopenLast: reopenLast };
 })(typeof window !== 'undefined' ? window : globalThis);
 // ===== Panel mengambang: bisa diseret, dan angka bisa diseret (seperti Blender) =====
 // - Seret judul panel Select (.sel-head) untuk memindahkannya. Posisi disimpan di browser.
