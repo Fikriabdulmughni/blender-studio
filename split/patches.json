@@ -70,13 +70,43 @@
     "new": "        pivotMenu.hidden = !pivotMenu.hidden;\n        pivotMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';\n        pivotMenu.style.top = Math.max(8, Math.min(r.top, window.innerHeight - pivotMenu.offsetHeight - 8)) + 'px';"
   },
   {
-    "nama": "Menu Pivot bisa di-scroll saat layar pendek (layar horizontal): max-height dan overflow-y auto (Issue #21)",
+    "nama": "Menu Pivot dan Select lebih kecil dan bisa di-scroll saat layar pendek: lebar 190 px, padding dan jarak lebih rapat, max-height dan overflow-y auto (Issue #21)",
     "old": ".pivot-menu { min-width: 230px; padding: 8px; gap: 6px; }",
-    "new": ".pivot-menu { min-width: 230px; padding: 8px; gap: 6px; max-height: calc(100vh - 16px); overflow-y: auto; }"
+    "new": ".pivot-menu { min-width: 190px; padding: 6px; gap: 4px; max-height: calc(100vh - 16px); overflow-y: auto; }"
+  },
+  {
+    "nama": "Tombol menu Pivot dan Select lebih kecil: 34 px dengan font 13 px (Issue #21)",
+    "old": ".pivot-menu button { min-height: 46px; font-size: 15px; padding: 10px 14px; }",
+    "new": ".pivot-menu button { min-height: 34px; font-size: 13px; padding: 6px 10px; }"
   },
   {
     "nama": "Menu Select toolbar tidak melewati bawah layar: posisi dibatasi dengan tinggi menu yang sebenarnya (Issue #21)",
     "old": "        selMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';\n        selMenu.style.top = Math.max(8, r.top) + 'px';\n        selMenu.hidden = !selMenu.hidden;\n        const obj = state.interactionMode === 'object';\n        selMenu.querySelectorAll('.sel-obj-only').forEach(el => { el.style.display = obj ? '' : 'none'; });\n        selMenu.querySelectorAll('.sel-edit-only').forEach(el => { el.style.display = obj ? 'none' : ''; });",
     "new": "        selMenu.hidden = !selMenu.hidden;\n        const obj = state.interactionMode === 'object';\n        selMenu.querySelectorAll('.sel-obj-only').forEach(el => { el.style.display = obj ? '' : 'none'; });\n        selMenu.querySelectorAll('.sel-edit-only').forEach(el => { el.style.display = obj ? 'none' : ''; });\n        selMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';\n        selMenu.style.top = Math.max(8, Math.min(r.top, window.innerHeight - selMenu.offsetHeight - 8)) + 'px';"
+  },
+  {
+    "nama": "Panel operasi tetap menyimpan operasi terakhir walaupun ditutup: let last (Issue #21)",
+    "old": "function open(info) {\n  const def = registry[info.id];",
+    "new": "let last = null; // operasi terakhir yang panelnya pernah dibuka (tetap ada walau panel ditutup)\nfunction open(info) {\n  const def = registry[info.id];"
+  },
+  {
+    "nama": "Panel operasi tetap menyimpan operasi terakhir walaupun ditutup: catat operasi saat dibuka (Issue #21)",
+    "old": "  cur = info;\n  buildBody(def, opts);",
+    "new": "  cur = info;\n  last = info;\n  buildBody(def, opts);"
+  },
+  {
+    "nama": "Panel operasi bisa dibuka lagi dengan nilai yang tersimpan lewat reopenLast(), hanya kalau operasi masih berlaku (Issue #21)",
+    "old": "function close() {\n  if (box) box.style.display = 'none';\n  cur = null;\n}",
+    "new": "function close() {\n  if (box) box.style.display = 'none';\n  cur = null;\n}\nfunction isOpen() { return !!cur; }\n// Buka lagi operasi terakhir dengan nilai yang tersimpan. Hanya kalau operasi itu masih berlaku.\nfunction reopenLast() {\n  if (!last || typeof last.isValid !== 'function' || !last.isValid()) return false;\n  open(last);\n  return true;\n}"
+  },
+  {
+    "nama": "Ekspor isOpen dan reopenLast untuk F9 (Issue #21)",
+    "old": "root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig };",
+    "new": "root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig, isOpen: isOpen, reopenLast: reopenLast };"
+  },
+  {
+    "nama": "F9 membuka lagi panel operasi terakhir (Move, Rotate, Scale, Bridge) dengan nilai yang tersimpan; F9 untuk Select tidak berubah (Issue #21)",
+    "old": "        e.preventDefault();\n        if (!selPanel.hidden) { selPanel.hidden = true; return; }",
+    "new": "        e.preventDefault();\n        if (!selPanel.hidden) { selPanel.hidden = true; return; }\n        // Panel operasi transform/Bridge: F9 menutup kalau sudah terbuka, atau membuka lagi operasi terakhir\n        if (window.OpLastPanel && window.OpLastPanel.isOpen()) { window.OpLastPanel.close(); return; }\n        if (window.OpLastPanel && window.OpLastPanel.reopenLast()) return;"
   }
 ]
