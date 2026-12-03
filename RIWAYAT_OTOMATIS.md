@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 14:39 WIB (`cc0c4e5`) Menu Select toolbar tidak melewati bawah layar saat horizontal (Issue #21)
+- 03 Dec 2026 14:38 WIB (`9a7feb6`) Perbarui temuan popup horizontal: menu Select juga terkena (Issue #21)
+- 03 Dec 2026 14:34 WIB (`c50d095`) Tambah temuan popup horizontal ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:27 WIB (`74765c6`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 14:27 WIB (`d1de346`) Popup viewport dan menu Pivot tidak melewati bawah layar saat horizontal (Issue #21)
 - 03 Dec 2026 14:27 WIB (`0f1be94`) Catat temuan: popup viewport terpotong di bawah saat layar horizontal (Issue #21)
 - 03 Dec 2026 14:18 WIB (`1cd203f`) Tambah temuan push build ditolak ke daftar temuan (Issue #21)
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
 - 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
 - 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
-- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
-- 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
-- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
-- 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap

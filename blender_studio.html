@@ -25530,7 +25530,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio d1de346' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio cc0c4e5' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -32370,12 +32370,12 @@ function writeGLTF(model, asBinary) {
       selBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const r = selBtn.getBoundingClientRect();
-        selMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
-        selMenu.style.top = Math.max(8, r.top) + 'px';
         selMenu.hidden = !selMenu.hidden;
         const obj = state.interactionMode === 'object';
         selMenu.querySelectorAll('.sel-obj-only').forEach(el => { el.style.display = obj ? '' : 'none'; });
         selMenu.querySelectorAll('.sel-edit-only').forEach(el => { el.style.display = obj ? 'none' : ''; });
+        selMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
+        selMenu.style.top = Math.max(8, Math.min(r.top, window.innerHeight - selMenu.offsetHeight - 8)) + 'px';
       });
       selMenu.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-sel]');
