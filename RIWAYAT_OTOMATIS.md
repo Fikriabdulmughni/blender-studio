@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 09:01 WIB (`6be0cde`) Dokumen UV: catatan split/README dan REFERENSI untuk UV Core di HP
+- 03 Dec 2026 09:01 WIB (`152936c`) Dokumen UV: status UV Core di HP, HANDOFF UV-1 diperbarui
+- 03 Dec 2026 08:53 WIB (`37ab62b`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 08:53 WIB (`eec3949`) UV Core (opsional): unwrap port Blender lewat menu 'Unwrap (Core)'; mode lama tidak berubah
 - 03 Dec 2026 08:28 WIB (`51e30f1`) uvcore: perbarui HANDOFF (phash sudah terpasang, chart 83 belum)
 - 03 Dec 2026 08:28 WIB (`415ea30`) uvcore: urutan muka seperti phash Blender (connect dan split); 19/21 tetap, chart 43/40/12 RMS 0
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 12:26 WIB (`4f070ab`) Status: Hasilunwarp1.glb ternyata output aplikasi kita (generator Blender Web Studio), bukan Blender; langkah berikutnya: cari versi pembuatnya
 - 02 Dec 2026 12:21 WIB (`62d5bfa`) UV Unwrap: status hasil uji pin dan triangulasi lubang; metode Blender untuk Hasilunwarp1 perlu dikonfirmasi
 - 02 Dec 2026 12:17 WIB (`31ea9b5`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 12:16 WIB (`ae18ac9`) UV Unwrap: isi lubang chart (port p_chart_fill_boundaries); alat analisis per chart; koreksi status partisi 35 chart
-- 02 Dec 2026 12:11 WIB (`e469132`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 12:11 WIB (`061b458`) UV Unwrap: tambah pin simetri (port p_chart_symmetry_pins) dengan cadangan ekstrema; status: Object_7 tetap 120 muka terbalik, dugaan partisi chart
