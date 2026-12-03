@@ -1,11 +1,11 @@
 name: Build HTML
 
 # Membangun blender_studio.html dari split/, menjalankan tes Node, mencatat riwayat dari git log,
-# lalu mengkomitnya. Dijalankan otomatis saat split/ berubah, atau manual dari tab Actions.
+# lalu mengkomitnya. Dijalankan otomatis saat split/ berubah di branch kerja, atau manual dari tab Actions.
 # Kalau tes gagal, atau fitur FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
 on:
   push:
-    branches: [blend-multiversion-reader]
+    branches: [blend-multiversion-reader, "chore/**", "robot/**"]
     paths: ['split/**']
   workflow_dispatch:
 
