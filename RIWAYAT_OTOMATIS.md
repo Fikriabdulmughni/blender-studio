@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 15:45 WIB (`7c11e58`) UV: Pin tersimpan di model objek dan ikut undo/redo (Issue #15)
+- 03 Dec 2026 15:43 WIB (`4272a55`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:42 WIB (`dc6090d`) UV: Average Islands Scale hanya untuk muka terpilih (Issue #15)
 - 03 Dec 2026 15:37 WIB (`5505103`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:37 WIB (`1620d9c`) UV: menu UV ramah ponsel (Issue #15)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
 - 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
 - 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
-- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
-- 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
