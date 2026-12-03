@@ -1,0 +1,36 @@
+name: Tutup Issue saat PR di-merge
+
+# GitHub hanya menutup Issue dari "Closes #N" kalau PR di-merge ke branch default (main).
+# PR kerja proyek ini ditujukan ke blend-multiversion-reader, jadi workflow ini yang menutupnya.
+# Issue yang disebut "Closes #N" di deskripsi PR akan ditutup dengan alasan completed.
+on:
+  pull_request:
+    types: [closed]
+    branches: [blend-multiversion-reader]
+
+permissions:
+  issues: write
+  pull-requests: read
+
+jobs:
+  close:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tutup Issue yang disebut di deskripsi PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.pull_request.body }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          NOMOR=$(printf '%s\n' "$BODY" | grep -oiE 'closes #[0-9]+' | grep -oE '[0-9]+' | sort -u || true)
+          if [ -z "$NOMOR" ]; then
+            echo "Tidak ada Closes #N di deskripsi PR #$PR_NUMBER"
+            exit 0
+          fi
+          for N in $NOMOR; do
+            gh issue close "$N" --repo "$REPO" --reason completed \
+              --comment "Ditutup otomatis: PR #${PR_NUMBER} sudah di-merge ke blend-multiversion-reader." \
+              && echo "Issue #$N ditutup" || echo "Gagal menutup Issue #$N (mungkin sudah tertutup)"
+          done
