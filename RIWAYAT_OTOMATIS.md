@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 16:48 WIB (`9b9a026`) UV Editor: toolbar tidak menutupi mode, hapus Clear/Use as Texture dari menu Image, frame gambar setelah Open Image (Issue #25)
+- 03 Dec 2026 16:30 WIB (`06f8559`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 16:30 WIB (`0835222`) UV: panel seperti Blender, sembunyikan baris tombol di bawah kanvas (Issue #25)
 - 03 Dec 2026 16:28 WIB (`554969c`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 16:28 WIB (`f6b49a7`) UV Open Image seperti Blender: hapus baris Clear Image, Use as Texture, dan Opacity (Issue #25)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
 - 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
 - 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
-- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
-- 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
