@@ -1700,7 +1700,7 @@
 .pivot-menu hr { border: 0; border-top: 1px solid #444; margin: 2px 0; }
 
 /* Ramah sentuh: menu pivot dan tombol lebih besar */
-.pivot-menu { min-width: 230px; padding: 8px; gap: 6px; }
+.pivot-menu { min-width: 230px; padding: 8px; gap: 6px; max-height: calc(100vh - 16px); overflow-y: auto; }
 .pivot-menu button { min-height: 46px; font-size: 15px; padding: 10px 14px; }
 
 .sk-hint { float: right; opacity: .55; font-size: 11px; margin-left: 12px; }
@@ -22880,8 +22880,8 @@ function bevelEdges(mesh, pairs, w, segs) {
           document.body.appendChild(box);
         }
         box._stack = [];
-        renderPopupItems(box, title, items);
         box.style.display = 'block';
+        renderPopupItems(box, title, items);
       }
 
       // Render isi popup (dipakai juga untuk submenu). Item dengan .sub membuka submenu, .back kembali.
@@ -22895,7 +22895,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         box.innerHTML = `<div style="padding:4px 8px;color:#888;font-size:11px;">${escapeHtml(title)}</div>` +
           items.map((it, i) => `<div class="bs-pop-item" data-i="${i}" style="padding:5px 9px;border-radius:3px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;white-space:nowrap;">${escapeHtml(it.label)}${it.sc ? '<span style="color:#8a8a8a;font-size:11px">' + escapeHtml(it.sc) + '</span>' : ''}${it.sub ? '<span style="color:#8a8a8a">\u203A</span>' : ''}</div>`).join('');
         box.style.left = Math.min(state.mousePos.x, window.innerWidth - 210) + 'px';
-        box.style.top = Math.max(4, Math.min(state.mousePos.y, window.innerHeight - 60 - Math.min(items.length, 12) * 34)) + 'px';
+        box.style.top = Math.max(4, Math.min(state.mousePos.y, window.innerHeight - box.offsetHeight - 4)) + 'px';
       }
 
       // Hapus elemen terpilih di Edit Mode: vertices / edges / faces / only faces (seperti Blender)
@@ -25530,7 +25530,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 12e05ec' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio d1de346' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -28856,9 +28856,9 @@ function writeGLTF(model, asBinary) {
       pivotBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const r = pivotBtn.getBoundingClientRect();
-        pivotMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
-        pivotMenu.style.top = Math.max(8, r.top) + 'px';
         pivotMenu.hidden = !pivotMenu.hidden;
+        pivotMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
+        pivotMenu.style.top = Math.max(8, Math.min(r.top, window.innerHeight - pivotMenu.offsetHeight - 8)) + 'px';
         refreshPivotMenu();
       });
       pivotMenu.addEventListener('click', (e) => {

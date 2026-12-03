@@ -2,6 +2,11 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 14:27 WIB (`d1de346`) Popup viewport dan menu Pivot tidak melewati bawah layar saat horizontal (Issue #21)
+- 03 Dec 2026 14:27 WIB (`0f1be94`) Catat temuan: popup viewport terpotong di bawah saat layar horizontal (Issue #21)
+- 03 Dec 2026 14:18 WIB (`1cd203f`) Tambah temuan push build ditolak ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:18 WIB (`003cdba`) Catat temuan: push hasil build ditolak karena branch robot/21 bergerak saat build berjalan (Issue #21)
+- 03 Dec 2026 14:17 WIB (`01dac31`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 14:15 WIB (`12e05ec`) Tambah temuan toolbar viewport 3D ke daftar temuan (Issue #21)
 - 03 Dec 2026 14:15 WIB (`f490177`) Toolbar kiri viewport 3D bisa di-scroll dan tombolnya lebih besar di layar sentuh (Issue #21)
 - 03 Dec 2026 14:14 WIB (`7e5e238`) Catat temuan: toolbar kiri viewport 3D tidak bisa di-scroll dan tombolnya kecil di HP (Issue #21)
@@ -77,8 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
 - 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
 - 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
-- 02 Dec 2026 14:01 WIB (`dcb4343`) Docs: UV-1 acuan Blender 3.4.1 sudah dibuat di CI
-- 02 Dec 2026 13:57 WIB (`0a1df27`) Acuan UV: perbaiki pemilihan objek Object_7 (ada dua node bernama sama)
-- 02 Dec 2026 13:52 WIB (`166e77c`) Acuan UV: pakai Blender 3.4.1 resmi (bukan bpy dari PyPI yang tidak tersedia)
-- 02 Dec 2026 13:49 WIB (`c8b0c8b`) Diagnosa bpy: perbaiki YAML (sementara)
-- 02 Dec 2026 13:45 WIB (`e73b5a3`) Diagnosa: jalankan saat push (sementara)
