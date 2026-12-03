@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 16:02 WIB (`8b16ceb`) UV: alat Transform (geser, skala, putar lewat gizmo) dan Stitch Use Limit (Issue #15)
+- 03 Dec 2026 15:54 WIB (`6ed2439`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:54 WIB (`672e528`) UV: alat toolbar Kursor 2D, Geser, Catat, Sampel + Snap Cursor (Issue #15)
 - 03 Dec 2026 15:45 WIB (`130c41b`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:45 WIB (`7c11e58`) UV: Pin tersimpan di model objek dan ikut undo/redo (Issue #15)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
