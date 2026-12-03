@@ -1,0 +1,35 @@
+name: Tutup Issue saat PR di-merge
+
+# Saat PR di-merge ke blend-multiversion-reader, menutup Issue yang disebut di judul atau
+# deskripsi PR dengan kata kunci: Closes #N, Fixes #N, atau Resolves #N.
+# Tidak menyentuh kode atau build.
+on:
+  pull_request:
+    types: [closed]
+    branches: [blend-multiversion-reader]
+
+permissions:
+  issues: write
+
+jobs:
+  close:
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tutup Issue yang disebut
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.pull_request.title }}
+          BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          printf '%s\n%s\n' "$TITLE" "$BODY" \
+            | grep -oiE '(closes|close|fixes|fix|resolves|resolve) #[0-9]+' \
+            | grep -oE '[0-9]+' | sort -u \
+            | while read -r N; do
+                echo "Menutup Issue #$N"
+                gh issue close "$N" --repo "$REPO" --reason completed \
+                  --comment "Ditutup otomatis setelah PR #${PR_NUMBER} di-merge." \
+                  || echo "Gagal menutup Issue #$N"
+              done
