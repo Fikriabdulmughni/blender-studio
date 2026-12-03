@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 15:42 WIB (`dc6090d`) UV: Average Islands Scale hanya untuk muka terpilih (Issue #15)
+- 03 Dec 2026 15:37 WIB (`5505103`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:37 WIB (`1620d9c`) UV: menu UV ramah ponsel (Issue #15)
 - 03 Dec 2026 15:33 WIB (`67b38a8`) Update 2026-12-03-build-push-ditolak.md
 - 03 Dec 2026 15:32 WIB (`7a2fdcd`) Build otomatis blender_studio.html [skip ci]
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
 - 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
 - 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
-- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
-- 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
