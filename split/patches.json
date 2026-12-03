@@ -43,5 +43,15 @@
     "nama": "Ketuk area kosong di Edit Mode (polyPick): tutup panel operasi (Issue #14)",
     "old": "        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); return; }\n        const hit = hits[0];\n        const triFace = polyTriFaceMap(poly);",
     "new": "        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); if (window.OpLastPanel) window.OpLastPanel.close(); return; }\n        const hit = hits[0];\n        const triFace = polyTriFaceMap(poly);"
+  },
+  {
+    "nama": "Toolbar kiri viewport 3D bisa di-scroll di HP: tinggi dibatasi dan overflow-y auto (Issue #21)",
+    "old": "      top: 38px;\n      left: 6px;\n      background: rgba(36, 36, 36, 0.9);",
+    "new": "      top: 38px;\n      left: 6px;\n      background: rgba(36, 36, 36, 0.9);\n      max-height: calc(100% - 52px);\n      overflow-y: auto;\n      overscroll-behavior: contain;\n      scrollbar-width: none;"
+  },
+  {
+    "nama": "Tombol toolbar kiri viewport 3D lebih besar di layar sentuh (pointer: coarse, 36 px) (Issue #21)",
+    "old": "    .tool-btn.active { background: var(--accent-blue); color: #fff; }",
+    "new": "    .tool-btn.active { background: var(--accent-blue); color: #fff; }\n\n    @media (pointer: coarse) {\n      .tool-btn { width: 36px; height: 36px; }\n    }"
   }
 ]
