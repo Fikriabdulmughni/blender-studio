@@ -40,3 +40,8 @@ Verifikasi asal (harus identik dengan upload):
 - Home, Ctrl+C, dan Ctrl+V hanya bekerja di timeline, jadi `hiddenByDefault: true`.
 
 - Contoh panel lain: `app_custom/06_move_panel.js` (Move, Object Mode, satu objek; hook ke `window.studio.gizmo`).
+
+## UV: dua mode unwrap (menu UV > Unwrap / Unwrap (Core))
+- `app_custom/20_uv_unwrap.js`: mode **Unwrap** lama (default). Jangan diubah tanpa tes.
+- `app_custom/22_uv_core.js`: mode **Unwrap (Core)**. Berisi port Node `tests/uv_blender_compare/uvcore/core.js` (salinan) dan penghubung ke model (`uvCoreUnwrap`). Ditambahkan 03 Des 2026 (commit `eec3949`). Dipakai di HP dan dinilai enak pada model Rok. Belum diuji pada model lain.
+- Kalau `core.js` di `tests/uv_blender_compare/uvcore/` diubah, salin ulang ke `22_uv_core.js` (ganti isi bagian port, pertahankan header dan penghubung). Lihat `tests/uv_blender_compare/uvcore/HANDOFF.md`.

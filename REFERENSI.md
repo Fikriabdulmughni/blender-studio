@@ -146,3 +146,10 @@ Bagian ini MENGGANTIKAN dugaan di bagian 6 sampai 9 yang tidak terbukti. Semua h
 ### 10.7 Keputusan yang masih terbuka
 - Seam di aplikasi: mengikuti aturan Blender (197 tepi dari UV acuan), atau tetap memakai tanda manual pengguna. Ini keputusan pengguna.
 - Integrasi ke app: setelah 21 dari 21 chart cocok di Node, `core.js` dimasukkan sebagai blok baru di `split/blocks/app_custom/`. Tes browser hanya setelah pengguna setuju.
+
+## 11. Tes 03 Des 2026: UV Core di app (rok_smk_v16, Object_7)
+- Commit: `eec3949` di `blend-multiversion-reader` (file `split/blocks/app_custom/22_uv_core.js`). Mode baru **Unwrap (Core)** di menu UV. Mode lama **Unwrap** tidak berubah dan tetap default.
+- Tes Node penghubung: 874 muka, 0 sudut berbeda dari harness (`tests/uv_blender_compare/uvcore/harness.js`).
+- Port Node (`core.js`) terhadap acuan Blender 3.4.1: 19 dari 21 chart cocok (RMS < 0,005). Dua chart 83 muka masih meleset (RMS 0,0158 dan 0,0153). Flip 5 vs 4 (muka 528, luas ~5e-6, noise).
+- Tes di HP (oleh pengguna): mode Core dipakai pada model Rok, dinilai lebih enak. Belum diuji pada model lain.
+- Rincian chart 83 dan langkah berikutnya: `tests/uv_blender_compare/uvcore/HANDOFF.md` bagian 4b dan 5.
