@@ -315,6 +315,10 @@
       top: 38px;
       left: 6px;
       background: rgba(36, 36, 36, 0.9);
+      max-height: calc(100% - 52px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
       border: 1px solid #141414;
       border-radius: 6px;
       padding: 3px;
@@ -338,6 +342,10 @@
     }
     .tool-btn:hover { background: #444; color: #fff; }
     .tool-btn.active { background: var(--accent-blue); color: #fff; }
+
+    @media (pointer: coarse) {
+      .tool-btn { width: 36px; height: 36px; }
+    }
 
     /* CAMERA AXIS GIZMO BUTTONS */
     #axis-nav-widget {
@@ -1692,8 +1700,8 @@
 .pivot-menu hr { border: 0; border-top: 1px solid #444; margin: 2px 0; }
 
 /* Ramah sentuh: menu pivot dan tombol lebih besar */
-.pivot-menu { min-width: 230px; padding: 8px; gap: 6px; }
-.pivot-menu button { min-height: 46px; font-size: 15px; padding: 10px 14px; }
+.pivot-menu { min-width: 190px; padding: 6px; gap: 4px; max-height: calc(100vh - 16px); overflow-y: auto; }
+.pivot-menu button { min-height: 34px; font-size: 13px; padding: 6px 10px; }
 
 .sk-hint { float: right; opacity: .55; font-size: 11px; margin-left: 12px; }
 
@@ -22872,8 +22880,8 @@ function bevelEdges(mesh, pairs, w, segs) {
           document.body.appendChild(box);
         }
         box._stack = [];
-        renderPopupItems(box, title, items);
         box.style.display = 'block';
+        renderPopupItems(box, title, items);
       }
 
       // Render isi popup (dipakai juga untuk submenu). Item dengan .sub membuka submenu, .back kembali.
@@ -22887,7 +22895,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         box.innerHTML = `<div style="padding:4px 8px;color:#888;font-size:11px;">${escapeHtml(title)}</div>` +
           items.map((it, i) => `<div class="bs-pop-item" data-i="${i}" style="padding:5px 9px;border-radius:3px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;white-space:nowrap;">${escapeHtml(it.label)}${it.sc ? '<span style="color:#8a8a8a;font-size:11px">' + escapeHtml(it.sc) + '</span>' : ''}${it.sub ? '<span style="color:#8a8a8a">\u203A</span>' : ''}</div>`).join('');
         box.style.left = Math.min(state.mousePos.x, window.innerWidth - 210) + 'px';
-        box.style.top = Math.max(4, Math.min(state.mousePos.y, window.innerHeight - 60 - Math.min(items.length, 12) * 34)) + 'px';
+        box.style.top = Math.max(4, Math.min(state.mousePos.y, window.innerHeight - box.offsetHeight - 4)) + 'px';
       }
 
       // Hapus elemen terpilih di Edit Mode: vertices / edges / faces / only faces (seperti Blender)
@@ -25522,7 +25530,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 1b3c007' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio ee7fbf9' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -28848,9 +28856,9 @@ function writeGLTF(model, asBinary) {
       pivotBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const r = pivotBtn.getBoundingClientRect();
-        pivotMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
-        pivotMenu.style.top = Math.max(8, r.top) + 'px';
         pivotMenu.hidden = !pivotMenu.hidden;
+        pivotMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
+        pivotMenu.style.top = Math.max(8, Math.min(r.top, window.innerHeight - pivotMenu.offsetHeight - 8)) + 'px';
         refreshPivotMenu();
       });
       pivotMenu.addEventListener('click', (e) => {
@@ -32351,6 +32359,9 @@ function writeGLTF(model, asBinary) {
         if (e.key !== 'F9' || e.ctrlKey || e.altKey || e.metaKey) return;
         e.preventDefault();
         if (!selPanel.hidden) { selPanel.hidden = true; return; }
+        // Panel operasi transform/Bridge: F9 menutup kalau sudah terbuka, atau membuka lagi operasi terakhir
+        if (window.OpLastPanel && window.OpLastPanel.isOpen()) { window.OpLastPanel.close(); return; }
+        if (window.OpLastPanel && window.OpLastPanel.reopenLast()) return;
         if (!selLast.kind) { showToast('Belum ada operasi yang bisa diatur'); return; }
         selPanelRefresh();
         if (selPanel.hidden) showToast('Panel ini tidak tersedia di mode sekarang');
@@ -32362,12 +32373,12 @@ function writeGLTF(model, asBinary) {
       selBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         const r = selBtn.getBoundingClientRect();
-        selMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
-        selMenu.style.top = Math.max(8, r.top) + 'px';
         selMenu.hidden = !selMenu.hidden;
         const obj = state.interactionMode === 'object';
         selMenu.querySelectorAll('.sel-obj-only').forEach(el => { el.style.display = obj ? '' : 'none'; });
         selMenu.querySelectorAll('.sel-edit-only').forEach(el => { el.style.display = obj ? 'none' : ''; });
+        selMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';
+        selMenu.style.top = Math.max(8, Math.min(r.top, window.innerHeight - selMenu.offsetHeight - 8)) + 'px';
       });
       selMenu.addEventListener('click', (e) => {
         const b = e.target.closest('button[data-sel]');
@@ -32888,21 +32899,19 @@ function onChange(e) {
 
 function stateKeyOf(def) { return def.stateKey || (def.id + 'Opts'); }
 
+let last = null; // operasi terakhir yang panelnya pernah dibuka (tetap ada walau panel ditutup)
 function open(info) {
   const def = registry[info.id];
   if (!def) { console.warn('OpLastPanel: panel belum didaftarkan:', info.id); return; }
   ensureBox();
-  // Setiap operator yang baru dijalankan membuka isi panelnya, supaya parameternya langsung terlihat.
-  // Pengguna tetap bisa melipat dengan mengetuk judul selama panel terbuka.
-  collapsed = false;
-  prefs().collapsed = false;
-  savePrefs();
+  // Status lipat mengikuti pilihan pengguna (tersimpan di prefs), tidak dibuka paksa saat operator dijalankan.
   const key = stateKeyOf(def);
   // Nilai dari operasi ini didahulukan; kalau belum ada, pakai nilai terakhir yang disimpan
   const saved = window.studio.state[key] || prefs().opts[def.id] || {};
   const opts = normalize(def, Object.assign({}, def.defaults, saved));
   window.studio.state[key] = opts;
   cur = info;
+  last = info;
   buildBody(def, opts);
   box.style.display = 'block';
 }
@@ -32910,6 +32919,13 @@ function open(info) {
 function close() {
   if (box) box.style.display = 'none';
   cur = null;
+}
+function isOpen() { return !!cur; }
+// Buka lagi operasi terakhir dengan nilai yang tersimpan. Hanya kalau operasi itu masih berlaku.
+function reopenLast() {
+  if (!last || typeof last.isValid !== 'function' || !last.isValid()) return false;
+  open(last);
+  return true;
 }
 
 // Tutup panel kalau operator sudah tidak berlaku (mesh berubah, undo, atau keluar Edit Mode)
@@ -32926,7 +32942,7 @@ function sig(obj3d) {
   return [p.x, p.y, p.z, q.x, q.y, q.z, q.w, sc.x, sc.y, sc.z].map(r).join(',');
 }
 
-root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig };
+root.OpLastPanel = { register: register, open: open, close: close, normalize: normalize, sig: sig, isOpen: isOpen, reopenLast: reopenLast };
 })(typeof window !== 'undefined' ? window : globalThis);
 // ===== Panel mengambang: bisa diseret, dan angka bisa diseret (seperti Blender) =====
 // - Seret judul panel Select (.sel-head) untuk memindahkannya. Posisi disimpan di browser.

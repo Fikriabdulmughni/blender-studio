@@ -2,11 +2,30 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 03 Dec 2026 14:00 WIB (`1b3c007`) Uji coba: workflow build-html.yml dengan unduhan aset release di robot/14 (atas permintaan pengguna)
-- 03 Dec 2026 13:20 WIB (`b4fb84f`) Tambah temuan ketuk area kosong ke daftar temuan (Issue #14)
-- 03 Dec 2026 13:20 WIB (`5708e36`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 13:20 WIB (`14c2762`) Ketuk area kosong: tutup panel operasi dan hapus seleksi di Object Mode (Issue #14)
-- 03 Dec 2026 13:19 WIB (`140e05a`) Catat temuan: ketuk area kosong tidak menutup panel dan gizmo tetap ada (Issue #14)
+- 03 Dec 2026 14:58 WIB (`ee7fbf9`) Status lipat panel operasi mengikuti pilihan pengguna, tidak dibuka paksa lagi (Issue #21)
+- 03 Dec 2026 14:58 WIB (`adb0c97`) Tambah temuan panel operasi terbuka lagi setelah dilipat ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:58 WIB (`c0c473f`) Catat temuan: panel operasi terbuka lagi setelah dilipat pengguna (Issue #21)
+- 03 Dec 2026 14:55 WIB (`9b3e760`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 14:55 WIB (`d44ed35`) Panel operasi menyimpan operasi terakhir dan bisa dibuka lagi dengan F9; menu Pivot dan Select lebih kecil (Issue #21)
+- 03 Dec 2026 14:55 WIB (`a65974a`) Tambah temuan panel operasi hilang ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:54 WIB (`02a5528`) Catat temuan: panel operasi hilang saat ketuk area kosong dan tidak bisa dibuka lagi (Issue #21, dikerjakan bersama)
+- 03 Dec 2026 14:39 WIB (`85bcad8`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 14:39 WIB (`cc0c4e5`) Menu Select toolbar tidak melewati bawah layar saat horizontal (Issue #21)
+- 03 Dec 2026 14:38 WIB (`9a7feb6`) Perbarui temuan popup horizontal: menu Select juga terkena (Issue #21)
+- 03 Dec 2026 14:34 WIB (`c50d095`) Tambah temuan popup horizontal ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:27 WIB (`74765c6`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 14:27 WIB (`d1de346`) Popup viewport dan menu Pivot tidak melewati bawah layar saat horizontal (Issue #21)
+- 03 Dec 2026 14:27 WIB (`0f1be94`) Catat temuan: popup viewport terpotong di bawah saat layar horizontal (Issue #21)
+- 03 Dec 2026 14:18 WIB (`1cd203f`) Tambah temuan push build ditolak ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:18 WIB (`003cdba`) Catat temuan: push hasil build ditolak karena branch robot/21 bergerak saat build berjalan (Issue #21)
+- 03 Dec 2026 14:17 WIB (`01dac31`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 14:15 WIB (`12e05ec`) Tambah temuan toolbar viewport 3D ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:15 WIB (`f490177`) Toolbar kiri viewport 3D bisa di-scroll dan tombolnya lebih besar di layar sentuh (Issue #21)
+- 03 Dec 2026 14:14 WIB (`7e5e238`) Catat temuan: toolbar kiri viewport 3D tidak bisa di-scroll dan tombolnya kecil di HP (Issue #21)
+- 03 Dec 2026 14:12 WIB (`477cb23`) Tutup Issue otomatis lewat workflow saat PR di-merge (chore) (#20)
+- 03 Dec 2026 14:06 WIB (`1346271`) Robot/14 Fix mengetuk area kosong (#18)
+- 03 Dec 2026 14:00 WIB (`37b8474`) Workflow build-html.yml: upload HTML ke aset release preview per branch agar unduhan langsung mulai (perubahan dicatat dari chat atas permintaan pengguna) (#17)
+- 03 Dec 2026 13:53 WIB (`c8ac12b`) Perubahan workflow build-html.yml: komentar Issue memuat link raw untuk unduh langsung di HP (Issue: permintaan pengguna, dicatat dari chat) (#16)
 - 03 Dec 2026 13:06 WIB (`0eea871`) Robot/12 (#13)
 - 03 Dec 2026 12:47 WIB (`5332ec1`) FLOW.md: tambah aturan temuan penyebab error (docs/findings)
 - 03 Dec 2026 12:47 WIB (`3187a99`) docs/findings: folder catatan penyebab error, aturan, dan template
@@ -63,22 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
-- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
-- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
-- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
-- 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
-- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
-- 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
-- 02 Dec 2026 14:01 WIB (`dcb4343`) Docs: UV-1 acuan Blender 3.4.1 sudah dibuat di CI
-- 02 Dec 2026 13:57 WIB (`0a1df27`) Acuan UV: perbaiki pemilihan objek Object_7 (ada dua node bernama sama)
-- 02 Dec 2026 13:52 WIB (`166e77c`) Acuan UV: pakai Blender 3.4.1 resmi (bukan bpy dari PyPI yang tidak tersedia)
-- 02 Dec 2026 13:49 WIB (`c8b0c8b`) Diagnosa bpy: perbaiki YAML (sementara)
-- 02 Dec 2026 13:45 WIB (`e73b5a3`) Diagnosa: jalankan saat push (sementara)
-- 02 Dec 2026 13:40 WIB (`592a0b7`) Diagnosa: versi bpy di PyPI (sementara)
-- 02 Dec 2026 13:37 WIB (`d43050a`) Acuan UV: unwrap Object_7 oleh Blender 3.4 (bpy) di CI sebagai pembanding
