@@ -2,6 +2,12 @@
 
 Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun atau sesi yang tidak punya ingatan sebelumnya.
 
+## Struktur repo
+- **Root:** `STATUS.md` (status terkini), `FLOW.md` (file ini), `README.md`, `LICENSE`, `.gitignore`, `blender_studio.html` (hasil build), `build-info.txt` dan `RIWAYAT_OTOMATIS.md` (ditulis workflow build, jangan diedit manual).
+- **`docs/`:** dokumen catatan. Daftar isu di `docs/issues.md`, modul di `docs/modules.md`, acuan di `docs/references.md`, dan seterusnya.
+- **`archive/`:** dokumen usang. Jangan dibaca kecuali diminta.
+- **Folder kode:** `split/` (sumber aplikasi), `tests/`, `tools/`, `modules/`, `scripts/`, `REFERENSI/`, `inbox/`.
+
 ## Pembagian kerja
 - **AI (chat):** memahami permintaan, memilih file yang relevan, dan mengubah kode di `split/`.
 - **GitHub Actions:** build HTML, tes, `build-info.txt`, `RIWAYAT_OTOMATIS.md`, bagian AUTO di `STATUS.md`, `INDEX.md`, judul dan isi PR, serta komentar hasil di Issue.
@@ -9,7 +15,7 @@ Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun at
 ## Aturan pembacaan
 - Setiap langkah menyebut file yang boleh dibaca dan yang tidak boleh.
 - Maksimal tiga file dibaca per langkah. Kalau butuh lebih, langkah dipecah.
-- Satu sumber per topik: status di `STATUS.md`, daftar isu di `ISU.md`, riwayat dari git log.
+- Satu sumber per topik: status di `STATUS.md`, daftar isu di `docs/issues.md`, riwayat dari git log.
 - Jika sesi sudah membaca file di luar daftar, berhenti, catat di checklist, lalu lanjut di sesi baru.
 
 ## Aturan build
