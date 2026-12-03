@@ -2,8 +2,10 @@ name: Rapikan repo
 
 # Memindahkan dokumen ke docs/ dan dokumen usang ke archive/ memakai git mv.
 # Tidak ada file yang dihapus. Nama lama yang masih dirujuk dicatat di ringkasan run.
-# Jalan manual dari tab Actions (Run workflow).
+# Jalan otomatis saat ada push ke chore/flow-otomatis, atau manual dari tab Actions.
 on:
+  push:
+    branches: [chore/flow-otomatis]
   workflow_dispatch:
 
 permissions:
@@ -57,5 +59,5 @@ jobs:
             echo "Tidak ada perubahan"
             exit 0
           fi
-          git commit -m "Rapikan repo: dokumen ke docs/, dokumen usang ke archive/"
+          git commit -m "Rapikan repo: dokumen ke docs/, dokumen usang ke archive/ [skip ci]"
           git push
