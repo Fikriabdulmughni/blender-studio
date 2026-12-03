@@ -106,3 +106,43 @@ Tidak ada commit unwrap lebih lama di riwayat branch maupun `origin/main`. HTML 
 - Catatan: 6 muka aplikasi (880 vs 874) belum diselidiki; kemungkinan dari pengisi lubang atau duplikasi saat impor.
 - Kesimpulan: pengelompokan topologi memperbaiki satu chart. Empat chart yang belum cocok (138, 43, dua chart 83) belum diperbaiki. Penyebab sisa belum ditemukan.
 - Langkah berikutnya: bandingkan `p_connect_pairs` dan pemilihan `v->edge` (3.4.1 baris 930 ke atas) dengan urutan kipas di aplikasi. Pemilihan vertex asli menentukan indeks salinan yang dipakai pin simetri.
+
+## 10. Port Blender 3.4.1 di Node (03 Des 2026): 19 dari 21 chart cocok
+Bagian ini MENGGANTIKAN dugaan di bagian 6 sampai 9 yang tidak terbukti. Semua hasil di sini diuji di Node (tanpa browser).
+
+### 10.1 Kode dan acuan
+- Port inti: `tests/uv_blender_compare/uvcore/core.js` (commit `078bdc7`). Fungsi `unwrapTriangles(pos, faces, seamKeys)`. Hasil per sudut muka.
+- Acuan: `REFERENSI/oracle/blender_uv_object7.json`, dimuat lewat `tests/acuan/compare_uv.py` (`load_oracle`, `charts`). Jangan menulis konversi sumbu sendiri.
+- Klon Blender 3.4.1 WAJIB dilakukan di sesi baru (lihat `tests/uv_blender_compare/uvcore/HANDOFF.md`).
+
+### 10.2 Hasil
+- Muka: 874 cocok (100%). Chart acuan: 21. Chart yang cocok (RMS < 0,005): 19 dari 21.
+- RMS: 138 muka 0,00063; 134 muka 0,00209; 114 dan 114 muka 0,0; 83 muka 0,01731 dan 0,01529 (belum cocok); 43 muka 0,00139; 41 dan 41 muka 0,0; 40 muka 0,00091; 12 dan 12 muka 0,0.
+- Muka terbalik: acuan 4, aplikasi 5. Selisih ini noise: satu muka UV hampir nol luasnya (sekitar -3e-6), bukan orientasi salah. Flip sudah konsisten. Tidak perlu perbaikan.
+
+### 10.3 Koreksi dari bagian 6 sampai 9
+- **Enam muka tambahan (880 vs 874):** enam muka duplikat (set vertex sama). Acuan Blender membuangnya. Aplikasi di Node juga dibuang.
+- **Seam:** `seams_hasilunwarp1.json` berisi 214 tepi, tetapi acuan memakai 197 tepi (tepi yang UV-nya terputus di kedua sisi). 17 tepi di file JSON itu bukan seam Blender. Memakai 197 tepi acuan menaikkan hasil dari 17 menjadi 19 chart cocok (dari 21).
+- **Konversi sumbu yang salah:** sempat ada konversi buatan sendiri yang keliru, sehingga muncul selisih partisi palsu. Sekarang selalu pakai `load_oracle` dari `compare_uv.py`.
+- **Partisi salinan chart 43 dan 83:** setelah konversi benar, partisi sudah sama dengan acuan. Chart 43 sekarang RMS 0,00139.
+
+### 10.4 Yang tersisa
+- Dua chart dengan 83 muka (RMS 0,01731 dan 0,01529). Partisi salinan sudah sama. Pin pertama dari `p_chart_symmetry_pins` yang berbeda.
+- Pasangan pin acuan untuk chart 83 (brute force, RMS 3e-8): (-0,1677, 0,914, 0,019) dan (-0,1688, -0,0004, -0,127). Pin kedua kita sudah sama. Pin pertama kita: (-0,1523, -0,0004, 0,1116).
+- Dugaan kuat: pinch pada loop batas. Dua salinan berada di posisi (-0,1523, -0,0004, 0,1116) (id 778 dan 789). Belum terbukti.
+
+### 10.5 Yang sudah diuji dan TIDAK mengubah hasil (jangan diulang tanpa alasan baru)
+- Memaksa flag `split` pada vertex 222 dan 226 (chart 83): hasil sama.
+- Mengganti titik awal loop `outer` (k = 0..3): hasil sama. Pemilihan pin simetri tidak sensitif terhadap titik awal.
+- Mematikan pemeriksaan "non-unfoldable" pada `hasPair`: hasil sama.
+- Hipotesis `PVERT_SPLIT` global (bagian 8): ditolak, sudah dibahas di 10.3.
+
+### 10.6 Yang sudah diverifikasi cocok dengan kode Blender 3.4.1
+- `p_chart_symmetry_pins` (baris 2883): port sama baris per baris.
+- Urutan DFS `p_connect_pairs` (baris 891 sampai 930) dan pemrosesan sisi e, e1, e2: sama.
+- `p_split_vert` (baris 939 sampai 982), termasuk `v->edge = lastwe` untuk salinan: sama.
+- `phash_insert` menyisipkan di depan daftar, sehingga kepala daftar adalah muka yang terakhir masuk: sama dengan asumsi port.
+
+### 10.7 Keputusan yang masih terbuka
+- Seam di aplikasi: mengikuti aturan Blender (197 tepi dari UV acuan), atau tetap memakai tanda manual pengguna. Ini keputusan pengguna.
+- Integrasi ke app: setelah 21 dari 21 chart cocok di Node, `core.js` dimasukkan sebagai blok baru di `split/blocks/app_custom/`. Tes browser hanya setelah pengguna setuju.
