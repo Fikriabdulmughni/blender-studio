@@ -1,6 +1,6 @@
 # STATUS TERBARU
 
-Diperbarui: Rabu, 02 Desember 2026, sesi lanjutan (perkiraan). Commit terbaru: lihat `git log`.
+Diperbarui: Rabu, 03 Desember 2026. Commit terbaru: lihat `git log`.
 Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `UV_EDITOR.md`. Rencana preferensi: `PREFERENSI.md`.
 
 ## Build dan otomatisasi
@@ -41,29 +41,23 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 **Tahap 2c dan 2d (belum dikerjakan):**
 - **2c:** Pin (`app_custom/18_uv_pin.js`, menu UV > Pin / Unpin): sudut terpilih di-pin dan digambar titik merah. Lulus tes browser (pin, unpin, dan jumlah sudut tercatat). Pin hanya di memori halaman, belum tersimpan ke file. Belum dites di HP.
   - Catatan: kanvas UV dan bar alat kiri saling tumpang tindih di HP, jadi sudut di kiri bisa tertutup bar alat.
-  - Stitch dan Average Islands Scale belum dikerjakan.
+  - Stitch dan Average Islands Scale belum dikerjakan. (Average Islands Scale ada di `app_custom/21_uv_average.js`, belum dites browser. Lihat `ISU.md` UV-3.)
 - **2d, Pack Islands (`app_custom/19_uv_pack.js`, menu UV > Pack Islands):** mengikuti dokumen Blender 4.2: Scale aktif (pulau memenuhi kotak), rotasi 90 derajat per pulau, bentuk Bounding Box. Margin 0.01 buatan sendiri. Belum ada Exact/Convex, Lock Pinned, Merge Overlapping, dan Pack To. Lulus tes browser (persegi dan persegi panjang: tidak tumpang tindih, di dalam kotak). Belum dites di HP.
-- **2d, Unwrap Conformal/LSCM (`app_custom/20_uv_unwrap.js`, menu UV > Unwrap):** dibuat sekarang, belum dites di HP.
-  - Rumus dan urutan langkah mengikuti Blender `uv_parametrizer.cc` (sudut dari 3D, baris sinus, pin dari extrema, rotasi minimum area). Kode ditulis ulang.
-  - **Koreksi split (commit ini, belum dites browser):** `PVERT_SPLIT` Blender berarti titik punya lebih dari satu kipas di seluruh mesh, lintas chart. Sebelumnya port menghitung per chart, jadi patch 51b4ab3 ("any chart") tidak mengubah apa pun. Patch sekarang menghitung total salinan per titik di semua chart (`splitGlobal`). Hasilnya belum diuji. Tes browser butuh persetujuan pengguna.
-  - Pin simetri (`simetriPin`, port `p_chart_symmetry_pins`) sudah ada, dengan cadangan pin ekstrema. Pada `Object_7` semua loop batas chart berupa seam, jadi pin simetri gagal di kode Blender juga dan jatuh ke ekstrema (sama).
-  - Isi lubang (`tutupLubang`, port `p_chart_fill_boundaries`, Fill Holes default Blender = aktif) sudah ada. Terverifikasi di Node: 5 chart berlubang (χ = 0) menjadi disk (χ = 1). Flip turun dari 120 ke 118, jadi belum cukup.
-  - Temuan partisi: hitungan "25 pulau" sebelumnya keliru. Itu dari pencocokan koordinat UV (bisa menggabung potongan 3D yang tidak tersambung). Dengan seam dari perbedaan UV per tepi 3D, Blender punya 35 chart, dan kita juga 35 chart. Partisi cocok.
-  - Perbedaan: rotasi dicoba di 180 sudut, tanpa Fill Holes, tanpa ABF dan Minimum Stretch. Unwrap tidak mengemas pulau (sama seperti Blender).
-  - Tes solver: grid datar 10x10 menghasilkan 0 muka terbalik dan UV tepat.
-  - Tes `rok_smk_v16.glb` (objek `hair_blonde`, 1.239 vertex, 2.010 muka, tanpa seam): tidak ada NaN, sekitar 0,3 detik. Ada 48 muka dengan luas 3D nol dan normal tidak searah, jadi jumlah muka 'terbalik' (32 tanpa seam, 12 dengan seam otomatis) belum bisa dibaca sebagai bug.
-  - Pembanding: `Hasilunwarp1.glb` adalah output aplikasi kita sendiri (`generator: "Blender Web Studio"`), BUKAN Blender. Semua perbandingan "vs Blender" di bawah ini sebenarnya membandingkan dengan versi lama aplikasi kita.
-  - Lisensi proyek: **GPL-2.0-or-later** (file `LICENSE`). Modul ini memakai rumus dari kode Blender, jadi lisensi itu sesuai.
-  - Tes: `node tests/uv_lscm_grid_test.js 10` (solver) dan `tests/uv_unwrap_browser_check.js` (browser, butuh persetujuan).
-  - Hasil terbaru (`Object_7`, seam dari perbedaan UV Blender): 35 chart, sama dengan Blender. Flip per chart: kita 118, Blender 0. Semua flip ada di 5 chart berlubang (134, 55, 55, 40, 40 muka). Pakai `tests/uv_blender_compare/chart_flips.js`.
-  - Uji lanjutan (chart 134 muka, berlubang): triangulasi lubang tidak mengubah hasil. Tidak ada pasangan pin yang mereproduksi `Hasilunwarp1.glb` (residu terbaik 0,73).
-  - Metode default Unwrap di Blender main saat ini adalah **Conformal (LSCM)** (`DNA_scene_types.h`, `tool_settings_default.unwrapper`).
-  - Belum ada: ABF, Minimum Stretch, dan Fill Holes yang identik dengan Blender.
-- Rincian ada di `UV_EDITOR.md` bagian 4.
+
+**2d, Unwrap Conformal/LSCM (`app_custom/20_uv_unwrap.js`, menu UV > Unwrap). Status yang berlaku sekarang:**
+- Versi di app masih solver lama (per chart, tanpa pin dan salinan topologi seperti Blender). Patch topologi (`9a4c067`) dan patch `splitGlobal` (`51b4ab3`) sudah masuk, tapi tes browser terakhir (`a757c28`) hanya 16 dari 21 chart cocok. `51b4ab3` tidak mengubah hasil.
+- **Acuan yang benar: Blender 3.4.1, bukan `Hasilunwarp1.glb`.** `Hasilunwarp1.glb` adalah output aplikasi sendiri. Semua klaim lama "sama dengan Blender" yang memakai file itu tidak valid.
+- **Port Blender di Node (`tests/uv_blender_compare/uvcore/core.js`, commit `078bdc7`):** 19 dari 21 chart cocok dengan acuan CI (RMS < 0,005), 874 dari 874 muka cocok. Chart 21 sama dengan Blender. Belum diintegrasikan ke app dan belum dites browser.
+- **Sisa:** dua chart 83 muka (RMS 0,017 dan 0,015). Partisi salinan sudah sama. Pin pertama dari `p_chart_symmetry_pins` berbeda. Penyebab belum ketemu. Detail di `REFERENSI.md` bagian 10.
+- **Seam:** Blender memakai 197 tepi (UV terputus di kedua sisi), bukan 214 tepi di `seams_hasilunwarp1.json`. Keputusan pengguna: ikuti Blender atau tanda manual.
+- **Muka terbalik:** aplikasi 5, acuan 4. Selisihnya noise dari satu muka UV hampir nol luasnya. Tidak ada muka yang orientasinya salah.
+- **Lisensi proyek: GPL-2.0-or-later** (file `LICENSE`). Modul ini memakai rumus dari kode Blender, jadi lisensi itu sesuai.
+- **Metode default Unwrap di Blender main saat ini adalah Conformal (LSCM)** (`DNA_scene_types.h`, `tool_settings_default.unwrapper`).
+- Rincian ada di `UV_EDITOR.md` bagian 4 dan `REFERENSI.md` bagian 10.
 
 ## Sedang menunggu (menunggu pengguna)
 - **Cek di HP:** layout UV (42% dan 40%), toolbar kiri berikon dan pegangan titik enam, lebar minimum saat geser, header UV satu baris, tombol maksimalkan, dan baris mode seleksi (Sisi dan Pulau) termasuk dua jari. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari.
-- **Tes browser Unwrap setelah koreksi split:** butuh persetujuan pengguna.
+- **Tes browser Unwrap:** butuh persetujuan pengguna. Setelah 21 dari 21 chart cocok di Node dan core sudah diintegrasikan.
 - **Ctrl+Z setelah New Scene:** pengguna perlu mencoba dan memberi tahu hasilnya. Jika tidak kembali, impor ulang dari `rok_smk_v16.glb`.
 - **Menu jenis area "Panel uji":** belum dikonfirmasi tampil di HP.
 - **Pose rest (`99a5fb9`):** commit lokal, belum di GitHub. Perlu di-push dari perangkat yang punya git.
