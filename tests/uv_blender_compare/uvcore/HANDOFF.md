@@ -4,19 +4,17 @@ BACA DOKUMEN INI SAMPAI HABIS SEBELUM MENGUBAH KODE. Ini satu-satunya sumber yan
 JANGAN jadikan `STATUS.md`, `REFERENSI.md`, `ISU.md`, atau `PROMPT_SESI_BERIKUTNYA.md` sebagai sumber status UV-1. Ketiganya belum diperbarui dengan hasil 03 Des 2026 dan bisa menyesatkan.
 
 ## 0. Keadaan kode (penting, baca dulu)
-- `core.js` di repo = versi 19 dari 21 chart, SUDAH memuat `flip_faces` dan `fill_boundaries` (sesi 03 Des, lihat bagian 5 langkah 2-3).
-  Angka tetap: 19 dari 21, flip 4 vs 5. Chart 138 naik kecil (RMS 0,00063 -> 0,0015). Masih di bawah 0,005.
-- Versi terbaru ada di sandbox sesi lama (tidak ikut repo): sudah memuat `flip_faces` dan hook `__flipIds`. Sandbox tidak kekal, jadi versi itu harus dipasang ulang dari dua snippet di repo:
-  - `flip_faces.js`: pasang di `lscmSolve`, sebelum loop pembentuk baris (lihat komentar di kepala file).
-  - `fill_boundaries.js`: pasang di `unwrapTriangles`, dengan dua perubahan di loop per chart (lihat kepala file).
-- Hasil uji untuk kedua snippet: tidak mengubah angka (19 dari 21, flip 4 lawan 5). Jadi kalau setelah pasang angkanya berubah, ada salah pasang. Kembalikan ke `core.js` dari repo dan ulangi.
+- `core.js` di repo = versi 19 dari 21 chart. SUDAH memuat `flip_faces`, `fill_boundaries`, dan urutan muka `phashFaceOrder` (sesi 03 Des).
+  Angka tetap: 19 dari 21, flip 4 vs 5 (muka 528, luas ~5e-6, noise). Chart 43, 40, dan 12 sekarang RMS 0,0. Chart 138 RMS 0,0015.
+- Versi terbaru ada di sandbox sesi lama (tidak ikut repo): sudah memuat `flip_faces` dan hook `__flipIds`. Sandbox tidak kekal. Versi repo sudah mencakup perubahan yang dibutuhkan, jadi tidak perlu memasang ulang snippet.
+- Kalau setelah perubahan angkanya berubah dari yang tertulis di bagian 2, ada salah pasang. Kembalikan ke `core.js` dari repo dan ulangi.
 
 ## 1. Klon Blender 3.4.1 (wajib)
 Sesi baru tidak punya klon lama:
 
     cd /home/claude && GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --branch v3.4.1 https://github.com/blender/blender.git blender
 
-Commit yang benar: `ef9ca44`. Baca kodenya dari klon itu. Nomor baris di dokumen ini hanya petunjuk, cek dengan `grep -n`.
+Commit yang benar: `ef9ca44`. Baca kodenya dari klon itu. Nomor baris di dokumen ini hanya petunjuk, cek dengan `grep -n`. Sumber parametrizer ada di `source/blender/geometry/intern/uv_parametrizer.cc`.
 
 ## 2. Verifikasi pipeline (wajib, sebelum mengubah apa pun)
 Dari root repo `blender-studio`:
@@ -35,30 +33,29 @@ Yang diharapkan dari `core.js` di repo:
 Kalau beda, berhenti dan laporkan ke pengguna sebelum mengubah apa pun.
 
 ## 3. Berkas di `tests/uv_blender_compare/uvcore/`
-- `core.js`: port Blender di Node, `unwrapTriangles(pos, faces, seamKeys)`.
-- `flip_faces.js`: snippet flip_faces (sudah terpasang di `core.js`).
-- `fill_boundaries.js`: snippet pengisian lubang (sudah terpasang di `core.js`).
+- `core.js`: port Blender di Node, `unwrapTriangles(pos, faces, seamKeys)`. Sudah memuat flip_faces, fill_boundaries, dan urutan phash.
+- `flip_faces.js`, `fill_boundaries.js`: snippet asal. Sudah terpasang di `core.js`.
 - `harness.js`, `make_seams.py`, `partdiff2.py`: alat pipeline.
 - Pembanding: `tests/uv_blender_compare/cmp_rok.py`.
+- Hook uji di `core.js`: `__dbg`, `__loopDbg` (env LOOP=1 di harness), `__pinOverride`, `__outerPick`, `__forceSplit`.
 
 ## 4. Status
 - 19 dari 21 chart cocok. 874 dari 874 muka cocok.
-- Belum cocok: dua chart 83 muka (RMS 0,0173 dan 0,0153).
-- Muka terbalik: aplikasi 5, acuan 4. Noise (satu muka UV hampir nol). Orientasi konsisten.
+- Belum cocok: dua chart 83 muka (RMS 0,0158 dan 0,0153).
+- Muka terbalik: aplikasi 5, acuan 4. Noise (muka 528). Orientasi konsisten.
 
-### 4a. Yang sudah terbukti (chart 83)
-- Acuan chart 83 hanya punya satu loop batas di tingkat salinan. Dugaan "dua loop" lama itu keliru (pengelompokan per posisi).
-- Topologi loop batas sama dengan Blender.
-- Titik awal loop tidak berpengaruh (sapuan k = 0 sampai 45).
-- Pengisian lubang tidak tersentuh (nb = 1).
-- `flip_faces` tidak terpicu di chart 83.
-- Flag `split` memengaruhi pin pertama, tapi belum ketemu aturan yang benar:
-  - Membalik satu copy: 806 ke RMS 0,00699 (chart 1), 320 ke 0,00677 (chart 2).
-  - Membalik pasangan copy pinch: {797, 806} memberi chart 1 RMS 0,00724. {320, 655} memberi chart 2 RMS 0,00697.
-  - Membalik keempatnya: tidak lebih baik.
-- Pin acuan (brute force, RMS 3e-8): (-0,1677, 0,914, 0,019) dan (-0,1688, -0,0004, -0,127). Pin kedua kita sudah sama. Pin pertama kita: (-0,1523, -0,0004, 0,1116).
+### 4a. Urutan muka phash (SUDAH DIPASANG, 03 Des)
+- Urutan list muka Blender bukan urutan indeks terbalik. `phash_insert` (uv_parametrizer.cc ~231) menyisipkan elemen setelah elemen pertama bucket yang sudah terisi. Bucket = `key % cursize`, ukuran awal 1, rehash saat size > 3*cursize. Key muka = indeks muka (`face_index` di uvedit).
+- Dipakai di `connectPair` (urutan DFS) dan `splitCharts` (urutan salinan vertex). Hasil: chart 43, 40, 12 jadi RMS 0,0. Angka 19/21 tidak berubah.
+- Partisi chart 83 berubah setelah urutan phash. Vertex acuan 788 tidak lagi ada di chart 83 mana pun di run ini. Perbandingan pin ulang dengan chart yang benar.
 
-### 4b. Sudah diuji dan tidak mengubah pin chart 83 (jangan diulang)
+### 4b. Chart 83: jalur pin (temuan sebelum phash)
+- Sebelum phash, kedua chart 83 memakai fallback `p_chart_extrema_verts` (usedSym false). Penyebabnya: loop outer hanya punya dua vertex non-split (222 dan 226), dan keduanya diapit vertex split. Simulasi `cure` menghasilkan satu run penuh, jadi `maxe1` tidak pernah terisi.
+- Artinya Blender harus punya pola split yang berbeda di loop ini, atau fallback dipakai dan selisih ada di pemilihan ekstrem.
+- Pin kedua (208, y maksimum) cocok dengan acuan.
+- Pin pertama acuan (788 di (-0,1688, -0,0004, -0,127)) harus ditemukan. Di run dengan phash, pin pertama dipilih vertex 757 (y minimum, nilai -0,00040267989970743656). Kandidat 711 dan 617 punya y sedikit lebih besar.
+
+### 4c. Sudah diuji dan tidak mengubah pin chart 83 (jangan diulang)
 - Memaksa flag split pada vertex 222 dan 226.
 - Mengganti titik awal `outer`.
 - Mematikan pemeriksaan non-unfoldable di `hasPair`.
@@ -66,10 +63,10 @@ Kalau beda, berhenti dan laporkan ke pengguna sebelum mengubah apa pun.
 - Pengisian lubang pada chart 83.
 
 ## 5. Langkah berikutnya (urut)
-1. Verifikasi pipeline (bagian 2). Harus 19 dari 21. [SELESAI 03 Des: 19 dari 21]
-2. [SELESAI 03 Des, angka tidak berubah] Pasang `flip_faces.js` ke `lscmSolve` dan ulangi verifikasi. Angka tidak boleh berubah.
-3. [SELESAI 03 Des, chart 138 RMS 0,0015, masih lolos] Pasang `fill_boundaries.js` ke `unwrapTriangles` dan ulangi verifikasi. Angka tidak boleh berubah kecuali chart 138 yang berubah kecil.
-4. [BELUM SELESAI] Cari aturan `PVERT_SPLIT` yang benar. Temuan 03 Des: Blender 3.4.1 ada di `source/blender/geometry/intern/uv_parametrizer.cc` (BUKAN parametrizer.c). `p_split_vert` (baris ~939) dan `p_chart_symmetry_pins` (~2883) sudah dibandingkan dengan `splitVert` dan `symmetryPins` di port: alur flag dan perbandingan split cocok. Selisihnya belum ketemu. Dicek juga: `p_vert_copy` menyalin flag ke copy, lalu flag copy ditambah PVERT_SPLIT (port sama). Bandingkan urutan `p_split_vert` di Blender untuk vertex pinch sekitar (±0,2092, 0,0933, -0,0523) dan (-0,197, 0,0948, -0,0895) dengan wheel yang dihitung port.
+1. Verifikasi pipeline (bagian 2). Harus 19 dari 21. [SELESAI 03 Des]
+2. Flip_faces dan fill_boundaries. [SELESAI 03 Des, terpasang di core.js]
+3. Urutan phash (bagian 4a). [SELESAI 03 Des, terpasang di core.js]
+4. Chart 83: cari pin pertama yang benar (bagian 4b). Langkah konkret: dengan urutan phash, petakan partisi chart 83 baru, lalu cek apakah ada chart yang memuat 788 dan jalur pinnya (usedSym dan kandidat ekstrem). Bandingkan dengan dump loop dari Blender bila memungkinkan.
 5. Setelah 21 dari 21 chart cocok di Node: integrasikan `core.js` ke `split/blocks/app_custom/`.
 6. Tes browser HANYA setelah persetujuan pengguna.
 
