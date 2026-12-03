@@ -2,26 +2,22 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 03 Dec 2026 14:58 WIB (`ee7fbf9`) Status lipat panel operasi mengikuti pilihan pengguna, tidak dibuka paksa lagi (Issue #21)
-- 03 Dec 2026 14:58 WIB (`adb0c97`) Tambah temuan panel operasi terbuka lagi setelah dilipat ke daftar temuan (Issue #21)
-- 03 Dec 2026 14:58 WIB (`c0c473f`) Catat temuan: panel operasi terbuka lagi setelah dilipat pengguna (Issue #21)
-- 03 Dec 2026 14:55 WIB (`9b3e760`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 14:55 WIB (`d44ed35`) Panel operasi menyimpan operasi terakhir dan bisa dibuka lagi dengan F9; menu Pivot dan Select lebih kecil (Issue #21)
-- 03 Dec 2026 14:55 WIB (`a65974a`) Tambah temuan panel operasi hilang ke daftar temuan (Issue #21)
-- 03 Dec 2026 14:54 WIB (`02a5528`) Catat temuan: panel operasi hilang saat ketuk area kosong dan tidak bisa dibuka lagi (Issue #21, dikerjakan bersama)
-- 03 Dec 2026 14:39 WIB (`85bcad8`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 14:39 WIB (`cc0c4e5`) Menu Select toolbar tidak melewati bawah layar saat horizontal (Issue #21)
-- 03 Dec 2026 14:38 WIB (`9a7feb6`) Perbarui temuan popup horizontal: menu Select juga terkena (Issue #21)
-- 03 Dec 2026 14:34 WIB (`c50d095`) Tambah temuan popup horizontal ke daftar temuan (Issue #21)
-- 03 Dec 2026 14:27 WIB (`74765c6`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 14:27 WIB (`d1de346`) Popup viewport dan menu Pivot tidak melewati bawah layar saat horizontal (Issue #21)
-- 03 Dec 2026 14:27 WIB (`0f1be94`) Catat temuan: popup viewport terpotong di bawah saat layar horizontal (Issue #21)
-- 03 Dec 2026 14:18 WIB (`1cd203f`) Tambah temuan push build ditolak ke daftar temuan (Issue #21)
-- 03 Dec 2026 14:18 WIB (`003cdba`) Catat temuan: push hasil build ditolak karena branch robot/21 bergerak saat build berjalan (Issue #21)
-- 03 Dec 2026 14:17 WIB (`01dac31`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 14:15 WIB (`12e05ec`) Tambah temuan toolbar viewport 3D ke daftar temuan (Issue #21)
-- 03 Dec 2026 14:15 WIB (`f490177`) Toolbar kiri viewport 3D bisa di-scroll dan tombolnya lebih besar di layar sentuh (Issue #21)
-- 03 Dec 2026 14:14 WIB (`7e5e238`) Catat temuan: toolbar kiri viewport 3D tidak bisa di-scroll dan tombolnya kecil di HP (Issue #21)
+- 03 Dec 2026 16:02 WIB (`8b16ceb`) UV: alat Transform (geser, skala, putar lewat gizmo) dan Stitch Use Limit (Issue #15)
+- 03 Dec 2026 15:54 WIB (`6ed2439`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 15:54 WIB (`672e528`) UV: alat toolbar Kursor 2D, Geser, Catat, Sampel + Snap Cursor (Issue #15)
+- 03 Dec 2026 15:45 WIB (`130c41b`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 15:45 WIB (`7c11e58`) UV: Pin tersimpan di model objek dan ikut undo/redo (Issue #15)
+- 03 Dec 2026 15:43 WIB (`4272a55`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 15:42 WIB (`dc6090d`) UV: Average Islands Scale hanya untuk muka terpilih (Issue #15)
+- 03 Dec 2026 15:37 WIB (`5505103`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 15:37 WIB (`1620d9c`) UV: menu UV ramah ponsel (Issue #15)
+- 03 Dec 2026 15:33 WIB (`67b38a8`) Update 2026-12-03-build-push-ditolak.md
+- 03 Dec 2026 15:32 WIB (`7a2fdcd`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 15:31 WIB (`9ef438b`) UV: Snap Selection Pixel dan Adjacent Unselected (Issue #15)
+- 03 Dec 2026 15:21 WIB (`ef70154`) Build otomatis blender_studio.html [skip ci]
+- 03 Dec 2026 15:21 WIB (`adc1fa1`) UV: Stitch versi terbatas mode Titik (Issue #15)
+- 03 Dec 2026 15:07 WIB (`e11a2df`) Workflow build-html.yml: rebase sebelum push hasil build agar tidak ditolak saat branch bergerak (perubahan dicatat dari chat atas permintaan pengguna) (#24)
+- 03 Dec 2026 15:06 WIB (`f903208`) Robot/21 Panel yang anjim (#23)
 - 03 Dec 2026 14:12 WIB (`477cb23`) Tutup Issue otomatis lewat workflow saat PR di-merge (chore) (#20)
 - 03 Dec 2026 14:06 WIB (`1346271`) Robot/14 Fix mengetuk area kosong (#18)
 - 03 Dec 2026 14:00 WIB (`37b8474`) Workflow build-html.yml: upload HTML ke aset release preview per branch agar unduhan langsung mulai (perubahan dicatat dari chat atas permintaan pengguna) (#17)
@@ -82,3 +78,7 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
+- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
+- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
+- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
+- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)

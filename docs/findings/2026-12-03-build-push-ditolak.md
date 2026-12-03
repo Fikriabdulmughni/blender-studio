@@ -13,7 +13,7 @@ Build dimulai dari commit `f490177` (perubahan toolbar). Saat build masih berjal
 Log run #70, langkah "Komit hasil build": `[robot/21 4c1fdac] Build otomatis blender_studio.html [skip ci]`, lalu `! [remote rejected] robot/21 -> robot/21 (cannot lock ref ...)`. Tes Node dan langkah komentar Issue sudah selesai sebelum push.
 
 ## Sudah dicoba
-Belum ada.
+Sudah.
 
 ## Langkah berikutnya
 Jangan push ke branch `robot/*` selama build berjalan. Jalankan ulang build dari Actions untuk `robot/21` setelah itu. Pilihan perbaikan di workflow: tambahkan `git pull --rebase` sebelum `git push` di langkah "Komit hasil build", atau biarkan dan cukup pakai aturan di atas. Setelah diperbaiki, ubah status file ini beserta sha commit.
