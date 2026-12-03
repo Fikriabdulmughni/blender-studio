@@ -22029,7 +22029,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         const ray = new THREE.Raycaster();
         ray.setFromCamera(ndc, activeCamera);
         const hits = ray.intersectObject(obj.mesh, false);
-        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); return; }
+        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); if (window.OpLastPanel) window.OpLastPanel.close(); return; }
         const hit = hits[0];
         const triFace = polyTriFaceMap(poly);
         const fi = triFace[hit.faceIndex];
@@ -25522,7 +25522,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9879fbe' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 14c2762' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27204,6 +27204,10 @@ function writeGLTF(model, asBinary) {
             if (hits.length) {
               const found = state.objects.find(o => o.mesh === hits[0].object);
               if (found) selectObject(found.id);
+            } else {
+              // Ketuk area kosong: hapus seleksi (gizmo hilang) dan tutup panel operasi
+              selectObject(null);
+              if (window.OpLastPanel) window.OpLastPanel.close();
             }
           }
         }
