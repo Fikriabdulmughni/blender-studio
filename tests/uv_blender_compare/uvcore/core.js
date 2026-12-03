@@ -19,6 +19,42 @@ function angles3(a, b, c) {
   return [ang(a, b, c), ang(b, c, a), ang(c, a, b)];
 }
 
+// Urutan list head-first muka seperti phash Blender 3.4.1 (phash_insert + rehash).
+// Key muka = indeks muka. Dipakai agar urutan connect dan split sama dengan Blender.
+function phashFaceOrder(n) {
+  const SIZES = [1,3,5,11,17,37,67,131,257,521,1031,2053,4099,8209,16411,32771,65537,131101,262147,524309,1048583,2097169,4194319,8388617,16777259,33554467,67108879,134217757,268435459];
+  const st = { cid: 0, cursize: 1, buckets: new Map(), size: 0, head: null, nxt: new Map() };
+  while (SIZES[st.cid] < 1) st.cid++;
+  st.cursize = SIZES[st.cid];
+  function ins(k) {
+    const b = k % st.cursize;
+    if (!st.buckets.has(b)) {
+      st.buckets.set(b, k);
+      st.nxt.set(k, st.head);
+      st.head = k;
+    } else {
+      const look = st.buckets.get(b);
+      st.nxt.set(k, st.nxt.get(look) ?? null);
+      st.nxt.set(look, k);
+    }
+    st.size++;
+    if (st.size > st.cursize * 3) {
+      const first = st.head;
+      st.cid++; st.cursize = SIZES[st.cid];
+      st.buckets = new Map(); st.size = 0; st.head = null;
+      for (let link = first; link !== null; ) {
+        const nx = st.nxt.get(link);
+        ins(link);
+        link = nx;
+      }
+    }
+  }
+  for (let k = 0; k < n; k++) ins(k);
+  const out = [];
+  for (let c = st.head; c !== null; c = st.nxt.get(c)) out.push(c);
+  return out;
+}
+
 function unwrapTriangles(pos, faces, seamKeys) {
   const F = faces.length;
   let nid = pos.length;
@@ -88,7 +124,8 @@ function unwrapTriangles(pos, faces, seamKeys) {
     return !!e.pair;
   }
   let nch = 0;
-  for (let fi = F - 1; fi >= 0; fi--) {   // chart->faces: kepala = muka terakhir dimasukkan
+  const order = phashFaceOrder(F);   // urutan list muka Blender (head-first)
+  for (const fi of order) {
     const first = faceObjs[fi];
     if (first.connected) continue;
     stack.push(first.edge);
@@ -140,7 +177,7 @@ function unwrapTriangles(pos, faces, seamKeys) {
   // ---- p_split_charts: walk dari kepala (indeks terbesar) ----
   const charts = [];
   for (let c = 0; c < nch; c++) charts.push({ verts: [], faces: [], edges: [] });
-  for (let fi = F - 1; fi >= 0; fi--) {
+  for (const fi of order) {
     const f = faceObjs[fi], ch = charts[f.chart];
     const e1 = f.edge, e2 = e1.next, e3 = e2.next;
     ch.faces.push(f);
