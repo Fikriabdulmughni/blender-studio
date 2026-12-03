@@ -1,12 +1,12 @@
 # MODULES: status semua modul
 
-Diperbarui: 02 Des 2026. Acuan Blender: v3.4.1 (`ef9ca44`). Pemetaan: `modules/blender_ref.json`. Cek otomatis: `modules/check_refs.py` (workflow `modules.yml`).
+Diperbarui: 03 Des 2026. Acuan Blender: v3.4.1 (`ef9ca44`). Pemetaan: `modules/blender_ref.json`. Cek otomatis: `modules/check_refs.py` (workflow `modules.yml`).
 
 Kolom "Cek acuan" = hasil pemeriksaan pemetaan ke Blender. "Uji fungsi" = hasil tes yang sudah dijalankan (dicatat di `REFERENSI.md`). "Konfirmasi HP" hanya diisi oleh pengguna.
 
 | Modul | Cek acuan | Uji fungsi | Konfirmasi HP | Catatan |
 |---|---|---|---|---|
-| UV Unwrap (LSCM, Fill Holes, pin simetri) | OK (4/4) | Acuan Blender 3.4.1 sudah dibuat di CI (`acuan-uv.yml`), belum dibandingkan dengan aplikasi. Snapshot lama (`Hasilunwarp1.glb`) tidak cocok: 18/35 chart, 118 flip | Acuan ada | UV-1 di `ISU.md` |
+| UV Unwrap (LSCM, Fill Holes, pin simetri) | OK (4/4) | Acuan Blender 3.4.1 dibuat di CI (`acuan-uv.yml`). Port Blender di Node (`tests/uv_blender_compare/uvcore/core.js`): 19 dari 21 chart cocok, 874 dari 874 muka cocok. Belum diintegrasikan ke app, tes browser belum dijalankan. Sisa: dua chart 83 muka (pin pertama). | Acuan ada | UV-1 di `ISU.md`, `REFERENSI.md` bagian 10 |
 | Select (Random, More, Less, Ratio 0,5) | OK | Ratio 0 dan 1 lulus tes headless | Belum (notifikasi F9) | HP-6 di `ISU.md` |
 | Bridge Edge Loops | OK | Tes Node 7 kasus, Merge 13 kasus lulus | Oke (01 Des 2026) | BR-1 sampai BR-3 |
 | Separate | OK | Lulus tes browser | Oke (01 Des 2026) | |
