@@ -128,5 +128,6 @@
     "nama": "Tahap 2c UV: pin ikut riwayat undo (unpackPoly): pulihkan poly.pins",
     "old": "poly.seams = new Set(pk.seams || []);",
     "new": "poly.seams = new Set(pk.seams || []);\n        poly.pins = new Set(pk.pins || []);"
-  }
+  },
+  {"nama": "UV Open Image seperti Blender: baris Clear Image, Use as Texture, dan Opacity dihapus, tombol Open Image dibiarkan (Issue #25)", "old": "            <div style=\"display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; align-items: center;\">\n              <button class=\"blender-btn\" id=\"uv-bg-open\">Open Image</button>\n              <button class=\"blender-btn\" id=\"uv-bg-clear\">Clear Image</button>\n              <button class=\"blender-btn\" id=\"uv-bg-as-tex\">Use as Texture</button>\n              <span style=\"font-size: 9px; color: #aaa;\">Opacity</span>\n              <input type=\"range\" id=\"uv-bg-alpha\" min=\"0\" max=\"1\" step=\"0.05\" value=\"0.5\" style=\"width: 60px;\" />\n            </div>\n", "new": "            <div style=\"display: flex; gap: 3px; margin-top: 4px;\">\n              <button class=\"blender-btn\" id=\"uv-bg-open\">Open Image</button>\n            </div>\n"}
 ]
