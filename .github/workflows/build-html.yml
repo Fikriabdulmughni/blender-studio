@@ -114,7 +114,8 @@ jobs:
         run: |
           N="${BRANCH#robot/}"
           URL="https://github.com/${GITHUB_REPOSITORY}/blob/${BRANCH}/blender_studio.html"
-          BODY=$(printf 'Build HTML selesai untuk branch `%s`.\n\nHasil: build dan tes lulus.\nBuka HTML di HP: %s\n\n```\n%s\n```' "$BRANCH" "$URL" "$(cat build-info.txt)")
+          RAW="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${BRANCH}/blender_studio.html"
+          BODY=$(printf 'Build HTML selesai untuk branch `%s`.\n\nHasil: build dan tes lulus.\nDownload HTML di HP (ketuk sekali): %s\nLihat di GitHub: %s\n\n```\n%s\n```' "$BRANCH" "$RAW" "$URL" "$(cat build-info.txt)")
           gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "$BODY" || echo "Gagal kirim komentar ke Issue $N"
 
       - name: Buat RIWAYAT_OTOMATIS.md dari git log
