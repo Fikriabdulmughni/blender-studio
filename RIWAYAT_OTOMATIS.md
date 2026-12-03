@@ -2,6 +2,32 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 08:53 WIB (`eec3949`) UV Core (opsional): unwrap port Blender lewat menu 'Unwrap (Core)'; mode lama tidak berubah
+- 03 Dec 2026 08:28 WIB (`51e30f1`) uvcore: perbarui HANDOFF (phash sudah terpasang, chart 83 belum)
+- 03 Dec 2026 08:28 WIB (`415ea30`) uvcore: urutan muka seperti phash Blender (connect dan split); 19/21 tetap, chart 43/40/12 RMS 0
+- 03 Dec 2026 08:17 WIB (`6f3547e`) uvcore: perbarui HANDOFF (flip_faces dan fill_boundaries sudah terpasang, 19/21 tetap)
+- 03 Dec 2026 08:17 WIB (`df9a7dc`) uvcore: pasang flip_faces dan fill_boundaries ke core.js (19/21 tetap); HANDOFF diperbarui
+- 03 Dec 2026 08:09 WIB (`bbb2d99`) HANDOFF: keadaan kode yang jelas, langkah pasang flip dan fill yang berurutan, peringatan dokumen lama
+- 03 Dec 2026 08:07 WIB (`977dea4`) uvcore: snippet flip_faces (belum dipasang ke core.js), untuk sesi berikutnya
+- 03 Dec 2026 08:06 WIB (`e54313a`) HANDOFF: flip_faces sudah diuji di sandbox, uji flag split pasangan pinch (hasil belum cukup), langkah berikutnya
+- 03 Dec 2026 08:05 WIB (`ef11108`) HANDOFF: tambahkan catatan flip_faces (langkah solver yang belum dipasang) dan urutan langkah berikutnya
+- 03 Dec 2026 08:01 WIB (`ded8570`) HANDOFF: koreksi dugaan chart 83 (loop batas sama dengan Blender), sapuan titik awal gagal, sensitivitas flag split pada copy 797/806/320/655
+- 03 Dec 2026 07:58 WIB (`a761030`) HANDOFF: status terbaru (temuan loop batas chart 83, snippet fill, langkah urut berikutnya)
+- 03 Dec 2026 07:58 WIB (`c240baa`) uvcore: snippet pengisian lubang half-edge (belum dipasang ke core.js), untuk dipakai sesi berikutnya
+- 03 Dec 2026 07:53 WIB (`b6f52af`) HANDOFF: berkas uvcore sudah di repo, langkah verifikasi pipeline dari klon bersih, daftar berkas diperbarui
+- 03 Dec 2026 07:52 WIB (`bfe1fd5`) Tambah partdiff2.py: analisis partisi salinan per titik (path relatif, siap dipakai sesi lain)
+- 03 Dec 2026 07:52 WIB (`a8ffb93`) Tambah make_seams.py: buat 197 seam Blender dari acuan oracle (pengganti seams_loader.json)
+- 03 Dec 2026 07:52 WIB (`e1e8ec3`) Tambah harness Node: baca GLB, las vertex, seam, jalankan core, tulis JSON untuk cmp_rok.py
+- 03 Dec 2026 07:49 WIB (`8e52802`) UV_EDITOR: koreksi daftar fungsi UV yang sudah ada, status rencana bertahap, dan peta file app_custom
+- 03 Dec 2026 07:49 WIB (`a79297f`) STATUS: koreksi bagian Unwrap (acuan Blender 3.4.1, 19/21 chart di Node, klaim lama tidak valid)
+- 03 Dec 2026 07:48 WIB (`e9ddf80`) MODULES: baris UV Unwrap diperbarui ke status port Node 19/21 dan tanggal 03 Des
+- 03 Dec 2026 07:48 WIB (`cb3fff1`) ISU: UV-1 diperbarui ke status port Node 19/21, langkah berikutnya, dan tanggal
+- 03 Dec 2026 07:47 WIB (`1427226`) REFERENSI: catat hasil port Blender di Node (19/21 chart), koreksi seam 197 vs 214, dan hal yang sudah diuji
+- 03 Dec 2026 07:45 WIB (`9879d3b`) Handoff sesi 03 Des: status port Blender di Node (19/21 chart), klon Blender wajib, plan terbaru
+- 03 Dec 2026 07:43 WIB (`d998be7`) Handoff: klon Blender 3.4.1 dulu, status port UV (19/21 chart), langkah berikutnya
+- 03 Dec 2026 07:43 WIB (`078bdc7`) Port Blender 3.4.1 (core.js): unwrap segitiga di Node, 19/21 chart cocok. Belum diintegrasikan ke app, belum dites browser.
+- 02 Dec 2026 17:16 WIB (`46cc768`) REFERENSI: catat tes 02 Des 2026 (salinan topologi, 17/21 chart cocok)
+- 02 Dec 2026 17:14 WIB (`84aee1e`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 17:13 WIB (`9a4c067`) UV-1: salinan vertex berdasarkan topologi sisi (seperti p_split_vert Blender 3.4.1), bukan kesamaan UV. Belum dites browser.
 - 02 Dec 2026 17:06 WIB (`4badd00`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 17:06 WIB (`aeb02a2`) UV-1 koreksi: PVERT_SPLIT dihitung total salinan lintas chart (bukan per chart); belum dites browser
@@ -56,29 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 12:16 WIB (`ae18ac9`) UV Unwrap: isi lubang chart (port p_chart_fill_boundaries); alat analisis per chart; koreksi status partisi 35 chart
 - 02 Dec 2026 12:11 WIB (`e469132`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 12:11 WIB (`061b458`) UV Unwrap: tambah pin simetri (port p_chart_symmetry_pins) dengan cadangan ekstrema; status: Object_7 tetap 120 muka terbalik, dugaan partisi chart
-- 02 Dec 2026 12:07 WIB (`6a50d4d`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 12:06 WIB (`18ecc0f`) UV Unwrap: perbaiki arah SHIFT3 (sesuai Blender); status: Object_7 dan celah pin simetri
-- 02 Dec 2026 12:04 WIB (`2d7a4f0`) UV: pembanding dengan Hasilunwarp1.glb (seam dari batas pulau Blender, 2 pulau sama, keseragaman skala lebih baik); skrip pembanding; status diperbarui
-- 02 Dec 2026 11:49 WIB (`2647579`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 11:48 WIB (`b84c58b`) Lisensi GPL-2.0-or-later; header SPDX dan atribusi di Unwrap; tes LSCM (grid dan browser); status dan handoff untuk AI berikutnya
-- 02 Dec 2026 11:40 WIB (`1d2ec5c`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 11:40 WIB (`d980889`) UV Unwrap Conformal (LSCM) mengikuti rumus Blender: pin extrema, baris sinus, least squares, rotasi minimum area; tes solver grid dan GLB; status diperbarui
-- 02 Dec 2026 11:35 WIB (`3f43afb`) Status dan handoff: Unwrap butuh clone blender/blender (read-only); default Blender sekarang Conformal; keputusan lisensi belum diambil
-- 02 Dec 2026 11:25 WIB (`0143364`) Status: rapikan baris Pack Islands (hapus teks lama yang terduplikasi)
-- 02 Dec 2026 11:25 WIB (`14ea4dc`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 11:24 WIB (`ec877a2`) UV Pack Islands: skala penuh, rotasi 90 derajat, bentuk bounding box (sesuai dokumen Blender 4.2); status diperbarui
-- 02 Dec 2026 11:21 WIB (`0e4d26f`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 11:21 WIB (`b241a01`) UV 2d: Pack Islands versi sederhana (rak tanpa rotasi, lewat menu UV); status diperbarui
-- 02 Dec 2026 11:20 WIB (`e390a58`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 11:19 WIB (`d922f25`) UV 2c: Pin dan Unpin lewat menu UV, titik merah di kanvas; status diperbarui
-- 01 Dec 2026 20:59 WIB (`0136b85`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 20:59 WIB (`bec1473`) UV maksimal: induk kanvas jadi kolom flex penuh tinggi sehingga kanvas ikut membesar (392 ke 650 px di tes 412x800); status diperbarui
-- 01 Dec 2026 20:55 WIB (`1a86e40`) Status: tes browser 412x800 untuk header satu baris, maksimalkan (bug kanvas tetap 392 px), dua jari dan tap Pulau
-- 01 Dec 2026 20:25 WIB (`e1533cf`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 20:24 WIB (`9af29a9`) UV: dua jari di mode Sisi dan Pulau, header UV satu baris, tombol maksimalkan area UV; status diperbarui
-- 01 Dec 2026 20:22 WIB (`6864215`) PREFERENSI.md: struktur modular (satu file per kategori di app_custom/prefs), contoh pengaturan, aturan
-- 01 Dec 2026 20:20 WIB (`4fbe6a8`) PREFERENSI.md: daftar isi per kategori Blender, status tiap pengaturan
-- 01 Dec 2026 20:18 WIB (`c26623b`) Tambah PREFERENSI.md: rencana pengaturan yang akan ditambahkan (belum dikerjakan)
-- 01 Dec 2026 20:16 WIB (`1de974d`) Build otomatis blender_studio.html [skip ci]
-- 01 Dec 2026 20:15 WIB (`6c0c804`) UV toolbar: pegangan titik enam untuk memindah toolbar atas-bawah (posisi disimpan)
-- 01 Dec 2026 20:06 WIB (`e82e5e3`) Build otomatis blender_studio.html [skip ci]
