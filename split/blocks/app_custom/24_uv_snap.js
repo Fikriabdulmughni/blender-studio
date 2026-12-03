@@ -3,7 +3,7 @@
 // Yang dibuat:
 //   - Pixels: sudut terpilih dibulatkan ke grid pixel gambar UV. Tanpa gambar, pakai 256 px (IMG_SIZE_FALLBACK Blender).
 //   - Adjacent Unselected: sudut terpilih pindah ke rata-rata sudut tak terpilih di vertex 3D yang sama.
-// Belum ada: Cursor dan Cursor (Offset). Keduanya menunggu alat Cursor (langkah toolbar, terakhir).
+// Cursor dan Cursor (Offset) memakai posisi kursor dari app_custom/26_uv_tools.js.
 // Memakai window.uvHelp (app_main/09.js).
 (function () {
 'use strict';
@@ -78,6 +78,37 @@ function snapAdjacent() {
   return terapkan(h, s.o, s.poly, hasil, 'Snap Adjacent');
 }
 
+// Posisi kursor 2D (app_custom/26_uv_tools.js). Default Blender: 0.5, 0.5.
+function kursorUV() {
+  var t = window.uvToolApi;
+  return t ? t.cursor() : [0.5, 0.5];
+}
+
+// Snap ke cursor: semua sudut terpilih pindah ke posisi kursor (sama dengan Blender)
+function snapCursor() {
+  var h = H(); if (!h) return 0;
+  var s = ambilSeleksi(h); if (!s) return 0;
+  var c = kursorUV();
+  var hasil = s.keys.map(function (x) { return { fi: x[0], k: x[1], uv: [c[0], c[1]] }; });
+  return terapkan(h, s.o, s.poly, hasil, 'Snap Cursor');
+}
+
+// Snap ke cursor (offset): seluruh seleksi digeser sehingga pusatnya ada di kursor. Pusat = median, default Blender.
+function snapCursorOffset() {
+  var h = H(); if (!h) return 0;
+  var s = ambilSeleksi(h); if (!s) return 0;
+  var c = kursorUV();
+  var su = 0, sv = 0;
+  s.keys.forEach(function (x) { var p = h.uvAt(s.poly, x[0], x[1]); su += p[0]; sv += p[1]; });
+  var n = s.keys.length;
+  var dx = c[0] - su / n, dy = c[1] - sv / n;
+  var hasil = s.keys.map(function (x) {
+    var p = h.uvAt(s.poly, x[0], x[1]);
+    return { fi: x[0], k: x[1], uv: [p[0] + dx, p[1] + dy] };
+  });
+  return terapkan(h, s.o, s.poly, hasil, 'Snap Cursor (Offset)');
+}
+
 function pasangMenu() {
   var bar = document.getElementById('uv-menubar'); if (!bar) return false;
   if (bar.__snapMenu) return true;
@@ -85,7 +116,7 @@ function pasangMenu() {
   if (!t || !t.nextElementSibling) return false;
   var drop = t.nextElementSibling;
   bar.__snapMenu = true;
-  [['Snap Pixel', snapPixels], ['Snap Adjacent', snapAdjacent]].forEach(function (it) {
+  [['Snap Pixel', snapPixels], ['Snap Adjacent', snapAdjacent], ['Snap Cursor', snapCursor], ['Snap Cursor Offset', snapCursorOffset]].forEach(function (it) {
     var d = document.createElement('div');
     d.textContent = it[0];
     d.style.cssText = 'padding:5px 10px;cursor:pointer;';
@@ -96,7 +127,7 @@ function pasangMenu() {
 }
 
 // Untuk tes
-window.uvSnapApi = { pixels: snapPixels, adjacent: snapAdjacent };
+window.uvSnapApi = { pixels: snapPixels, adjacent: snapAdjacent, cursor: snapCursor, cursorOffset: snapCursorOffset };
 
 var tries = 0;
 (function tunggu() {
