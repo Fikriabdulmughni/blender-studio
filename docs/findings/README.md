@@ -41,3 +41,4 @@ Satu langkah konkret.
 | 2026-12-03 | Panel Adjust Last Operation Bridge terlipat, field tidak tampil (Issue #12) | sedang diperbaiki | [2026-12-03-panel-bridge-terlipat.md](2026-12-03-panel-bridge-terlipat.md) |
 | 2026-12-03 | Ketuk area kosong tidak menutup panel dan gizmo Object Mode tetap ada (Issue #14) | sudah diperbaiki (dicek pengguna) | [2026-12-03-ketuk-kosong-panel-gizmo.md](2026-12-03-ketuk-kosong-panel-gizmo.md) |
 | 2026-12-03 | Toolbar kiri viewport 3D tidak bisa di-scroll dan kecil di HP (Issue #21) | sedang diperbaiki | [2026-12-03-toolbar-viewport-hp.md](2026-12-03-toolbar-viewport-hp.md) |
+| 2026-12-03 | Push hasil build ditolak karena branch robot/* bergerak saat build berjalan (Issue #21) | belum diperbaiki | [2026-12-03-build-push-ditolak.md](2026-12-03-build-push-ditolak.md) |
