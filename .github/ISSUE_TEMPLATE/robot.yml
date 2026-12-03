@@ -1,0 +1,38 @@
+name: Permintaan robot
+description: Kirim permintaan perubahan untuk diproses robot
+title: "[robot] "
+labels: ["robot"]
+body:
+  - type: textarea
+    id: permintaan
+    attributes:
+      label: Permintaan
+      description: Jelaskan apa yang ingin diubah. Contoh: "Perbaiki tombol Bridge di HP saat dua loop terpilih".
+    validations:
+      required: true
+  - type: dropdown
+    id: bagian
+    attributes:
+      label: Bagian
+      options:
+        - UV Editor
+        - Bridge
+        - FBX
+        - UI HP
+        - Lainnya
+    validations:
+      required: true
+  - type: input
+    id: dokumen
+    attributes:
+      label: Dokumen yang relevan (opsional)
+      description: Contoh: docs/issues.md, STATUS.md
+    validations:
+      required: false
+  - type: checkboxes
+    id: konfirmasi
+    attributes:
+      label: Konfirmasi
+      options:
+        - label: Saya paham PR akan dibuat dan belum di-merge otomatis
+          required: true
