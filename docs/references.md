@@ -113,7 +113,7 @@ Bagian ini MENGGANTIKAN dugaan di bagian 6 sampai 9 yang tidak terbukti. Semua h
 ### 10.1 Kode dan acuan
 - Port inti: `tests/uv_blender_compare/uvcore/core.js` (commit `078bdc7`). Fungsi `unwrapTriangles(pos, faces, seamKeys)`. Hasil per sudut muka.
 - Acuan: `REFERENSI/oracle/blender_uv_object7.json`, dimuat lewat `tests/acuan/compare_uv.py` (`load_oracle`, `charts`). Jangan menulis konversi sumbu sendiri.
-- Klon Blender 3.4.1 WAJIB dilakukan di sesi baru (lihat `tests/uv_blender_compare/uvcore/HANDOFF.md`).
+- Klon Blender 3.4.1 WAJIB dilakukan di sesi baru (lihat `tests/uv_blender_compare/uvcore/archive/handoff.md`).
 
 ### 10.2 Hasil
 - Muka: 874 cocok (100%). Chart acuan: 21. Chart yang cocok (RMS < 0,005): 19 dari 21.
@@ -152,4 +152,4 @@ Bagian ini MENGGANTIKAN dugaan di bagian 6 sampai 9 yang tidak terbukti. Semua h
 - Tes Node penghubung: 874 muka, 0 sudut berbeda dari harness (`tests/uv_blender_compare/uvcore/harness.js`).
 - Port Node (`core.js`) terhadap acuan Blender 3.4.1: 19 dari 21 chart cocok (RMS < 0,005). Dua chart 83 muka masih meleset (RMS 0,0158 dan 0,0153). Flip 5 vs 4 (muka 528, luas ~5e-6, noise).
 - Tes di HP (oleh pengguna): mode Core dipakai pada model Rok, dinilai lebih enak. Belum diuji pada model lain.
-- Rincian chart 83 dan langkah berikutnya: `tests/uv_blender_compare/uvcore/HANDOFF.md` bagian 4b dan 5.
+- Rincian chart 83 dan langkah berikutnya: `tests/uv_blender_compare/uvcore/archive/handoff.md` bagian 4b dan 5.

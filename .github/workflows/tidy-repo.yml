@@ -1,0 +1,63 @@
+name: Rapikan repo
+
+# Memindahkan dokumen ke docs/ dan dokumen usang ke archive/ memakai git mv.
+# Tidak ada file yang dihapus. Nama lama yang masih dirujuk dicatat di ringkasan run.
+# Jalan otomatis saat ada push ke chore/flow-otomatis, atau manual dari tab Actions.
+on:
+  push:
+    branches: [chore/flow-otomatis]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pindahkan dokumen
+        run: |
+          set -e
+          mkdir -p docs archive
+          move() {
+            if [ -e "$1" ]; then
+              git mv "$1" "$2"
+              echo "pindah: $1 -> $2"
+            else
+              echo "lewati (tidak ada): $1"
+            fi
+          }
+          move BRIDGE_TUGAS.md docs/bridge-tasks.md
+          move FBX_TUGAS.md docs/fbx-tasks.md
+          move ISU.md docs/issues.md
+          move MODULES.md docs/modules.md
+          move PREFERENSI.md docs/preferences.md
+          move REFERENSI.md docs/references.md
+          move UV_EDITOR.md docs/uv-editor.md
+          move HANDOFF.md archive/handoff.md
+          move HANDOFF_UPDATE.md archive/handoff-update.md
+          move PROMPT_SESI_BERIKUTNYA.md archive/next-session-prompt.md
+
+      - name: Catat referensi ke nama lama
+        run: |
+          {
+            echo "## Referensi ke nama lama (perlu diperbarui manual jika ada)"
+            for old in BRIDGE_TUGAS.md FBX_TUGAS.md ISU.md MODULES.md PREFERENSI.md REFERENSI.md UV_EDITOR.md HANDOFF.md HANDOFF_UPDATE.md PROMPT_SESI_BERIKUTNYA.md; do
+              echo "### $old"
+              grep -rlF --exclude-dir=.git --exclude=blender_studio.html "$old" . || echo "(tidak ditemukan)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Commit hasil
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan"
+            exit 0
+          fi
+          git commit -m "Rapikan repo: dokumen ke docs/, dokumen usang ke archive/ [skip ci]"
+          git push

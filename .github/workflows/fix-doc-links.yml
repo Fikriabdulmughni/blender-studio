@@ -1,0 +1,47 @@
+name: Perbaiki tautan dokumen
+
+# Mengganti nama dokumen lama dengan lokasi baru di STATUS.md dan docs/.
+# Hanya mengubah teks di dua tempat itu. Folder archive/, split/, tests/ tidak disentuh.
+# Jalan otomatis saat ada push ke chore/flow-otomatis, atau manual dari tab Actions.
+on:
+  push:
+    branches: [chore/flow-otomatis]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ganti nama lama di STATUS.md dan docs/
+        run: |
+          FILES="STATUS.md $(ls docs/*.md 2>/dev/null)"
+          sed -i \
+            -e 's#PROMPT_SESI_BERIKUTNYA\.md#archive/next-session-prompt.md#g' \
+            -e 's#HANDOFF_UPDATE\.md#archive/handoff-update.md#g' \
+            -e 's#HANDOFF\.md#archive/handoff.md#g' \
+            -e 's#BRIDGE_TUGAS\.md#docs/bridge-tasks.md#g' \
+            -e 's#FBX_TUGAS\.md#docs/fbx-tasks.md#g' \
+            -e 's#ISU\.md#docs/issues.md#g' \
+            -e 's#MODULES\.md#docs/modules.md#g' \
+            -e 's#PREFERENSI\.md#docs/preferences.md#g' \
+            -e 's#REFERENSI\.md#docs/references.md#g' \
+            -e 's#UV_EDITOR\.md#docs/uv-editor.md#g' \
+            $FILES
+
+      - name: Commit hasil
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan"
+            exit 0
+          fi
+          git diff --cached --stat >> "$GITHUB_STEP_SUMMARY"
+          git commit -m "Perbarui tautan ke lokasi dokumen baru [skip ci]"
+          git push

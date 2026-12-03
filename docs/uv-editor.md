@@ -71,7 +71,7 @@ Ukuran perkiraan dari lebar screenshot 1280 px. Ukur ulang di HP sebelum mengunc
   - `19_uv_pack.js` (Pack Islands).
   - `20_uv_unwrap.js` (Unwrap Conformal, versi app yang belum sama dengan Blender).
   - `21_uv_average.js` (Average Islands Scale).
-- **`tests/uv_blender_compare/uvcore/core.js`:** port Blender 3.4.1 di Node (unwrap segitiga). Belum diintegrasikan ke app. Lihat `uvcore/HANDOFF.md`.
+- **`tests/uv_blender_compare/uvcore/core.js`:** port Blender 3.4.1 di Node (unwrap segitiga). Belum diintegrasikan ke app. Lihat `uvcore/archive/handoff.md`.
 - **`split/template.html`:** markup UV. Cari `uv-`.
 
 **Catatan:** `09.js`, `10.js`, `14.js`, dan `template.html` terlalu besar untuk diubah lewat konektor. Perubahan di sana hanya lewat git lokal atau patch di `split/patches.json`. Perubahan tampilan yang kecil sebaiknya lewat CSS atau file baru di `app_custom/`.
@@ -84,7 +84,7 @@ Ukuran perkiraan dari lebar screenshot 1280 px. Ukur ulang di HP sebelum mengunc
 5. **Fungsi UV nyata:**
    - Pin, Pack Islands, mode Sisi dan Pulau: sudah ada, tes browser lulus sebagian, belum dicek di HP.
    - Average Islands Scale: sudah ada, belum dites browser.
-   - Unwrap: sedang dikerjakan. Port Blender di Node 19 dari 21 chart. Sisa dua chart 83 muka. Integrasi ke app setelah 21 dari 21 dan persetujuan pengguna untuk tes browser. Lihat `REFERENSI.md` bagian 10.
+   - Unwrap: sedang dikerjakan. Port Blender di Node 19 dari 21 chart. Sisa dua chart 83 muka. Integrasi ke app setelah 21 dari 21 dan persetujuan pengguna untuk tes browser. Lihat `docs/references.md` bagian 10.
    - Stitch: BELUM.
    - Perubahan di `09.js` dan `10.js` hanya lewat git lokal atau patch, bertahap, dengan tes browser per fungsi.
 
@@ -92,4 +92,4 @@ Ukuran perkiraan dari lebar screenshot 1280 px. Ukur ulang di HP sebelum mengunc
 - Jangan mengarang fungsi UV yang tidak ada di kode. Cek daftar di bagian 2 dan 3.
 - Ukuran di bagian 1 adalah perkiraan dari screenshot. Ukur ulang di HP sebelum mengunci angkanya.
 - Versi acuan: Blender 3.4.1. Versi lain bisa berbeda.
-- Tes browser UV: lihat `HANDOFF_UPDATE.md` bagian 5 dan 6.
+- Tes browser UV: lihat `archive/handoff-update.md` bagian 5 dan 6.
