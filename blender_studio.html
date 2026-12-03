@@ -24807,13 +24807,13 @@ function bevelEdges(mesh, pairs, w, segs) {
           const u = poly.faceUV[fi];
           uv.push(u ? u[k][0] : 0, u ? u[k][1] : 0);
         }));
-        return { v: encF32(v), f: poly.faces.map(f => f.slice()), uv: encF32(uv), uvFlag: poly.faceUV.map(x => x !== null), seams: poly.seams ? [...poly.seams] : [], pins: poly.pins ? [...poly.pins] : [], faceMat: (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat.slice() : null };
+        return { v: encF32(v), f: poly.faces.map(f => f.slice()), uv: encF64(uv), uvFlag: poly.faceUV.map(x => x !== null), seams: poly.seams ? [...poly.seams] : [], pins: poly.pins ? [...poly.pins] : [], faceMat: (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat.slice() : null };
       }
       function unpackPoly(pk) {
         const v = decF32(pk.v);
         const verts = [];
         for (let i = 0; i < v.length; i += 3) verts.push([v[i], v[i + 1], v[i + 2]]);
-        const all = decF32(pk.uv);
+        const all = decF64(pk.uv);
         let c = 0;
         const faceUV = pk.f.map((f, fi) => {
           const out = f.map(() => [all[c++], all[c++]]);
@@ -24836,6 +24836,19 @@ function bevelEdges(mesh, pairs, w, segs) {
         let s = '';
         for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
         return btoa(s);
+      }
+      function encF64(arr) {
+        const f = arr instanceof Float64Array ? arr : Float64Array.from(arr);
+        const u8 = new Uint8Array(f.buffer, f.byteOffset, f.byteLength);
+        let s = '';
+        for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+        return btoa(s);
+      }
+      function decF64(b64) {
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return new Float64Array(u8.buffer);
       }
       function decF32(b64) {
         const bin = atob(b64);
@@ -25043,7 +25056,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       let numScrubNoHist = false; // diset modul geser angka saat 'change' terakhir (satu geseran = satu undo)
       function pushHistory(label = 'Edit') {
         if (isRestoringHistory || numScrubNoHist) return;
-        undoStack.push({ label, snap: captureSceneSnapshot() });
+        undoStack.push({ label, snap: captureSceneSnapshot(), uv: captureUvSel() });
         if (undoStack.length > 32) undoStack.shift();
         // Batasi total ukuran riwayat agar memori HP tidak habis
         let undoChars = 0;
@@ -25053,11 +25066,21 @@ function bevelEdges(mesh, pairs, w, segs) {
         refreshUndoHistoryPanel();
       }
 
+      function captureUvSel() {
+        return { sel: [...uvEd.sel], es: state.editSelection ? JSON.parse(JSON.stringify(state.editSelection)) : null };
+      }
+      function restoreUvSel(u) {
+        if (!u) return;
+        state.editSelection = u.es ? JSON.parse(JSON.stringify(u.es)) : null;
+        uvEd.sel = new Set(u.sel || []);
+        try { updateEditSelectionVisuals(); } catch (err) { /* tampilan diperbarui saat frame berikutnya */ }
+      }
       function undoAction() {
         if (!undoStack.length) { showToast('Nothing to Undo'); return; }
         const entry = undoStack.pop();
-        redoStack.push({ label: entry.label, snap: captureSceneSnapshot() });
+        redoStack.push({ label: entry.label, snap: captureSceneSnapshot(), uv: captureUvSel() });
         restoreSceneSnapshot(entry.snap);
+        restoreUvSel(entry.uv);
         showToast('Undo: ' + entry.label);
         refreshUndoHistoryPanel();
       }
@@ -25065,8 +25088,9 @@ function bevelEdges(mesh, pairs, w, segs) {
       function redoAction() {
         if (!redoStack.length) { showToast('Nothing to Redo'); return; }
         const entry = redoStack.pop();
-        undoStack.push({ label: entry.label, snap: captureSceneSnapshot() });
+        undoStack.push({ label: entry.label, snap: captureSceneSnapshot(), uv: captureUvSel() });
         restoreSceneSnapshot(entry.snap);
+        restoreUvSel(entry.uv);
         showToast('Redo: ' + entry.label);
         refreshUndoHistoryPanel();
       }
@@ -25527,7 +25551,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9b9a026' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 3802b1e' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27758,11 +27782,11 @@ function writeGLTF(model, asBinary) {
         keys.forEach(([fi, k]) => { const [u, v] = uvAt(poly, fi, k); su += u; sv += v; });
         return [su / keys.length, sv / keys.length];
       }
-      function uvTransform(fn) {
+      function uvTransform(fn, label) {
         const o = uvEditObj(); if (!o) return;
         const poly = getPoly(o);
         const keys = uvSelKeys(poly); if (!keys.length) { showToast('Select UVs first'); return; }
-        pushHistory('UV Edit');
+        pushHistory(label || 'Transform UV');
         const c = uvSelCenter(poly);
         for (const [fi, k] of keys) {
           const f = uvEnsure(poly, fi);
@@ -27777,7 +27801,7 @@ function writeGLTF(model, asBinary) {
       function uvProject(mode) {
         const o = uvEditObj(); if (!o) return;
         const poly = getPoly(o);
-        pushHistory('UV Edit');
+        pushHistory('UV Project ' + mode);
         let mnx = Infinity, mny = Infinity, mnz = Infinity, mxx = -Infinity, mxy = -Infinity, mxz = -Infinity;
         poly.verts.forEach(p => { mnx = Math.min(mnx, p[0]); mxx = Math.max(mxx, p[0]); mny = Math.min(mny, p[1]); mxy = Math.max(mxy, p[1]); mnz = Math.min(mnz, p[2]); mxz = Math.max(mxz, p[2]); });
         const rx = (mxx - mnx) || 1, ry = (mxy - mny) || 1, rz = (mxz - mnz) || 1;
@@ -27832,7 +27856,7 @@ function writeGLTF(model, asBinary) {
           if (!d.moved && Math.hypot(x - d.x0, y - d.y0) < 6) return;
           d.moved = true;
           if (uvSelKeys(poly).length === 0) return;
-          if (!d.started) { pushHistory('UV Edit'); d.started = true; }
+          if (!d.started) { pushHistory('Move UV'); d.started = true; }
           const [u0, v0] = uvFromCanvas(canvas, d.x, d.y), [u1, v1] = uvFromCanvas(canvas, x, y);
           uvMoveSelection(poly, u1 - u0, v1 - v0);
           d.x = x; d.y = y;
@@ -28135,11 +28159,11 @@ function writeGLTF(model, asBinary) {
         on('uv-mode-face', () => { uvEd.mode = 'face'; drawUVPreview(); });
         on('uv-sel-all', () => { const o = uvEditObj(); if (!o) return; const poly = getPoly(o); uvEd.sel = new Set(); poly.faces.forEach((f, fi) => f.forEach((_, k) => uvEd.sel.add(fi + ':' + k))); uvSyncOut(o, poly); drawUVPreview(); });
         on('uv-sel-none', () => { uvEd.sel.clear(); const o = uvEditObj(); if (o) uvSyncOut(o, getPoly(o)); drawUVPreview(); });
-        on('uv-rot90', () => uvTransform((x, y) => [-y, x]));
-        on('uv-flip-h', () => uvTransform((x, y) => [-x, y]));
-        on('uv-flip-v', () => uvTransform((x, y) => [x, -y]));
-        on('uv-scale-up', () => uvTransform((x, y) => [x * 1.1, y * 1.1]));
-        on('uv-scale-down', () => uvTransform((x, y) => [x / 1.1, y / 1.1]));
+        on('uv-rot90', () => uvTransform((x, y) => [-y, x], 'Rotate UV'));
+        on('uv-flip-h', () => uvTransform((x, y) => [-x, y], 'Flip UV'));
+        on('uv-flip-v', () => uvTransform((x, y) => [x, -y], 'Flip UV'));
+        on('uv-scale-up', () => uvTransform((x, y) => [x * 1.1, y * 1.1], 'Scale UV'));
+        on('uv-scale-down', () => uvTransform((x, y) => [x / 1.1, y / 1.1], 'Scale UV'));
         document.querySelectorAll('[data-uvproj]').forEach(b => b.addEventListener('click', () => {
           const m = b.dataset.uvproj;
           uvProject(m === 'cylindrical' ? 'cylinder' : m === 'spherical' ? 'sphere' : m);
