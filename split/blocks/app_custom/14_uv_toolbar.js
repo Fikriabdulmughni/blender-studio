@@ -18,7 +18,7 @@ var ITEMS = [
     svg: ikon('<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>') },
   { id: 'scale', title: 'Skala: perbesar', act: 'uv-scale-up',
     svg: ikon('<path d="M4 20L20 4M20 4h-6M20 4v6M4 20h6M4 20v-6"/>') },
-  { id: 'transform', title: 'Transform (belum tersedia)', act: null,
+  { id: 'transform', title: 'Transform', act: null, tool: 'transform',
     svg: ikon('<rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/>') },
   { id: 'annotate', title: 'Catat', act: null, tool: 'annotate',
     svg: ikon('<path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/>') },

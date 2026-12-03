@@ -8,7 +8,7 @@
 // Memakai window.uvHelp (app_main/09.js) dan window.uvEd.
 (function () {
 'use strict';
-var TOOLS = ['select', 'cursor', 'move', 'annotate', 'sample'];
+var TOOLS = ['select', 'cursor', 'move', 'transform', 'annotate', 'sample'];
 var tool = 'select';
 var cursorUV = [0.5, 0.5];
 var strokes = [];
@@ -106,6 +106,8 @@ function gambar() {
   ctx.moveTo(k[0] - r * 1.6, k[1]); ctx.lineTo(k[0] + r * 1.6, k[1]);
   ctx.moveTo(k[0], k[1] - r * 1.6); ctx.lineTo(k[0], k[1] + r * 1.6);
   ctx.stroke();
+  // Gizmo Transform (app_custom/27_uv_transform.js)
+  if (window.uvToolDraw) window.uvToolDraw(ctx, canvas, h, dpr);
 }
 
 function install() {
