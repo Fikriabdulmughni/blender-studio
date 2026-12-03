@@ -71,3 +71,12 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Nama GLB dan FBX:** underscore di awal hilang saat export (belum diterapkan). Titik hilang saat impor (menunggu keputusan pengguna).
 - **Material FBX:** tekstur belum didukung.
 - **Tes di HP yang belum dilakukan:** Menu Import, DOF, dan panel Move, Rotate, Scale.
+
+<!-- AUTO:START -->
+## Status otomatis (build terakhir)
+- Branch: `robot/6`
+- Commit sumber: `10dc77d`
+- Hasil: build dan tes lulus
+- Waktu: 03 Dec 2026 11:25 WIB
+- HTML: https://github.com/Fikriabdulmughni/blender-studio/blob/robot/6/blender_studio.html
+<!-- AUTO:END -->
