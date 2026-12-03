@@ -33,5 +33,15 @@
     "nama": "UV-1 (topologi): salinan vertex dikelompokkan lewat sisi yang bukan seam di chart yang sama, tanpa membandingkan UV (seperti p_edge_has_pair / wheel Blender). Belum dites browser.",
     "old": "    if (!sama(h.uvAt(poly, A[0], ka), h.uvAt(poly, B[0], ja))) return;\n    if (!sama(h.uvAt(poly, A[0], kb), h.uvAt(poly, B[0], jb))) return;",
     "new": "    if (poly.seams && poly.seams.has(kunci)) return;"
+  },
+  {
+    "nama": "Ketuk area kosong di Object Mode: hapus seleksi (gizmo hilang) dan tutup panel operasi (Issue #14)",
+    "old": "              if (found) selectObject(found.id);\n            }",
+    "new": "              if (found) selectObject(found.id);\n            } else {\n              // Ketuk area kosong: hapus seleksi (gizmo hilang) dan tutup panel operasi\n              selectObject(null);\n              if (window.OpLastPanel) window.OpLastPanel.close();\n            }"
+  },
+  {
+    "nama": "Ketuk area kosong di Edit Mode (polyPick): tutup panel operasi (Issue #14)",
+    "old": "        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); return; }\n        const hit = hits[0];\n        const triFace = polyTriFaceMap(poly);",
+    "new": "        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); if (window.OpLastPanel) window.OpLastPanel.close(); return; }\n        const hit = hits[0];\n        const triFace = polyTriFaceMap(poly);"
   }
 ]
