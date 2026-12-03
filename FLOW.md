@@ -14,9 +14,13 @@ Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun at
 - `robot/<nomor-issue>`: perubahan dari permintaan Issue, misalnya `robot/6`.
 - `main`: branch default. Hanya dipakai untuk formulir Issue dan hal yang harus ada di default.
 
+## Membuat branch kerja
+- Branch `robot/<nomor>` harus dibuat dari branch yang sudah punya `build-html.yml` terbaru. Saat ini itu `chore/flow-otomatis`, bukan `blend-multiversion-reader`.
+- Kalau dibuat dari branch yang salah, build tidak akan berjalan seperti yang diharapkan.
+
 ## Pembagian kerja
 - **AI (chat):** memahami permintaan, memilih file yang relevan, dan mengubah kode di `split/`.
-- **GitHub Actions:** build HTML, tes, `build-info.txt`, `RIWAYAT_OTOMATIS.md`, bagian AUTO di `STATUS.md`, `INDEX.md`, judul dan isi PR, serta komentar hasil di Issue.
+- **GitHub Actions:** build HTML, tes, `build-info.txt`, `RIWAYAT_OTOMATIS.md`, bagian AUTO di `STATUS.md`, `INDEX.md`, dan komentar hasil di Issue.
 
 ## Aturan pembacaan
 - Setiap langkah menyebut file yang boleh dibaca dan yang tidak boleh.
@@ -26,9 +30,18 @@ Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun at
 
 ## Aturan build
 - Chat tidak pernah membangun atau membaca `blender_studio.html`.
-- Build HTML berjalan otomatis saat `split/` berubah di `blend-multiversion-reader`, `chore/**`, atau `robot/**`.
+- Build HTML hanya berjalan saat `split/` berubah. Commit yang hanya mengubah workflow atau dokumen tidak memicu build. Kalau perlu uji ulang, tambahkan satu commit kecil di `split/`.
+- Jangan rerun run lama. Run lama memakai workflow dari commit lama. Selalu push commit baru.
 - Setelah kode dikirim, chat memicu workflow dan berhenti. Hasil dicek dari Issue atau tab Actions.
 - Jika build gagal, perbaiki satu kali. Jika masih gagal, tulis penyebabnya di checklist dan berhenti.
+- Folder yang tidak ada di branch harus dilewati, bukan membuat build gagal.
+
+## Alur satu Issue
+1. Issue dibuat dari formulir "Permintaan robot" di `main`, dengan label `robot`.
+2. Buat branch `robot/<nomor>` dari `chore/flow-otomatis`.
+3. Ubah kode di `split/` dengan batas pembacaan di atas.
+4. Push, tunggu build hijau, lalu cek komentar di Issue dan HTML di HP.
+5. Buka PR `robot/<nomor>` ke `blend-multiversion-reader`, merge manual setelah dicek.
 
 ## Checklist
 - Progres disimpan di `FLOW.md` atau di Issue, bukan di chat.
@@ -41,7 +54,7 @@ Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun at
 
 ## Pengecualian `build-html.yml`
 - Aturan di atas berlaku untuk PR dari robot. Perubahan pada `build-html.yml` oleh pemilik repo atau sesi chat diizinkan, asalkan dicatat di sini dan di commit message.
-- Perubahan terakhir: pemicu diperluas ke `chore/**` dan `robot/**` (commit `90cb866`).
+- Perubahan terakhir: pemicu diperluas ke `chore/**` dan `robot/**`, dan bagian AUTO serta komentar Issue ditambahkan.
 
 ## Konsistensi lintas akun
 - Aturan ini ada di file ini. Setiap akun menambahkan satu baris pemicu di pengaturannya, misalnya:
