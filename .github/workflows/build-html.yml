@@ -104,7 +104,7 @@ jobs:
               status = status.rstrip() + "\n\n" + block + "\n"
           open("STATUS.md", "w", encoding="utf-8").write(status)
 
-          # 2. INDEX.md
+          # 2. INDEX.md (folder yang tidak ada dilewati)
           def last_commit(path):
               out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", path],
                                    capture_output=True, text=True).stdout.strip()
@@ -112,6 +112,8 @@ jobs:
 
           rows, stale = [], []
           for folder in [".", "docs", "archive"]:
+              if not os.path.isdir(folder):
+                  continue
               for name in sorted(os.listdir(folder)):
                   path = name if folder == "." else os.path.join(folder, name)
                   if not (os.path.isfile(path) and path.endswith(".md")) or path == "INDEX.md":
