@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 04 Dec 2026 00:09 WIB (`64e0c8d`) UV Pulau/Sisi: geser seleksi yang sudah terpilih (seperti Blender), tap tidak memilih ulang saat digeser (Issue #25)
+- 03 Dec 2026 17:00 WIB (`313a3db`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 17:00 WIB (`3802b1e`) Undo UV seperti Blender: presisi Float64, nama aksi riwayat, seleksi UV ikut dipulihkan (Issue #25)
 - 03 Dec 2026 16:48 WIB (`1514a7b`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 16:48 WIB (`9b9a026`) UV Editor: toolbar tidak menutupi mode, hapus Clear/Use as Texture dari menu Image, frame gambar setelah Open Image (Issue #25)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
