@@ -39,3 +39,4 @@ Satu langkah konkret.
 | Tanggal | Topik | Status | File |
 |---|---|---|---|
 | 2026-12-03 | Panel Adjust Last Operation Bridge terlipat, field tidak tampil (Issue #12) | sedang diperbaiki | [2026-12-03-panel-bridge-terlipat.md](2026-12-03-panel-bridge-terlipat.md) |
+| 2026-12-03 | Ketuk area kosong tidak menutup panel dan gizmo Object Mode tetap ada (Issue #14) | sedang diperbaiki | [2026-12-03-ketuk-kosong-panel-gizmo.md](2026-12-03-ketuk-kosong-panel-gizmo.md) |
