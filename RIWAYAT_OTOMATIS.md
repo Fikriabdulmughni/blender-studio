@@ -2,9 +2,15 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 03 Dec 2026 12:18 WIB (`5a7ff1c`) split: catat di komentar bahwa tombol Bridge sudah dicek di HP (Issue #6). Logika tidak berubah.
-- 03 Dec 2026 12:15 WIB (`3c6a689`) build-html.yml: INDEX.md dibuat oleh tools/make_index.py
-- 03 Dec 2026 12:15 WIB (`a96453a`) tools/make_index.py: INDEX.md per folder dengan judul, commit terakhir, ringkasan, dan waktu WIB
+- 03 Dec 2026 13:03 WIB (`9879fbe`) Buka isi panel Adjust Last Operation setiap operator dijalankan (Issue #12)
+- 03 Dec 2026 13:03 WIB (`702d72c`) Tambah temuan panel Bridge terlipat ke daftar temuan (Issue #12)
+- 03 Dec 2026 13:03 WIB (`44d9450`) Catat temuan: panel Adjust Last Operation terlipat dan field tidak tampil (Issue #12)
+- 03 Dec 2026 12:47 WIB (`5332ec1`) FLOW.md: tambah aturan temuan penyebab error (docs/findings)
+- 03 Dec 2026 12:47 WIB (`3187a99`) docs/findings: folder catatan penyebab error, aturan, dan template
+- 03 Dec 2026 12:41 WIB (`39dd2fb`) FLOW.md: sesuaikan dengan keadaan terkini (branch dasar blend, penutupan Issue otomatis, peran AI dan pengguna)
+- 03 Dec 2026 12:35 WIB (`0d25b8a`) Tambah workflow: tutup Issue otomatis saat PR ke blend-multiversion-reader di-merge (#11)
+- 03 Dec 2026 12:20 WIB (`ac5cb14`) INDEX.md lebih detail (#10)
+- 03 Dec 2026 12:17 WIB (`9e34581`) INDEX.md lebih detail (#9)
 - 03 Dec 2026 12:01 WIB (`ec3cbd6`) Rapikan repo dan aturan flow (#8)
 - 03 Dec 2026 11:48 WIB (`850f502`) robot/6: rapikan komentar Bridge (Issue #6) (#7)
 - 03 Dec 2026 09:02 WIB (`017f4fc`) Build otomatis blender_studio.html [skip ci]
@@ -76,9 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 13:32 WIB (`38d2f0e`) Modul: tambah acuan Kamera, FBX, glTF (repo blender-addons 3.4.1); hash referensi dianggap hilang
 - 02 Dec 2026 13:26 WIB (`c0b45bf`) Referensi: simpan file uji di repo dan cek sinkron di awal sesi
 - 02 Dec 2026 13:21 WIB (`83bc2dc`) Sistem anti commit tertinggal: auto-push setelah commit dan cek belum terkirim
-- 02 Dec 2026 13:16 WIB (`47a7874`) Dokumen: tautkan MODULES.md dan acuan Blender 3.4.1 di prompt, ISU, dan handoff
-- 02 Dec 2026 13:15 WIB (`2ed32e9`) Modul: acuan Blender 3.4.1 terpetakan, cek otomatis di CI, dan MODULES.md
-- 02 Dec 2026 13:06 WIB (`ba7924d`) Dokumen: ISU.md sebagai daftar tunggal semua isu terbuka
-- 02 Dec 2026 13:02 WIB (`0c6a864`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 13:02 WIB (`70ec8fe`) Build: hash commit sumber di metadata GLB; catatan referensi dan semua dokumen diperbarui
-- 02 Dec 2026 12:54 WIB (`f31a76a`) Status: hasil uji versi historis untuk Hasilunwarp1 (18 dari 35 chart cocok, versi pembuat belum ditemukan)

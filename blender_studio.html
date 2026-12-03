@@ -25522,7 +25522,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 5a7ff1c' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9879fbe' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -32888,6 +32888,11 @@ function open(info) {
   const def = registry[info.id];
   if (!def) { console.warn('OpLastPanel: panel belum didaftarkan:', info.id); return; }
   ensureBox();
+  // Setiap operator yang baru dijalankan membuka isi panelnya, supaya parameternya langsung terlihat.
+  // Pengguna tetap bisa melipat dengan mengetuk judul selama panel terbuka.
+  collapsed = false;
+  prefs().collapsed = false;
+  savePrefs();
   const key = stateKeyOf(def);
   // Nilai dari operasi ini didahulukan; kalau belum ada, pakai nilai terakhir yang disimpan
   const saved = window.studio.state[key] || prefs().opts[def.id] || {};
