@@ -1,5 +1,5 @@
 name: Permintaan robot
-description: Kirim permintaan perubahan untuk diproses robot
+description: "Kirim permintaan perubahan untuk diproses robot"
 title: "[robot] "
 labels: ["robot"]
 body:
@@ -7,7 +7,7 @@ body:
     id: permintaan
     attributes:
       label: Permintaan
-      description: Jelaskan apa yang ingin diubah. Contoh: "Perbaiki tombol Bridge di HP saat dua loop terpilih".
+      description: 'Jelaskan apa yang ingin diubah. Contoh: "Perbaiki tombol Bridge di HP saat dua loop terpilih".'
     validations:
       required: true
   - type: dropdown
@@ -26,7 +26,7 @@ body:
     id: dokumen
     attributes:
       label: Dokumen yang relevan (opsional)
-      description: Contoh: docs/issues.md, STATUS.md
+      description: "Contoh: docs/issues.md, STATUS.md"
     validations:
       required: false
   - type: checkboxes
