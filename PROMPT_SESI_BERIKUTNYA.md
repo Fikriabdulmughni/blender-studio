@@ -49,6 +49,7 @@ Cocokkan `STATUS.md` dengan `git log` dan `build-info.txt`, perbaiki yang tidak 
 - `UV_EDITOR.md`: acuan dan peta kode UV.
 - `BRIDGE_TUGAS.md`, `FBX_TUGAS.md`: detail tugas masing-masing.
 - `split/PANEL_API.md`: cara menambah panel lewat `AreaPanels`.
+- `tests/uv_blender_compare/uvcore/HANDOFF.md`: **dokumen handoff khusus port unwrap Blender 3.4.1. Baca sebelum mengerjakan UV-1.**
 
 ---
 
@@ -110,3 +111,28 @@ Cocokkan `STATUS.md` dengan `git log` dan `build-info.txt`, perbaiki yang tidak 
 **Belum dites:** hasil di browser (`dump_rok.js` lalu `cmp_rok.py`) belum dijalankan. Menunggu persetujuan pengguna. Jika hasilnya belum 21 dari 21 chart, lanjutkan dengan membandingkan `p_edge_has_pair` dan `p_connect_pairs` (baris 816 sampai 930) dengan `salinanSemua`.
 
 **Catatan sinkron:** repo lokal sudah sama dengan remote (`51b4ab3`). Tidak ada commit lokal yang tertinggal. `tests/__pycache__/` tidak ikut commit.
+
+---
+
+## Pembaruan lanjutan: sesi 03 Des 2026 (port Blender di Node, 19 dari 21 chart)
+
+**Catatan: rencana PVERT_SPLIT di atas sudah tidak dipakai.** Patch `splitGlobal` (commit `51b4ab3`) sudah diuji dan TIDAK mengubah hasil. Jangan diulang.
+
+**Status terbaru (diuji di Node, belum di browser):**
+- Port inti Blender 3.4.1 ada di `tests/uv_blender_compare/uvcore/core.js` (commit `078bdc7`). Isinya pasangan sisi, flip, salinan vertex per kipas, batas chart, pin simetri, dan LSCM.
+- Hasil: 19 dari 21 chart cocok dengan acuan (RMS < 0,005). Jumlah chart juga 21, sama dengan acuan.
+- Yang belum cocok: dua chart dengan 83 muka (RMS 0,017 dan 0,015). Partisi salinan kedua chart itu sudah sama dengan acuan, jadi penyebabnya pin pertama (`p_chart_symmetry_pins`).
+- Pasangan pin acuan untuk chart 83 (hasil brute force, RMS 3e-8): (-0,1677, 0,914, 0,019) dan (-0,1688, -0,0004, -0,127). Pin kedua sudah cocok. Pin pertama kita (-0,1523, -0,0004, 0,1116) berbeda.
+- Dugaan kuat: pinch pada loop batas (dua salinan di posisi (-0,1523, -0,0004, 0,1116)). Belum terbukti.
+- Sudah dicoba dan TIDAK mengubah hasil (jangan diulang tanpa alasan baru): memaksa flag split pada vertex 222 dan 226; mengganti titik awal loop `outer` (k = 0..3); mematikan pemeriksaan non-unfoldable di `hasPair`.
+- Sudah diverifikasi cocok dengan kode 3.4.1: `symmetryPins` baris per baris, urutan DFS `p_connect_pairs`, `p_split_vert` (termasuk `v->edge = lastwe` pada salinan), urutan daftar muka dan sisi chart.
+- Seam acuan Blender adalah 197 tepi (diambil dari UV acuan), bukan 214 tepi di `REFERENSI/seams_hasilunwarp1.json`. 17 tepi di file itu bukan seam Blender. Dipakai di Node dengan seam 197.
+- Muka terbalik: aplikasi 5, acuan 4, tetapi selisihnya noise (satu muka UV hampir nol luasnya). Tidak perlu perbaikan flip.
+
+**Yang belum dilakukan:**
+1. Cari penyebab pin pertama chart 83 (lihat dugaan di atas). Mungkin perlu instrumentasi Blender 3.4.1 di CI, karena sandbox tidak bisa mengunduh binary Blender.
+2. Setelah 21 dari 21 chart cocok di Node: integrasikan `core.js` ke app sebagai blok baru di `split/blocks/app_custom/`, lalu ubah menu UV agar memanggil `window.uvUnwrapApi.unwrap()`. Mesh non-segitiga pakai fallback lama.
+3. Tes browser HANYA setelah pengguna setuju.
+4. Keputusan pengguna: seam di aplikasi mengikuti aturan Blender (197 tepi acuan) atau tanda manual pengguna.
+
+**Catatan sandbox:** harness Node (pembaca GLB, las vertex, seam, penulis JSON) dan skrip analisis belum di repo. Penjelasan cara membuatnya ada di `tests/uv_blender_compare/uvcore/HANDOFF.md`. Klon Blender 3.4.1 wajib dilakukan dulu (lihat HANDOFF.md bagian 0).
