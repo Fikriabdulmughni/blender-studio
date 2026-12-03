@@ -2,11 +2,11 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 03 Dec 2026 11:25 WIB (`10dc77d`) split: picu ulang build robot/6 (Issue #6). Logika tidak berubah.
-- 03 Dec 2026 11:25 WIB (`4d7fe95`) build-html.yml: lewati folder docs/archive yang tidak ada saat membuat INDEX.md
-- 03 Dec 2026 11:23 WIB (`b58e5b4`) split: perjelas komentar 04_edge_menu.js (Issue #6). Logika tidak berubah.
-- 03 Dec 2026 11:23 WIB (`057381f`) robot/6: salin build-html.yml versi terbaru agar pemicu robot/** aktif
-- 03 Dec 2026 11:21 WIB (`ecf0794`) split: rapikan komentar 04_edge_menu.js, catat penghapusan tombol Bridge (Issue #6). Logika tidak berubah.
+- 03 Dec 2026 12:18 WIB (`5a7ff1c`) split: catat di komentar bahwa tombol Bridge sudah dicek di HP (Issue #6). Logika tidak berubah.
+- 03 Dec 2026 12:15 WIB (`3c6a689`) build-html.yml: INDEX.md dibuat oleh tools/make_index.py
+- 03 Dec 2026 12:15 WIB (`a96453a`) tools/make_index.py: INDEX.md per folder dengan judul, commit terakhir, ringkasan, dan waktu WIB
+- 03 Dec 2026 12:01 WIB (`ec3cbd6`) Rapikan repo dan aturan flow (#8)
+- 03 Dec 2026 11:48 WIB (`850f502`) robot/6: rapikan komentar Bridge (Issue #6) (#7)
 - 03 Dec 2026 09:02 WIB (`017f4fc`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 09:01 WIB (`6be0cde`) Dokumen UV: catatan split/README dan REFERENSI untuk UV Core di HP
 - 03 Dec 2026 09:01 WIB (`152936c`) Dokumen UV: status UV Core di HP, HANDOFF UV-1 diperbarui
