@@ -70,7 +70,7 @@
     "new": "        pivotMenu.hidden = !pivotMenu.hidden;\n        pivotMenu.style.left = Math.min(r.right + 8, window.innerWidth - 250) + 'px';\n        pivotMenu.style.top = Math.max(8, Math.min(r.top, window.innerHeight - pivotMenu.offsetHeight - 8)) + 'px';"
   },
   {
-    "nama": "Menu Pivot dan Select lebih kecil dan bisa di-scroll saat layar pendek: lebar 190 px, padding dan jarak lebih rapat, max-height dan overflow-y auto (Issue #21)",
+    "nama": "Menu Pivot dan Select lebih kecil dan bisa di-scroll saat layar pendek (layar horizontal): lebar 190 px, padding dan jarak lebih rapat, max-height dan overflow-y auto (Issue #21)",
     "old": ".pivot-menu { min-width: 230px; padding: 8px; gap: 6px; }",
     "new": ".pivot-menu { min-width: 190px; padding: 6px; gap: 4px; max-height: calc(100vh - 16px); overflow-y: auto; }"
   },
@@ -108,5 +108,10 @@
     "nama": "F9 membuka lagi panel operasi terakhir (Move, Rotate, Scale, Bridge) dengan nilai yang tersimpan; F9 untuk Select tidak berubah (Issue #21)",
     "old": "        e.preventDefault();\n        if (!selPanel.hidden) { selPanel.hidden = true; return; }",
     "new": "        e.preventDefault();\n        if (!selPanel.hidden) { selPanel.hidden = true; return; }\n        // Panel operasi transform/Bridge: F9 menutup kalau sudah terbuka, atau membuka lagi operasi terakhir\n        if (window.OpLastPanel && window.OpLastPanel.isOpen()) { window.OpLastPanel.close(); return; }\n        if (window.OpLastPanel && window.OpLastPanel.reopenLast()) return;"
+  },
+  {
+    "nama": "Status lipat panel operasi mengikuti pilihan pengguna: tidak dibuka paksa setiap operasi dijalankan (Issue #21)",
+    "old": "  // Setiap operator yang baru dijalankan membuka isi panelnya, supaya parameternya langsung terlihat.\n  // Pengguna tetap bisa melipat dengan mengetuk judul selama panel terbuka.\n  collapsed = false;\n  prefs().collapsed = false;\n  savePrefs();",
+    "new": "  // Status lipat mengikuti pilihan pengguna (tersimpan di prefs), tidak dibuka paksa saat operator dijalankan."
   }
 ]
