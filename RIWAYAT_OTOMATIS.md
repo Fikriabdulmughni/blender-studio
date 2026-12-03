@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 03 Dec 2026 15:54 WIB (`672e528`) UV: alat toolbar Kursor 2D, Geser, Catat, Sampel + Snap Cursor (Issue #15)
+- 03 Dec 2026 15:45 WIB (`130c41b`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:45 WIB (`7c11e58`) UV: Pin tersimpan di model objek dan ikut undo/redo (Issue #15)
 - 03 Dec 2026 15:43 WIB (`4272a55`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 15:42 WIB (`dc6090d`) UV: Average Islands Scale hanya untuk muka terpilih (Issue #15)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]

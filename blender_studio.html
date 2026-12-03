@@ -25531,7 +25531,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 7c11e58' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 672e528' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -34027,9 +34027,9 @@ function ikon(isi) {
 var ITEMS = [
   { id: 'select', title: 'Pilih (kotak)', act: null, aktif: true,
     svg: ikon('<rect x="4" y="4" width="16" height="16" stroke-dasharray="3 2"/>') },
-  { id: 'cursor', title: 'Kursor 2D (belum tersedia)', act: null,
+  { id: 'cursor', title: 'Kursor 2D', act: null, tool: 'cursor',
     svg: ikon('<circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>') },
-  { id: 'move', title: 'Geser (belum tersedia)', act: null,
+  { id: 'move', title: 'Geser', act: null, tool: 'move',
     svg: ikon('<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>') },
   { id: 'rotate', title: 'Putar 90 derajat', act: 'uv-rot90',
     svg: ikon('<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/>') },
@@ -34037,9 +34037,9 @@ var ITEMS = [
     svg: ikon('<path d="M4 20L20 4M20 4h-6M20 4v6M4 20h6M4 20v-6"/>') },
   { id: 'transform', title: 'Transform (belum tersedia)', act: null,
     svg: ikon('<rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/>') },
-  { id: 'annotate', title: 'Catat (belum tersedia)', act: null,
+  { id: 'annotate', title: 'Catat', act: null, tool: 'annotate',
     svg: ikon('<path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/>') },
-  { id: 'sample', title: 'Sampel (belum tersedia)', act: null,
+  { id: 'sample', title: 'Sampel', act: null, tool: 'sample',
     svg: ikon('<path d="M14 6l4 4-8 8H6v-4z"/>') }
 ];
 var TOP_KEY = 'studio.uvtoolbar.top';
@@ -34118,8 +34118,9 @@ function pasang() {
         tampilPesan('Tombol belum terpasang.');
         return;
       }
-      if (it.id === 'select') { tampilPesan('Mode pilih aktif.'); return; }
-      tampilPesan(it.title + '.');
+      if (it.tool && window.uvToolApi) { window.uvToolApi.set(it.tool); tampilPesan(it.title + ' aktif.'); return; }
+      if (it.id === 'select') { if (window.uvToolApi) window.uvToolApi.set('select'); tampilPesan('Mode pilih aktif.'); return; }
+      tampilPesan(it.title + ' (belum tersedia).');
     });
     bar.appendChild(b);
   });
@@ -36077,7 +36078,7 @@ var tries = 0;
 // Yang dibuat:
 //   - Pixels: sudut terpilih dibulatkan ke grid pixel gambar UV. Tanpa gambar, pakai 256 px (IMG_SIZE_FALLBACK Blender).
 //   - Adjacent Unselected: sudut terpilih pindah ke rata-rata sudut tak terpilih di vertex 3D yang sama.
-// Belum ada: Cursor dan Cursor (Offset). Keduanya menunggu alat Cursor (langkah toolbar, terakhir).
+// Cursor dan Cursor (Offset) memakai posisi kursor dari app_custom/26_uv_tools.js.
 // Memakai window.uvHelp (app_main/09.js).
 (function () {
 'use strict';
@@ -36152,6 +36153,37 @@ function snapAdjacent() {
   return terapkan(h, s.o, s.poly, hasil, 'Snap Adjacent');
 }
 
+// Posisi kursor 2D (app_custom/26_uv_tools.js). Default Blender: 0.5, 0.5.
+function kursorUV() {
+  var t = window.uvToolApi;
+  return t ? t.cursor() : [0.5, 0.5];
+}
+
+// Snap ke cursor: semua sudut terpilih pindah ke posisi kursor (sama dengan Blender)
+function snapCursor() {
+  var h = H(); if (!h) return 0;
+  var s = ambilSeleksi(h); if (!s) return 0;
+  var c = kursorUV();
+  var hasil = s.keys.map(function (x) { return { fi: x[0], k: x[1], uv: [c[0], c[1]] }; });
+  return terapkan(h, s.o, s.poly, hasil, 'Snap Cursor');
+}
+
+// Snap ke cursor (offset): seluruh seleksi digeser sehingga pusatnya ada di kursor. Pusat = median, default Blender.
+function snapCursorOffset() {
+  var h = H(); if (!h) return 0;
+  var s = ambilSeleksi(h); if (!s) return 0;
+  var c = kursorUV();
+  var su = 0, sv = 0;
+  s.keys.forEach(function (x) { var p = h.uvAt(s.poly, x[0], x[1]); su += p[0]; sv += p[1]; });
+  var n = s.keys.length;
+  var dx = c[0] - su / n, dy = c[1] - sv / n;
+  var hasil = s.keys.map(function (x) {
+    var p = h.uvAt(s.poly, x[0], x[1]);
+    return { fi: x[0], k: x[1], uv: [p[0] + dx, p[1] + dy] };
+  });
+  return terapkan(h, s.o, s.poly, hasil, 'Snap Cursor (Offset)');
+}
+
 function pasangMenu() {
   var bar = document.getElementById('uv-menubar'); if (!bar) return false;
   if (bar.__snapMenu) return true;
@@ -36159,7 +36191,7 @@ function pasangMenu() {
   if (!t || !t.nextElementSibling) return false;
   var drop = t.nextElementSibling;
   bar.__snapMenu = true;
-  [['Snap Pixel', snapPixels], ['Snap Adjacent', snapAdjacent]].forEach(function (it) {
+  [['Snap Pixel', snapPixels], ['Snap Adjacent', snapAdjacent], ['Snap Cursor', snapCursor], ['Snap Cursor Offset', snapCursorOffset]].forEach(function (it) {
     var d = document.createElement('div');
     d.textContent = it[0];
     d.style.cssText = 'padding:5px 10px;cursor:pointer;';
@@ -36170,7 +36202,7 @@ function pasangMenu() {
 }
 
 // Untuk tes
-window.uvSnapApi = { pixels: snapPixels, adjacent: snapAdjacent };
+window.uvSnapApi = { pixels: snapPixels, adjacent: snapAdjacent, cursor: snapCursor, cursorOffset: snapCursorOffset };
 
 var tries = 0;
 (function tunggu() {
@@ -36213,6 +36245,196 @@ pasangGaya();
 var tries = 0;
 (function tunggu() {
   if (tandai()) return;
+  if (tries++ < 120) setTimeout(tunggu, 250);
+})();
+})();
+// ===== Tahap 3 UV: alat toolbar kiri (Kursor 2D, Geser, Catat, Sampel) =====
+// Mengikuti UV Editor Blender 3.4.1. Belum ada: Transform (gizmo), dan Catat tidak disimpan ke file.
+// Kursor 2D: ketuk atau seret untuk memindahkan kursor (default 0.5, 0.5, seperti Blender). Dipakai Snap Cursor.
+// Geser: seret untuk memindahkan seleksi; ketuk tidak memilih apa pun.
+// Catat: seret untuk menggambar coretan di kanvas. Coretan hilang saat halaman dimuat ulang.
+// Sampel: ketuk untuk membaca warna pixel gambar latar di titik itu.
+// Pilih (default) tetap seperti sebelumnya. Dua jari selalu untuk geser dan cubit.
+// Memakai window.uvHelp (app_main/09.js) dan window.uvEd.
+(function () {
+'use strict';
+var TOOLS = ['select', 'cursor', 'move', 'annotate', 'sample'];
+var tool = 'select';
+var cursorUV = [0.5, 0.5];
+var strokes = [];
+var cur = null;
+var ov = null;
+var ptrs = new Set();
+var gesture = false;
+var press = null;
+
+function H() { return window.uvHelp; }
+function E() { return window.uvEd; }
+
+function setTool(t) {
+  tool = t;
+  TOOLS.forEach(function (id) {
+    var b = document.getElementById('uv-tool-' + id);
+    if (b) b.style.background = (id === t) ? '#3d6fb5' : '#3a3a3a';
+  });
+  if (E()) E().drag = null;
+  cur = null; press = null;
+}
+
+function titikCanvas(canvas, e) {
+  var r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height];
+}
+function uvDariTitik(canvas, e) {
+  var p = titikCanvas(canvas, e);
+  return H().uvFromCanvas(canvas, p[0], p[1]);
+}
+
+// Sampel warna pixel gambar latar di koordinat UV (u, v). v = 0 di bawah, seperti Blender.
+function sampelUV(u, v) {
+  var h = H(), e = E();
+  var img = e && e.bg;
+  if (!img || !img.complete || !img.naturalWidth) { h.showToast('Tidak ada gambar untuk disampel'); return null; }
+  var w = img.naturalWidth, t = img.naturalHeight;
+  var x = Math.min(w - 1, Math.max(0, Math.floor(u * w)));
+  var y = Math.min(t - 1, Math.max(0, Math.floor((1 - v) * t)));
+  var c = document.createElement('canvas');
+  c.width = w; c.height = t;
+  var g = c.getContext('2d');
+  g.drawImage(img, 0, 0);
+  var d;
+  try { d = g.getImageData(x, y, 1, 1).data; } catch (err) { h.showToast('Gambar tidak bisa dibaca'); return null; }
+  var hasil = [d[0], d[1], d[2], d[3]];
+  h.showToast('RGBA ' + hasil.join(', '));
+  return hasil;
+}
+
+function pasangOverlay() {
+  var canvas = document.getElementById('uv-preview-canvas');
+  if (!canvas || !canvas.parentElement) return false;
+  if (ov) return true;
+  ov = document.createElement('canvas');
+  ov.id = 'uv-tools-overlay';
+  ov.style.cssText = 'position:absolute;pointer-events:none;z-index:4;';
+  canvas.parentElement.appendChild(ov);
+  return true;
+}
+
+function gambar() {
+  var canvas = document.getElementById('uv-preview-canvas');
+  var h = H();
+  if (!canvas || !ov || !h) return;
+  ov.style.left = canvas.offsetLeft + 'px';
+  ov.style.top = canvas.offsetTop + 'px';
+  ov.style.width = canvas.clientWidth + 'px';
+  ov.style.height = canvas.clientHeight + 'px';
+  if (ov.width !== canvas.width || ov.height !== canvas.height) { ov.width = canvas.width; ov.height = canvas.height; }
+  var ctx = ov.getContext('2d');
+  var dpr = window.devicePixelRatio || 1;
+  ctx.clearRect(0, 0, ov.width, ov.height);
+  // Coretan catat
+  ctx.strokeStyle = '#ffd400'; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  strokes.concat(cur ? [cur] : []).forEach(function (s) {
+    if (s.length < 2) return;
+    ctx.beginPath();
+    s.forEach(function (p, i) {
+      var c = h.uvToCanvas(canvas, p[0], p[1]);
+      if (i) ctx.lineTo(c[0], c[1]); else ctx.moveTo(c[0], c[1]);
+    });
+    ctx.stroke();
+  });
+  // Kursor 2D: lingkaran dengan garis silang
+  var k = h.uvToCanvas(canvas, cursorUV[0], cursorUV[1]);
+  var r = 8 * dpr;
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 3 * dpr;
+  ctx.beginPath(); ctx.arc(k[0], k[1], r, 0, Math.PI * 2);
+  ctx.moveTo(k[0] - r * 1.6, k[1]); ctx.lineTo(k[0] + r * 1.6, k[1]);
+  ctx.moveTo(k[0], k[1] - r * 1.6); ctx.lineTo(k[0], k[1] + r * 1.6);
+  ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2 * dpr;
+  ctx.beginPath(); ctx.arc(k[0], k[1], r, 0, Math.PI * 2);
+  ctx.moveTo(k[0] - r * 1.6, k[1]); ctx.lineTo(k[0] + r * 1.6, k[1]);
+  ctx.moveTo(k[0], k[1] - r * 1.6); ctx.lineTo(k[0], k[1] + r * 1.6);
+  ctx.stroke();
+}
+
+function install() {
+  var canvas = document.getElementById('uv-preview-canvas');
+  if (!canvas || canvas.__uvTools || !H() || !E()) return false;
+  canvas.__uvTools = true;
+  var host = canvas.parentElement || canvas;
+
+  host.addEventListener('pointerdown', function (ev) {
+    if (ev.target !== canvas) return;
+    ptrs.add(ev.pointerId);
+    if (ptrs.size >= 2) { gesture = true; cur = null; press = null; return; }
+    if (ev.button !== 0 || gesture || tool === 'select') return;
+    press = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, moved: false };
+    if (tool === 'cursor' || tool === 'annotate' || tool === 'sample') ev.stopPropagation();
+    if (tool === 'cursor') cursorUV = uvDariTitik(canvas, ev);
+    if (tool === 'annotate') cur = [uvDariTitik(canvas, ev)];
+  }, true);
+
+  host.addEventListener('pointermove', function (ev) {
+    if (ev.target !== canvas) return;
+    if (!press || press.id !== ev.pointerId || gesture || ptrs.size >= 2) return;
+    if (Math.hypot(ev.clientX - press.x, ev.clientY - press.y) > 6) press.moved = true;
+    if (tool === 'cursor') { cursorUV = uvDariTitik(canvas, ev); ev.stopPropagation(); }
+    else if (tool === 'annotate') { if (cur) cur.push(uvDariTitik(canvas, ev)); ev.stopPropagation(); }
+    else if (tool === 'sample') { ev.stopPropagation(); }
+  }, true);
+
+  host.addEventListener('pointerup', function (ev) {
+    if (ev.target !== canvas) return;
+    var dua = gesture;
+    ptrs.delete(ev.pointerId);
+    if (ptrs.size === 0) gesture = false;
+    if (!press || press.id !== ev.pointerId) return;
+    var p = press; press = null;
+    if (dua) return;
+    if (tool === 'annotate') {
+      ev.stopPropagation();
+      if (cur && cur.length > 1) strokes.push(cur);
+      cur = null;
+      return;
+    }
+    if (tool === 'cursor') { ev.stopPropagation(); return; }
+    if (tool === 'sample') { ev.stopPropagation(); if (!p.moved) { var uv = uvDariTitik(canvas, ev); sampelUV(uv[0], uv[1]); } return; }
+    if (tool === 'move') {
+      // Ketuk saja tidak memilih apa pun. Seret tetap menggeser seleksi lewat kode bawaan.
+      if (!p.moved) { ev.stopPropagation(); if (E()) E().drag = null; }
+    }
+  }, true);
+
+  host.addEventListener('pointercancel', function (ev) {
+    ptrs.delete(ev.pointerId);
+    if (ptrs.size === 0) gesture = false;
+    if (press && press.id === ev.pointerId) press = null;
+    cur = null;
+  }, true);
+  return true;
+}
+
+function loop() {
+  try { gambar(); } catch (e) { /* overlay tidak boleh menghentikan app */ }
+  requestAnimationFrame(loop);
+}
+
+// Untuk tes dan untuk Snap Cursor (app_custom/24_uv_snap.js)
+window.uvToolApi = {
+  set: setTool,
+  get: function () { return tool; },
+  cursor: function () { return cursorUV.slice(); },
+  setCursor: function (u, v) { cursorUV = [u, v]; },
+  strokeCount: function () { return strokes.length; },
+  sample: sampelUV
+};
+
+setTool('select');
+var tries = 0;
+(function tunggu() {
+  var ok = pasangOverlay() && install();
+  if (ok) { loop(); return; }
   if (tries++ < 120) setTimeout(tunggu, 250);
 })();
 })();
