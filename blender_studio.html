@@ -1147,12 +1147,8 @@
               <button class="blender-btn active" id="uv-sync">Sync</button>
             </div>
             <div style="font-size: 9px; color: #888; margin-top: 3px;">Tap to select, drag selection to move UV.</div>
-            <div style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; align-items: center;">
+            <div style="display: flex; gap: 3px; margin-top: 4px;">
               <button class="blender-btn" id="uv-bg-open">Open Image</button>
-              <button class="blender-btn" id="uv-bg-clear">Clear Image</button>
-              <button class="blender-btn" id="uv-bg-as-tex">Use as Texture</button>
-              <span style="font-size: 9px; color: #aaa;">Opacity</span>
-              <input type="range" id="uv-bg-alpha" min="0" max="1" step="0.05" value="0.5" style="width: 60px;" />
             </div>
             <input type="file" id="uv-bg-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;" />
             <div style="display: flex; gap: 3px; margin-top: 4px;">
@@ -25531,7 +25527,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 8b16ceb' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio f6b49a7' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
