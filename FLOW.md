@@ -21,9 +21,9 @@ Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun at
 1. Issue dibuat dari formulir "Permintaan robot" di `main`. Label `robot` otomatis terpasang.
 2. Buat branch `robot/<nomor>` dari `blend-multiversion-reader`.
 3. Ubah kode di `split/` dengan batas pembacaan di bawah.
-4. Push. Build HTML berjalan otomatis. Hasilnya masuk ke Issue sebagai komentar, dengan tautan HTML.
+4. Push. Build HTML berjalan otomatis. Hasilnya masuk ke Issue sebagai komentar, dengan tautan unduhan HTML.
 5. Cek HTML di HP. Kalau sesuai, buat PR `robot/<nomor>` ke `blend-multiversion-reader`.
-6. Di deskripsi PR, tulis `Closes #<nomor>`. Issue akan tertutup otomatis saat PR di-merge.
+6. Di deskripsi PR, tulis `Closes #<nomor>`. Workflow `close-issue-on-merge.yml` menutup Issue saat PR di-merge ke `blend-multiversion-reader`. GitHub tidak menutupnya sendiri di sini, karena branch default adalah `main`.
 7. Merge dengan **Squash and merge**. Judul PR harus menjelaskan perubahannya, bukan nama branch.
 
 ## Membuat PR
@@ -73,3 +73,5 @@ Aturan kerja untuk proyek ini. Dibaca di awal setiap sesi, termasuk oleh akun at
 ## Riwayat perubahan aturan
 - 03 Des 2026: branch dasar diubah dari `chore/flow-otomatis` ke `blend-multiversion-reader`. Penutupan Issue otomatis dan hapus branch otomatis ditambahkan.
 - 03 Des 2026: aturan temuan penyebab error ditambahkan, dengan folder `docs/findings/`.
+- 03 Des 2026: penutupan Issue pindah ke workflow `close-issue-on-merge.yml`, karena GitHub hanya menutup Issue otomatis saat merge ke branch default (`main`). Langkah 6 diperbarui. Perubahan dibuat dari chat.
+- 03 Des 2026: unduhan HTML dipindah ke aset release preview per branch (`preview-robot-<nomor>`), karena link biasa tidak memulai unduhan di HP. Perubahan dibuat dari chat.
