@@ -315,6 +315,10 @@
       top: 38px;
       left: 6px;
       background: rgba(36, 36, 36, 0.9);
+      max-height: calc(100% - 52px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
       border: 1px solid #141414;
       border-radius: 6px;
       padding: 3px;
@@ -338,6 +342,10 @@
     }
     .tool-btn:hover { background: #444; color: #fff; }
     .tool-btn.active { background: var(--accent-blue); color: #fff; }
+
+    @media (pointer: coarse) {
+      .tool-btn { width: 36px; height: 36px; }
+    }
 
     /* CAMERA AXIS GIZMO BUTTONS */
     #axis-nav-widget {
@@ -25522,7 +25530,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 1b3c007' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 12e05ec' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView

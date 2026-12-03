@@ -2,11 +2,13 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 03 Dec 2026 14:00 WIB (`1b3c007`) Uji coba: workflow build-html.yml dengan unduhan aset release di robot/14 (atas permintaan pengguna)
-- 03 Dec 2026 13:20 WIB (`b4fb84f`) Tambah temuan ketuk area kosong ke daftar temuan (Issue #14)
-- 03 Dec 2026 13:20 WIB (`5708e36`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 13:20 WIB (`14c2762`) Ketuk area kosong: tutup panel operasi dan hapus seleksi di Object Mode (Issue #14)
-- 03 Dec 2026 13:19 WIB (`140e05a`) Catat temuan: ketuk area kosong tidak menutup panel dan gizmo tetap ada (Issue #14)
+- 03 Dec 2026 14:15 WIB (`12e05ec`) Tambah temuan toolbar viewport 3D ke daftar temuan (Issue #21)
+- 03 Dec 2026 14:15 WIB (`f490177`) Toolbar kiri viewport 3D bisa di-scroll dan tombolnya lebih besar di layar sentuh (Issue #21)
+- 03 Dec 2026 14:14 WIB (`7e5e238`) Catat temuan: toolbar kiri viewport 3D tidak bisa di-scroll dan tombolnya kecil di HP (Issue #21)
+- 03 Dec 2026 14:12 WIB (`477cb23`) Tutup Issue otomatis lewat workflow saat PR di-merge (chore) (#20)
+- 03 Dec 2026 14:06 WIB (`1346271`) Robot/14 Fix mengetuk area kosong (#18)
+- 03 Dec 2026 14:00 WIB (`37b8474`) Workflow build-html.yml: upload HTML ke aset release preview per branch agar unduhan langsung mulai (perubahan dicatat dari chat atas permintaan pengguna) (#17)
+- 03 Dec 2026 13:53 WIB (`c8ac12b`) Perubahan workflow build-html.yml: komentar Issue memuat link raw untuk unduh langsung di HP (Issue: permintaan pengguna, dicatat dari chat) (#16)
 - 03 Dec 2026 13:06 WIB (`0eea871`) Robot/12 (#13)
 - 03 Dec 2026 12:47 WIB (`5332ec1`) FLOW.md: tambah aturan temuan penyebab error (docs/findings)
 - 03 Dec 2026 12:47 WIB (`3187a99`) docs/findings: folder catatan penyebab error, aturan, dan template
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 13:52 WIB (`166e77c`) Acuan UV: pakai Blender 3.4.1 resmi (bukan bpy dari PyPI yang tidak tersedia)
 - 02 Dec 2026 13:49 WIB (`c8b0c8b`) Diagnosa bpy: perbaiki YAML (sementara)
 - 02 Dec 2026 13:45 WIB (`e73b5a3`) Diagnosa: jalankan saat push (sementara)
-- 02 Dec 2026 13:40 WIB (`592a0b7`) Diagnosa: versi bpy di PyPI (sementara)
-- 02 Dec 2026 13:37 WIB (`d43050a`) Acuan UV: unwrap Object_7 oleh Blender 3.4 (bpy) di CI sebagai pembanding
