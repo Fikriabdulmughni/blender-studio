@@ -4,7 +4,8 @@ name: Build HTML
 # memperbarui bagian AUTO di STATUS.md, membuat INDEX.md (tools/make_index.py), lalu mengkomitnya.
 # Dijalankan otomatis saat split/ berubah di branch kerja, atau manual dari tab Actions.
 # Kalau tes gagal, atau fitur FBX hilang dari HTML, build dihentikan dan tidak ada yang dikomit.
-# Di branch robot/<nomor>, hasilnya juga dikirim sebagai komentar ke Issue <nomor>.
+# Di branch robot/<nomor>, hasilnya di-upload ke release preview (aset yang bisa langsung diunduh)
+# dan dikirim sebagai komentar ke Issue <nomor>.
 on:
   push:
     branches: [blend-multiversion-reader, "chore/**", "robot/**"]
@@ -106,16 +107,22 @@ jobs:
       - name: Buat INDEX.md
         run: python3 tools/make_index.py
 
-      - name: Kirim hasil ke Issue (hanya branch robot/<nomor>)
+      - name: Upload ke release preview dan kirim hasil ke Issue (hanya branch robot/<nomor>)
         if: startsWith(github.ref_name, 'robot/')
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.ref_name }}
         run: |
           N="${BRANCH#robot/}"
+          TAG="preview-${BRANCH//\//-}"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "Preview $BRANCH" --notes "Preview otomatis dari branch $BRANCH. Diganti setiap build." || \
+            echo "Gagal membuat release $TAG"
+          gh release upload "$TAG" blender_studio.html --repo "$GITHUB_REPOSITORY" --clobber || echo "Gagal upload ke release $TAG"
+          DL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/blender_studio.html"
           URL="https://github.com/${GITHUB_REPOSITORY}/blob/${BRANCH}/blender_studio.html"
-          RAW="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${BRANCH}/blender_studio.html"
-          BODY=$(printf 'Build HTML selesai untuk branch `%s`.\n\nHasil: build dan tes lulus.\nDownload HTML di HP (ketuk sekali): %s\nLihat di GitHub: %s\n\n```\n%s\n```' "$BRANCH" "$RAW" "$URL" "$(cat build-info.txt)")
+          BODY=$(printf 'Build HTML selesai untuk branch `%s`.\n\nHasil: build dan tes lulus.\nDownload HTML di HP (ketuk sekali): %s\nLihat di GitHub: %s\n\n```\n%s\n```' "$BRANCH" "$DL" "$URL" "$(cat build-info.txt)")
           gh issue comment "$N" --repo "$GITHUB_REPOSITORY" --body "$BODY" || echo "Gagal kirim komentar ke Issue $N"
 
       - name: Buat RIWAYAT_OTOMATIS.md dari git log
