@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 04 Dec 2026 20:41 WIB (`1bd904e`) Solid: sisi kubus rata (Phong flat, bukan Lambert), warna Edit Mode dan Outliner seperti Blender 3.4.1 (Issue #32)
+- 04 Dec 2026 20:30 WIB (`9c6cb84`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 20:30 WIB (`8022315`) Viewport: sumbu, grid, dan warna seleksi seperti Blender 3.4.1 (Issue #32)
 - 04 Dec 2026 20:28 WIB (`086d326`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 20:28 WIB (`7518576`) Seleksi: outline siluet seperti Blender (Issue #32)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU

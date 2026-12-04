@@ -535,17 +535,19 @@
       border-radius: 3px;
       cursor: pointer;
       font-size: 10px;
-      color: #d4d4d4;
+      color: #c3c3c3; /* Outliner Blender 3.4.1: text */
     }
     .outliner-row:hover { background: #333; }
+    /* Outliner Blender 3.4.1: objek aktif = latar #334d80, nama #ffaf29 */
     .outliner-row.selected {
-      background: #4772b3;
-      color: #fff;
+      background: #334d80;
+      color: #ffaf29;
       font-weight: 600;
     }
+    /* Objek terpilih (tidak aktif) = latar #1d314d, nama #e96a00 */
     .outliner-row.multi {
-      background: #2c4466;
-      color: #fff;
+      background: #1d314d;
+      color: #e96a00;
     }
     .outliner-row.editing { background: #4772b3; color: #fff; font-weight: 600; }
     .outliner-row.drop { outline: 1px dashed #60a5fa; outline-offset: -1px; }
@@ -22134,7 +22136,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (pts.length) {
           const pg = new THREE.BufferGeometry();
           pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-          editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff9900, size: 7, sizeAttenuation: false, depthTest: false }));
+          editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff7a00, size: 7, sizeAttenuation: false, depthTest: false }));
           editHighlightHelper.renderOrder = 10;
           scene.add(editHighlightHelper);
         }
@@ -22149,7 +22151,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (fv.length) {
           const fg = new THREE.BufferGeometry();
           fg.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3));
-          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xff9900, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
         }
@@ -23624,9 +23626,13 @@ function bevelEdges(mesh, pairs, w, segs) {
             opacity: 1.0,
             side: THREE.DoubleSide
           });
-          solidMaterial = new THREE.MeshLambertMaterial({
+          // Phong tanpa specular: diffuse sama dengan Lambert. MeshLambertMaterial tidak mendukung flatShading
+          // (normal yang dihaluskan membuat sisi kubus bergradasi), jadi Solid memakai Phong agar sisi rata seperti Blender.
+          solidMaterial = new THREE.MeshPhongMaterial({
             color: new THREE.Color(customColor),
-            flatShading: true, // sisi kubus rata seperti Blender Solid (tanpa gradasi dari normal yang dihaluskan)
+            flatShading: true,
+            specular: 0x000000,
+            shininess: 0,
             transparent: true,
             opacity: 1.0,
             side: THREE.DoubleSide
@@ -24092,8 +24098,8 @@ function bevelEdges(mesh, pairs, w, segs) {
       function purgeEditOverlays() {
         const dead = [];
         scene.children.forEach(c => {
-          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.35 && c.material.transparent;
-          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff9900;
+          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
+          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
           if (isFaceOverlay || isVertHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
@@ -24320,7 +24326,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         });
         const pg = new THREE.BufferGeometry();
         pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-        editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff9900, size: 7, sizeAttenuation: false, depthTest: false }));
+        editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff7a00, size: 7, sizeAttenuation: false, depthTest: false }));
         editHighlightHelper.renderOrder = 10;
         scene.add(editHighlightHelper);
 
@@ -24345,7 +24351,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (faceVerts.length) {
           const fg = new THREE.BufferGeometry();
           fg.setAttribute('position', new THREE.Float32BufferAttribute(faceVerts, 3));
-          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xff9900, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
         }
@@ -25596,7 +25602,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 8022315' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 1bd904e' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
