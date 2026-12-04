@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 04 Dec 2026 20:30 WIB (`8022315`) Viewport: sumbu, grid, dan warna seleksi seperti Blender 3.4.1 (Issue #32)
+- 04 Dec 2026 20:28 WIB (`086d326`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 20:28 WIB (`7518576`) Seleksi: outline siluet seperti Blender (Issue #32)
 - 04 Dec 2026 20:26 WIB (`aee903d`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 20:25 WIB (`9c504f7`) Solid & seleksi seperti Blender (Issue #32)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
 - 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
-- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
