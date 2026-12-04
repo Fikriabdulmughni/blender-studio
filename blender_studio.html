@@ -23570,7 +23570,7 @@ function bevelEdges(mesh, pairs, w, segs) {
           if (!geo.attributes.normal) geo.computeVertexNormals();
           if (!geo.attributes.uv) computeBoxUVs(geo);
           if (allowIndex && !geo.attributes.skinIndex) {
-            polyInit = buildPlainPolyFromGeometry(geo);
+            polyInit = buildPlainPolyFromGeometry(geo, type === 'imported');
             geo = polyToIndexedGeometry(polyInit);
           }
 
@@ -25553,7 +25553,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9bf4465' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 94bc84a' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView

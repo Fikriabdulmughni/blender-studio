@@ -2,6 +2,11 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 04 Dec 2026 14:39 WIB (`94bc84a`) Impor glTF: pertahankan triangle asli (triangulasi dan titik T-junction tidak berubah) (Issue #28)
+- 04 Dec 2026 14:36 WIB (`a90ba90`) tambah dua temuan impor glTF ke daftar findings (Issue #28)
+- 04 Dec 2026 14:36 WIB (`0abbfba`) catat temuan: triangulasi ulang saat impor glTF (Issue #28, menunggu keputusan)
+- 04 Dec 2026 14:35 WIB (`3876e40`) catat temuan: impor glTF tidak membawa roughness dan metallic (Issue #28)
+- 04 Dec 2026 14:34 WIB (`01f487d`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 14:34 WIB (`9bf4465`) Impor glTF: roughness dan metallic dari file ikut terbawa ke material (Issue #28)
 - 04 Dec 2026 14:11 WIB (`9c8a4c2`) Robot/25 (#27)
 - 03 Dec 2026 16:04 WIB (`d687de3`) Robot/15 (#26)
@@ -77,8 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
 - 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
 - 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
-- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
-- 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
-- 02 Dec 2026 14:01 WIB (`dcb4343`) Docs: UV-1 acuan Blender 3.4.1 sudah dibuat di CI
-- 02 Dec 2026 13:57 WIB (`0a1df27`) Acuan UV: perbaiki pemilihan objek Object_7 (ada dua node bernama sama)
-- 02 Dec 2026 13:52 WIB (`166e77c`) Acuan UV: pakai Blender 3.4.1 resmi (bukan bpy dari PyPI yang tidak tersedia)
