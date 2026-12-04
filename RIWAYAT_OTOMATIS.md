@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 04 Dec 2026 08:55 WIB (`803e04a`) UV: toolbar kiri tidak menangkap sentuhan di area kosong, pinch dan geser di kanvas tetap jalan (Issue #25)
+- 04 Dec 2026 08:41 WIB (`4371718`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 08:41 WIB (`2ab0457`) Undo UV: zoom dan seleksi tidak berubah saat undo/redo (objek dibangun ulang dengan id sementara) (Issue #25)
 - 04 Dec 2026 00:09 WIB (`b1de84f`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 00:09 WIB (`64e0c8d`) UV Pulau/Sisi: geser seleksi yang sudah terpilih (seperti Blender), tap tidak memilih ulang saat digeser (Issue #25)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
 - 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
-- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)

@@ -25553,7 +25553,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 2ab0457' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 803e04a' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -36739,7 +36739,10 @@ var tries = 0;
 (function () {
   'use strict';
   var css = [
-    '#uv-toolbar { top: 56px !important; }'
+    '#uv-toolbar { top: 56px !important; }',
+    // Area kosong toolbar tidak menangkap sentuhan: pinch, geser, dan tap di kanvas tetap jalan
+    '#uv-toolbar { pointer-events: none; }',
+    '#uv-toolbar > * { pointer-events: auto; }'
   ].join('\n');
   var st = document.createElement('style');
   st.id = 'uv-fixes-css';
