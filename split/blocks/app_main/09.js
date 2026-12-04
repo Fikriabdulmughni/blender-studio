@@ -658,7 +658,7 @@
           if (!isAct && !outlinerSel.has(o.id)) return;
           const line = new THREE.LineSegments(
             new THREE.EdgesGeometry(o.mesh.geometry, 30),
-            new THREE.LineBasicMaterial({ color: (typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa33 : 0xc77a1f), depthTest: false, transparent: true })
+            new THREE.LineBasicMaterial({ color: (typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa40 : 0xed5700), depthTest: false, transparent: true })
           );
           line.renderOrder = 998;
           line.raycast = () => {};

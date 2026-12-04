@@ -453,6 +453,14 @@
         // Material Preview: cahaya sedikit diredupkan agar warna tidak pucat dan bidang punya kontras (mirip Blender)
         // Solid: cahaya sedikit diredupkan supaya sisi-sisi kubus tetap terbaca (Blender Solid tidak putih polos)
         const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : (state.shadingMode === 'solid' ? 0.45 : 1);
+        // Solid seperti Blender hanya memakai studio light: lampu titik/sorot dari scene disembunyikan sementara
+        // (jika tidak, permukaan rata mendapat gradasi dari jarak lampu). Lampu yang disembunyikan user tidak diubah.
+        const sceneLightsOn = finalRender || state.shadingMode !== 'solid';
+        scene.traverse(o => {
+          if (!(o.isPointLight || o.isSpotLight)) return;
+          if (!sceneLightsOn && o.visible) { o.visible = false; o.userData.hiddenBySolid = true; }
+          else if (sceneLightsOn && o.userData.hiddenBySolid) { o.visible = true; o.userData.hiddenBySolid = false; }
+        });
         if ((state.lightScale || 1) !== wantScale) {
           state.lightScale = wantScale;
           hemiLight.intensity = 0.75 * wantScale;

@@ -229,6 +229,7 @@
           });
           solidMaterial = new THREE.MeshLambertMaterial({
             color: new THREE.Color(customColor),
+            flatShading: true, // sisi kubus rata seperti Blender Solid (tanpa gradasi dari normal yang dihaluskan)
             transparent: true,
             opacity: 1.0,
             side: THREE.DoubleSide
