@@ -406,7 +406,7 @@
         if (pts.length) {
           const pg = new THREE.BufferGeometry();
           pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-          editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff9900, size: 7, sizeAttenuation: false, depthTest: false }));
+          editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff7a00, size: 7, sizeAttenuation: false, depthTest: false }));
           editHighlightHelper.renderOrder = 10;
           scene.add(editHighlightHelper);
         }
@@ -421,7 +421,7 @@
         if (fv.length) {
           const fg = new THREE.BufferGeometry();
           fg.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3));
-          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xff9900, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
         }

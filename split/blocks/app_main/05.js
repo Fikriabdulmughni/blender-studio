@@ -227,9 +227,13 @@
             opacity: 1.0,
             side: THREE.DoubleSide
           });
-          solidMaterial = new THREE.MeshLambertMaterial({
+          // Phong tanpa specular: diffuse sama dengan Lambert. MeshLambertMaterial tidak mendukung flatShading
+          // (normal yang dihaluskan membuat sisi kubus bergradasi), jadi Solid memakai Phong agar sisi rata seperti Blender.
+          solidMaterial = new THREE.MeshPhongMaterial({
             color: new THREE.Color(customColor),
-            flatShading: true, // sisi kubus rata seperti Blender Solid (tanpa gradasi dari normal yang dihaluskan)
+            flatShading: true,
+            specular: 0x000000,
+            shininess: 0,
             transparent: true,
             opacity: 1.0,
             side: THREE.DoubleSide
@@ -695,8 +699,8 @@
       function purgeEditOverlays() {
         const dead = [];
         scene.children.forEach(c => {
-          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.35 && c.material.transparent;
-          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff9900;
+          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
+          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
           if (isFaceOverlay || isVertHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
