@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 04 Dec 2026 20:25 WIB (`9c504f7`) Solid & seleksi seperti Blender (Issue #32)
+- 04 Dec 2026 20:24 WIB (`9e1eceb`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 20:23 WIB (`fbfeaea`) Solid: cahaya diredupkan (skala 0.45) supaya sisi kubus terbaca (Issue #32)
 - 04 Dec 2026 20:15 WIB (`c4e0a56`) Robot/29 (#31)
 - 04 Dec 2026 14:46 WIB (`35405c9`) Robot/28 (#30)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
 - 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
 - 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
-- 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
-- 02 Dec 2026 14:01 WIB (`dcb4343`) Docs: UV-1 acuan Blender 3.4.1 sudah dibuat di CI

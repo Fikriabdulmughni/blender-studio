@@ -20422,6 +20422,14 @@ function bevelEdges(mesh, pairs, w, segs) {
         // Material Preview: cahaya sedikit diredupkan agar warna tidak pucat dan bidang punya kontras (mirip Blender)
         // Solid: cahaya sedikit diredupkan supaya sisi-sisi kubus tetap terbaca (Blender Solid tidak putih polos)
         const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : (state.shadingMode === 'solid' ? 0.45 : 1);
+        // Solid seperti Blender hanya memakai studio light: lampu titik/sorot dari scene disembunyikan sementara
+        // (jika tidak, permukaan rata mendapat gradasi dari jarak lampu). Lampu yang disembunyikan user tidak diubah.
+        const sceneLightsOn = finalRender || state.shadingMode !== 'solid';
+        scene.traverse(o => {
+          if (!(o.isPointLight || o.isSpotLight)) return;
+          if (!sceneLightsOn && o.visible) { o.visible = false; o.userData.hiddenBySolid = true; }
+          else if (sceneLightsOn && o.userData.hiddenBySolid) { o.visible = true; o.userData.hiddenBySolid = false; }
+        });
         if ((state.lightScale || 1) !== wantScale) {
           state.lightScale = wantScale;
           hemiLight.intensity = 0.75 * wantScale;
@@ -23607,6 +23615,7 @@ function bevelEdges(mesh, pairs, w, segs) {
           });
           solidMaterial = new THREE.MeshLambertMaterial({
             color: new THREE.Color(customColor),
+            flatShading: true, // sisi kubus rata seperti Blender Solid (tanpa gradasi dari normal yang dihaluskan)
             transparent: true,
             opacity: 1.0,
             side: THREE.DoubleSide
@@ -25576,7 +25585,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio fbfeaea' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9c504f7' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27616,7 +27625,7 @@ function writeGLTF(model, asBinary) {
           if (!isAct && !outlinerSel.has(o.id)) return;
           const line = new THREE.LineSegments(
             new THREE.EdgesGeometry(o.mesh.geometry, 30),
-            new THREE.LineBasicMaterial({ color: (typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa33 : 0xc77a1f), depthTest: false, transparent: true })
+            new THREE.LineBasicMaterial({ color: (typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa40 : 0xed5700), depthTest: false, transparent: true })
           );
           line.renderOrder = 998;
           line.raycast = () => {};
