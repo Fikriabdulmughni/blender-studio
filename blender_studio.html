@@ -25553,7 +25553,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 47e1ee0' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9bf4465' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -26295,6 +26295,7 @@ function writeGLTF(model, asBinary) {
           if (isBoneNode && boneByName.has(node.name)) { nodeToCreated.set(node, boneByName.get(node.name)); dedupNodes.add(node); return; }
           let clonedGeo = null;
           let colorHex = '#cccccc';
+          let matRough = null, matMetal = null;
 
           if (isMeshNode) {
             clonedGeo = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
@@ -26302,6 +26303,8 @@ function writeGLTF(model, asBinary) {
             if (!clonedGeo.attributes.normal) clonedGeo.computeVertexNormals();
             const mat = Array.isArray(node.material) ? node.material[0] : node.material;
             if (mat && mat.color) colorHex = '#' + mat.color.getHexString();
+            if (mat && typeof mat.roughness === 'number') matRough = mat.roughness;
+            if (mat && typeof mat.metalness === 'number') matMetal = mat.metalness;
           }
 
           const bKind = node.userData && node.userData.blenderKind;
@@ -26318,6 +26321,10 @@ function writeGLTF(model, asBinary) {
             !(clonedGeo && clonedGeo.attributes.skinIndex)
           );
 
+          if (isMeshNode && created.pbrMaterial) {
+            if (matRough !== null) created.pbrMaterial.roughness = matRough;
+            if (matMetal !== null) created.pbrMaterial.metalness = matMetal;
+          }
           created.mesh.position.copy(node.position);
           created.mesh.quaternion.copy(node.quaternion);
           created.mesh.scale.copy(node.scale);
