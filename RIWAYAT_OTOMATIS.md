@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 04 Dec 2026 12:19 WIB (`47e1ee0`) UV Sisi/Pulau: tap tidak menelan pointerup (jari hantu membuat geser terkunci), tap dan press di tepi muka tetap memilih (Issue #25)
+- 04 Dec 2026 08:56 WIB (`ff5f551`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 08:55 WIB (`1541a3a`) UV: pinch lalu angkat satu jari tidak lagi menelan geser; angkat jari terakhir tidak menghapus seleksi (Issue #25)
 - 04 Dec 2026 08:55 WIB (`b8a93bc`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 08:55 WIB (`803e04a`) UV: toolbar kiri tidak menangkap sentuhan di area kosong, pinch dan geser di kanvas tetap jalan (Issue #25)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
 - 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
-- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
-- 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
