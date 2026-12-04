@@ -106,6 +106,11 @@ function tap(canvas, ev) {
   } else {
     var uv = h.uvFromCanvas(canvas, x, y);
     var fi = faceAt(poly, uv[0], uv[1]);
+    if (fi < 0) {
+      // tap di tepi/sudut muka: pakai muka dari sisi terdekat
+      var pe = pickEdge(canvas, x, y, poly, dpr);
+      if (pe) fi = parseInt(pe[0], 10);
+    }
     if (fi >= 0) {
       keys = [];
       islandFaces(poly, fi).forEach(function (f) {
@@ -131,6 +136,33 @@ window.uvSetMode = function (id) {
 // Jumlah jari yang sedang menyentuh kanvas, dan apakah sudah ada gerakan dua jari
 var ptrs = new Set();
 var gesture = false;
+// Titik tekan berada di atas seleksi yang sudah ada? Kalau ya, geseran memindahkan seleksi (seperti Blender).
+var pressSel = false;
+
+function pressOnSelection(canvas, ev) {
+  var h = H(), e = E();
+  var o = h.uvEditObj(); if (!o || !e || !e.sel || !e.sel.size) return false;
+  var poly = h.getPoly(o);
+  var r = canvas.getBoundingClientRect();
+  var x = (ev.clientX - r.left) * canvas.width / r.width;
+  var y = (ev.clientY - r.top) * canvas.height / r.height;
+  var keys = [];
+  if (e.mode === 'edge') {
+    keys = pickEdge(canvas, x, y, poly, window.devicePixelRatio || 1) || [];
+  } else {
+    var uv = h.uvFromCanvas(canvas, x, y);
+    var fi = faceAt(poly, uv[0], uv[1]);
+    if (fi < 0) {
+      // di tepi/sudut muka: pakai sisi terdekat
+      var pe = pickEdge(canvas, x, y, poly, window.devicePixelRatio || 1) || [];
+      return pe.some(function (k) { return e.sel.has(k); });
+    }
+    islandFaces(poly, fi).forEach(function (f) {
+      for (var k = 0; k < poly.faces[f].length; k++) keys.push(f + ':' + k);
+    });
+  }
+  return keys.some(function (k) { return e.sel.has(k); });
+}
 
 function install() {
   var canvas = document.getElementById('uv-preview-canvas');
@@ -141,6 +173,7 @@ function install() {
   host.addEventListener('pointerdown', function (ev) {
     if (ev.target !== canvas) return;
     ptrs.add(ev.pointerId);
+    pressSel = ptrs.size === 1 && special() && pressOnSelection(canvas, ev);
     if (ptrs.size >= 2) gesture = true;
     // Satu jari: biarkan kode bawaan mencatat sentuhan. Gerakannya dihentikan di bawah.
   }, true);
@@ -148,18 +181,21 @@ function install() {
   host.addEventListener('pointermove', function (ev) {
     if (ev.target !== canvas || !special()) return;
     // Satu jari di mode Sisi dan Pulau: jangan geser UV. Dua jari: biarkan (geser dan cubit).
-    if (ptrs.size <= 1 && !gesture) ev.stopPropagation();
+    if (ptrs.size <= 1 && !gesture && !pressSel) ev.stopPropagation();
   }, true);
 
   host.addEventListener('pointerup', function (ev) {
     if (ev.target !== canvas) return;
     var satuJari = ptrs.size === 1 && !gesture;
     ptrs.delete(ev.pointerId);
-    if (special() && satuJari) {
-      ev.stopPropagation();
+    var digeser = pressSel && E().drag && E().drag.moved;
+    if (special() && satuJari && !digeser) {
+      // Jangan stopPropagation: base (uvPointerUp) harus tetap menghapus id jari, kalau tidak jari hantu
+      // membuat gestur 'terkunci' dan menelan geseran satu jari.
       E().drag = null;
       tap(canvas, ev);
     }
+    if (ptrs.size === 0) pressSel = false;
     if (ptrs.size === 0) gesture = false;
   }, true);
 

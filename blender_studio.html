@@ -1147,12 +1147,8 @@
               <button class="blender-btn active" id="uv-sync">Sync</button>
             </div>
             <div style="font-size: 9px; color: #888; margin-top: 3px;">Tap to select, drag selection to move UV.</div>
-            <div style="display: flex; flex-wrap: wrap; gap: 3px; margin-top: 4px; align-items: center;">
+            <div style="display: flex; gap: 3px; margin-top: 4px;">
               <button class="blender-btn" id="uv-bg-open">Open Image</button>
-              <button class="blender-btn" id="uv-bg-clear">Clear Image</button>
-              <button class="blender-btn" id="uv-bg-as-tex">Use as Texture</button>
-              <span style="font-size: 9px; color: #aaa;">Opacity</span>
-              <input type="range" id="uv-bg-alpha" min="0" max="1" step="0.05" value="0.5" style="width: 60px;" />
             </div>
             <input type="file" id="uv-bg-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;" />
             <div style="display: flex; gap: 3px; margin-top: 4px;">
@@ -24811,13 +24807,13 @@ function bevelEdges(mesh, pairs, w, segs) {
           const u = poly.faceUV[fi];
           uv.push(u ? u[k][0] : 0, u ? u[k][1] : 0);
         }));
-        return { v: encF32(v), f: poly.faces.map(f => f.slice()), uv: encF32(uv), uvFlag: poly.faceUV.map(x => x !== null), seams: poly.seams ? [...poly.seams] : [], pins: poly.pins ? [...poly.pins] : [], faceMat: (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat.slice() : null };
+        return { v: encF32(v), f: poly.faces.map(f => f.slice()), uv: encF64(uv), uvFlag: poly.faceUV.map(x => x !== null), seams: poly.seams ? [...poly.seams] : [], pins: poly.pins ? [...poly.pins] : [], faceMat: (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat.slice() : null };
       }
       function unpackPoly(pk) {
         const v = decF32(pk.v);
         const verts = [];
         for (let i = 0; i < v.length; i += 3) verts.push([v[i], v[i + 1], v[i + 2]]);
-        const all = decF32(pk.uv);
+        const all = decF64(pk.uv);
         let c = 0;
         const faceUV = pk.f.map((f, fi) => {
           const out = f.map(() => [all[c++], all[c++]]);
@@ -24840,6 +24836,19 @@ function bevelEdges(mesh, pairs, w, segs) {
         let s = '';
         for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
         return btoa(s);
+      }
+      function encF64(arr) {
+        const f = arr instanceof Float64Array ? arr : Float64Array.from(arr);
+        const u8 = new Uint8Array(f.buffer, f.byteOffset, f.byteLength);
+        let s = '';
+        for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+        return btoa(s);
+      }
+      function decF64(b64) {
+        const bin = atob(b64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        return new Float64Array(u8.buffer);
       }
       function decF32(b64) {
         const bin = atob(b64);
@@ -25047,7 +25056,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       let numScrubNoHist = false; // diset modul geser angka saat 'change' terakhir (satu geseran = satu undo)
       function pushHistory(label = 'Edit') {
         if (isRestoringHistory || numScrubNoHist) return;
-        undoStack.push({ label, snap: captureSceneSnapshot() });
+        undoStack.push({ label, snap: captureSceneSnapshot(), uv: captureUvSel() });
         if (undoStack.length > 32) undoStack.shift();
         // Batasi total ukuran riwayat agar memori HP tidak habis
         let undoChars = 0;
@@ -25057,11 +25066,22 @@ function bevelEdges(mesh, pairs, w, segs) {
         refreshUndoHistoryPanel();
       }
 
+      function captureUvSel() {
+        return { sel: [...uvEd.sel], es: state.editSelection ? JSON.parse(JSON.stringify(state.editSelection)) : null };
+      }
+      function restoreUvSel(u) {
+        if (!u) return;
+        state.editSelection = u.es ? JSON.parse(JSON.stringify(u.es)) : null;
+        uvEd.sel = new Set(u.sel || []);
+        try { updateEditSelectionVisuals(); } catch (err) { /* tampilan diperbarui saat frame berikutnya */ }
+      }
       function undoAction() {
         if (!undoStack.length) { showToast('Nothing to Undo'); return; }
         const entry = undoStack.pop();
-        redoStack.push({ label: entry.label, snap: captureSceneSnapshot() });
-        restoreSceneSnapshot(entry.snap);
+        redoStack.push({ label: entry.label, snap: captureSceneSnapshot(), uv: captureUvSel() });
+        window.__uvRestoring = true;
+        try { restoreSceneSnapshot(entry.snap); } finally { window.__uvRestoring = false; }
+        restoreUvSel(entry.uv);
         showToast('Undo: ' + entry.label);
         refreshUndoHistoryPanel();
       }
@@ -25069,8 +25089,10 @@ function bevelEdges(mesh, pairs, w, segs) {
       function redoAction() {
         if (!redoStack.length) { showToast('Nothing to Redo'); return; }
         const entry = redoStack.pop();
-        undoStack.push({ label: entry.label, snap: captureSceneSnapshot() });
-        restoreSceneSnapshot(entry.snap);
+        undoStack.push({ label: entry.label, snap: captureSceneSnapshot(), uv: captureUvSel() });
+        window.__uvRestoring = true;
+        try { restoreSceneSnapshot(entry.snap); } finally { window.__uvRestoring = false; }
+        restoreUvSel(entry.uv);
         showToast('Redo: ' + entry.label);
         refreshUndoHistoryPanel();
       }
@@ -25531,7 +25553,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 8b16ceb' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 47e1ee0' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27683,9 +27705,10 @@ function writeGLTF(model, asBinary) {
         if (!o) { ctx.fillStyle = '#888'; ctx.font = (12 * dpr) + 'px sans-serif'; ctx.fillText('Select a mesh object', 12 * dpr, 24 * dpr); return; }
         const poly = getPoly(o);
         if (uvEd.objId !== o.id) {
-          uvEd.objId = o.id; uvEd.sel.clear();
-          uvFitView(); // objek baru: pusatkan dan perbesar semua pulau UV
-          return;
+          var pulih = !!window.__uvRestoring;
+          uvEd.objId = o.id;
+          if (!pulih) { uvEd.sel.clear(); uvFitView(); return; } // objek baru: pusatkan dan perbesar semua pulau UV
+          // undo/redo: objek dibangun ulang dengan id sementara; seleksi dipulihkan restoreUvSel
         }
         if (uvEd.sync) uvEd.sel = uvSelFromMesh(poly, o);
         const selSet = new Set(uvEd.sel);
@@ -27762,11 +27785,11 @@ function writeGLTF(model, asBinary) {
         keys.forEach(([fi, k]) => { const [u, v] = uvAt(poly, fi, k); su += u; sv += v; });
         return [su / keys.length, sv / keys.length];
       }
-      function uvTransform(fn) {
+      function uvTransform(fn, label) {
         const o = uvEditObj(); if (!o) return;
         const poly = getPoly(o);
         const keys = uvSelKeys(poly); if (!keys.length) { showToast('Select UVs first'); return; }
-        pushHistory('UV Edit');
+        pushHistory(label || 'Transform UV');
         const c = uvSelCenter(poly);
         for (const [fi, k] of keys) {
           const f = uvEnsure(poly, fi);
@@ -27781,7 +27804,7 @@ function writeGLTF(model, asBinary) {
       function uvProject(mode) {
         const o = uvEditObj(); if (!o) return;
         const poly = getPoly(o);
-        pushHistory('UV Edit');
+        pushHistory('UV Project ' + mode);
         let mnx = Infinity, mny = Infinity, mnz = Infinity, mxx = -Infinity, mxy = -Infinity, mxz = -Infinity;
         poly.verts.forEach(p => { mnx = Math.min(mnx, p[0]); mxx = Math.max(mxx, p[0]); mny = Math.min(mny, p[1]); mxy = Math.max(mxy, p[1]); mnz = Math.min(mnz, p[2]); mxz = Math.max(mxz, p[2]); });
         const rx = (mxx - mnx) || 1, ry = (mxy - mny) || 1, rz = (mxz - mnz) || 1;
@@ -27836,7 +27859,7 @@ function writeGLTF(model, asBinary) {
           if (!d.moved && Math.hypot(x - d.x0, y - d.y0) < 6) return;
           d.moved = true;
           if (uvSelKeys(poly).length === 0) return;
-          if (!d.started) { pushHistory('UV Edit'); d.started = true; }
+          if (!d.started) { pushHistory('Move UV'); d.started = true; }
           const [u0, v0] = uvFromCanvas(canvas, d.x, d.y), [u1, v1] = uvFromCanvas(canvas, x, y);
           uvMoveSelection(poly, u1 - u0, v1 - v0);
           d.x = x; d.y = y;
@@ -28034,6 +28057,14 @@ function writeGLTF(model, asBinary) {
       }
       function uvPointerUp(e) {
         const had = uvPtrs.delete(e.pointerId);
+        if (!uvPtrs.size && uvEd.drag && uvEd.drag.fromPinch && !uvEd.drag.moved) { uvEd.drag = null; return true; }
+        if (uvGesture && uvPtrs.size === 1 && !(uvEd.drag && uvEd.drag.pan)) {
+          // Setelah pinch, satu jari masih di layar: lanjut sebagai seretan baru dari posisinya sekarang
+          const [rx, ry] = [...uvPtrs.values()][0];
+          uvGesture = null;
+          uvEd.drag = { x0: rx, y0: ry, x: rx, y: ry, moved: false, started: false, fromPinch: true };
+          return true;
+        }
         if (!uvPtrs.size) uvGesture = null;
         if (uvEd.drag && uvEd.drag.pan) { uvEd.drag = null; return true; }
         return had && (uvGesture !== null || e.button === 1);
@@ -28139,11 +28170,11 @@ function writeGLTF(model, asBinary) {
         on('uv-mode-face', () => { uvEd.mode = 'face'; drawUVPreview(); });
         on('uv-sel-all', () => { const o = uvEditObj(); if (!o) return; const poly = getPoly(o); uvEd.sel = new Set(); poly.faces.forEach((f, fi) => f.forEach((_, k) => uvEd.sel.add(fi + ':' + k))); uvSyncOut(o, poly); drawUVPreview(); });
         on('uv-sel-none', () => { uvEd.sel.clear(); const o = uvEditObj(); if (o) uvSyncOut(o, getPoly(o)); drawUVPreview(); });
-        on('uv-rot90', () => uvTransform((x, y) => [-y, x]));
-        on('uv-flip-h', () => uvTransform((x, y) => [-x, y]));
-        on('uv-flip-v', () => uvTransform((x, y) => [x, -y]));
-        on('uv-scale-up', () => uvTransform((x, y) => [x * 1.1, y * 1.1]));
-        on('uv-scale-down', () => uvTransform((x, y) => [x / 1.1, y / 1.1]));
+        on('uv-rot90', () => uvTransform((x, y) => [-y, x], 'Rotate UV'));
+        on('uv-flip-h', () => uvTransform((x, y) => [-x, y], 'Flip UV'));
+        on('uv-flip-v', () => uvTransform((x, y) => [x, -y], 'Flip UV'));
+        on('uv-scale-up', () => uvTransform((x, y) => [x * 1.1, y * 1.1], 'Scale UV'));
+        on('uv-scale-down', () => uvTransform((x, y) => [x / 1.1, y / 1.1], 'Scale UV'));
         document.querySelectorAll('[data-uvproj]').forEach(b => b.addEventListener('click', () => {
           const m = b.dataset.uvproj;
           uvProject(m === 'cylindrical' ? 'cylinder' : m === 'spherical' ? 'sphere' : m);
@@ -34310,6 +34341,11 @@ function tap(canvas, ev) {
   } else {
     var uv = h.uvFromCanvas(canvas, x, y);
     var fi = faceAt(poly, uv[0], uv[1]);
+    if (fi < 0) {
+      // tap di tepi/sudut muka: pakai muka dari sisi terdekat
+      var pe = pickEdge(canvas, x, y, poly, dpr);
+      if (pe) fi = parseInt(pe[0], 10);
+    }
     if (fi >= 0) {
       keys = [];
       islandFaces(poly, fi).forEach(function (f) {
@@ -34335,6 +34371,33 @@ window.uvSetMode = function (id) {
 // Jumlah jari yang sedang menyentuh kanvas, dan apakah sudah ada gerakan dua jari
 var ptrs = new Set();
 var gesture = false;
+// Titik tekan berada di atas seleksi yang sudah ada? Kalau ya, geseran memindahkan seleksi (seperti Blender).
+var pressSel = false;
+
+function pressOnSelection(canvas, ev) {
+  var h = H(), e = E();
+  var o = h.uvEditObj(); if (!o || !e || !e.sel || !e.sel.size) return false;
+  var poly = h.getPoly(o);
+  var r = canvas.getBoundingClientRect();
+  var x = (ev.clientX - r.left) * canvas.width / r.width;
+  var y = (ev.clientY - r.top) * canvas.height / r.height;
+  var keys = [];
+  if (e.mode === 'edge') {
+    keys = pickEdge(canvas, x, y, poly, window.devicePixelRatio || 1) || [];
+  } else {
+    var uv = h.uvFromCanvas(canvas, x, y);
+    var fi = faceAt(poly, uv[0], uv[1]);
+    if (fi < 0) {
+      // di tepi/sudut muka: pakai sisi terdekat
+      var pe = pickEdge(canvas, x, y, poly, window.devicePixelRatio || 1) || [];
+      return pe.some(function (k) { return e.sel.has(k); });
+    }
+    islandFaces(poly, fi).forEach(function (f) {
+      for (var k = 0; k < poly.faces[f].length; k++) keys.push(f + ':' + k);
+    });
+  }
+  return keys.some(function (k) { return e.sel.has(k); });
+}
 
 function install() {
   var canvas = document.getElementById('uv-preview-canvas');
@@ -34345,6 +34408,7 @@ function install() {
   host.addEventListener('pointerdown', function (ev) {
     if (ev.target !== canvas) return;
     ptrs.add(ev.pointerId);
+    pressSel = ptrs.size === 1 && special() && pressOnSelection(canvas, ev);
     if (ptrs.size >= 2) gesture = true;
     // Satu jari: biarkan kode bawaan mencatat sentuhan. Gerakannya dihentikan di bawah.
   }, true);
@@ -34352,18 +34416,21 @@ function install() {
   host.addEventListener('pointermove', function (ev) {
     if (ev.target !== canvas || !special()) return;
     // Satu jari di mode Sisi dan Pulau: jangan geser UV. Dua jari: biarkan (geser dan cubit).
-    if (ptrs.size <= 1 && !gesture) ev.stopPropagation();
+    if (ptrs.size <= 1 && !gesture && !pressSel) ev.stopPropagation();
   }, true);
 
   host.addEventListener('pointerup', function (ev) {
     if (ev.target !== canvas) return;
     var satuJari = ptrs.size === 1 && !gesture;
     ptrs.delete(ev.pointerId);
-    if (special() && satuJari) {
-      ev.stopPropagation();
+    var digeser = pressSel && E().drag && E().drag.moved;
+    if (special() && satuJari && !digeser) {
+      // Jangan stopPropagation: base (uvPointerUp) harus tetap menghapus id jari, kalau tidak jari hantu
+      // membuat gestur 'terkunci' dan menelan geseran satu jari.
       E().drag = null;
       tap(canvas, ev);
     }
+    if (ptrs.size === 0) pressSel = false;
     if (ptrs.size === 0) gesture = false;
   }, true);
 
@@ -36652,6 +36719,94 @@ var tries = 0;
   if (pasangListener()) return;
   if (tries++ < 120) setTimeout(tunggu, 250);
 })();
+})();
+// ===== UV Editor: panel seperti Blender 3.4.1 (tanpa baris tombol di bawah kanvas) =====
+// Semua aksi sudah ada di header menu (View, Select, Image, UV) dan toolbar kiri.
+// Baris di bawah kanvas disembunyikan (display: none), tombolnya tetap ada di DOM,
+// jadi menu tetap bisa memanggilnya lewat .click(). Tidak mengubah logika UV.
+(function () {
+  'use strict';
+  function hideBelowCanvas(canvas) {
+    var panel = canvas.parentElement;
+    if (!panel) return false;
+    var hidden = 0;
+    // 1) baris petunjuk "Tap to select, drag selection to move UV."
+    Array.prototype.forEach.call(panel.children, function (el) {
+      if (el !== canvas && /Tap to select/.test(el.textContent || '')) { el.style.display = 'none'; hidden++; }
+    });
+    // 2) baris Open Image (sudah ada di menu Image > Open Image)
+    var openBtn = document.getElementById('uv-bg-open');
+    if (openBtn && openBtn.parentElement && openBtn.parentElement !== panel) { openBtn.parentElement.style.display = 'none'; hidden++; }
+    // 3) baris proyeksi (Smart UV, Planar, Cylindrical, Spherical; ada di menu UV)
+    var proj = document.querySelector('[data-uvproj]');
+    if (proj && proj.parentElement && proj.parentElement !== panel) { proj.parentElement.style.display = 'none'; hidden++; }
+    return hidden > 0;
+  }
+  var tries = 0;
+  var timer = setInterval(function () {
+    var canvas = document.getElementById('uv-preview-canvas');
+    if (canvas && canvas.parentElement && document.getElementById('uv-menubar')) {
+      clearInterval(timer);
+      hideBelowCanvas(canvas);
+    } else if (++tries > 120) clearInterval(timer);
+  }, 250);
+})();
+// ===== UV Editor: perbaikan tampilan bertahap (Issue #25) =====
+// Tahap 1: toolbar kiri (#uv-toolbar) turun di bawah baris mode (Titik, Sisi, Muka, Pulau),
+// supaya tidak menutupi tombol mode. Tidak mengubah logika.
+(function () {
+  'use strict';
+  var css = [
+    '#uv-toolbar { top: 56px !important; }',
+    // Area kosong toolbar tidak menangkap sentuhan: pinch, geser, dan tap di kanvas tetap jalan
+    '#uv-toolbar { pointer-events: none; }',
+    '#uv-toolbar > * { pointer-events: auto; }'
+  ].join('\n');
+  var st = document.createElement('style');
+  st.id = 'uv-fixes-css';
+  st.textContent = css;
+  document.head.appendChild(st);
+})();
+
+// Tahap 2: menu Image hanya berisi Open Image (seperti Blender). Clear Image dan Use as Texture
+// dihapus dari menu. Tombolnya tetap ada di DOM, jadi tidak ada yang rusak.
+(function () {
+  'use strict';
+  var BUANG = ['Clear Image', 'Use as Texture'];
+  var tries = 0;
+  var timer = setInterval(function () {
+    var bar = document.getElementById('uv-menubar');
+    if (bar) {
+      clearInterval(timer);
+      Array.prototype.forEach.call(bar.querySelectorAll('div > div'), function (item) {
+        if (BUANG.indexOf((item.textContent || '').trim()) !== -1 && item.children.length === 0) item.remove();
+      });
+    } else if (++tries > 120) clearInterval(timer);
+  }, 250);
+})();
+
+// Tahap 3: setelah gambar latar dibuka, kanvas di-frame ke gambar (seperti Frame Image di Blender),
+// supaya gambar langsung terlihat walaupun zoom sebelumnya mengikuti UV model.
+(function () {
+  'use strict';
+  var tries = 0;
+  var timer = setInterval(function () {
+    var input = document.getElementById('uv-bg-input');
+    if (input && window.uvEd) {
+      clearInterval(timer);
+      input.addEventListener('change', function () {
+        var prev = uvEd.bg;
+        var n = 0;
+        var iv = setInterval(function () {
+          if (uvEd.bg && uvEd.bg !== prev && uvEd.bg.complete) {
+            clearInterval(iv);
+            var home = document.getElementById('uv-home');
+            if (home) home.click();
+          } else if (++n > 100) clearInterval(iv);
+        }, 50);
+      });
+    } else if (++tries > 120) clearInterval(timer);
+  }, 250);
 })();
   </script>
 <div id="export-dialog" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9999;align-items:center;justify-content:center;">
