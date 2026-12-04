@@ -106,6 +106,11 @@ function tap(canvas, ev) {
   } else {
     var uv = h.uvFromCanvas(canvas, x, y);
     var fi = faceAt(poly, uv[0], uv[1]);
+    if (fi < 0) {
+      // tap di tepi/sudut muka: pakai muka dari sisi terdekat
+      var pe = pickEdge(canvas, x, y, poly, dpr);
+      if (pe) fi = parseInt(pe[0], 10);
+    }
     if (fi >= 0) {
       keys = [];
       islandFaces(poly, fi).forEach(function (f) {
@@ -147,7 +152,11 @@ function pressOnSelection(canvas, ev) {
   } else {
     var uv = h.uvFromCanvas(canvas, x, y);
     var fi = faceAt(poly, uv[0], uv[1]);
-    if (fi < 0) return false;
+    if (fi < 0) {
+      // di tepi/sudut muka: pakai sisi terdekat
+      var pe = pickEdge(canvas, x, y, poly, window.devicePixelRatio || 1) || [];
+      return pe.some(function (k) { return e.sel.has(k); });
+    }
     islandFaces(poly, fi).forEach(function (f) {
       for (var k = 0; k < poly.faces[f].length; k++) keys.push(f + ':' + k);
     });
@@ -181,7 +190,8 @@ function install() {
     ptrs.delete(ev.pointerId);
     var digeser = pressSel && E().drag && E().drag.moved;
     if (special() && satuJari && !digeser) {
-      ev.stopPropagation();
+      // Jangan stopPropagation: base (uvPointerUp) harus tetap menghapus id jari, kalau tidak jari hantu
+      // membuat gestur 'terkunci' dan menelan geseran satu jari.
       E().drag = null;
       tap(canvas, ev);
     }
