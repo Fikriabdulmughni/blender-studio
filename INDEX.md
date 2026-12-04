@@ -1,11 +1,11 @@
 # INDEX
 
-Dibuat otomatis oleh build pada 04 Des 2026 14:39 WIB. Jangan diedit manual.
+Dibuat otomatis oleh build pada 04 Des 2026 15:00 WIB. Jangan diedit manual.
 
 ## Ringkasan
 
 - Total dokumen: 14
-- Total ukuran: 119 KB
+- Total ukuran: 120 KB
 - Perlu dicek (tidak diubah 30 hari atau lebih): 0
 
 ## Root
@@ -14,8 +14,8 @@ Dibuat otomatis oleh build pada 04 Des 2026 14:39 WIB. Jangan diedit manual.
 |---|---|---|---|---|
 | FLOW | `FLOW.md` | 5 KB | 03 Des 2026 14:12 WIB | `477cb23` Tutup Issue otomatis lewat workflow saat PR di-merge (chore) |
 | blender-studio | `README.md` | 0 KB | 29 Nov 2026 17:35 WIB | `8663a50` Initial commit |
-| RIWAYAT OTOMATIS | `RIWAYAT_OTOMATIS.md` | 9 KB | 04 Des 2026 14:34 WIB | `01f487d` Build otomatis blender_studio.html [skip ci] |
-| STATUS TERBARU | `STATUS.md` | 8 KB | 04 Des 2026 14:34 WIB | `01f487d` Build otomatis blender_studio.html [skip ci] |
+| RIWAYAT OTOMATIS | `RIWAYAT_OTOMATIS.md` | 9 KB | 04 Des 2026 14:46 WIB | `35405c9` Robot/28 (#30) |
+| STATUS TERBARU | `STATUS.md` | 8 KB | 04 Des 2026 14:46 WIB | `35405c9` Robot/28 (#30) |
 
 ## docs/
 
@@ -23,7 +23,7 @@ Dibuat otomatis oleh build pada 04 Des 2026 14:39 WIB. Jangan diedit manual.
 |---|---|---|---|---|
 | TUGAS: Bridge Edge Loops sesuai Blender (baca sebelum menyentuh bridge) | `docs/bridge-tasks.md` | 3 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |
 | TUGAS: Rig FBX seperti Blender (baca sebelum menyentuh 08.js atau build.py) | `docs/fbx-tasks.md` | 4 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |
-| ISU: daftar semua pekerjaan terbuka (sumber tunggal) | `docs/issues.md` | 10 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |
+| ISU: daftar semua pekerjaan terbuka (sumber tunggal) | `docs/issues.md` | 10 KB | 04 Des 2026 14:59 WIB | `ec16b47` Dissolve Edges dan Limited Dissolve di menu X (Issue #29) |
 | MODULES: status semua modul | `docs/modules.md` | 1 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |
 | PREFERENSI: daftar pengaturan (rencana) | `docs/preferences.md` | 8 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |
 | REFERENSI: catatan file uji dan versi yang sudah dicek | `docs/references.md` | 15 KB | 03 Des 2026 12:01 WIB | `ec3cbd6` Rapikan repo dan aturan flow (#8) |

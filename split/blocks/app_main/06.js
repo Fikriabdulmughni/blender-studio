@@ -282,7 +282,7 @@
 
       function runEditSubElementOperation(op) {
         const o = getSelectedObject();
-        if (isPolyObj(o) && o.mesh && (state.editSelection || ['subdivide', 'merge-dist', 'loopcut', 'knife', 'fill', 'duplicate', 'flip', 'bridge'].includes(op))) {
+        if (isPolyObj(o) && o.mesh && (state.editSelection || ['subdivide', 'merge-dist', 'loopcut', 'knife', 'fill', 'duplicate', 'flip', 'bridge', 'dissolve-edges', 'limited-dissolve'].includes(op))) {
           if (polyOperation(o, op)) return;
         }
         runEditSubElementOperationLegacy(op);
