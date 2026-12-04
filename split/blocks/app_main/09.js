@@ -664,7 +664,7 @@
           if (!hasNormals) hullGeo.computeVertexNormals();
           const hullMat = new THREE.ShaderMaterial({
             uniforms: {
-              color: { value: new THREE.Color((typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa40 : 0xed5700)) },
+              color: { value: new THREE.Color((typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffa028 : 0xed5700)) },
               thickness: { value: 0.04 }
             },
             vertexShader: 'uniform float thickness; void main() { vec3 p = position + normal * thickness; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
