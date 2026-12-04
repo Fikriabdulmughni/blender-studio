@@ -4,7 +4,10 @@
 (function () {
   'use strict';
   var css = [
-    '#uv-toolbar { top: 56px !important; }'
+    '#uv-toolbar { top: 56px !important; }',
+    // Area kosong toolbar tidak menangkap sentuhan: pinch, geser, dan tap di kanvas tetap jalan
+    '#uv-toolbar { pointer-events: none; }',
+    '#uv-toolbar > * { pointer-events: auto; }'
   ].join('\n');
   var st = document.createElement('style');
   st.id = 'uv-fixes-css';
