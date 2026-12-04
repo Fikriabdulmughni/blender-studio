@@ -2,7 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 04 Dec 2026 14:59 WIB (`ec16b47`) Dissolve Edges dan Limited Dissolve di menu X (Issue #29)
+- 04 Dec 2026 20:23 WIB (`fbfeaea`) Solid: cahaya diredupkan (skala 0.45) supaya sisi kubus terbaca (Issue #32)
+- 04 Dec 2026 20:15 WIB (`c4e0a56`) Robot/29 (#31)
 - 04 Dec 2026 14:46 WIB (`35405c9`) Robot/28 (#30)
 - 04 Dec 2026 14:11 WIB (`9c8a4c2`) Robot/25 (#27)
 - 03 Dec 2026 16:04 WIB (`d687de3`) Robot/15 (#26)
@@ -81,4 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
 - 02 Dec 2026 14:06 WIB (`444fa7d`) Acuan UV: gabungkan vertex duplikat sebelum seam dan unwrap
 - 02 Dec 2026 14:01 WIB (`dcb4343`) Docs: UV-1 acuan Blender 3.4.1 sudah dibuat di CI
-- 02 Dec 2026 13:57 WIB (`0a1df27`) Acuan UV: perbaiki pemilihan objek Object_7 (ada dua node bernama sama)
