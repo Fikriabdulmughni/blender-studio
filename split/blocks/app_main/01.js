@@ -451,7 +451,8 @@
         // Environment studio untuk viewport Material Preview (lebih redup) dan Rendered; mode lain tanpa environment
         if (!finalRender) applyEngineEnv(state.shadingMode === 'material' || state.shadingMode === 'rendered', state.shadingMode === 'material' ? 0.5 : 0.4);
         // Material Preview: cahaya sedikit diredupkan agar warna tidak pucat dan bidang punya kontras (mirip Blender)
-        const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : 1;
+        // Solid: cahaya sedikit diredupkan supaya sisi-sisi kubus tetap terbaca (Blender Solid tidak putih polos)
+        const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : (state.shadingMode === 'solid' ? 0.45 : 1);
         if ((state.lightScale || 1) !== wantScale) {
           state.lightScale = wantScale;
           hemiLight.intensity = 0.75 * wantScale;
