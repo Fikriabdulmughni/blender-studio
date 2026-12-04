@@ -46,3 +46,5 @@ Satu langkah konkret.
 | 2026-12-03 | Panel operasi hilang saat ketuk area kosong dan tidak bisa dibuka lagi (Issue #21) | sedang diperbaiki | [2026-12-03-panel-operasi-hilang.md](2026-12-03-panel-operasi-hilang.md) |
 | 2026-12-03 | Panel operasi terbuka lagi setelah dilipat pengguna (Issue #21) | sedang diperbaiki | [2026-12-03-panel-lipat-dipaksa-buka.md](2026-12-03-panel-lipat-dipaksa-buka.md) |
 | 2026-12-03 | Gambar dari UV Editor tidak tampil di model (Issue #25) | belum diperbaiki | [2026-12-03-uv-gambar-tidak-di-model.md](2026-12-03-uv-gambar-tidak-di-model.md) |
+| 2026-12-04 | Impor glTF: roughness dan metallic dari file tidak terbawa (Issue #28) | sudah diperbaiki (commit 9bf4465) | [2026-12-04-gltf-roughness-impor.md](2026-12-04-gltf-roughness-impor.md) |
+| 2026-12-04 | Impor glTF: triangulasi ulang mengubah jumlah triangle (Issue #28) | sudah diperbaiki (commit 94bc84a) | [2026-12-04-gltf-triangulasi-ulang.md](2026-12-04-gltf-triangulasi-ulang.md) |

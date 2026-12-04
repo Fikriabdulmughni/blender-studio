@@ -2,25 +2,13 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 04 Dec 2026 12:19 WIB (`47e1ee0`) UV Sisi/Pulau: tap tidak menelan pointerup (jari hantu membuat geser terkunci), tap dan press di tepi muka tetap memilih (Issue #25)
-- 04 Dec 2026 08:56 WIB (`ff5f551`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 08:55 WIB (`1541a3a`) UV: pinch lalu angkat satu jari tidak lagi menelan geser; angkat jari terakhir tidak menghapus seleksi (Issue #25)
-- 04 Dec 2026 08:55 WIB (`b8a93bc`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 08:55 WIB (`803e04a`) UV: toolbar kiri tidak menangkap sentuhan di area kosong, pinch dan geser di kanvas tetap jalan (Issue #25)
-- 04 Dec 2026 08:41 WIB (`4371718`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 08:41 WIB (`2ab0457`) Undo UV: zoom dan seleksi tidak berubah saat undo/redo (objek dibangun ulang dengan id sementara) (Issue #25)
-- 04 Dec 2026 00:09 WIB (`b1de84f`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 00:09 WIB (`64e0c8d`) UV Pulau/Sisi: geser seleksi yang sudah terpilih (seperti Blender), tap tidak memilih ulang saat digeser (Issue #25)
-- 03 Dec 2026 17:00 WIB (`313a3db`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 17:00 WIB (`3802b1e`) Undo UV seperti Blender: presisi Float64, nama aksi riwayat, seleksi UV ikut dipulihkan (Issue #25)
-- 03 Dec 2026 16:48 WIB (`1514a7b`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 16:48 WIB (`9b9a026`) UV Editor: toolbar tidak menutupi mode, hapus Clear/Use as Texture dari menu Image, frame gambar setelah Open Image (Issue #25)
-- 03 Dec 2026 16:30 WIB (`06f8559`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 16:30 WIB (`0835222`) UV: panel seperti Blender, sembunyikan baris tombol di bawah kanvas (Issue #25)
-- 03 Dec 2026 16:28 WIB (`554969c`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 16:28 WIB (`f6b49a7`) UV Open Image seperti Blender: hapus baris Clear Image, Use as Texture, dan Opacity (Issue #25)
-- 03 Dec 2026 16:20 WIB (`8db4c1a`) docs: tambah temuan #25 ke daftar findings
-- 03 Dec 2026 16:20 WIB (`ad701d5`) docs: catat temuan gambar UV tidak tampil di model (Issue #25)
+- 04 Dec 2026 14:39 WIB (`94bc84a`) Impor glTF: pertahankan triangle asli (triangulasi dan titik T-junction tidak berubah) (Issue #28)
+- 04 Dec 2026 14:36 WIB (`a90ba90`) tambah dua temuan impor glTF ke daftar findings (Issue #28)
+- 04 Dec 2026 14:36 WIB (`0abbfba`) catat temuan: triangulasi ulang saat impor glTF (Issue #28, menunggu keputusan)
+- 04 Dec 2026 14:35 WIB (`3876e40`) catat temuan: impor glTF tidak membawa roughness dan metallic (Issue #28)
+- 04 Dec 2026 14:34 WIB (`01f487d`) Build otomatis blender_studio.html [skip ci]
+- 04 Dec 2026 14:34 WIB (`9bf4465`) Impor glTF: roughness dan metallic dari file ikut terbawa ke material (Issue #28)
+- 04 Dec 2026 14:11 WIB (`9c8a4c2`) Robot/25 (#27)
 - 03 Dec 2026 16:04 WIB (`d687de3`) Robot/15 (#26)
 - 03 Dec 2026 15:07 WIB (`e11a2df`) Workflow build-html.yml: rebase sebelum push hasil build agar tidak ditolak saat branch bergerak (perubahan dicatat dari chat atas permintaan pengguna) (#24)
 - 03 Dec 2026 15:06 WIB (`f903208`) Robot/21 Panel yang anjim (#23)
@@ -82,3 +70,15 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
 - 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
+- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
+- 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
+- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
+- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
+- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
+- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
+- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
+- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
+- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
+- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
+- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
+- 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
