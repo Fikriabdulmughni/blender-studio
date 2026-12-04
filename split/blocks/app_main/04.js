@@ -183,7 +183,7 @@
 
       // Operasi edit lanjutan: loop cut, knife, subdivide, fill, duplicate, flip normal, merge by distance
       function polyExtraOp(obj, op) {
-        const NEW_OPS = ['loopcut', 'knife', 'subdivide', 'fill', 'duplicate', 'flip', 'merge-dist', 'bevel', 'bridge'];
+        const NEW_OPS = ['loopcut', 'knife', 'subdivide', 'fill', 'duplicate', 'flip', 'merge-dist', 'bevel', 'bridge', 'dissolve-edges', 'limited-dissolve'];
         if (!NEW_OPS.includes(op)) return false;
         const poly = getPoly(obj);
         const sel = state.editSelection;
@@ -272,6 +272,26 @@
         } else if (op === 'merge-dist') {
           pushHistory('Merge by Distance');
           res = PL.mergeByDistance(poly, polySize(poly) * 1e-4);
+        } else if (op === 'dissolve-edges') {
+          // Dissolve Edges: edge yang kedua titiknya terpilih (sama dengan aturan Bevel)
+          const inSel = new Set(selVerts);
+          const seen = new Set(); const pairs = [];
+          poly.faces.forEach(f => f.forEach((v, i) => {
+            const w2 = f[(i + 1) % f.length];
+            if (!inSel.has(v) || !inSel.has(w2)) return;
+            const k = v < w2 ? v + ',' + w2 : w2 + ',' + v;
+            if (seen.has(k)) return;
+            seen.add(k); pairs.push([v, w2]);
+          }));
+          if (!pairs.length) { showToast('Dissolve Edges: pilih edge dulu (mode Edge)'); return true; }
+          pushHistory('Dissolve Edges');
+          res = window.PolyDissolve.dissolveEdges(poly, pairs);
+        } else if (op === 'limited-dissolve') {
+          // Limited Dissolve: face terpilih yang bertetangga dan hampir sebidang digabung
+          const fs = polySelectedFaces(obj);
+          if (fs.length < 2) { showToast('Limited Dissolve: pilih minimal dua face'); return true; }
+          pushHistory('Limited Dissolve');
+          res = window.PolyDissolve.limitedDissolve(poly, fs, { angle: state.dissolveAngle || 5 });
         }
         if (!res || !res.ok) showToast((res && res.msg) || 'Operasi gagal');
         else showToast(res.msg);
@@ -423,6 +443,8 @@
           { label: 'Edges', act: () => polyDeleteSelection('edges') },
           { label: 'Faces', act: () => polyDeleteSelection('faces') },
           { label: 'Only Faces', act: () => polyDeleteSelection('onlyfaces') },
+          { label: 'Dissolve Edges', act: () => onEditOp('dissolve-edges') },
+          { label: 'Limited Dissolve', act: () => onEditOp('limited-dissolve') },
           { label: 'Cancel', act: null }
         ]);
       }

@@ -45,7 +45,7 @@ Status per modul ada di `docs/modules.md`. Pemetaan ke Blender 3.4.1 ada di `mod
 | GZ-1 | Gizmo | Gizmo transform belum seperti Blender: panah move pendek, kepala kurang menonjol, belum ada pegangan bidang, ukuran belum ikut layar. | Terbuka | Pengguna | Pengguna kirim referensi screenshot Blender. | `STATUS.md` |
 | RND-1 | Render | EEVEE masih berkabut di bagian atas kubus. Penyebab belum ketemu. | Terbuka | AI | Lanjutkan penelusuran dengan uji satu variabel per kali. | `archive/handoff.md` |
 | RND-2 | Render | Kontras Material Preview lebih tipis dari HDRI Blender. | Terbuka | AI | Butuh referensi. | `archive/handoff.md` |
-| MOD-1 | Modelling | Shrink/Fatten, Show Mist, Spin, Screw, Dissolve, Limited Dissolve, Decimate belum ada. | Belum dimulai | AI | Ambil satu per satu sesuai prioritas pengguna. | `STATUS.md`, `archive/handoff.md` |
+| MOD-1 | Modelling | Shrink/Fatten, Show Mist, Spin, Screw, Decimate belum ada. Dissolve Edges dan Limited Dissolve sudah ada di menu X Edit Mode (Issue #29, tes Node lulus, belum dicek di HP). | Sedang dikerjakan | AI | Ambil satu per satu sesuai prioritas pengguna. | `STATUS.md`, `archive/handoff.md` |
 | MOD-2 | Modelling | Tombol H (sembunyikan objek) belum ada. | Belum dimulai | AI | Tambahkan. | `archive/handoff.md` |
 | IO-1 | Impor dan ekspor | Tekstur GLB dan FBX belum dibawa (impor dan ekspor). Impor hanya membaca warna dasar. | Belum dimulai | Keduanya | Pengguna putuskan prioritas dulu. | `docs/fbx-tasks.md`, `STATUS.md` |
 | IO-2 | Impor dan ekspor | Titik hilang di nama saat impor FBX (`Cube.001` jadi `Cube001`) dan GLB. | Menunggu keputusan | Pengguna | Pengguna putuskan nama yang diinginkan. | `STATUS.md` |
