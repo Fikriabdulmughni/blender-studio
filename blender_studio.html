@@ -25553,7 +25553,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 803e04a' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 1541a3a' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -28057,6 +28057,14 @@ function writeGLTF(model, asBinary) {
       }
       function uvPointerUp(e) {
         const had = uvPtrs.delete(e.pointerId);
+        if (!uvPtrs.size && uvEd.drag && uvEd.drag.fromPinch && !uvEd.drag.moved) { uvEd.drag = null; return true; }
+        if (uvGesture && uvPtrs.size === 1 && !(uvEd.drag && uvEd.drag.pan)) {
+          // Setelah pinch, satu jari masih di layar: lanjut sebagai seretan baru dari posisinya sekarang
+          const [rx, ry] = [...uvPtrs.values()][0];
+          uvGesture = null;
+          uvEd.drag = { x0: rx, y0: ry, x: rx, y: ry, moved: false, started: false, fromPinch: true };
+          return true;
+        }
         if (!uvPtrs.size) uvGesture = null;
         if (uvEd.drag && uvEd.drag.pan) { uvEd.drag = null; return true; }
         return had && (uvGesture !== null || e.button === 1);
