@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:20 WIB (`aaeb87a`) Texture Paint: bar warna dan radius pindah ke panel UV saat mode Paint (Refs #43)
+- 05 Dec 2026 16:19 WIB (`c496b0f`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:18 WIB (`7be9754`) UV Editor: mode View di dropdown (Refs #43)
 - 05 Dec 2026 16:09 WIB (`851c213`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:09 WIB (`089accb`) Texture Paint: kuas Clone, Ctrl+klik menetapkan sumber (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 07:43 WIB (`d998be7`) Handoff: klon Blender 3.4.1 dulu, status port UV (19/21 chart), langkah berikutnya
 - 03 Dec 2026 07:43 WIB (`078bdc7`) Port Blender 3.4.1 (core.js): unwrap segitiga di Node, 19/21 chart cocok. Belum diintegrasikan ke app, belum dites browser.
 - 02 Dec 2026 17:16 WIB (`46cc768`) REFERENSI: catat tes 02 Des 2026 (salinan topologi, 17/21 chart cocok)
-- 02 Dec 2026 17:14 WIB (`84aee1e`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 17:13 WIB (`9a4c067`) UV-1: salinan vertex berdasarkan topologi sisi (seperti p_split_vert Blender 3.4.1), bukan kesamaan UV. Belum dites browser.
