@@ -1,0 +1,22 @@
+[
+  {
+    "nama": "Issue #48 Ctrl+J: balik urutan segitiga untuk objek mirror (skala negatif) seperti combineGeos, supaya mesh tidak hitam",
+    "old": "          for (let i = 0; i < p.count; i++) {\n            const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(m);\n            pos.push(v.x, v.y, v.z);\n            if (na) {\n              const n = new THREE.Vector3(na.getX(i), na.getY(i), na.getZ(i)).applyMatrix3(nm).normalize();\n              nrm.push(n.x, n.y, n.z);\n            }\n            if (ua) uv.push(ua.getX(i), ua.getY(i));\n          }",
+    "new": "          const flipJ = m.determinant() < 0; // objek mirror: balik urutan segitiga (sama seperti combineGeos)\n          for (let i = 0; i < p.count; i++) {\n            let idx = i;\n            if (flipJ) { const tri = Math.floor(i / 3) * 3, k = i % 3; idx = tri + (k === 1 ? 2 : (k === 2 ? 1 : 0)); }\n            const v = new THREE.Vector3(p.getX(idx), p.getY(idx), p.getZ(idx)).applyMatrix4(m);\n            pos.push(v.x, v.y, v.z);\n            if (na) {\n              const n = new THREE.Vector3(na.getX(idx), na.getY(idx), na.getZ(idx)).applyMatrix3(nm).normalize();\n              nrm.push(n.x, n.y, n.z);\n            }\n            if (ua) uv.push(ua.getX(idx), ua.getY(idx));\n          }"
+  },
+  {
+    "nama": "Issue #48 Ctrl+J: gabungkan hanya objek yang dipilih (Shift+klik / Outliner), seperti Blender, bukan semua mesh terlihat",
+    "old": "const targets = state.objects.filter(o => o.visible && !o.isLight && !o.isEmpty && !o.isArmature && o.mesh.geometry && !o.skin && !(o.rigging && o.rigging.armatureId));",
+    "new": "const targets = state.objects.filter(o => outlinerSel.has(o.id) && o.visible && !o.isLight && !o.isEmpty && !o.isArmature && o.mesh.geometry && !o.skin && !(o.rigging && o.rigging.armatureId));"
+  },
+  {
+    "nama": "Issue #48 Ctrl+J: pesan kalau kurang dari dua objek terpilih",
+    "old": "if (targets.length < 2) { showToast('Needs at least 2 visible meshes (not skin)'); return; }",
+    "new": "if (targets.length < 2) { showToast('Pilih minimal 2 objek mesh (Shift+klik di viewport)'); return; }"
+  },
+  {
+    "nama": "Issue #48 viewport Object Mode: Shift+klik menambah ke seleksi, klik lagi pada objek aktif membatalkannya (seperti Blender 3.4); klik biasa mengganti seleksi",
+    "old": "if (found) selectObject(found.id);",
+    "new": "if (found) {\n                if (e.shiftKey) {\n                  if (outlinerSel.has(found.id) && state.selectedId === found.id) {\n                    outlinerSel.delete(found.id);\n                    const rest = [...outlinerSel].filter(id => state.objects.some(o => o.id === id));\n                    outlinerSelecting = true; selectObject(rest.length ? rest[rest.length - 1] : null); outlinerSelecting = false;\n                    updateOutliner();\n                  } else {\n                    outlinerSel.add(found.id);\n                    outlinerSelecting = true; selectObject(found.id); outlinerSelecting = false;\n                  }\n                } else {\n                  selectObject(found.id);\n                }\n              }"
+  }
+]
