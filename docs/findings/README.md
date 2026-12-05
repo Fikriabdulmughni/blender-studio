@@ -57,3 +57,4 @@ Satu langkah konkret.
 | 2026-12-05 | Tombol P (Separate) tidak terlihat di bar keyboard (Issue #48) | sudah diperbaiki (commit 1269b4b, menunggu cek HP) | [2026-12-05-p-separate-tidak-terlihat.md](2026-12-05-p-separate-tidak-terlihat.md) |
 | 2026-12-05 | Ctrl+J membuat mesh hitam legam pada objek mirror (Issue #48) | sedang diperbaiki (menunggu cek HP) | [2026-12-05-ctrl-j-mesh-hitam.md](2026-12-05-ctrl-j-mesh-hitam.md) |
 | 2026-12-05 | Ctrl+J menghilangkan material per face dan slot, warna dasar hitam (Issue #48) | sedang diperbaiki (commit 51636d0, menunggu cek HP) | [2026-12-05-ctrl-j-material-hilang.md](2026-12-05-ctrl-j-material-hilang.md) |
+| 2026-12-05 | Seleksi ganda viewport tidak jalan di HP, tidak ada tombol Shift fisik (Issue #48) | sedang diperbaiki (commit 7fb3695, menunggu cek HP) | [2026-12-05-shift-viewport-hp.md](2026-12-05-shift-viewport-hp.md) |
