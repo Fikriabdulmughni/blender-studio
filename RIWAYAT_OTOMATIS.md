@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 10:06 WIB (`d2e7f21`) Impor glTF: gabungkan segitiga koplanar jadi satu face (Issue #34)
+- 05 Dec 2026 09:49 WIB (`9758dd2`) Seleksi Edit Mode ala Blender 3.4.1 dan overlay muka tanpa z-fighting (Issue #32)
+- 05 Dec 2026 09:27 WIB (`e24ccfe`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 09:26 WIB (`63ef5c8`) Issue #32: sorotan edge 2 px selalu menghadap kamera, warna Object Mode seperti Blender
 - 05 Dec 2026 09:21 WIB (`32a07ad`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 09:21 WIB (`fced363`) Edit Mode: sorotan edge #ffa000, Outliner rename/drag seperti Blender (Issue #32)
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
 - 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
-- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
-- 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
-- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
