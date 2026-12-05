@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:18 WIB (`7be9754`) UV Editor: mode View di dropdown (Refs #43)
+- 05 Dec 2026 16:09 WIB (`851c213`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:09 WIB (`089accb`) Texture Paint: kuas Clone, Ctrl+klik menetapkan sumber (Refs #43)
 - 05 Dec 2026 16:05 WIB (`da30580`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:04 WIB (`cc1c7b3`) Texture Paint: kuas Soften dan Smear, Fill tetap (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 17:16 WIB (`46cc768`) REFERENSI: catat tes 02 Des 2026 (salinan topologi, 17/21 chart cocok)
 - 02 Dec 2026 17:14 WIB (`84aee1e`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 17:13 WIB (`9a4c067`) UV-1: salinan vertex berdasarkan topologi sisi (seperti p_split_vert Blender 3.4.1), bukan kesamaan UV. Belum dites browser.
-- 02 Dec 2026 17:06 WIB (`4badd00`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 17:06 WIB (`aeb02a2`) UV-1 koreksi: PVERT_SPLIT dihitung total salinan lintas chart (bukan per chart); belum dites browser
