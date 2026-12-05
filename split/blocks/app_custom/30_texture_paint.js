@@ -15,7 +15,8 @@
 //   MTEX_MAP_MODE_STENCIL di paint_image_2d.c). Nilai luminans * alpha mask mengalikan kekuatan dab.
 // Bar: ikon brush diambil dari repo Blender 3.4.1 saat runtime (butuh internet).
 // Ctrl+Z membatalkan goresan terakhir (maks 10 langkah per objek), baik di viewport maupun di UV Editor.
-// Belum ada (lihat Issue #43): mode Mask (editor spline, Blender SI_MODE_MASK).
+// Mask spline dari 35_uv_mask.js (mode Mask panel UV) ikut mengalikan kekuatan kuas.
+// Belum ada (lihat Issue #43): mask spline dengan handle bezier, feather, dan layer blend Blender.
 (function (root) {
   'use strict';
   var bar = null;
@@ -148,6 +149,12 @@
         var q = si * 4;
         stensil[si] = ((0.299 * sd[q] + 0.587 * sd[q + 1] + 0.114 * sd[q + 2]) / 255) * (sd[q + 3] / 255);
       }
+    }
+    // Mask spline dari 35_uv_mask.js (Mode Mask panel UV) ikut mengalikan kekuatan kuas
+    var mr = (root.studioTextureMask && root.studioTextureMask.raster) ? root.studioTextureMask.raster(W, H) : null;
+    if (mr) {
+      if (stensil) { for (var mi = 0; mi < W * H; mi++) stensil[mi] *= mr[mi]; }
+      else stensil = mr;
     }
     goresan = {
       stensil: stensil,
