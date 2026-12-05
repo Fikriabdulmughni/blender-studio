@@ -51,5 +51,6 @@ Satu langkah konkret.
 | 2026-12-04 | Gradasi gelap di sisi kubus pada mode Solid (Issue #32) | sudah diperbaiki (commit 1bd904e) | [2026-12-04-solid-gradasi-sisi-kubus.md](2026-12-04-solid-gradasi-sisi-kubus.md) |
 | 2026-12-05 | Warna kuning berkedip (z-fighting) saat muka terpilih pada model impor (Issue #32) | sedang diperbaiki | [2026-12-05-face-overlay-z-fighting.md](2026-12-05-face-overlay-z-fighting.md) |
 | 2026-12-05 | Impor glTF: dinding persegi terpotong jadi segitiga, face tidak seperti aslinya (Issue #34) | sedang diperbaiki | [2026-12-05-impor-gltf-face-terpotong.md](2026-12-05-impor-gltf-face-terpotong.md) |
+| 2026-12-05 | UV hair_blonde tanpa seam berbeda dengan Blender 3.4.1 (acuan hair) | belum diperbaiki | [2026-12-05-uv-hair-tanpa-seam-beda-blender.md](2026-12-05-uv-hair-tanpa-seam-beda-blender.md) |
 | 2026-12-05 | Tekstur di viewport 3D tidak ikut bergerak saat UV digeser (Issue #37) | sedang diperbaiki | [2026-12-05-uv-live-tekstur-3d.md](2026-12-05-uv-live-tekstur-3d.md) |
 | 2026-12-05 | Unwrap Core di app tidak sama dengan Node/Blender: triangulasi impor digabung (Issue #34) | sedang diperbaiki (pilihan B, regresi Issue #34 diterima) | [2026-12-05-unwrap-core-triangulasi-impor.md](2026-12-05-unwrap-core-triangulasi-impor.md) |

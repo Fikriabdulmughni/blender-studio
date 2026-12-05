@@ -1,0 +1,31 @@
+name: Acuan UV Blender 3.4.1 (hair_blonde, tanpa seam)
+
+on:
+  push:
+    branches: [chore/acuan-hair]
+    paths: ['tests/acuan/blender_uv_oracle_hair.py', '.github/workflows/acuan-uv-hair.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  oracle:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unduh Blender 3.4.1 resmi
+        run: |
+          curl -fsSL -o blender.tar.xz https://download.blender.org/release/Blender3.4/blender-3.4.1-linux-x64.tar.xz
+          tar -xf blender.tar.xz
+          echo "$PWD/blender-3.4.1-linux-x64" >> "$GITHUB_PATH"
+      - name: Jalankan unwrap Blender pada hair_blonde
+        run: |
+          mkdir -p REFERENSI/oracle
+          blender-3.4.1-linux-x64/blender -b --factory-startup --python tests/acuan/blender_uv_oracle_hair.py -- REFERENSI/rok_smk_v16.glb hair_blonde REFERENSI/oracle/blender_uv_hair.json
+      - name: Simpan hasil ke repo
+        run: |
+          git config user.name "acuan-uv-bot"
+          git config user.email "acuan-uv-bot@users.noreply.github.com"
+          git add REFERENSI/oracle/blender_uv_hair.json
+          git commit -m "Acuan Blender 3.4.1: hair_blonde [skip ci]" || echo "tidak ada perubahan"
+          git push
