@@ -735,6 +735,7 @@
       function animateLoop() {
         requestAnimationFrame(animateLoop);
         state.objects.forEach(o => { if (o.isCamera) updateCameraColor(o); });
+        if (editEdgeHelper && state.interactionMode === 'edit') updateEdgeRibbon(activeCamera);
 
         if (state.isPlaying) {
           frameTick++;

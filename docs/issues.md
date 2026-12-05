@@ -1,6 +1,6 @@
 # ISU: daftar semua pekerjaan terbuka (sumber tunggal)
 
-Diperbarui: 03 Des 2026. Dokumen ini mengumpulkan semua isu dari `STATUS.md`, `archive/handoff.md`, `archive/handoff-update.md`, `archive/next-session-prompt.md`, `docs/bridge-tasks.md`, `docs/fbx-tasks.md`, `docs/uv-editor.md`, dan `docs/references.md`. Kalau ada isu selesai atau baru, ubah di sini dulu, lalu di dokumen lain.
+Diperbarui: 05 Des 2026. Dokumen ini mengumpulkan semua isu dari `STATUS.md`, `archive/handoff.md`, `archive/handoff-update.md`, `archive/next-session-prompt.md`, `docs/bridge-tasks.md`, `docs/fbx-tasks.md`, `docs/uv-editor.md`, dan `docs/references.md`. Kalau ada isu selesai atau baru, ubah di sini dulu, lalu di dokumen lain.
 
 Kolom "Siapa": **AI** = bisa dikerjakan sesi tanpa pengguna. **Pengguna** = butuh tes HP, keputusan, atau data dari pengguna. **Keduanya** = AI menyiapkan, pengguna mengecek.
 
@@ -31,6 +31,7 @@ Status per modul ada di `docs/modules.md`. Pemetaan ke Blender 3.4.1 ada di `mod
 | HP-6 | Verifikasi | Notifikasi "Belum ada operasi" saat F9 tanpa operasi Select. | Menunggu HP | Pengguna | Cek di HP. | `archive/handoff.md` |
 | HP-7 | Verifikasi | Performa Rendered di HP belum diuji. | Menunggu HP | Pengguna | Cek di HP. | `archive/handoff.md` |
 | HP-8 | Verifikasi | Plain Axes untuk Empty belum diuji di browser maupun HP. | Terbuka | Keduanya | AI tes headless, pengguna cek di HP. | `archive/handoff.md` |
+| HP-9 | Verifikasi | Issue #32 (`robot/32`): sisi kubus Solid rata tanpa gradasi, warna Edit Mode (titik #ff7a00, muka #ffa552, edge #ffa000 tebal 2 px), warna Object Mode (aktif #ffaf29, terpilih #e96a00), warna Outliner (aktif #334d80/#ffaf29, terpilih #1d314d/#e96a00), sumbu X #ff3352 dan Y #8bdc00. Seleksi Edit Mode ala Blender 3.4.1 (klik, shift tambah, ctrl+shift balik pilihan, klik kosong membersihkan, konversi saat ganti mode Vertex/Edge/Face) dan overlay muka tanpa kedip pada model impor (polygon offset). Sudah dites browser headless, belum di HP. | Menunggu HP | Pengguna | Buka HTML dari `robot/32`, pilih Solid dan Edit Mode, impor `Kelas.gltf`, pilih muka dan edge, lapor hasil. | `docs/findings/2026-12-04-solid-gradasi-sisi-kubus.md` |
 | BR-1 | Bridge | Blend Path, Blend Surface, Smoothness, Connect Loops, menu Edge belum ada. | Terbuka | AI | Tunggu screenshot Blender dari pengguna. | `docs/bridge-tasks.md` |
 | BR-2 | Bridge | Profile Factor dan Profile Shape belum ada. Bentuknya butuh kurva Proportional Editing yang belum ada di repo. | Terbuka | Keduanya | Tunggu referensi. | `docs/bridge-tasks.md` |
 | BR-3 | Bridge | Perilaku face terpilih dihapus sebelum face baru dibuat belum dipastikan. | Terbuka | AI | Tes headless. | `docs/bridge-tasks.md` |

@@ -649,21 +649,34 @@
           }
           if (o.selOutline) {
             o.mesh.remove(o.selOutline);
-            o.selOutline.geometry.dispose();
+            // Geometri yang dipakai bersama dengan mesh objek tidak boleh di-dispose
+            if (!o.selOutline.userData.sharedGeom) o.selOutline.geometry.dispose();
             o.selOutline.material.dispose();
             o.selOutline = null;
           }
           if (state.interactionMode !== 'object' || o.isLight || o.isEmpty || o.isArmature || !o.mesh.geometry || !o.visible) return;
           const isAct = o.id === state.selectedId;
           if (!isAct && !outlinerSel.has(o.id)) return;
-          const line = new THREE.LineSegments(
-            new THREE.EdgesGeometry(o.mesh.geometry, 30),
-            new THREE.LineBasicMaterial({ color: (typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa33 : 0xc77a1f), depthTest: false, transparent: true })
-          );
-          line.renderOrder = 998;
-          line.raycast = () => {};
-          o.mesh.add(line);
-          o.selOutline = line;
+          // Outline siluet seperti Blender (inverted hull): sisi belakang digeser sedikit ke luar, hanya tepinya yang terlihat
+          const srcGeo = o.mesh.geometry;
+          const hasNormals = !!srcGeo.attributes.normal;
+          const hullGeo = hasNormals ? srcGeo : srcGeo.clone();
+          if (!hasNormals) hullGeo.computeVertexNormals();
+          const hullMat = new THREE.ShaderMaterial({
+            uniforms: {
+              color: { value: new THREE.Color((typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffa028 : 0xed5700)) },
+              thickness: { value: 0.04 }
+            },
+            vertexShader: 'uniform float thickness; void main() { vec3 p = position + normal * thickness; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+            fragmentShader: 'uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }',
+            side: THREE.BackSide
+          });
+          const hull = new THREE.Mesh(hullGeo, hullMat);
+          hull.userData.sharedGeom = hasNormals;
+          hull.renderOrder = 998;
+          hull.raycast = () => {};
+          o.mesh.add(hull);
+          o.selOutline = hull;
           // Titik origin (seperti Blender): titik kecil di posisi origin objek yang terpilih
           const dotGeo = new THREE.BufferGeometry();
           dotGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));

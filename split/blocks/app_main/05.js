@@ -192,7 +192,7 @@
         } else if (isEmpty) {
           const geo = new THREE.OctahedronGeometry(0.22, 0);
           // Empty tampil seperti Plain Axes (Blender): bentuk octahedron disembunyikan, tapi tetap ada untuk seleksi
-          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xff9900, wireframe: true, visible: false });
+          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xffaf29, wireframe: true, visible: false }); // warna objek aktif Blender
           solidMaterial = pbrMaterial;
           xrayMaterial = pbrMaterial;
           weightMaterial = pbrMaterial;
@@ -227,8 +227,13 @@
             opacity: 1.0,
             side: THREE.DoubleSide
           });
-          solidMaterial = new THREE.MeshLambertMaterial({
+          // Phong tanpa specular: diffuse sama dengan Lambert. MeshLambertMaterial tidak mendukung flatShading
+          // (normal yang dihaluskan membuat sisi kubus bergradasi), jadi Solid memakai Phong agar sisi rata seperti Blender.
+          solidMaterial = new THREE.MeshPhongMaterial({
             color: new THREE.Color(customColor),
+            flatShading: true,
+            specular: 0x000000,
+            shininess: 0,
             transparent: true,
             opacity: 1.0,
             side: THREE.DoubleSide
@@ -686,6 +691,9 @@
       // EDIT MODE (VERTEX / EDGE / FACE SELECTION & GIZMO DEFORMATION)
       // ----------------------------------------------------------------------
       let editHighlightHelper = null;
+      let editEdgeHelper = null; // pita sorotan edge terpilih (Blender: #ffa000), mesh tipis 2 px
+      let editActiveHelper = null; // titik vertex aktif (Blender: #ffffff)
+      let edgeRibbonSegs = [];   // [A, B] tiap edge terpilih, koordinat dunia
       let lastEditAnchorPos = new THREE.Vector3();
       let lastEditAnchorQuat = new THREE.Quaternion();
       let lastEditAnchorScale = new THREE.Vector3(1, 1, 1);
@@ -694,13 +702,18 @@
       function purgeEditOverlays() {
         const dead = [];
         scene.children.forEach(c => {
-          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.35 && c.material.transparent;
-          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff9900;
-          if (isFaceOverlay || isVertHighlight) dead.push(c);
+          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
+          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
+          const isEdgeHighlight = !!(c.userData && c.userData.editEdge);
+          const isActiveHighlight = c.isPoints && c.renderOrder === 11;
+          if (isFaceOverlay || isVertHighlight || isEdgeHighlight || isActiveHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
         editFaceOverlay = null;
         editHighlightHelper = null;
+        editEdgeHelper = null;
+        editActiveHelper = null;
+        edgeRibbonSegs = [];
       }
 
       let seamOverlay = null;
@@ -726,6 +739,7 @@
         purgeEditOverlays();
         refreshSeamOverlay(null);
         state.editSelection = null;
+        state.editActive = null;
         if (editHighlightHelper) {
           scene.remove(editHighlightHelper);
           editHighlightHelper.geometry.dispose();

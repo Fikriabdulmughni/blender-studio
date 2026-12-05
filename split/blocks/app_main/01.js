@@ -451,7 +451,16 @@
         // Environment studio untuk viewport Material Preview (lebih redup) dan Rendered; mode lain tanpa environment
         if (!finalRender) applyEngineEnv(state.shadingMode === 'material' || state.shadingMode === 'rendered', state.shadingMode === 'material' ? 0.5 : 0.4);
         // Material Preview: cahaya sedikit diredupkan agar warna tidak pucat dan bidang punya kontras (mirip Blender)
-        const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : 1;
+        // Solid: cahaya sedikit diredupkan supaya sisi-sisi kubus tetap terbaca (Blender Solid tidak putih polos)
+        const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : (state.shadingMode === 'solid' ? 0.45 : 1);
+        // Solid seperti Blender hanya memakai studio light: lampu titik/sorot dari scene disembunyikan sementara
+        // (jika tidak, permukaan rata mendapat gradasi dari jarak lampu). Lampu yang disembunyikan user tidak diubah.
+        const sceneLightsOn = finalRender || state.shadingMode !== 'solid';
+        scene.traverse(o => {
+          if (!(o.isPointLight || o.isSpotLight)) return;
+          if (!sceneLightsOn && o.visible) { o.visible = false; o.userData.hiddenBySolid = true; }
+          else if (sceneLightsOn && o.userData.hiddenBySolid) { o.visible = true; o.userData.hiddenBySolid = false; }
+        });
         if ((state.lightScale || 1) !== wantScale) {
           state.lightScale = wantScale;
           hemiLight.intensity = 0.75 * wantScale;
@@ -592,11 +601,22 @@
       dirLight.shadow.normalBias = 0.05;
       scene.add(dirLight);
 
-      // Expanded Floor Grid (100x100m default)
-      let gridHelper = new THREE.GridHelper(100, 100, 0x5c5c5c, 0x333333);
+      // Grid lantai seperti Blender 3.4.1 (theme 3D View: #545454 dengan alpha 50%)
+      function makeFloorGrid(size) {
+        const g = new THREE.GridHelper(size, size, 0x545454, 0x545454);
+        g.material.transparent = true;
+        g.material.opacity = 0.5;
+        return g;
+      }
+      let gridHelper = makeFloorGrid(100);
       scene.add(gridHelper);
 
-      const axesHelper = new THREE.AxesHelper(6.0);
+      // Sumbu lantai seperti Blender 3.4.1: X merah #ff3352, Y hijau #8bdc00, memanjang sepanjang grid.
+      // Tidak ada sumbu vertikal (Blender tidak menggambarnya di viewport).
+      const axesHelper = new THREE.Group();
+      const axLen = 50;
+      axesHelper.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-axLen, 0, 0), new THREE.Vector3(axLen, 0, 0)]), new THREE.LineBasicMaterial({ color: 0xff3352 })));
+      axesHelper.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -axLen), new THREE.Vector3(0, 0, axLen)]), new THREE.LineBasicMaterial({ color: 0x8bdc00 })));
       axesHelper.position.y = 0.01;
       scene.add(axesHelper);
 
@@ -604,7 +624,7 @@
         scene.remove(gridHelper);
         gridHelper.geometry.dispose();
         gridHelper.material.dispose();
-        gridHelper = new THREE.GridHelper(size, size, 0x5c5c5c, 0x333333);
+        gridHelper = makeFloorGrid(size);
         gridHelper.visible = state.gridVisible;
         scene.add(gridHelper);
       }

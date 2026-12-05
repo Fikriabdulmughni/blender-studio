@@ -535,19 +535,22 @@
       border-radius: 3px;
       cursor: pointer;
       font-size: 10px;
-      color: #d4d4d4;
+      color: #c3c3c3; /* Outliner Blender 3.4.1: text */
     }
     .outliner-row:hover { background: #333; }
+    /* Outliner Blender 3.4.1: objek aktif = latar #334d80, nama #ffaf29 */
     .outliner-row.selected {
-      background: #4772b3;
-      color: #fff;
+      background: #334d80;
+      color: #ffaf29;
       font-weight: 600;
     }
+    /* Objek terpilih (tidak aktif) = latar #1d314d, nama #e96a00 */
     .outliner-row.multi {
-      background: #2c4466;
-      color: #fff;
+      background: #1d314d;
+      color: #e96a00;
     }
-    .outliner-row.editing { background: #4772b3; color: #fff; font-weight: 600; }
+    /* Baris yang sedang diganti nama/diseret = warna baris aktif Blender */
+    .outliner-row.editing { background: #334d80; color: #ffaf29; font-weight: 600; }
     .outliner-row.drop { outline: 1px dashed #60a5fa; outline-offset: -1px; }
     .outliner-name-input { width: 100%; font: inherit; font-size: 10px; background: #1d1d1d; color: #fff; border: 1px solid #4772b3; border-radius: 3px; padding: 1px 3px; }
     #outliner-multi-btn.active { background: #4772b3; color: #fff; }
@@ -20420,7 +20423,16 @@ function bevelEdges(mesh, pairs, w, segs) {
         // Environment studio untuk viewport Material Preview (lebih redup) dan Rendered; mode lain tanpa environment
         if (!finalRender) applyEngineEnv(state.shadingMode === 'material' || state.shadingMode === 'rendered', state.shadingMode === 'material' ? 0.5 : 0.4);
         // Material Preview: cahaya sedikit diredupkan agar warna tidak pucat dan bidang punya kontras (mirip Blender)
-        const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : 1;
+        // Solid: cahaya sedikit diredupkan supaya sisi-sisi kubus tetap terbaca (Blender Solid tidak putih polos)
+        const wantScale = (finalRender || state.shadingMode === 'material' || state.shadingMode === 'rendered') ? 0.6 : (state.shadingMode === 'solid' ? 0.45 : 1);
+        // Solid seperti Blender hanya memakai studio light: lampu titik/sorot dari scene disembunyikan sementara
+        // (jika tidak, permukaan rata mendapat gradasi dari jarak lampu). Lampu yang disembunyikan user tidak diubah.
+        const sceneLightsOn = finalRender || state.shadingMode !== 'solid';
+        scene.traverse(o => {
+          if (!(o.isPointLight || o.isSpotLight)) return;
+          if (!sceneLightsOn && o.visible) { o.visible = false; o.userData.hiddenBySolid = true; }
+          else if (sceneLightsOn && o.userData.hiddenBySolid) { o.visible = true; o.userData.hiddenBySolid = false; }
+        });
         if ((state.lightScale || 1) !== wantScale) {
           state.lightScale = wantScale;
           hemiLight.intensity = 0.75 * wantScale;
@@ -20561,11 +20573,22 @@ function bevelEdges(mesh, pairs, w, segs) {
       dirLight.shadow.normalBias = 0.05;
       scene.add(dirLight);
 
-      // Expanded Floor Grid (100x100m default)
-      let gridHelper = new THREE.GridHelper(100, 100, 0x5c5c5c, 0x333333);
+      // Grid lantai seperti Blender 3.4.1 (theme 3D View: #545454 dengan alpha 50%)
+      function makeFloorGrid(size) {
+        const g = new THREE.GridHelper(size, size, 0x545454, 0x545454);
+        g.material.transparent = true;
+        g.material.opacity = 0.5;
+        return g;
+      }
+      let gridHelper = makeFloorGrid(100);
       scene.add(gridHelper);
 
-      const axesHelper = new THREE.AxesHelper(6.0);
+      // Sumbu lantai seperti Blender 3.4.1: X merah #ff3352, Y hijau #8bdc00, memanjang sepanjang grid.
+      // Tidak ada sumbu vertikal (Blender tidak menggambarnya di viewport).
+      const axesHelper = new THREE.Group();
+      const axLen = 50;
+      axesHelper.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-axLen, 0, 0), new THREE.Vector3(axLen, 0, 0)]), new THREE.LineBasicMaterial({ color: 0xff3352 })));
+      axesHelper.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -axLen), new THREE.Vector3(0, 0, axLen)]), new THREE.LineBasicMaterial({ color: 0x8bdc00 })));
       axesHelper.position.y = 0.01;
       scene.add(axesHelper);
 
@@ -20573,7 +20596,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         scene.remove(gridHelper);
         gridHelper.geometry.dispose();
         gridHelper.material.dispose();
-        gridHelper = new THREE.GridHelper(size, size, 0x5c5c5c, 0x333333);
+        gridHelper = makeFloorGrid(size);
         gridHelper.visible = state.gridVisible;
         scene.add(gridHelper);
       }
@@ -21687,7 +21710,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (mode === 'wireframe') {
           obj.mesh.material = obj.xrayMaterial;
           if (obj.wireOverlay) {
-            obj.wireOverlay.material.color.setHex(obj.id === state.selectedId ? 0xff9900 : 0xd4d4d4);
+            obj.wireOverlay.material.color.setHex(obj.id === state.selectedId ? 0xffaf29 : 0xd4d4d4); // aktif Blender
             obj.wireOverlay.material.opacity = obj.id === state.selectedId ? 0.95 : 0.65;
           }
         } else if (mode === 'solid') {
@@ -21700,7 +21723,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         } else {
           obj.mesh.material = obj.pbrMaterial;
           if (obj.wireOverlay) {
-            obj.wireOverlay.material.color.setHex(0xff9900);
+            obj.wireOverlay.material.color.setHex(0xe96a00); // terpilih Blender
             obj.wireOverlay.material.opacity = 0.2;
           }
         }
@@ -22023,51 +22046,209 @@ function bevelEdges(mesh, pairs, w, segs) {
         return Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) || 1;
       }
 
-      window.addEventListener('pointerdown', (e) => { window.__altDown = e.altKey; }, true);
+      window.addEventListener('pointerdown', (e) => {
+        window.__altDown = e.altKey;
+        window.__pickMods = { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey };
+      }, true);
 
-      // Klik di viewport: pilih vertex, edge, atau face pada model polygon
+      // ---- Seleksi edit mode ala Blender 3.4 (editmesh_select.cc) ----
+      const PICK_PX = 75; // ED_view3d_select_dist_px
+
+      function polyEdgeKey(a, b) { return a < b ? a + ',' + b : b + ',' + a; }
+
+      // Daftar edge unik dari semua face, dengan urutan pasangan asli
+      function polyEdgeList(poly) {
+        const seen = new Map();
+        poly.faces.forEach(f => {
+          for (let i = 0; i < f.length; i++) {
+            const a = f[i], b = f[(i + 1) % f.length];
+            const k = polyEdgeKey(a, b);
+            if (!seen.has(k)) seen.set(k, [a, b]);
+          }
+        });
+        return [...seen.values()];
+      }
+
+      // Seleksi dalam bentuk set: S.v (vertex), S.e (kunci edge), S.f (index face)
+      function polySelFromState(sel) {
+        return {
+          v: new Set(sel && sel.vertIndices || []),
+          f: new Set(sel && sel.faceIndices || []),
+          e: new Set((sel && sel.edges || []).filter(p => p && p.length >= 2).map(p => polyEdgeKey(p[0], p[1])))
+        };
+      }
+
+      // Flush seleksi sesuai mode (BM_mesh_select_flush): elemen yang tergantung ikut terpilih atau gugur
+      function polyFlushSelection(poly, mode, S) {
+        if (mode === 'vertex') {
+          S.e = new Set();
+          polyEdgeList(poly).forEach(([a, b]) => { if (S.v.has(a) && S.v.has(b)) S.e.add(polyEdgeKey(a, b)); });
+          S.f = new Set();
+          poly.faces.forEach((f, i) => { if (f.length && f.every(v => S.v.has(v))) S.f.add(i); });
+        } else if (mode === 'edge') {
+          S.v = new Set();
+          S.e.forEach(k => { const [a, b] = k.split(',').map(Number); S.v.add(a); S.v.add(b); });
+          S.f = new Set();
+          poly.faces.forEach((f, i) => {
+            if (f.length && f.every((v, j) => S.e.has(polyEdgeKey(v, f[(j + 1) % f.length])))) S.f.add(i);
+          });
+        } else {
+          S.v = new Set();
+          S.e = new Set();
+          S.f.forEach(i => {
+            const f = poly.faces[i];
+            f.forEach((v, j) => { S.v.add(v); S.e.add(polyEdgeKey(v, f[(j + 1) % f.length])); });
+          });
+        }
+      }
+
+      // Konversi seleksi saat ganti mode (EDBM_selectmode_convert)
+      function polyConvertSelection(poly, from, to, S) {
+        if (from === to) return;
+        if (from === 'vertex') {
+          if (to === 'edge') {
+            S.e = new Set();
+            polyEdgeList(poly).forEach(([a, b]) => { if (S.v.has(a) || S.v.has(b)) S.e.add(polyEdgeKey(a, b)); });
+          } else {
+            S.f = new Set();
+            poly.faces.forEach((f, i) => { if (f.some(v => S.v.has(v))) S.f.add(i); });
+          }
+        } else if (from === 'edge') {
+          if (to === 'face') {
+            S.f = new Set();
+            poly.faces.forEach((f, i) => { if (f.some((v, j) => S.e.has(polyEdgeKey(v, f[(j + 1) % f.length])))) S.f.add(i); });
+          } else {
+            const cnt = new Map(), sel = new Map();
+            polyEdgeList(poly).forEach(([a, b]) => {
+              const k = polyEdgeKey(a, b);
+              [a, b].forEach(v => { cnt.set(v, (cnt.get(v) || 0) + 1); if (S.e.has(k)) sel.set(v, (sel.get(v) || 0) + 1); });
+            });
+            S.v = new Set([...cnt.keys()].filter(v => sel.get(v) === cnt.get(v)));
+          }
+        } else {
+          if (to === 'edge') {
+            S.e = new Set();
+            S.f.forEach(i => { const f = poly.faces[i]; f.forEach((v, j) => S.e.add(polyEdgeKey(v, f[(j + 1) % f.length]))); });
+          } else {
+            S.v = new Set();
+            S.f.forEach(i => poly.faces[i].forEach(v => S.v.add(v)));
+          }
+        }
+        polyFlushSelection(poly, to, S);
+      }
+
+      // Ganti sub-mode Vertex/Edge/Face sambil membawa seleksi (hanya untuk model poly)
+      function polySwitchSubMode(newMode) {
+        const old = state.editSubMode;
+        state.editSubMode = newMode;
+        const obj = getSelectedObject();
+        if (!obj || !isPolyObj(obj) || !state.editSelection || state.editSelection.objId !== obj.id) return;
+        const S = polySelFromState(state.editSelection);
+        polyConvertSelection(getPoly(obj), old, newMode, S);
+        state.editSelection = polySelectionFromSets(obj, S);
+        if (!state.editSelection.vertIndices.length && !state.editSelection.faceIndices.length) clearEditSelection();
+        else attachGizmoToEditSelection();
+      }
+
+      function polySelectionFromSets(obj, S) {
+        return {
+          objId: obj.id,
+          vertIndices: [...S.v],
+          faceIndices: [...S.f],
+          poly: true,
+          edges: state.editSubMode === 'edge' ? [...S.e].map(k => k.split(',').map(Number)) : undefined
+        };
+      }
+
+      // Klik di viewport: pilih vertex, edge, atau face pada model polygon (Blender 3.4)
       function polyPick(obj, clientX, clientY) {
         const poly = getPoly(obj);
+        const mods = window.__pickMods || {};
         const rect = renderer.domElement.getBoundingClientRect();
-        const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+        const mode = state.editSubMode;
+        obj.mesh.updateMatrixWorld(true);
+        const mw = obj.mesh.matrixWorld;
+        const toNdc = (x, y) => new THREE.Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+        const toScreen = (wp) => {
+          const p = wp.clone().project(activeCamera);
+          return { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height };
+        };
         const ray = new THREE.Raycaster();
-        ray.setFromCamera(ndc, activeCamera);
-        const hits = ray.intersectObject(obj.mesh, false);
-        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); if (window.OpLastPanel) window.OpLastPanel.close(); return; }
-        const hit = hits[0];
-        const triFace = polyTriFaceMap(poly);
-        const fi = triFace[hit.faceIndex];
-        if (fi === undefined) return;
-        const local = obj.mesh.worldToLocal(hit.point.clone());
-        const f = poly.faces[fi];
-        let verts = [];
-        let edgesPicked = null; // pasangan edge yang dipilih di mode edge (null = bukan mode edge)
-        if (state.editSubMode === 'vertex') {
-          let best = f[0], bd = Infinity;
-          f.forEach(vi => { const d = new THREE.Vector3(...poly.verts[vi]).distanceTo(local); if (d < bd) { bd = d; best = vi; } });
-          verts = [best];
-        } else if (state.editSubMode === 'edge') {
-          let bestPair = [f[0], f[1]], bd = Infinity;
-          for (let i = 0; i < f.length; i++) {
-            const a = new THREE.Vector3(...poly.verts[f[i]]), b = new THREE.Vector3(...poly.verts[f[(i + 1) % f.length]]);
-            const ab = b.clone().sub(a), t = THREE.MathUtils.clamp(local.clone().sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1);
-            const d = a.clone().add(ab.multiplyScalar(t)).distanceTo(local);
-            if (d < bd) { bd = d; bestPair = [f[i], f[(i + 1) % f.length]]; }
-          }
-          verts = bestPair;
-          edgesPicked = [bestPair];
-          if (window.__altDown) { const lp = PL.edgeLoop(poly, bestPair[0], bestPair[1]); edgesPicked = lp; verts = [...new Set(lp.flat())]; }
+        ray.setFromCamera(toNdc(clientX, clientY), activeCamera);
+        const eps = polySize(poly) * 0.002;
+        // Elemen terlihat bila tidak terhalangi permukaan mesh ini (pengganti pemilihan buffer Blender)
+        const visibleAt = (wp) => {
+          const s = toScreen(wp);
+          ray.setFromCamera(toNdc(s.x, s.y), activeCamera);
+          const h = ray.intersectObject(obj.mesh, false);
+          if (!h.length) return true;
+          const dPt = wp.clone().sub(ray.ray.origin).dot(ray.ray.direction);
+          return h[0].distance >= dPt - eps;
+        };
+        const wpos = poly.verts.map(v => new THREE.Vector3(...v).applyMatrix4(mw));
+        const cur = (state.editSelection && state.editSelection.objId === obj.id) ? state.editSelection : null;
+        const S = polySelFromState(cur);
+        const clickScr = { x: clientX, y: clientY };
+
+        // Cari elemen yang dipilih
+        let pick = null;
+        if (mode === 'face') {
+          const hits = ray.intersectObject(obj.mesh, false);
+          const fi = hits.length ? polyTriFaceMap(poly)[hits[0].faceIndex] : undefined;
+          if (fi !== undefined) pick = { t: 'f', id: fi };
+        } else if (mode === 'vertex') {
+          const cands = [];
+          wpos.forEach((wp, vi) => {
+            const s = toScreen(wp), d = Math.hypot(s.x - clickScr.x, s.y - clickScr.y);
+            if (d <= PICK_PX) cands.push({ d, vi, wp });
+          });
+          cands.sort((a, b) => a.d - b.d);
+          const c = cands.find(c => visibleAt(c.wp));
+          if (c) pick = { t: 'v', id: c.vi };
         } else {
-          verts = f.slice();
+          const cands = [];
+          polyEdgeList(poly).forEach(([a, b]) => {
+            const sa = toScreen(wpos[a]), sb = toScreen(wpos[b]);
+            const dx = sb.x - sa.x, dy = sb.y - sa.y, l2 = dx * dx + dy * dy || 1;
+            const t = THREE.MathUtils.clamp(((clickScr.x - sa.x) * dx + (clickScr.y - sa.y) * dy) / l2, 0, 1);
+            const d = Math.hypot(sa.x + dx * t - clickScr.x, sa.y + dy * t - clickScr.y);
+            if (d <= PICK_PX) cands.push({ d, a, b, wp: wpos[a].clone().add(wpos[b]).multiplyScalar(0.5) });
+          });
+          cands.sort((x, y) => x.d - y.d);
+          const c = cands.find(c => visibleAt(c.wp));
+          if (c) pick = { t: 'e', id: polyEdgeKey(c.a, c.b), pair: [c.a, c.b] };
         }
-        const prev = (state.editMultiSelect && state.editSelection && state.editSelection.poly) ? state.editSelection : null;
-        const vs = new Set(prev ? prev.vertIndices : []);
-        // Edge yang terpilih disimpan terpisah (dipakai Bridge agar hanya edge yang dipilih yang dihitung)
-        const edgesOut = state.editSubMode === 'edge' ? ((prev && prev.edges ? prev.edges : []).concat(edgesPicked || [])) : undefined;
-        verts.forEach(v => vs.add(v));
-        const fs = new Set(prev && prev.faceIndices ? prev.faceIndices : []);
-        if (state.editSubMode === 'face') fs.add(fi);
-        state.editSelection = { objId: obj.id, vertIndices: [...vs], faceIndices: state.editSubMode === 'face' ? [...fs] : [], poly: true, edges: edgesOut };
+
+        // Operasi seleksi: shift = tambah, shift+ctrl = toggle, lainnya = ganti (SEL_OP_*)
+        const editMulti = !!state.editMultiSelect;
+        const op = (mods.shiftKey && (mods.ctrlKey || mods.metaKey)) ? 'xor' : ((mods.shiftKey || editMulti) ? 'add' : 'set');
+        const has = (p) => p.t === 'v' ? S.v.has(p.id) : p.t === 'e' ? S.e.has(p.id) : S.f.has(p.id);
+        const setOn = (p, on) => {
+          const set = p.t === 'v' ? S.v : p.t === 'e' ? S.e : S.f;
+          if (on) set.add(p.id); else set.delete(p.id);
+        };
+        if (!pick) {
+          // Ketuk area kosong: tutup panel operasi (Issue #14)
+          if (window.OpLastPanel) window.OpLastPanel.close();
+          if (op === 'set') { S.v.clear(); S.e.clear(); S.f.clear(); }
+        } else {
+          const selected = has(pick);
+          const active = state.editActive && state.editActive.t === pick.t && state.editActive.id === pick.id;
+          if (op === 'set') {
+            if (!selected) { S.v.clear(); S.e.clear(); S.f.clear(); setOn(pick, true); }
+            state.editActive = { t: pick.t, id: pick.id };
+          } else if (op === 'add') {
+            if (!selected) { setOn(pick, true); state.editActive = { t: pick.t, id: pick.id }; }
+            else if (!active) state.editActive = { t: pick.t, id: pick.id };
+            else { setOn(pick, false); state.editActive = null; }
+          } else {
+            if (selected) { setOn(pick, false); state.editActive = null; }
+            else { setOn(pick, true); state.editActive = { t: pick.t, id: pick.id }; }
+          }
+        }
+        polyFlushSelection(poly, mode, S);
+        if (!S.v.size && !S.f.size && !S.e.size) { clearEditSelection(); return; }
+        state.editSelection = polySelectionFromSets(obj, S);
         attachGizmoToEditSelection();
       }
 
@@ -22114,9 +22295,29 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (pts.length) {
           const pg = new THREE.BufferGeometry();
           pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-          editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff9900, size: 7, sizeAttenuation: false, depthTest: false }));
+          editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff7a00, size: 7, sizeAttenuation: false, depthTest: false }));
           editHighlightHelper.renderOrder = 10;
           scene.add(editHighlightHelper);
+        }
+        // Edge terpilih: pita oranye Blender (#ffa000), tebal 2 px. Posisinya diperbarui tiap frame (updateEdgeRibbon).
+        if (editEdgeHelper) { scene.remove(editEdgeHelper); editEdgeHelper.geometry.dispose(); editEdgeHelper.material.dispose(); editEdgeHelper = null; }
+        edgeRibbonSegs = [];
+        (state.editSelection.edges || []).forEach(pair => {
+          if (!pair || pair.length < 2) return;
+          edgeRibbonSegs.push([new THREE.Vector3(...poly.verts[pair[0]]).applyMatrix4(mw), new THREE.Vector3(...poly.verts[pair[1]]).applyMatrix4(mw)]);
+        });
+        if (edgeRibbonSegs.length) {
+          const eg = new THREE.BufferGeometry();
+          eg.setAttribute('position', new THREE.Float32BufferAttribute(new Array(edgeRibbonSegs.length * 12).fill(0), 3));
+          const idx = [];
+          for (let i = 0; i < edgeRibbonSegs.length; i++) { const b = i * 4; idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); }
+          eg.setIndex(idx);
+          editEdgeHelper = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: 0xffa000, side: THREE.DoubleSide, depthTest: false }));
+          editEdgeHelper.renderOrder = 9;
+          editEdgeHelper.frustumCulled = false;
+          editEdgeHelper.userData.editEdge = true;
+          scene.add(editEdgeHelper);
+          updateEdgeRibbon(activeCamera);
         }
         if (editFaceOverlay) { scene.remove(editFaceOverlay); editFaceOverlay.geometry.dispose(); editFaceOverlay.material.dispose(); editFaceOverlay = null; }
         const fv = [];
@@ -22129,10 +22330,55 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (fv.length) {
           const fg = new THREE.BufferGeometry();
           fg.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3));
-          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xff9900, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+          // polygonOffset: overlay didorong sedikit ke depan agar tidak bersaing (z-fighting) dengan permukaan asli
+          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
         }
+        // Vertex aktif: titik putih (vertex_active Blender)
+        if (editActiveHelper) { scene.remove(editActiveHelper); editActiveHelper.geometry.dispose(); editActiveHelper.material.dispose(); editActiveHelper = null; }
+        const act = state.editActive;
+        if (act && act.t === 'v' && state.editSubMode === 'vertex' && state.editSelection.vertIndices.includes(act.id)) {
+          const aw = new THREE.Vector3(...poly.verts[act.id]).applyMatrix4(mw);
+          const ag = new THREE.BufferGeometry();
+          ag.setAttribute('position', new THREE.Float32BufferAttribute([aw.x, aw.y, aw.z], 3));
+          editActiveHelper = new THREE.Points(ag, new THREE.PointsMaterial({ color: 0xffffff, size: 9, sizeAttenuation: false, depthTest: false }));
+          editActiveHelper.renderOrder = 11;
+          scene.add(editActiveHelper);
+        }
+      }
+
+      // Pita edge terpilih: lebar tetap 2 px di layar, selalu tegak lurus pandangan kamera.
+      function updateEdgeRibbon(cam) {
+        if (!editEdgeHelper || !edgeRibbonSegs.length || !cam) return;
+        const pos = editEdgeHelper.geometry.attributes.position;
+        const hPx = Math.max(1, renderer.domElement.clientHeight);
+        const camPos = cam.getWorldPosition(new THREE.Vector3());
+        const viewDir = cam.getWorldDirection(new THREE.Vector3());
+        const ortho = !!cam.isOrthographicCamera;
+        const halfPx = 1; // 2 px tebal
+        edgeRibbonSegs.forEach((seg, i) => {
+          const A = seg[0], B = seg[1];
+          const mid = A.clone().add(B).multiplyScalar(0.5);
+          const d = B.clone().sub(A);
+          let worldPerPx;
+          let toCam;
+          if (ortho) {
+            worldPerPx = (cam.top - cam.bottom) / cam.zoom / hPx;
+            toCam = viewDir.clone().negate();
+          } else {
+            const depth = Math.max(0.01, mid.clone().sub(camPos).dot(viewDir));
+            worldPerPx = 2 * depth * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / hPx;
+            toCam = camPos.clone().sub(mid).normalize();
+          }
+          let side = new THREE.Vector3().crossVectors(d, toCam);
+          if (side.lengthSq() < 1e-12) side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0));
+          if (side.lengthSq() < 1e-12) side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(1, 0, 0));
+          side.normalize().multiplyScalar(halfPx * worldPerPx);
+          const v = [A.clone().sub(side), A.clone().add(side), B.clone().sub(side), B.clone().add(side)];
+          v.forEach((p, k) => pos.setXYZ(i * 4 + k, p.x, p.y, p.z));
+        });
+        pos.needsUpdate = true;
       }
 
       // Operasi edit di atas model polygon. Mengembalikan false jika tidak ditangani (jatuh ke jalur lama).
@@ -23073,7 +23319,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       function updateCameraColor(obj) {
         const lines = obj.mesh && obj.mesh.children.find(c => c.name === 'CameraFrustum');
         if (!lines) return;
-        const col = obj.id === state.selectedId ? 0xff9900 : 0xcccccc;
+        const col = obj.id === state.selectedId ? 0xffaf29 : 0xcccccc; // aktif Blender
         lines.material.color.setHex(col);
         if (obj.pbrMaterial && obj.pbrMaterial.color) obj.pbrMaterial.color.setHex(col);
         const tri = lines.children.find(c => c.name === 'CameraUpTri');
@@ -23569,7 +23815,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         } else if (isEmpty) {
           const geo = new THREE.OctahedronGeometry(0.22, 0);
           // Empty tampil seperti Plain Axes (Blender): bentuk octahedron disembunyikan, tapi tetap ada untuk seleksi
-          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xff9900, wireframe: true, visible: false });
+          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xffaf29, wireframe: true, visible: false }); // warna objek aktif Blender
           solidMaterial = pbrMaterial;
           xrayMaterial = pbrMaterial;
           weightMaterial = pbrMaterial;
@@ -23604,8 +23850,13 @@ function bevelEdges(mesh, pairs, w, segs) {
             opacity: 1.0,
             side: THREE.DoubleSide
           });
-          solidMaterial = new THREE.MeshLambertMaterial({
+          // Phong tanpa specular: diffuse sama dengan Lambert. MeshLambertMaterial tidak mendukung flatShading
+          // (normal yang dihaluskan membuat sisi kubus bergradasi), jadi Solid memakai Phong agar sisi rata seperti Blender.
+          solidMaterial = new THREE.MeshPhongMaterial({
             color: new THREE.Color(customColor),
+            flatShading: true,
+            specular: 0x000000,
+            shininess: 0,
             transparent: true,
             opacity: 1.0,
             side: THREE.DoubleSide
@@ -24063,6 +24314,9 @@ function bevelEdges(mesh, pairs, w, segs) {
       // EDIT MODE (VERTEX / EDGE / FACE SELECTION & GIZMO DEFORMATION)
       // ----------------------------------------------------------------------
       let editHighlightHelper = null;
+      let editEdgeHelper = null; // pita sorotan edge terpilih (Blender: #ffa000), mesh tipis 2 px
+      let editActiveHelper = null; // titik vertex aktif (Blender: #ffffff)
+      let edgeRibbonSegs = [];   // [A, B] tiap edge terpilih, koordinat dunia
       let lastEditAnchorPos = new THREE.Vector3();
       let lastEditAnchorQuat = new THREE.Quaternion();
       let lastEditAnchorScale = new THREE.Vector3(1, 1, 1);
@@ -24071,13 +24325,18 @@ function bevelEdges(mesh, pairs, w, segs) {
       function purgeEditOverlays() {
         const dead = [];
         scene.children.forEach(c => {
-          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.35 && c.material.transparent;
-          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff9900;
-          if (isFaceOverlay || isVertHighlight) dead.push(c);
+          const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
+          const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
+          const isEdgeHighlight = !!(c.userData && c.userData.editEdge);
+          const isActiveHighlight = c.isPoints && c.renderOrder === 11;
+          if (isFaceOverlay || isVertHighlight || isEdgeHighlight || isActiveHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
         editFaceOverlay = null;
         editHighlightHelper = null;
+        editEdgeHelper = null;
+        editActiveHelper = null;
+        edgeRibbonSegs = [];
       }
 
       let seamOverlay = null;
@@ -24103,6 +24362,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         purgeEditOverlays();
         refreshSeamOverlay(null);
         state.editSelection = null;
+        state.editActive = null;
         if (editHighlightHelper) {
           scene.remove(editHighlightHelper);
           editHighlightHelper.geometry.dispose();
@@ -24299,7 +24559,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         });
         const pg = new THREE.BufferGeometry();
         pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-        editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff9900, size: 7, sizeAttenuation: false, depthTest: false }));
+        editHighlightHelper = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xff7a00, size: 7, sizeAttenuation: false, depthTest: false }));
         editHighlightHelper.renderOrder = 10;
         scene.add(editHighlightHelper);
 
@@ -24324,7 +24584,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (faceVerts.length) {
           const fg = new THREE.BufferGeometry();
           fg.setAttribute('position', new THREE.Float32BufferAttribute(faceVerts, 3));
-          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xff9900, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
         }
@@ -25575,7 +25835,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio ec16b47' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9758dd2' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27606,21 +27866,34 @@ function writeGLTF(model, asBinary) {
           }
           if (o.selOutline) {
             o.mesh.remove(o.selOutline);
-            o.selOutline.geometry.dispose();
+            // Geometri yang dipakai bersama dengan mesh objek tidak boleh di-dispose
+            if (!o.selOutline.userData.sharedGeom) o.selOutline.geometry.dispose();
             o.selOutline.material.dispose();
             o.selOutline = null;
           }
           if (state.interactionMode !== 'object' || o.isLight || o.isEmpty || o.isArmature || !o.mesh.geometry || !o.visible) return;
           const isAct = o.id === state.selectedId;
           if (!isAct && !outlinerSel.has(o.id)) return;
-          const line = new THREE.LineSegments(
-            new THREE.EdgesGeometry(o.mesh.geometry, 30),
-            new THREE.LineBasicMaterial({ color: (typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffaa33 : 0xc77a1f), depthTest: false, transparent: true })
-          );
-          line.renderOrder = 998;
-          line.raycast = () => {};
-          o.mesh.add(line);
-          o.selOutline = line;
+          // Outline siluet seperti Blender (inverted hull): sisi belakang digeser sedikit ke luar, hanya tepinya yang terlihat
+          const srcGeo = o.mesh.geometry;
+          const hasNormals = !!srcGeo.attributes.normal;
+          const hullGeo = hasNormals ? srcGeo : srcGeo.clone();
+          if (!hasNormals) hullGeo.computeVertexNormals();
+          const hullMat = new THREE.ShaderMaterial({
+            uniforms: {
+              color: { value: new THREE.Color((typeof transformControls !== 'undefined' && transformControls.dragging) ? 0xffffff : (isAct ? 0xffa028 : 0xed5700)) },
+              thickness: { value: 0.04 }
+            },
+            vertexShader: 'uniform float thickness; void main() { vec3 p = position + normal * thickness; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }',
+            fragmentShader: 'uniform vec3 color; void main() { gl_FragColor = vec4(color, 1.0); }',
+            side: THREE.BackSide
+          });
+          const hull = new THREE.Mesh(hullGeo, hullMat);
+          hull.userData.sharedGeom = hasNormals;
+          hull.renderOrder = 998;
+          hull.raycast = () => {};
+          o.mesh.add(hull);
+          o.selOutline = hull;
           // Titik origin (seperti Blender): titik kecil di posisi origin objek yang terpilih
           const dotGeo = new THREE.BufferGeometry();
           dotGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
@@ -28442,7 +28715,7 @@ function writeGLTF(model, asBinary) {
 
       document.querySelectorAll('[data-submode]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.editSubMode = btn.dataset.submode;
+          polySwitchSubMode(btn.dataset.submode);
           document.querySelectorAll('[data-submode]').forEach(b => b.classList.toggle('active', b === btn));
           state.objects.forEach(applyShadingToObject);
         });
@@ -32112,6 +32385,7 @@ function writeGLTF(model, asBinary) {
       function animateLoop() {
         requestAnimationFrame(animateLoop);
         state.objects.forEach(o => { if (o.isCamera) updateCameraColor(o); });
+        if (editEdgeHelper && state.interactionMode === 'edit') updateEdgeRibbon(activeCamera);
 
         if (state.isPlaying) {
           frameTick++;

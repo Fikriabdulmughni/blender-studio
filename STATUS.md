@@ -1,6 +1,6 @@
 # STATUS TERBARU
 
-Diperbarui: Rabu, 03 Desember 2026. Commit terbaru: lihat `git log`.
+Diperbarui: Sabtu, 05 Desember 2026. Commit terbaru: lihat `git log`.
 Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: `docs/uv-editor.md`. Rencana preferensi: `docs/preferences.md`.
 
 ## Build dan otomatisasi
@@ -19,6 +19,7 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Adjust Last Operation Select (`14.js`):** Random memakai Ratio 0 sampai 1 (default 0.5). F9 membuka atau menutup panel. Dikonfirmasi pengguna selesai (01 Des 2026). Notifikasi "Belum ada operasi" belum dicek di HP.
 - **Bar keyboard, tombol H dan Alt+H, Safe Areas dan Show Sensor:** tes browser lulus. Belum semuanya dicek di HP.
 - **Area resize (`app_custom/11_area_resize.js`):** dikonfirmasi nyaman di HP.
+- **Warna Blender 3.4.1 (Issue #32, `robot/32`):** mode Solid memakai studio light, material flat (`MeshPhongMaterial` tanpa specular, sisi kubus rata), outline siluet. Edit Mode: titik `#ff7a00`, muka `#ffa552` alpha 0,18, edge `#ffa000` (pita 2 px, selalu menghadap kamera). Object Mode: objek aktif `#ffaf29`, terpilih `#e96a00`. Outliner: baris aktif `#334d80` dengan nama `#ffaf29`, terpilih `#1d314d` dengan nama `#e96a00`. Sumbu X `#ff3352`, Y `#8bdc00`, grid `#545454` alpha 50%. Sudah dites browser headless. **Belum dicek di HP.**
 - **Panel area (`AreaPanels`):** tes logika lulus.
 
 ## UV Editing
@@ -56,6 +57,7 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - Rincian ada di `docs/uv-editor.md` bagian 4 dan `docs/references.md` bagian 10.
 
 ## Sedang menunggu (menunggu pengguna)
+- **Cek di HP (Issue #32):** sisi kubus Solid rata, warna Edit Mode, Object Mode dan Outliner, sorotan edge 2 px, seleksi Edit Mode ala Blender (klik, shift, ctrl+shift, konversi mode), dan muka terpilih pada `Kelas.gltf` tanpa kedip. Lihat HP-9 di `docs/issues.md`.
 - **Cek di HP:** layout UV (42% dan 40%), toolbar kiri berikon dan pegangan titik enam, lebar minimum saat geser, header UV satu baris, tombol maksimalkan, dan baris mode seleksi (Sisi dan Pulau) termasuk dua jari. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari.
 - **Tes browser Unwrap:** butuh persetujuan pengguna. Setelah 21 dari 21 chart cocok di Node dan core sudah diintegrasikan.
 - **Ctrl+Z setelah New Scene:** pengguna perlu mencoba dan memberi tahu hasilnya. Jika tidak kembali, impor ulang dari `rok_smk_v16.glb`.
@@ -74,9 +76,9 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 
 <!-- AUTO:START -->
 ## Status otomatis (build terakhir)
-- Branch: `robot/29`
-- Commit sumber: `ec16b47`
+- Branch: `robot/32`
+- Commit sumber: `9758dd2`
 - Hasil: build dan tes lulus
-- Waktu: 04 Dec 2026 15:00 WIB
-- HTML: https://github.com/Fikriabdulmughni/blender-studio/blob/robot/29/blender_studio.html
+- Waktu: 05 Dec 2026 09:49 WIB
+- HTML: https://github.com/Fikriabdulmughni/blender-studio/blob/robot/32/blender_studio.html
 <!-- AUTO:END -->

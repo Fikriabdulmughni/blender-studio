@@ -48,3 +48,5 @@ Satu langkah konkret.
 | 2026-12-03 | Gambar dari UV Editor tidak tampil di model (Issue #25) | belum diperbaiki | [2026-12-03-uv-gambar-tidak-di-model.md](2026-12-03-uv-gambar-tidak-di-model.md) |
 | 2026-12-04 | Impor glTF: roughness dan metallic dari file tidak terbawa (Issue #28) | sudah diperbaiki (commit 9bf4465) | [2026-12-04-gltf-roughness-impor.md](2026-12-04-gltf-roughness-impor.md) |
 | 2026-12-04 | Impor glTF: triangulasi ulang mengubah jumlah triangle (Issue #28) | sudah diperbaiki (commit 94bc84a) | [2026-12-04-gltf-triangulasi-ulang.md](2026-12-04-gltf-triangulasi-ulang.md) |
+| 2026-12-04 | Gradasi gelap di sisi kubus pada mode Solid (Issue #32) | sudah diperbaiki (commit 1bd904e) | [2026-12-04-solid-gradasi-sisi-kubus.md](2026-12-04-solid-gradasi-sisi-kubus.md) |
+| 2026-12-05 | Warna kuning berkedip (z-fighting) saat muka terpilih pada model impor (Issue #32) | sedang diperbaiki | [2026-12-05-face-overlay-z-fighting.md](2026-12-05-face-overlay-z-fighting.md) |
