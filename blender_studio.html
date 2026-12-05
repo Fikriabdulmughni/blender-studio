@@ -25849,7 +25849,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio ef418a5' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 56c904d' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27538,7 +27538,21 @@ function writeGLTF(model, asBinary) {
             const hits = ray.intersectObjects(meshes, false);
             if (hits.length) {
               const found = state.objects.find(o => o.mesh === hits[0].object);
-              if (found) selectObject(found.id);
+              if (found) {
+                if (e.shiftKey) {
+                  if (outlinerSel.has(found.id) && state.selectedId === found.id) {
+                    outlinerSel.delete(found.id);
+                    const rest = [...outlinerSel].filter(id => state.objects.some(o => o.id === id));
+                    outlinerSelecting = true; selectObject(rest.length ? rest[rest.length - 1] : null); outlinerSelecting = false;
+                    updateOutliner();
+                  } else {
+                    outlinerSel.add(found.id);
+                    outlinerSelecting = true; selectObject(found.id); outlinerSelecting = false;
+                  }
+                } else {
+                  selectObject(found.id);
+                }
+              }
             } else {
               // Ketuk area kosong: hapus seleksi (gizmo hilang) dan tutup panel operasi
               selectObject(null);
@@ -30596,8 +30610,8 @@ function writeGLTF(model, asBinary) {
 
       // Join Meshes: gabungkan semua mesh yang terlihat (bukan skin) menjadi satu objek
       function joinVisibleMeshes() {
-        const targets = state.objects.filter(o => o.visible && !o.isLight && !o.isEmpty && !o.isArmature && o.mesh.geometry && !o.skin && !(o.rigging && o.rigging.armatureId));
-        if (targets.length < 2) { showToast('Needs at least 2 visible meshes (not skin)'); return; }
+        const targets = state.objects.filter(o => outlinerSel.has(o.id) && o.visible && !o.isLight && !o.isEmpty && !o.isArmature && o.mesh.geometry && !o.skin && !(o.rigging && o.rigging.armatureId));
+        if (targets.length < 2) { showToast('Pilih minimal 2 objek mesh (Shift+klik di viewport)'); return; }
         pushHistory();
         const pos = [], nrm = [], uv = [];
         let allN = true, allUV = true;
@@ -30609,14 +30623,17 @@ function writeGLTF(model, asBinary) {
           const p = src.attributes.position, na = src.attributes.normal, ua = src.attributes.uv;
           if (!na) allN = false;
           if (!ua) allUV = false;
+          const flipJ = m.determinant() < 0; // objek mirror: balik urutan segitiga (sama seperti combineGeos)
           for (let i = 0; i < p.count; i++) {
-            const v = new THREE.Vector3(p.getX(i), p.getY(i), p.getZ(i)).applyMatrix4(m);
+            let idx = i;
+            if (flipJ) { const tri = Math.floor(i / 3) * 3, k = i % 3; idx = tri + (k === 1 ? 2 : (k === 2 ? 1 : 0)); }
+            const v = new THREE.Vector3(p.getX(idx), p.getY(idx), p.getZ(idx)).applyMatrix4(m);
             pos.push(v.x, v.y, v.z);
             if (na) {
-              const n = new THREE.Vector3(na.getX(i), na.getY(i), na.getZ(i)).applyMatrix3(nm).normalize();
+              const n = new THREE.Vector3(na.getX(idx), na.getY(idx), na.getZ(idx)).applyMatrix3(nm).normalize();
               nrm.push(n.x, n.y, n.z);
             }
-            if (ua) uv.push(ua.getX(i), ua.getY(i));
+            if (ua) uv.push(ua.getX(idx), ua.getY(idx));
           }
         });
         const geo = new THREE.BufferGeometry();

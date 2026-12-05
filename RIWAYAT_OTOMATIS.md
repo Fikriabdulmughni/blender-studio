@@ -2,6 +2,7 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 20:32 WIB (`56c904d`) Issue #48: Ctrl+J tidak hitam, hanya objek terpilih, dan Shift+klik seleksi ganda di viewport
 - 05 Dec 2026 20:32 WIB (`ef418a5`) build.py: baca juga patches_*.json (patch per topik, Issue #48)
 - 05 Dec 2026 20:32 WIB (`14e1196`) Temuan: Ctrl+J membuat mesh hitam (objek mirror, Issue #48)
 - 05 Dec 2026 20:30 WIB (`b092ce9`) Daftar temuan: tambah baris tombol P tidak terlihat (Issue #48)
@@ -81,4 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
 - 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
-- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
