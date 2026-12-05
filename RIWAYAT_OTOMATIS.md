@@ -2,6 +2,11 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 20:32 WIB (`ef418a5`) build.py: baca juga patches_*.json (patch per topik, Issue #48)
+- 05 Dec 2026 20:32 WIB (`14e1196`) Temuan: Ctrl+J membuat mesh hitam (objek mirror, Issue #48)
+- 05 Dec 2026 20:30 WIB (`b092ce9`) Daftar temuan: tambah baris tombol P tidak terlihat (Issue #48)
+- 05 Dec 2026 20:30 WIB (`3a5bdd9`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 20:30 WIB (`a6bb98d`) Temuan: tombol P tidak terlihat di bar keyboard (Issue #48)
 - 05 Dec 2026 20:30 WIB (`1269b4b`) Tombol P (Separate) tampil di bar keyboard: grup Edit diganti Lainnya (Issue #48)
 - 05 Dec 2026 15:04 WIB (`5a6c2a2`) Robot/38 (#47)
 - 05 Dec 2026 13:49 WIB (`54d5d59`) Acuan UV Blender 3.4.1 untuk hair_blonde tanpa seam (#41)
@@ -77,8 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
