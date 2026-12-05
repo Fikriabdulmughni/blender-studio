@@ -51,7 +51,10 @@ function onDragChanged(e) {
       const m = st.obj.mesh;
       const want = st.world0.clone().add(new THREE.Vector3(opts.x, opts.y, opts.z));
       if (m.parent) { m.parent.updateMatrixWorld(true); want.applyMatrix4(new THREE.Matrix4().copy(m.parent.matrixWorld).invert()); }
+      const sebelum = m.position.clone();
       m.position.copy(want);
+      // Sumbu lokasi yang terkunci tetap (seperti Blender)
+      if (root.studioTransformLock) root.studioTransformLock.keepAxes(st.obj, 'loc', [sebelum.x, sebelum.y, sebelum.z]);
       m.updateMatrixWorld(true);
       applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();

@@ -2,12 +2,23 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 05 Dec 2026 13:47 WIB (`768b8c6`) Merge blend-multiversion-reader ke chore/acuan-hair (selesaikan konflik indeks temuan)
+- 05 Dec 2026 15:00 WIB (`993df77`) Kembali ke gembok rasio per grup (Issue #38)
+- 05 Dec 2026 14:36 WIB (`0f3074e`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 14:36 WIB (`f546e84`) Gembok per sumbu seperti Blender 3.4.1 untuk Lokasi, Rotasi, Skala (Issue #38)
+- 05 Dec 2026 14:33 WIB (`1726fc4`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 14:33 WIB (`4499b92`) Gembok rasio per grup Lokasi, Rotasi, Skala (Issue #38)
+- 05 Dec 2026 14:28 WIB (`598e41c`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 14:27 WIB (`b3b7c57`) Transform real-time: viewport ikut berubah saat geser atau ketik (Issue #38)
+- 05 Dec 2026 14:25 WIB (`a09ef21`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 14:24 WIB (`be7ad6c`) Gembok per sumbu untuk Lokasi, Rotasi, dan Skala di panel Transform, seperti Blender (Issue #38)
+- 05 Dec 2026 14:20 WIB (`19d4bdf`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 14:20 WIB (`0307331`) Ikon gembok skala tanpa kotak, seperti ikon gembok Blender (Issue #38)
+- 05 Dec 2026 14:17 WIB (`65d3b2a`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 14:17 WIB (`73f79f5`) Gembok skala per sumbu seperti Blender 3.4.1 (Issue #38)
+- 05 Dec 2026 14:05 WIB (`0cc7e97`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 14:04 WIB (`b992fb2`) Gembok rasio skala seperti Blender dan Godot (Issue #38)
+- 05 Dec 2026 13:49 WIB (`54d5d59`) Acuan UV Blender 3.4.1 untuk hair_blonde tanpa seam (#41)
 - 05 Dec 2026 13:45 WIB (`7b8f946`) Unwrap Core: weld vertex, seam acuan Object_7, hair cocok Blender (Issue #37) (#40)
-- 05 Dec 2026 12:13 WIB (`751d4c3`) Catat temuan: UV hair_blonde tanpa seam berbeda dengan Blender 3.4.1
-- 05 Dec 2026 11:58 WIB (`19ca1a9`) Acuan Blender 3.4.1: hair_blonde [skip ci]
-- 05 Dec 2026 11:58 WIB (`3e100aa`) Workflow acuan hair_blonde (push ke chore/acuan-hair)
-- 05 Dec 2026 11:58 WIB (`4811e78`) Acuan Blender 3.4.1 untuk hair_blonde tanpa seam (langkah 1)
 - 05 Dec 2026 10:36 WIB (`36cea5c`) Robot/34 (#36)
 - 05 Dec 2026 09:58 WIB (`28f6e05`) Robot/32 (#33)
 - 04 Dec 2026 20:15 WIB (`c4e0a56`) Robot/29 (#31)
@@ -71,14 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:16 WIB (`809c111`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 16:16 WIB (`c6d2e8b`) UV-3: Average Islands Scale (ikut Blender 3.4.1, Scale UV, tanpa Shear) lewat menu UV; belum dites di browser
 - 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
-- 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
-- 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
-- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
-- 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
-- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
-- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
