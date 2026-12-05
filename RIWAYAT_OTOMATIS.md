@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 17:42 WIB (`a3e8468`) Mask: layer blend per layer (9 mode Blender, alpha, invert) di 35_uv_mask.js (Issue #43)
+- 05 Dec 2026 17:27 WIB (`48dc4aa`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 17:27 WIB (`8ad81d4`) UV: kontrol tidak lagi menutupi kanvas UV di mode Paint (Refs #43, UV-7)
 - 05 Dec 2026 17:02 WIB (`1d9e222`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 17:02 WIB (`891d288`) Texture Paint: Fill dan Clone memakai blend kuas (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 11:48 WIB (`850f502`) robot/6: rapikan komentar Bridge (Issue #6) (#7)
 - 03 Dec 2026 09:02 WIB (`017f4fc`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 09:01 WIB (`6be0cde`) Dokumen UV: catatan split/README dan REFERENSI untuk UV Core di HP
-- 03 Dec 2026 09:01 WIB (`152936c`) Dokumen UV: status UV Core di HP, HANDOFF UV-1 diperbarui
-- 03 Dec 2026 08:53 WIB (`37ab62b`) Build otomatis blender_studio.html [skip ci]
