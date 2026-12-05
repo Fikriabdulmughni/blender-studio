@@ -1,4 +1,4 @@
-// ===== Texture Paint (Issue #43), slice 1 sampai 8 =====
+// ===== Texture Paint (Issue #43), slice 1 sampai 9 =====
 // Mode "Texture Paint" di header viewport. Kuas Draw di UV mesh objek terpilih:
 // warna, radius, strength, dan blend dari bar kecil. Sapuan langsung terlihat di viewport.
 // Meniru Blender 3.4.1 (paint_image_proj.c, paint_stroke.c, imbuf/intern/rectop.c):
@@ -8,10 +8,12 @@
 //   - blend: Mix, Darken, Lighten, Multiply, Screen, Add, Subtract, Difference (IMB_BLEND_*)
 //   - spacing 10% dari diameter (radius * 10 / 50)
 // Slice 5: gambar langsung di gambar UV. Slice 6-7: dropdown mode dan kolom alat di panel UV.
-// Slice 8: blend mode untuk kuas Draw. Erase Alpha dan Add Alpha belum ada.
+// Slice 8: blend mode untuk kuas Draw.
+// Slice 9: blend Erase Alpha dan Add Alpha. Rumus alpha sama dengan blend_color_erase_alpha_byte
+//   dan blend_color_add_alpha_byte (blenlib/intern/math_color_blend_inline.c, Blender 3.4.1).
 // Bar: ikon brush diambil dari repo Blender 3.4.1 saat runtime (butuh internet).
 // Ctrl+Z membatalkan goresan terakhir (maks 10 langkah per objek), baik di viewport maupun di UV Editor.
-// Belum ada (lihat Issue #43): kuas Mask (stensil), mode Mask, blend Erase Alpha dan Add Alpha, simpan gambar.
+// Belum ada (lihat Issue #43): kuas Mask (stensil), mode Mask.
 (function (root) {
   'use strict';
   var bar = null;
@@ -27,7 +29,7 @@
     { id: 'fill',   label: 'Fill',   img: 'fill.png',   aktif: false },
     { id: 'mask',   label: 'Mask',   img: 'mask.png',   aktif: false }
   ];
-  // Blend mode yang didukung (nilai, label). Erase Alpha dan Add Alpha belum ada.
+  // Blend mode yang didukung (nilai, label).
   var BLEND = [
     { v: 'mix',        t: 'Mix' },
     { v: 'darken',     t: 'Darken' },
@@ -36,7 +38,9 @@
     { v: 'screen',     t: 'Screen' },
     { v: 'add',        t: 'Add' },
     { v: 'subtract',   t: 'Subtract' },
-    { v: 'difference', t: 'Difference' }
+    { v: 'difference', t: 'Difference' },
+    { v: 'erase_alpha', t: 'Erase Alpha' },
+    { v: 'add_alpha',   t: 'Add Alpha' }
   ];
 
   function canvasWebGL() {
@@ -157,6 +161,14 @@
         if (mv <= m[idx]) continue;
         m[idx] = mv;
         var k = idx * 4;
+        if (mode === 'erase_alpha' || mode === 'add_alpha') {
+          // Hanya alpha yang berubah, RGB tetap. a2 = alpha sumber setelah mask, da = round(a2*a2/255)
+          var a2 = Math.round(mv * 255);
+          var da = Math.round(a2 * a2 / 255);
+          d[k] = st[k]; d[k + 1] = st[k + 1]; d[k + 2] = st[k + 2];
+          d[k + 3] = mode === 'erase_alpha' ? Math.max(st[k + 3] - da, 0) : Math.min(st[k + 3] + da, 255);
+          continue;
+        }
         var bR = campurKanal(st[k], rgb[0], mode);
         var bG = campurKanal(st[k + 1], rgb[1], mode);
         var bB = campurKanal(st[k + 2], rgb[2], mode);
@@ -436,7 +448,7 @@
     grupBlend.innerHTML = '<span class="tp-label">Blend</span>';
     var blend = document.createElement('select');
     blend.id = 'tp-blend';
-    blend.title = 'Blend mode (Erase Alpha dan Add Alpha belum ada)';
+    blend.title = 'Blend mode';
     BLEND.forEach(function (o) {
       var op = document.createElement('option');
       op.value = o.v; op.textContent = o.t;
