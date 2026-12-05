@@ -54,7 +54,7 @@ function onDragChanged(e) {
       const sebelum = m.position.clone();
       m.position.copy(want);
       // Sumbu lokasi yang terkunci tetap (seperti Blender)
-      if (root.studioTransformLock) root.studioTransformLock.keepAxes(st.obj, 'loc', sebelum);
+      if (root.studioTransformLock) root.studioTransformLock.keepAxes(st.obj, 'loc', [sebelum.x, sebelum.y, sebelum.z]);
       m.updateMatrixWorld(true);
       applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
