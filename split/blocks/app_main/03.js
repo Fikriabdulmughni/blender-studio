@@ -410,19 +410,25 @@
           editHighlightHelper.renderOrder = 10;
           scene.add(editHighlightHelper);
         }
-        // Edge terpilih: garis oranye Blender (#ffa000), dari pasangan vertex yang disimpan saat pilih Edge
+        // Edge terpilih: pita oranye Blender (#ffa000), tebal 2 px. Posisinya diperbarui tiap frame (updateEdgeRibbon).
         if (editEdgeHelper) { scene.remove(editEdgeHelper); editEdgeHelper.geometry.dispose(); editEdgeHelper.material.dispose(); editEdgeHelper = null; }
-        const ev = [];
+        edgeRibbonSegs = [];
         (state.editSelection.edges || []).forEach(pair => {
           if (!pair || pair.length < 2) return;
-          [pair[0], pair[1]].forEach(vi => { const w = new THREE.Vector3(...poly.verts[vi]).applyMatrix4(mw); ev.push(w.x, w.y, w.z); });
+          edgeRibbonSegs.push([new THREE.Vector3(...poly.verts[pair[0]]).applyMatrix4(mw), new THREE.Vector3(...poly.verts[pair[1]]).applyMatrix4(mw)]);
         });
-        if (ev.length) {
+        if (edgeRibbonSegs.length) {
           const eg = new THREE.BufferGeometry();
-          eg.setAttribute('position', new THREE.Float32BufferAttribute(ev, 3));
-          editEdgeHelper = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xffa000, depthTest: false }));
+          eg.setAttribute('position', new THREE.Float32BufferAttribute(new Array(edgeRibbonSegs.length * 12).fill(0), 3));
+          const idx = [];
+          for (let i = 0; i < edgeRibbonSegs.length; i++) { const b = i * 4; idx.push(b, b + 1, b + 2, b + 2, b + 1, b + 3); }
+          eg.setIndex(idx);
+          editEdgeHelper = new THREE.Mesh(eg, new THREE.MeshBasicMaterial({ color: 0xffa000, side: THREE.DoubleSide, depthTest: false }));
           editEdgeHelper.renderOrder = 9;
+          editEdgeHelper.frustumCulled = false;
+          editEdgeHelper.userData.editEdge = true;
           scene.add(editEdgeHelper);
+          updateEdgeRibbon(activeCamera);
         }
         if (editFaceOverlay) { scene.remove(editFaceOverlay); editFaceOverlay.geometry.dispose(); editFaceOverlay.material.dispose(); editFaceOverlay = null; }
         const fv = [];
@@ -439,6 +445,39 @@
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
         }
+      }
+
+      // Pita edge terpilih: lebar tetap 2 px di layar, selalu tegak lurus pandangan kamera.
+      function updateEdgeRibbon(cam) {
+        if (!editEdgeHelper || !edgeRibbonSegs.length || !cam) return;
+        const pos = editEdgeHelper.geometry.attributes.position;
+        const hPx = Math.max(1, renderer.domElement.clientHeight);
+        const camPos = cam.getWorldPosition(new THREE.Vector3());
+        const viewDir = cam.getWorldDirection(new THREE.Vector3());
+        const ortho = !!cam.isOrthographicCamera;
+        const halfPx = 1; // 2 px tebal
+        edgeRibbonSegs.forEach((seg, i) => {
+          const A = seg[0], B = seg[1];
+          const mid = A.clone().add(B).multiplyScalar(0.5);
+          const d = B.clone().sub(A);
+          let worldPerPx;
+          let toCam;
+          if (ortho) {
+            worldPerPx = (cam.top - cam.bottom) / cam.zoom / hPx;
+            toCam = viewDir.clone().negate();
+          } else {
+            const depth = Math.max(0.01, mid.clone().sub(camPos).dot(viewDir));
+            worldPerPx = 2 * depth * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) / hPx;
+            toCam = camPos.clone().sub(mid).normalize();
+          }
+          let side = new THREE.Vector3().crossVectors(d, toCam);
+          if (side.lengthSq() < 1e-12) side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 1, 0));
+          if (side.lengthSq() < 1e-12) side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(1, 0, 0));
+          side.normalize().multiplyScalar(halfPx * worldPerPx);
+          const v = [A.clone().sub(side), A.clone().add(side), B.clone().sub(side), B.clone().add(side)];
+          v.forEach((p, k) => pos.setXYZ(i * 4 + k, p.x, p.y, p.z));
+        });
+        pos.needsUpdate = true;
       }
 
       // Operasi edit di atas model polygon. Mengembalikan false jika tidak ditangani (jatuh ke jalur lama).

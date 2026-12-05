@@ -192,7 +192,7 @@
         } else if (isEmpty) {
           const geo = new THREE.OctahedronGeometry(0.22, 0);
           // Empty tampil seperti Plain Axes (Blender): bentuk octahedron disembunyikan, tapi tetap ada untuk seleksi
-          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xff9900, wireframe: true, visible: false });
+          pbrMaterial = new THREE.MeshBasicMaterial({ color: 0xffaf29, wireframe: true, visible: false }); // warna objek aktif Blender
           solidMaterial = pbrMaterial;
           xrayMaterial = pbrMaterial;
           weightMaterial = pbrMaterial;
@@ -691,7 +691,8 @@
       // EDIT MODE (VERTEX / EDGE / FACE SELECTION & GIZMO DEFORMATION)
       // ----------------------------------------------------------------------
       let editHighlightHelper = null;
-      let editEdgeHelper = null; // sorotan edge terpilih (Blender: #ffa000)
+      let editEdgeHelper = null; // pita sorotan edge terpilih (Blender: #ffa000), mesh tipis 2 px
+      let edgeRibbonSegs = [];   // [A, B] tiap edge terpilih, koordinat dunia
       let lastEditAnchorPos = new THREE.Vector3();
       let lastEditAnchorQuat = new THREE.Quaternion();
       let lastEditAnchorScale = new THREE.Vector3(1, 1, 1);
@@ -702,13 +703,14 @@
         scene.children.forEach(c => {
           const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
           const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
-          const isEdgeHighlight = c.isLineSegments && c.material && c.material.color && c.material.color.getHex() === 0xffa000;
+          const isEdgeHighlight = !!(c.userData && c.userData.editEdge);
           if (isFaceOverlay || isVertHighlight || isEdgeHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
         editFaceOverlay = null;
         editHighlightHelper = null;
         editEdgeHelper = null;
+        edgeRibbonSegs = [];
       }
 
       let seamOverlay = null;

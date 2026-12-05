@@ -912,7 +912,7 @@
         if (mode === 'wireframe') {
           obj.mesh.material = obj.xrayMaterial;
           if (obj.wireOverlay) {
-            obj.wireOverlay.material.color.setHex(obj.id === state.selectedId ? 0xff9900 : 0xd4d4d4);
+            obj.wireOverlay.material.color.setHex(obj.id === state.selectedId ? 0xffaf29 : 0xd4d4d4); // aktif Blender
             obj.wireOverlay.material.opacity = obj.id === state.selectedId ? 0.95 : 0.65;
           }
         } else if (mode === 'solid') {
@@ -925,7 +925,7 @@
         } else {
           obj.mesh.material = obj.pbrMaterial;
           if (obj.wireOverlay) {
-            obj.wireOverlay.material.color.setHex(0xff9900);
+            obj.wireOverlay.material.color.setHex(0xe96a00); // terpilih Blender
             obj.wireOverlay.material.opacity = 0.2;
           }
         }

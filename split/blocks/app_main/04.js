@@ -557,7 +557,7 @@
       function updateCameraColor(obj) {
         const lines = obj.mesh && obj.mesh.children.find(c => c.name === 'CameraFrustum');
         if (!lines) return;
-        const col = obj.id === state.selectedId ? 0xff9900 : 0xcccccc;
+        const col = obj.id === state.selectedId ? 0xffaf29 : 0xcccccc; // aktif Blender
         lines.material.color.setHex(col);
         if (obj.pbrMaterial && obj.pbrMaterial.color) obj.pbrMaterial.color.setHex(col);
         const tri = lines.children.find(c => c.name === 'CameraUpTri');
