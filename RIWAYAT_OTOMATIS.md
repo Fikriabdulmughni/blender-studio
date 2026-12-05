@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 11:02 WIB (`8c7deac`) UV live: tekstur di viewport 3D ikut bergerak saat UV digeser; Open Image juga memasang tekstur (Issue #37)
+- 05 Dec 2026 10:53 WIB (`2bfecab`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 10:52 WIB (`58f6da5`) Open Image di UV Editor juga memasang tekstur ke objek yang diedit (Issue #37)
 - 05 Dec 2026 10:36 WIB (`36cea5c`) Robot/34 (#36)
 - 05 Dec 2026 09:58 WIB (`28f6e05`) Robot/32 (#33)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
 - 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
 - 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
-- 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
-- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru

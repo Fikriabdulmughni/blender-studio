@@ -21808,6 +21808,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       // Geometri GPU indexed dari model polygon. Titik unik = kombinasi (posisi, UV). Tanpa UV, dipakai UV proyeksi box.
       function polyToIndexedGeometry(poly) {
         const map = new Map(), pos = [], uvs = [], index = [], gpuVi = [];
+        const cornerGi = poly.faces.map(f => new Int32Array(f.length));
         const corner = (fi, k) => {
           const vi = poly.faces[fi][k];
           const p = poly.verts[vi];
@@ -21821,6 +21822,7 @@ function bevelEdges(mesh, pairs, w, segs) {
             uvs.push(uv[0], uv[1]);
             gpuVi.push(vi);
           }
+          cornerGi[fi][k] = gi;
           return gi;
         };
         const fmat = (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : null;
@@ -21840,6 +21842,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         groups.forEach(([st, cnt, mi]) => g.addGroup(st, cnt, mi));
         g.computeVertexNormals();
         g.userData.polyVi = gpuVi; // titik GPU -> indeks titik polygon (untuk tulis balik posisi)
+        g.userData.cornerGi = cornerGi; // sudut polygon -> titik GPU (untuk UV live saat digeser)
         return g;
       }
 
@@ -25843,7 +25846,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 58f6da5' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 8c7deac' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -28172,6 +28175,7 @@ function writeGLTF(model, asBinary) {
           if (!d.started) { pushHistory('Move UV'); d.started = true; }
           const [u0, v0] = uvFromCanvas(canvas, d.x, d.y), [u1, v1] = uvFromCanvas(canvas, x, y);
           uvMoveSelection(poly, u1 - u0, v1 - v0);
+          uvLiveSync(o, poly); // tekstur di viewport 3D ikut bergerak real-time (Issue #37)
           d.x = x; d.y = y;
           drawUVPreview();
         });
@@ -28214,6 +28218,20 @@ function writeGLTF(model, asBinary) {
         return out;
       }
       // Sinkron: vertex 3D = vertex dari sudut UV yang terpilih
+      // UV live: saat digeser, tulis UV sudut ke atribut uv geometri yang sudah ada (tanpa membangun ulang), supaya tekstur di viewport 3D ikut bergerak
+      function uvLiveSync(o, poly) {
+        const g = o.mesh && o.mesh.geometry;
+        if (!g || !g.userData || !g.userData.cornerGi || !g.attributes.uv) return;
+        if (o.modifiers && o.modifiers.length) return; // dengan modifier, geometri berbeda dari poly: tunggu sinkron saat dilepas
+        const cg = g.userData.cornerGi, ua = g.attributes.uv.array;
+        poly.faces.forEach((f, fi) => f.forEach((_, k) => {
+          const uv = poly.faceUV[fi] && poly.faceUV[fi][k];
+          if (!uv) return;
+          const gi = cg[fi][k];
+          ua[gi * 2] = uv[0]; ua[gi * 2 + 1] = uv[1];
+        }));
+        g.attributes.uv.needsUpdate = true;
+      }
       function uvSyncOut(o, poly) {
         if (!uvEd.sync) return;
         const vs = new Set();
