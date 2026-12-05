@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:34 WIB (`a4eccc6`) Texture Paint slice 9: blend Erase Alpha dan Add Alpha (Refs #43)
+- 05 Dec 2026 16:24 WIB (`eba2c4a`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:24 WIB (`b95697c`) Texture Paint slice 8: blend mode untuk kuas Draw (Refs #43)
 - 05 Dec 2026 16:22 WIB (`51a5b25`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:21 WIB (`86e3e15`) UV Editor: toolbar UV hanya tampil di mode UV Editor (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 07:52 WIB (`a8ffb93`) Tambah make_seams.py: buat 197 seam Blender dari acuan oracle (pengganti seams_loader.json)
 - 03 Dec 2026 07:52 WIB (`e1e8ec3`) Tambah harness Node: baca GLB, las vertex, seam, jalankan core, tulis JSON untuk cmp_rok.py
 - 03 Dec 2026 07:49 WIB (`8e52802`) UV_EDITOR: koreksi daftar fungsi UV yang sudah ada, status rencana bertahap, dan peta file app_custom
-- 03 Dec 2026 07:49 WIB (`a79297f`) STATUS: koreksi bagian Unwrap (acuan Blender 3.4.1, 19/21 chart di Node, klaim lama tidak valid)
-- 03 Dec 2026 07:48 WIB (`e9ddf80`) MODULES: baris UV Unwrap diperbarui ke status port Node 19/21 dan tanggal 03 Des
