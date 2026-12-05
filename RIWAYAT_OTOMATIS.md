@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 15:12 WIB (`7920158`) Texture Paint slice 2: undo sapuan dengan Ctrl+Z (Refs #43)
+- 05 Dec 2026 15:08 WIB (`7776ac0`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:07 WIB (`6883c6e`) Texture Paint slice 1: kuas Draw di mode Texture Paint (Issue #43)
 - 05 Dec 2026 15:04 WIB (`5a6c2a2`) Robot/38 (#47)
 - 05 Dec 2026 13:49 WIB (`54d5d59`) Acuan UV Blender 3.4.1 untuk hair_blonde tanpa seam (#41)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
