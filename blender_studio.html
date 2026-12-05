@@ -25849,7 +25849,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 56c904d' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 51636d0' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -30613,36 +30613,36 @@ function writeGLTF(model, asBinary) {
         const targets = state.objects.filter(o => outlinerSel.has(o.id) && o.visible && !o.isLight && !o.isEmpty && !o.isArmature && o.mesh.geometry && !o.skin && !(o.rigging && o.rigging.armatureId));
         if (targets.length < 2) { showToast('Pilih minimal 2 objek mesh (Shift+klik di viewport)'); return; }
         pushHistory();
-        const pos = [], nrm = [], uv = [];
-        let allN = true, allUV = true;
+        // Seperti Blender: poly tiap objek digabung dengan transform dunia, setiap face membawa material-nya,
+        // dan slot material asli tiap objek ikut dipindahkan. Objek mirror dibalik urutan titiknya (normal tetap benar).
+        const verts = [], faces = [], faceUV = [], faceMat = [], seams = new Set(), slots = [];
         targets.forEach(o => {
           o.mesh.updateMatrixWorld(true);
-          const src = o.mesh.geometry.index ? o.mesh.geometry.toNonIndexed() : o.mesh.geometry;
           const m = o.mesh.matrixWorld;
-          const nm = new THREE.Matrix3().getNormalMatrix(m);
-          const p = src.attributes.position, na = src.attributes.normal, ua = src.attributes.uv;
-          if (!na) allN = false;
-          if (!ua) allUV = false;
-          const flipJ = m.determinant() < 0; // objek mirror: balik urutan segitiga (sama seperti combineGeos)
-          for (let i = 0; i < p.count; i++) {
-            let idx = i;
-            if (flipJ) { const tri = Math.floor(i / 3) * 3, k = i % 3; idx = tri + (k === 1 ? 2 : (k === 2 ? 1 : 0)); }
-            const v = new THREE.Vector3(p.getX(idx), p.getY(idx), p.getZ(idx)).applyMatrix4(m);
-            pos.push(v.x, v.y, v.z);
-            if (na) {
-              const n = new THREE.Vector3(na.getX(idx), na.getY(idx), na.getZ(idx)).applyMatrix3(nm).normalize();
-              nrm.push(n.x, n.y, n.z);
-            }
-            if (ua) uv.push(ua.getX(idx), ua.getY(idx));
-          }
+          const flip = m.determinant() < 0;
+          const poly = getPoly(o);
+          const base = verts.length;
+          poly.verts.forEach(v => { const w = new THREE.Vector3(v[0], v[1], v[2]).applyMatrix4(m); verts.push([w.x, w.y, w.z]); });
+          const own = (o.slots && o.slots.length) ? o.slots : [{ name: o.name, pbr: o.pbrMaterial, solid: o.solidMaterial, xray: o.xrayMaterial }];
+          const slotMap = own.map(sl => {
+            let gi = slots.findIndex(g => g.pbr === sl.pbr);
+            if (gi < 0) { slots.push(sl); gi = slots.length - 1; }
+            return gi;
+          });
+          const fm = (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : poly.faces.map(() => 0);
+          poly.faces.forEach((f, fi) => {
+            const fv = f.map(vi => vi + base);
+            const uvs = poly.faceUV[fi] ? poly.faceUV[fi].map(uv => [uv[0], uv[1]]) : null;
+            if (flip) { fv.reverse(); if (uvs) uvs.reverse(); }
+            faces.push(fv);
+            faceUV.push(uvs);
+            faceMat.push(slotMap[fm[fi] || 0] || 0);
+          });
+          if (poly.seams) poly.seams.forEach(k => { const ab = k.split(',').map(Number); seams.add((ab[0] + base) + ',' + (ab[1] + base)); });
         });
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        if (allN) geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-        else geo.computeVertexNormals();
-        if (allUV) geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-        else computeBoxUVs(geo);
-        const color = '#' + targets[0].pbrMaterial.color.getHexString();
+        const joined = { verts, faces, faceUV, faceMat, seams };
+        const geo = polyToIndexedGeometry(joined);
+        const color = '#' + slots[0].pbr.color.getHexString();
 
         // Anak dari mesh yang digabung dipindah ke scene agar tidak ikut terhapus
         state.objects.forEach(c => {
@@ -30653,7 +30653,19 @@ function writeGLTF(model, asBinary) {
         });
         targets.forEach(o => scene.remove(o.mesh));
         state.objects = state.objects.filter(o => !targets.includes(o));
-        createMeshObject('imported', { x: 0, y: 0, z: 0 }, true, geo, 'Joined', color);
+        const nobj = createMeshObject('imported', { x: 0, y: 0, z: 0 }, true, geo, 'Joined', color, false);
+        // Poly dan material dipasang langsung supaya tidak dibangun ulang dari geometri (yang menghilangkan faceMat)
+        nobj.poly = joined;
+        nobj.polyGeoId = nobj.mesh.geometry.uuid;
+        if (slots.length > 1) {
+          nobj.slots = slots.map(sl => ({ name: sl.name, pbr: sl.pbr, solid: sl.solid || sl.pbr, xray: sl.xray || sl.pbr }));
+          nobj.activeSlot = 0;
+        } else {
+          nobj.pbrMaterial = slots[0].pbr;
+          nobj.solidMaterial = slots[0].solid || slots[0].pbr;
+          nobj.xrayMaterial = slots[0].xray || slots[0].pbr;
+        }
+        applyShadingToObject(nobj);
         updateOutliner();
         showToast(`Joined ${targets.length} mesh`);
       }

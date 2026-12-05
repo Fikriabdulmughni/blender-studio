@@ -2,6 +2,11 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 20:41 WIB (`51636d0`) Issue #48: Ctrl+J menggabungkan poly per objek dengan material ikut (faceMat dan slot), warna tidak hitam
+- 05 Dec 2026 20:40 WIB (`29a23f8`) Temuan: Ctrl+J menghilangkan material per face dan slot (Issue #48)
+- 05 Dec 2026 20:32 WIB (`499aa35`) Daftar temuan: tambah baris Ctrl+J mesh hitam (Issue #48)
+- 05 Dec 2026 20:32 WIB (`6f84491`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 20:32 WIB (`d2595f8`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 20:32 WIB (`56c904d`) Issue #48: Ctrl+J tidak hitam, hanya objek terpilih, dan Shift+klik seleksi ganda di viewport
 - 05 Dec 2026 20:32 WIB (`ef418a5`) build.py: baca juga patches_*.json (patch per topik, Issue #48)
 - 05 Dec 2026 20:32 WIB (`14e1196`) Temuan: Ctrl+J membuat mesh hitam (objek mirror, Issue #48)
@@ -77,8 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
 - 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
-- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
-- 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
-- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
