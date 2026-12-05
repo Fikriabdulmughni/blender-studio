@@ -64,6 +64,12 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - **Menu jenis area "Panel uji":** belum dikonfirmasi tampil di HP.
 - **Pose rest (`99a5fb9`):** commit lokal, belum di GitHub. Perlu di-push dari perangkat yang punya git.
 
+## Texture Paint dan Mask (Issue #43, branch `robot/43`)
+- **Texture Paint (`app_custom/30_texture_paint.js`):** kuas Draw, blend termasuk Erase Alpha dan Add Alpha (`a4eccc6`), kuas stensil (`1b988da`), undo, simpan PNG. Fill, Soften, Smear, dan Clone di `32_uv_fill.js` (`891d288`): Fill dan Clone membaca blend, Soften dan Smear tetap Interpolate. Lulus tes Chromium. **Belum dicek di HP.**
+- **Mode Mask (`app_custom/35_uv_mask.js`):** spline bezier dengan handle dari drag (`c6f0916`, `ed272e4`, `f19320c`). Layer blend (`a3e8468`): beberapa layer, sembilan mode blend Blender, alpha, invert. Feather (`bd7690f`): lebar per titik, falloff per layer. Lulus tes Chromium terhadap rumus Blender 3.4.1. **Belum dicek di HP.**
+- **Kanvas UV muat di area (`app_custom/36_uv_fit.js`, `8ad81d4`):** lulus tes Chromium, belum di HP.
+- **Belum ada:** tipe handle Auto, Vector, Free; memilih dan menggeser satu titik; feather ke dalam; posisi, skala, dan rotasi stensil. Rinciannya di `docs/issues.md` (TP-1 sampai TP-3, MSK-1, MSK-2).
+
 ## Belum dikerjakan
 - **Header 3D Viewport** belum sama dengan Blender (View, Select, Add, Object).
 - **Header lain** (Timeline, Properties, Outliner) belum disamakan.
