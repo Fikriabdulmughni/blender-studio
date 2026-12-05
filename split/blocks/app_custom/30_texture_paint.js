@@ -1,19 +1,17 @@
-// ===== Texture Paint (Issue #43), slice 1 sampai 7 =====
+// ===== Texture Paint (Issue #43), slice 1 sampai 8 =====
 // Mode "Texture Paint" di header viewport. Kuas Draw di UV mesh objek terpilih:
-// warna, radius, dan strength dari bar kecil. Sapuan langsung terlihat di viewport.
-// Meniru Blender 3.4.1 (paint_image_proj.c dan paint_stroke.c):
+// warna, radius, strength, dan blend dari bar kecil. Sapuan langsung terlihat di viewport.
+// Meniru Blender 3.4.1 (paint_image_proj.c, paint_stroke.c, imbuf/intern/rectop.c):
 //   - falloff smooth 3p^2 - 2p^3, p = 1 - jarak/radius
-//   - tanpa akumulasi: mask tiap piksel = maksimum selama satu goresan, warna = lerp(awal, warna, mask)
+//   - tanpa akumulasi: mask tiap piksel = maksimum selama satu goresan
+//   - hasil = lerp(awal, blend(awal, warna), mask)
+//   - blend: Mix, Darken, Lighten, Multiply, Screen, Add, Subtract, Difference (IMB_BLEND_*)
 //   - spacing 10% dari diameter (radius * 10 / 50)
-// Slice 5: gambar langsung di gambar UV (Image Editor > Paint, Blender 3.4.1).
-// Slice 6: dropdown mode di panel UV (UV Editor / Paint), seperti dropdown mode Image Editor
-//          di Blender 3.4.1 (SI_MODE_VIEW, SI_MODE_PAINT, SI_MODE_MASK, SI_MODE_UV).
-// Slice 7: dropdown dipindah ke kiri header, dan kolom alat kiri dengan ikon brush muncul di mode Paint.
-//          Toolbar UV bawaan disembunyikan saat Paint aktif, seperti Blender mengganti alat sesuai mode.
+// Slice 5: gambar langsung di gambar UV. Slice 6-7: dropdown mode dan kolom alat di panel UV.
+// Slice 8: blend mode untuk kuas Draw. Erase Alpha dan Add Alpha belum ada.
 // Bar: ikon brush diambil dari repo Blender 3.4.1 saat runtime (butuh internet).
-//      Kalau ikon gagal dimuat, tampil teks sebagai pengganti.
 // Ctrl+Z membatalkan goresan terakhir (maks 10 langkah per objek), baik di viewport maupun di UV Editor.
-// Belum ada (lihat Issue #43): kuas Soften, Smear, Clone, Fill, Mask, mode View dan Mask, blend mode selain Mix, simpan gambar.
+// Belum ada (lihat Issue #43): kuas Mask (stensil), mode Mask, blend Erase Alpha dan Add Alpha, simpan gambar.
 (function (root) {
   'use strict';
   var bar = null;
@@ -28,6 +26,17 @@
     { id: 'clone',  label: 'Clone',  img: 'clone.png',  aktif: false },
     { id: 'fill',   label: 'Fill',   img: 'fill.png',   aktif: false },
     { id: 'mask',   label: 'Mask',   img: 'mask.png',   aktif: false }
+  ];
+  // Blend mode yang didukung (nilai, label). Erase Alpha dan Add Alpha belum ada.
+  var BLEND = [
+    { v: 'mix',        t: 'Mix' },
+    { v: 'darken',     t: 'Darken' },
+    { v: 'lighten',    t: 'Lighten' },
+    { v: 'multiply',   t: 'Multiply' },
+    { v: 'screen',     t: 'Screen' },
+    { v: 'add',        t: 'Add' },
+    { v: 'subtract',   t: 'Subtract' },
+    { v: 'difference', t: 'Difference' }
   ];
 
   function canvasWebGL() {
@@ -85,6 +94,20 @@
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
+  // Satu kanal, nilai 0..255. Rumus sama dengan IMB_BLEND_* di imbuf/intern/rectop.c (Blender 3.4.1).
+  function campurKanal(a, b, mode) {
+    switch (mode) {
+      case 'darken':     return a < b ? a : b;
+      case 'lighten':    return a > b ? a : b;
+      case 'multiply':   return a * b / 255;
+      case 'screen':     return 255 - (255 - a) * (255 - b) / 255;
+      case 'add':        return Math.min(a + b, 255);
+      case 'subtract':   return Math.max(a - b, 0);
+      case 'difference': return Math.abs(a - b);
+      default:           return b;   // mix
+    }
+  }
+
   function hitUV(clientX, clientY) {
     var s = root.studio;
     var o = s.getSelectedObject();
@@ -111,18 +134,19 @@
       start: work.data.slice(),
       mask: new Float32Array(W * H),
       rgb: hexKeRgb(document.getElementById('tp-color').value),
+      blend: document.getElementById('tp-blend').value,
       rad: parseFloat(document.getElementById('tp-radius').value) * W,
       str: parseFloat(document.getElementById('tp-strength').value)
     };
   }
 
-  // Satu dab: falloff smooth, mask maksimum (tanpa akumulasi), lalu warna = lerp(awal, warna, mask)
+  // Satu dab: falloff smooth, mask maksimum (tanpa akumulasi), lalu hasil = lerp(awal, blend(awal, warna), mask)
   function dab(x, y) {
     var g = goresan, r = g.rad, W = g.W, H = g.H;
     var bx0 = Math.max(0, Math.floor(x - r)), bx1 = Math.min(W - 1, Math.ceil(x + r));
     var by0 = Math.max(0, Math.floor(y - r)), by1 = Math.min(H - 1, Math.ceil(y + r));
     if (bx0 > bx1 || by0 > by1) return;
-    var d = g.work.data, st = g.start, m = g.mask, rgb = g.rgb, str = g.str;
+    var d = g.work.data, st = g.start, m = g.mask, rgb = g.rgb, str = g.str, mode = g.blend;
     for (var py = by0; py <= by1; py++) {
       for (var px = bx0; px <= bx1; px++) {
         var jarak = Math.hypot(px + 0.5 - x, py + 0.5 - y);
@@ -133,9 +157,12 @@
         if (mv <= m[idx]) continue;
         m[idx] = mv;
         var k = idx * 4;
-        d[k]     = st[k]     + (rgb[0] - st[k])     * mv;
-        d[k + 1] = st[k + 1] + (rgb[1] - st[k + 1]) * mv;
-        d[k + 2] = st[k + 2] + (rgb[2] - st[k + 2]) * mv;
+        var bR = campurKanal(st[k], rgb[0], mode);
+        var bG = campurKanal(st[k + 1], rgb[1], mode);
+        var bB = campurKanal(st[k + 2], rgb[2], mode);
+        d[k]     = st[k]     + (bR - st[k])     * mv;
+        d[k + 1] = st[k + 1] + (bG - st[k + 1]) * mv;
+        d[k + 2] = st[k + 2] + (bB - st[k + 2]) * mv;
       }
     }
     g.ctx.putImageData(g.work, 0, 0, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1);
@@ -348,7 +375,7 @@
     }, true);
   }
 
-  // ---- Bar: dibangun ulang saat load, id tetap (tp-color, tp-radius, tp-strength, tp-reset) ----
+  // ---- Bar: dibangun ulang saat load, id tetap (tp-color, tp-radius, tp-strength, tp-reset, tp-blend) ----
   function gayaBar() {
     if (document.getElementById('tp-style')) return;
     var s = document.createElement('style');
@@ -409,10 +436,13 @@
     grupBlend.innerHTML = '<span class="tp-label">Blend</span>';
     var blend = document.createElement('select');
     blend.id = 'tp-blend';
-    blend.title = 'Blend mode lain belum tersedia';
-    var opsiMix = document.createElement('option');
-    opsiMix.textContent = 'Mix';
-    blend.appendChild(opsiMix);
+    blend.title = 'Blend mode (Erase Alpha dan Add Alpha belum ada)';
+    BLEND.forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = o.v; op.textContent = o.t;
+      blend.appendChild(op);
+    });
+    blend.value = 'mix';
     grupBlend.appendChild(blend);
     bar.appendChild(grupBlend);
 
