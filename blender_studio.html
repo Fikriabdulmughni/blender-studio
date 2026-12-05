@@ -25873,7 +25873,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio be7ad6c' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio b3b7c57' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -32812,7 +32812,9 @@ function writeGLTF(model, asBinary) {
         refreshSelectionOutlines,
         camView: () => camViewObj,
         getPoly,
-        syncPolyToGeometry
+        syncPolyToGeometry,
+        panelRotDeg,
+        setRotFromPanelDeg
       };
       animateLoop();
     });
@@ -34446,7 +34448,26 @@ hook();
     ambilSnap(o);
   }
 
-  // Dipanggil dari handler input Transform (app_main/10.js) setelah posisi dan rotasi ditulis dari field.
+  // Real-time: dipanggil tiap 'input' (ketik atau geser angka). Tidak mengubah snapshot,
+  // jadi sumbu terkunci tetap pada nilai sebelum geseran dimulai. Undo dicatat sekali di 'change'.
+  function liveApply(o) {
+    var s = root.studio;
+    if (!o || !o.mesh || !s || !s.setRotFromPanelDeg) return;
+    var m = o.mesh;
+    var fv = function (id) { return parseFloat(document.getElementById(id).value); };
+    m.position.set(fv('pos-x') || 0, fv('pos-y') || 0, fv('pos-z') || 0);
+    s.setRotFromPanelDeg(o, [fv('rot-x') || 0, fv('rot-y') || 0, fv('rot-z') || 0]);
+    m.scale.set(Math.max(0.01, fv('scl-x') || 1), Math.max(0.01, fv('scl-y') || 1), Math.max(0.01, fv('scl-z') || 1));
+    if (snap) {
+      kembalikan(o, 'loc', snap.loc);
+      kembalikan(o, 'rot', snap.rot);
+      kembalikan(o, 'scl', snap.scl);
+    }
+    m.updateMatrixWorld(true);
+    if (s.refreshSelectionOutlines) s.refreshSelectionOutlines();
+  }
+
+  // Dipanggil dari handler change Transform (app_main/10.js) setelah posisi dan rotasi ditulis dari field.
   // Sumbu terkunci dikembalikan ke nilai sebelum perubahan; sumbu lain diambil dari field.
   function terapkanField(o) {
     if (!o || !o.mesh) return;
@@ -34483,6 +34504,7 @@ hook();
         // Ambil snapshot sebelum pengguna mengubah nilai (ketik atau geser angka)
         f.addEventListener('focus', function () { ambilSnap(obyek()); });
         f.addEventListener('pointerdown', function () { ambilSnap(obyek()); });
+        f.addEventListener('input', function () { liveApply(obyek()); });
       });
     });
     if (!semua) { setTimeout(pasangTombol, 200); return; }
