@@ -16,11 +16,14 @@ Di Edit Mode, dinding `Kelas` yang di Blender asli berupa satu persegi utuh tamp
 Pengguna menyetujui penggabungan koplanar untuk semua impor. Konsekuensinya: jumlah face setelah impor lebih sedikit daripada jumlah segitiga di file, dan jumlah triangle setelah ekspor bisa berbeda dari file asli. Ini mengulang trade-off Issue #28 dan perlu dicek di HP.
 
 ## Perbaikan
+- Revisi 1 (commit `d2e7f21`): semua segitiga koplanar digabung. Hasilnya `Kelas` 244 face, tetapi ada n-gon 6, 8, dan 10 sisi (12 face). Bentuk itu terlihat aneh di Edit Mode, dan di HP terasa "jink" dibanding Prisma 3D.
+- Revisi 2: penggabungan dibatasi pada pasangan segitiga koplanar (seperti Tris to Quads di Blender). Hasil `Kelas`: 175 quad, tanpa n-gon besar.
+- `split/blocks/app_polylib/01.js`, `fromTriangleSoup`: penggabungan dibatasi pada pasangan (ukuran grup maksimal 2).
 - `split/blocks/app_main/03.js`, `getPoly`: objek impor tidak lagi memakai `keepTris`, jadi segitiga koplanar digabung.
 - `split/patches.json`: patch Issue #28 yang memaksa `keepTris` di jalur `createMeshObject` (`05.js`) dihapus. Patch itu tadinya menimpa hasil penggabungan saat build.
 
 ## Verifikasi
-- `Kelas` (Chrome headless, `Kelas.gltf`): 350 face menjadi 244 face. Triangle 350 menjadi 346.
+- `Kelas` (Chrome headless, `Kelas.gltf`): 350 segitiga menjadi 175 quad. Tidak ada n-gon besar.
 - Objek lain ikut berkurang, misalnya `Penutup1` 12 menjadi 6 face, `LantaiKelas` 32 menjadi 12 face.
 - Seleksi face, shift, ctrl+shift, dan konversi mode tidak menghasilkan error halaman.
 - `tests/glb_roundtrip_test.py` pada `REFERENSI/rok_smk_v16.glb`: triangle asli 3592, export 3592, hasil SAMA.
