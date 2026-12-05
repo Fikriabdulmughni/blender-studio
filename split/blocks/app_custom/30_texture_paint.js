@@ -1,4 +1,4 @@
-// ===== Texture Paint (Issue #43), slice 1 sampai 6 =====
+// ===== Texture Paint (Issue #43), slice 1 sampai 7 =====
 // Mode "Texture Paint" di header viewport. Kuas Draw di UV mesh objek terpilih:
 // warna, radius, dan strength dari bar kecil. Sapuan langsung terlihat di viewport.
 // Meniru Blender 3.4.1 (paint_image_proj.c dan paint_stroke.c):
@@ -8,7 +8,8 @@
 // Slice 5: gambar langsung di gambar UV (Image Editor > Paint, Blender 3.4.1).
 // Slice 6: dropdown mode di panel UV (UV Editor / Paint), seperti dropdown mode Image Editor
 //          di Blender 3.4.1 (SI_MODE_VIEW, SI_MODE_PAINT, SI_MODE_MASK, SI_MODE_UV).
-//          View dan Mask ditampilkan tapi belum tersedia.
+// Slice 7: dropdown dipindah ke kiri header, dan kolom alat kiri dengan ikon brush muncul di mode Paint.
+//          Toolbar UV bawaan disembunyikan saat Paint aktif, seperti Blender mengganti alat sesuai mode.
 // Bar: ikon brush diambil dari repo Blender 3.4.1 saat runtime (butuh internet).
 //      Kalau ikon gagal dimuat, tampil teks sebagai pengganti.
 // Ctrl+Z membatalkan goresan terakhir (maks 10 langkah per objek), baik di viewport maupun di UV Editor.
@@ -225,14 +226,23 @@
     img.src = o.paintCanvas.toDataURL('image/png');
   }
 
-  // Dropdown mode panel UV, seperti dropdown mode Image Editor di Blender 3.4.1.
+  // Tampilan sesuai mode: di Paint, toolbar UV diganti kolom alat kuas; bar warna dan radius tampil.
+  function terapkanMode(paint) {
+    var ut = document.getElementById('uv-toolbar');
+    var tk = document.getElementById('tp-uv-tools');
+    if (ut) ut.style.display = paint ? 'none' : '';
+    if (tk) tk.style.display = paint ? 'flex' : 'none';
+    if (bar) bar.classList.toggle('visible', paint || root.studio.state.interactionMode === 'texture');
+  }
+
+  // Dropdown mode di kiri header panel UV, seperti dropdown mode Image Editor di Blender 3.4.1.
   // UV Editor dan Paint berfungsi. View dan Mask belum ada, jadi nonaktif.
   function dropdownModeUv(menubar) {
     if (document.getElementById('uv-mode-select')) return;
     var pilih = document.createElement('select');
     pilih.id = 'uv-mode-select';
     pilih.title = 'Mode (seperti Image Editor di Blender)';
-    pilih.style.cssText = 'background:#2b2b2b;color:#ddd;border:1px solid #111;font:11px sans-serif;padding:2px 4px;border-radius:3px;margin-left:auto;';
+    pilih.style.cssText = 'background:#2b2b2b;color:#ddd;border:1px solid #111;font:11px sans-serif;padding:2px 4px;border-radius:3px;margin-right:6px;';
     [
       { v: 'uv', t: 'UV Editor', on: true },
       { v: 'paint', t: 'Paint', on: true },
@@ -246,8 +256,38 @@
     pilih.value = 'uv';
     pilih.addEventListener('change', function () {
       uvAktifFlag = pilih.value === 'paint';
+      terapkanMode(uvAktifFlag);
     });
-    menubar.appendChild(pilih);
+    menubar.insertBefore(pilih, menubar.firstChild);
+  }
+
+  // Kolom alat kiri untuk mode Paint, memakai ikon brush Blender 3.4.1. Tombol selain Draw nonaktif.
+  function kolomAlatUv(uvToolbar) {
+    if (document.getElementById('tp-uv-tools')) return;
+    var kol = document.createElement('div');
+    kol.id = 'tp-uv-tools';
+    kol.style.cssText = 'position:absolute;display:none;flex-direction:column;gap:6px;padding:6px;background:#2b2b2b;border-radius:6px;z-index:25;';
+    var posisi = uvToolbar ? getComputedStyle(uvToolbar) : null;
+    kol.style.top = posisi ? posisi.top : '56px';
+    kol.style.left = posisi ? posisi.left : '6px';
+    KUAS.forEach(function (k) {
+      var b = document.createElement('button');
+      b.className = 'tp-btn-kuas' + (k.aktif ? ' aktif' : '');
+      b.title = k.aktif ? k.label : k.label + ' (belum tersedia)';
+      b.disabled = !k.aktif;
+      var img = document.createElement('img');
+      img.src = IKON_BASE + k.img;
+      img.alt = k.label;
+      var teks = document.createElement('span');
+      teks.textContent = k.label;
+      teks.style.display = 'none';
+      img.onerror = function () { img.style.display = 'none'; teks.style.display = 'block'; };
+      b.appendChild(img);
+      b.appendChild(teks);
+      kol.appendChild(b);
+    });
+    if (uvToolbar && uvToolbar.parentElement) uvToolbar.parentElement.insertBefore(kol, uvToolbar.nextSibling);
+    else document.body.appendChild(kol);
   }
 
   function pasangUvPaint() {
@@ -258,6 +298,7 @@
       if (canvas && menubar && root.uvHelp && root.uvEd) {
         clearInterval(timer);
         dropdownModeUv(menubar);
+        kolomAlatUv(document.getElementById('uv-toolbar'));
         // Pasang di wadah kanvas (capture), supaya event bisa dihentikan sebelum sampai ke handler pilih/geser UV
         canvas.parentElement.addEventListener('pointerdown', function (e) {
           if (!uvAktifFlag || e.button !== 0) return;
@@ -315,10 +356,10 @@
     s.textContent =
       '#texture-mode-bar.visible{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:6px 8px;}' +
       '#texture-mode-bar .tp-kuas{display:flex;gap:4px;flex-wrap:wrap;}' +
-      '#texture-mode-bar .tp-btn-kuas{min-width:44px;min-height:44px;padding:4px;border:none;border-radius:4px;background:#3d3d3d;color:#ddd;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}' +
-      '#texture-mode-bar .tp-btn-kuas.aktif{background:#4772b3;color:#fff;}' +
-      '#texture-mode-bar .tp-btn-kuas:disabled{opacity:.45;}' +
-      '#texture-mode-bar .tp-btn-kuas img{width:24px;height:24px;}' +
+      '.tp-btn-kuas{min-width:44px;min-height:44px;padding:4px;border:none;border-radius:4px;background:#3d3d3d;color:#ddd;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}' +
+      '.tp-btn-kuas.aktif{background:#4772b3;color:#fff;}' +
+      '.tp-btn-kuas:disabled{opacity:.45;}' +
+      '.tp-btn-kuas img{width:24px;height:24px;}' +
       '#texture-mode-bar .tp-grup{display:flex;align-items:center;gap:4px;}' +
       '#texture-mode-bar .tp-label{color:#aaa;font-size:11px;}' +
       '#texture-mode-bar input[type=range]{flex:1 1 90px;min-width:90px;height:28px;}' +
@@ -433,7 +474,7 @@
   root.studioTexturePaint = {
     onMode: function (mode) {
       if (!bar) bar = document.getElementById('texture-mode-bar');
-      if (bar) bar.classList.toggle('visible', mode === 'texture');
+      if (bar) bar.classList.toggle('visible', mode === 'texture' || uvAktifFlag);
     }
   };
 
