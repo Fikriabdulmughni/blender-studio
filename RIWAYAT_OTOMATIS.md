@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 17:45 WIB (`bd7690f`) Mask: feather per titik dan falloff per layer di 35_uv_mask.js (MSK-2, Issue #43)
+- 05 Dec 2026 17:42 WIB (`4c5cec1`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 17:42 WIB (`a3e8468`) Mask: layer blend per layer (9 mode Blender, alpha, invert) di 35_uv_mask.js (Issue #43)
 - 05 Dec 2026 17:27 WIB (`48dc4aa`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 17:27 WIB (`8ad81d4`) UV: kontrol tidak lagi menutupi kanvas UV di mode Paint (Refs #43, UV-7)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 12:17 WIB (`9e34581`) INDEX.md lebih detail (#9)
 - 03 Dec 2026 12:01 WIB (`ec3cbd6`) Rapikan repo dan aturan flow (#8)
 - 03 Dec 2026 11:48 WIB (`850f502`) robot/6: rapikan komentar Bridge (Issue #6) (#7)
-- 03 Dec 2026 09:02 WIB (`017f4fc`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 09:01 WIB (`6be0cde`) Dokumen UV: catatan split/README dan REFERENSI untuk UV Core di HP
