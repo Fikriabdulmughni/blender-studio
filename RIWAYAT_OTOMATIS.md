@@ -2,12 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 05 Dec 2026 13:47 WIB (`768b8c6`) Merge blend-multiversion-reader ke chore/acuan-hair (selesaikan konflik indeks temuan)
+- 05 Dec 2026 14:04 WIB (`b992fb2`) Gembok rasio skala seperti Blender dan Godot (Issue #38)
+- 05 Dec 2026 13:49 WIB (`54d5d59`) Acuan UV Blender 3.4.1 untuk hair_blonde tanpa seam (#41)
 - 05 Dec 2026 13:45 WIB (`7b8f946`) Unwrap Core: weld vertex, seam acuan Object_7, hair cocok Blender (Issue #37) (#40)
-- 05 Dec 2026 12:13 WIB (`751d4c3`) Catat temuan: UV hair_blonde tanpa seam berbeda dengan Blender 3.4.1
-- 05 Dec 2026 11:58 WIB (`19ca1a9`) Acuan Blender 3.4.1: hair_blonde [skip ci]
-- 05 Dec 2026 11:58 WIB (`3e100aa`) Workflow acuan hair_blonde (push ke chore/acuan-hair)
-- 05 Dec 2026 11:58 WIB (`4811e78`) Acuan Blender 3.4.1 untuk hair_blonde tanpa seam (langkah 1)
 - 05 Dec 2026 10:36 WIB (`36cea5c`) Robot/34 (#36)
 - 05 Dec 2026 09:58 WIB (`28f6e05`) Robot/32 (#33)
 - 04 Dec 2026 20:15 WIB (`c4e0a56`) Robot/29 (#31)
@@ -82,3 +79,6 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
+- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
+- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
+- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
