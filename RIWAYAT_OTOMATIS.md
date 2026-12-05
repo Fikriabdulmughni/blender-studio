@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 14:17 WIB (`73f79f5`) Gembok skala per sumbu seperti Blender 3.4.1 (Issue #38)
+- 05 Dec 2026 14:05 WIB (`0cc7e97`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 14:04 WIB (`b992fb2`) Gembok rasio skala seperti Blender dan Godot (Issue #38)
 - 05 Dec 2026 13:49 WIB (`54d5d59`) Acuan UV Blender 3.4.1 untuk hair_blonde tanpa seam (#41)
 - 05 Dec 2026 13:45 WIB (`7b8f946`) Unwrap Core: weld vertex, seam acuan Object_7, hair cocok Blender (Issue #37) (#40)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
 - 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
-- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
