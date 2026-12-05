@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 15:14 WIB (`c9c2349`) Texture Paint slice 3: kuas Draw meniru Blender 3.4.1 (Refs #43)
+- 05 Dec 2026 15:13 WIB (`75400a7`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:12 WIB (`7920158`) Texture Paint slice 2: undo sapuan dengan Ctrl+Z (Refs #43)
 - 05 Dec 2026 15:08 WIB (`7776ac0`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:07 WIB (`6883c6e`) Texture Paint slice 1: kuas Draw di mode Texture Paint (Issue #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis

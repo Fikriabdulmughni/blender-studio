@@ -25861,7 +25861,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 7920158' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio c9c2349' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -37840,15 +37840,21 @@ var tries = 0;
     } else if (++tries > 120) clearInterval(timer);
   }, 250);
 })();
-// ===== Texture Paint (Issue #43), slice 1 dan 2 =====
+// ===== Texture Paint (Issue #43), slice 1 sampai 3 =====
 // Mode "Texture Paint" di header viewport. Kuas Draw di UV mesh objek terpilih:
 // warna, radius, dan strength dari bar kecil. Sapuan langsung terlihat di viewport.
-// Ctrl+Z di mode ini membatalkan sapuan terakhir (maks 10 langkah per objek).
+// Meniru Blender 3.4.1 (paint_image_proj.c dan paint_stroke.c):
+//   - falloff smooth 3p^2 - 2p^3, p = 1 - jarak/radius
+//   - tanpa akumulasi: mask tiap piksel = maksimum selama satu goresan, warna = lerp(awal, warna, mask)
+//   - spacing 10% dari diameter (radius * 10 / 50)
+// Ctrl+Z di mode ini membatalkan goresan terakhir (maks 10 langkah per objek).
 // Belum ada (lihat Issue #43): kuas lain (Soften, Smear, Clone, Fill, Mask), simpan gambar.
 (function (root) {
   'use strict';
   var bar = null;
   var BATAS_UNDO = 10;
+  var SPACING = 10 / 50;   // persen dari diameter, sama dengan default Blender
+  var goresan = null;      // state satu goresan aktif
 
   function canvasWebGL() {
     var cs = document.querySelectorAll('canvas');
@@ -37876,7 +37882,7 @@ var tries = 0;
     return c;
   }
 
-  // Simpan salinan canvas sebelum satu sapuan dimulai
+  // Simpan salinan canvas sebelum satu goresan dimulai
   function catatUndo(o) {
     var c = o.paintCanvas;
     var salinan = document.createElement('canvas');
@@ -37887,7 +37893,7 @@ var tries = 0;
     if (o.paintUndo.length > BATAS_UNDO) o.paintUndo.shift();
   }
 
-  // Kembalikan canvas ke kondisi sebelum sapuan terakhir. Mengembalikan false kalau tidak ada yang bisa di-undo.
+  // Kembalikan canvas ke kondisi sebelum goresan terakhir. Mengembalikan false kalau tidak ada yang bisa di-undo.
   function undoSapuan() {
     var o = root.studio.getSelectedObject();
     if (!o || !o.paintCanvas || !o.paintUndo || !o.paintUndo.length) return false;
@@ -37898,6 +37904,11 @@ var tries = 0;
     ctx.drawImage(o.paintUndo.pop(), 0, 0);
     o.pbrMaterial.map.needsUpdate = true;
     return true;
+  }
+
+  function hexKeRgb(hex) {
+    var n = parseInt(hex.replace('#', ''), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
   function hitUV(clientX, clientY) {
@@ -37914,26 +37925,67 @@ var tries = 0;
     return { o: o, uv: hits[0].uv };
   }
 
-  function sapu(o, u, v, p0) {
+  // Mulai goresan: ambil piksel awal sekali, lalu semua dab dihitung dari piksel awal ini
+  function mulaiGoresan(o) {
     var c = o.paintCanvas;
     var ctx = c.getContext('2d');
     var W = c.width, H = c.height;
-    var color = document.getElementById('tp-color').value;
-    var rad = parseFloat(document.getElementById('tp-radius').value) * W;
-    var str = parseFloat(document.getElementById('tp-strength').value);
+    var work = ctx.getImageData(0, 0, W, H);
+    goresan = {
+      o: o, ctx: ctx, W: W, H: H,
+      work: work,
+      start: work.data.slice(),
+      mask: new Float32Array(W * H),
+      rgb: hexKeRgb(document.getElementById('tp-color').value),
+      rad: parseFloat(document.getElementById('tp-radius').value) * W,
+      str: parseFloat(document.getElementById('tp-strength').value)
+    };
+  }
+
+  // Satu dab: falloff smooth, mask maksimum (tanpa akumulasi), lalu warna = lerp(awal, warna, mask)
+  function dab(x, y) {
+    var g = goresan, r = g.rad, W = g.W, H = g.H;
+    var bx0 = Math.max(0, Math.floor(x - r)), bx1 = Math.min(W - 1, Math.ceil(x + r));
+    var by0 = Math.max(0, Math.floor(y - r)), by1 = Math.min(H - 1, Math.ceil(y + r));
+    if (bx0 > bx1 || by0 > by1) return;
+    var d = g.work.data, st = g.start, m = g.mask, rgb = g.rgb, str = g.str;
+    for (var py = by0; py <= by1; py++) {
+      for (var px = bx0; px <= bx1; px++) {
+        var jarak = Math.hypot(px + 0.5 - x, py + 0.5 - y);
+        if (jarak >= r) continue;
+        var p = 1 - jarak / r;
+        var mv = str * (3 * p * p - 2 * p * p * p);
+        var idx = py * W + px;
+        if (mv <= m[idx]) continue;
+        m[idx] = mv;
+        var k = idx * 4;
+        d[k]     = st[k]     + (rgb[0] - st[k])     * mv;
+        d[k + 1] = st[k + 1] + (rgb[1] - st[k + 1]) * mv;
+        d[k + 2] = st[k + 2] + (rgb[2] - st[k + 2]) * mv;
+      }
+    }
+    g.ctx.putImageData(g.work, 0, 0, bx0, by0, bx1 - bx0 + 1, by1 - by0 + 1);
+  }
+
+  function sapu(o, u, v, p0) {
+    var c = o.paintCanvas;
+    var W = c.width, H = c.height;
     var x1 = u * W, y1 = (1 - v) * H;
-    var x0 = p0 ? p0.x : x1, y0 = p0 ? p0.y : y1;
+    if (!p0) {
+      dab(x1, y1);
+      o.paintCanvas.dirty = true;
+      o.mesh.material.map = o.pbrMaterial.map;
+      o.pbrMaterial.map.needsUpdate = true;
+      return { x: x1, y: y1 };
+    }
+    var x0 = p0.x, y0 = p0.y;
+    var rad = goresan.rad;
     var jarak = Math.hypot(x1 - x0, y1 - y0);
-    var langkah = Math.max(1, Math.ceil(jarak / Math.max(1, rad * 0.25)));
-    ctx.globalAlpha = str;
-    ctx.fillStyle = color;
+    var langkah = Math.max(1, Math.ceil(jarak / Math.max(1, rad * 2 * SPACING)));
     for (var i = 1; i <= langkah; i++) {
       var t = i / langkah;
-      ctx.beginPath();
-      ctx.arc(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, rad, 0, Math.PI * 2);
-      ctx.fill();
+      dab(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t);
     }
-    ctx.globalAlpha = 1;
     o.paintCanvas.dirty = true;
     o.mesh.material.map = o.pbrMaterial.map;
     o.pbrMaterial.map.needsUpdate = true;
@@ -37953,6 +38005,7 @@ var tries = 0;
       if (!h) return;
       siapkanTekstur(h.o);
       catatUndo(h.o);
+      mulaiGoresan(h.o);
       sedangSapu = true;
       titikAkhir = sapu(h.o, h.uv.x, h.uv.y, null);
     }, true);
@@ -37968,12 +38021,13 @@ var tries = 0;
       e.stopImmediatePropagation();
       sedangSapu = false;
       titikAkhir = null;
+      goresan = null;
     };
     gl.addEventListener('pointerup', selesai, true);
     gl.addEventListener('pointercancel', selesai, true);
   }
 
-  // Ctrl+Z hanya diambil alih saat mode Texture Paint dan ada sapuan yang bisa di-undo
+  // Ctrl+Z hanya diambil alih saat mode Texture Paint dan ada goresan yang bisa di-undo
   function pasangUndoKey() {
     window.addEventListener('keydown', function (e) {
       if (root.studio.state.interactionMode !== 'texture') return;
