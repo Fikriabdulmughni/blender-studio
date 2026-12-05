@@ -1,27 +1,34 @@
-// ===== Texture Paint (Issue #43): kuas tambahan UV Editor mode Paint: Fill, Soften, Smear =====
+// ===== Texture Paint (Issue #43): kuas tambahan UV Editor mode Paint: Fill, Soften, Smear, Clone =====
 // Fill: bucket fill dari satu titik (ED_imapaint_bucket_fill, paint_image.cc Blender 3.4.1).
 // Soften: rata-rata lokal dari kanvas, dicampur ke piksel dengan mask falloff (paint_image_2d.c, paint_2d_lift_soften).
 // Smear: warna diambil dari posisi sebelumnya sepanjang arah gerak (paint_image_2d.c, paint_2d_lift_smear).
+// Clone: warna diambil dari sumber (pos - offset), offset diset dengan Ctrl+klik di sumber
+//        (paint_image_2d.c, PAINT_TOOL_CLONE: liftpos = pos - offset).
 // Hanya aktif di mode Paint panel UV. Alat aktif dibaca dari tombol yang punya kelas "aktif" di kolom alat.
 // Ctrl+Z ikut bekerja karena memakai riwayat undo yang sama (o.paintUndo) dengan kuas Draw.
+// Belum ada: kuas Mask (stensil), mode View dan Mask di dropdown.
 (function (root) {
   'use strict';
   var BATAS_UNDO = 10;
   var TOLERANSI = 16;   // selisih total R+G+B yang masih dianggap warna sama (Fill)
   var SPACING = 10 / 50;
 
-  var khusus = null;    // stroke Soften/Smear yang sedang berjalan
+  var khusus = null;    // stroke Soften/Smear/Clone yang sedang berjalan
 
   function modePaint() {
     var s = document.getElementById('uv-mode-select');
     return !!s && s.value === 'paint';
   }
 
-  // Nama alat yang sedang aktif: "Draw", "Fill", "Soften", "Smear", dst.
+  // Nama alat yang sedang aktif: "Draw", "Fill", "Soften", "Smear", "Clone", dst.
   function alatAktif() {
     var kol = document.getElementById('tp-uv-tools');
     var b = kol && kol.querySelector('button.aktif img');
     return b ? b.alt : 'Draw';
+  }
+
+  function toast(pesan) {
+    if (root.uvHelp && root.uvHelp.showToast) root.uvHelp.showToast(pesan);
   }
 
   function siapkanTekstur(o) {
@@ -117,16 +124,19 @@
     segarUV(o);
   }
 
-  // Satu dab Soften atau Smear. Membaca wilayah dulu (snap), lalu menulis hasilnya.
-  // prev: titik dab sebelumnya di kanvas (piksel), dipakai Smear untuk arah gerak.
-  function dabKhusus(o, x, y, nama, prev) {
+  // Satu dab Soften, Smear, atau Clone. Membaca wilayah dulu (snap), lalu menulis hasilnya.
+  // prev: titik dab sebelumnya (piksel), dipakai Smear untuk arah gerak.
+  // off: offset sumber Clone (piksel), src = posisi + off.
+  function dabKhusus(o, x, y, nama, prev, off) {
     var c = o.paintCanvas, W = c.width, H = c.height, ctx = c.getContext('2d');
     var rad = parseFloat(document.getElementById('tp-radius').value) * W;
     var str = parseFloat(document.getElementById('tp-strength').value);
     var dx = prev ? x - prev.x : 0, dy = prev ? y - prev.y : 0;
     if (nama === 'Smear' && !prev) return;
     var kernel = nama === 'Soften' ? Math.max(1, Math.round(rad * 0.2)) : 0;
-    var m = Math.ceil(Math.max(kernel, Math.abs(dx), Math.abs(dy))) + 2;
+    var ox = off ? off[0] : 0, oy = off ? off[1] : 0;
+    var jarakSrc = nama === 'Clone' ? Math.max(Math.abs(ox), Math.abs(oy)) : Math.max(Math.abs(dx), Math.abs(dy));
+    var m = Math.ceil(Math.max(kernel, jarakSrc)) + 2;
     var bx0 = Math.max(0, Math.floor(x - rad) - m), bx1 = Math.min(W - 1, Math.ceil(x + rad) + m);
     var by0 = Math.max(0, Math.floor(y - rad) - m), by1 = Math.min(H - 1, Math.ceil(y + rad) + m);
     if (bx0 > bx1 || by0 > by1) return;
@@ -149,6 +159,11 @@
           if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
           var sk = (sy * w + sx) * 4;
           sr = s[sk]; sg = s[sk + 1]; sb = s[sk + 2];
+        } else if (nama === 'Clone') {
+          var cx = Math.round(px + ox) - bx0, cy = Math.round(py + oy) - by0;
+          if (cx < 0 || cy < 0 || cx >= w || cy >= h) continue;
+          var ck = (cy * w + cx) * 4;
+          sr = s[ck]; sg = s[ck + 1]; sb = s[ck + 2];
         } else {
           var r0 = Math.max(0, ly - kernel), r1 = Math.min(h - 1, ly + kernel);
           var c0 = Math.max(0, lx - kernel), c1 = Math.min(w - 1, lx + kernel);
@@ -177,7 +192,7 @@
     var x1 = u * W, y1 = (1 - v) * H;
     var rad = parseFloat(document.getElementById('tp-radius').value) * W;
     if (!khusus.last) {
-      dabKhusus(o, x1, y1, khusus.nama, null);
+      dabKhusus(o, x1, y1, khusus.nama, null, khusus.off);
       khusus.last = { x: x1, y: y1 };
       return;
     }
@@ -187,7 +202,7 @@
     for (var i = 1; i <= langkah; i++) {
       var t = i / langkah;
       var xa = x0 + (x1 - x0) * t, ya = y0 + (y1 - y0) * t;
-      dabKhusus(o, xa, ya, khusus.nama, khusus.last);
+      dabKhusus(o, xa, ya, khusus.nama, khusus.last, khusus.off);
       khusus.last = { x: xa, y: ya };
     }
   }
@@ -205,14 +220,32 @@
         if (oF && oF.mesh && tF) bucketFill(oF, tF[0], tF[1]);
         return;
       }
-      if (nama !== 'Soften' && nama !== 'Smear') return;
+      if (nama !== 'Soften' && nama !== 'Smear' && nama !== 'Clone') return;
       e.stopImmediatePropagation();
       var o = root.uvHelp && root.uvHelp.uvEditObj();
       var t = uvTitik(e);
       if (!o || !o.mesh || !t) return;
       siapkanTekstur(o);
+
+      // Clone: Ctrl+klik menetapkan sumber, lalu klik biasa mulai menyalin dari sumber itu
+      if (nama === 'Clone') {
+        if (e.ctrlKey) {
+          o.cloneSumberUV = [t[0], t[1]];
+          toast('Sumber clone diset');
+          return;
+        }
+        if (!o.cloneSumberUV) { toast('Ctrl+klik dulu untuk menentukan sumber clone'); return; }
+      }
+
+      var c = o.paintCanvas, W = c.width, H = c.height;
+      var off = null;
+      if (nama === 'Clone') {
+        var su = o.cloneSumberUV;
+        // offset dalam piksel: sumber - tujuan (y kebalikan karena v ke atas)
+        off = [(su[0] - t[0]) * W, (t[1] - su[1]) * H];
+      }
       catatUndo(o);
-      khusus = { o: o, nama: nama, last: null };
+      khusus = { o: o, nama: nama, last: null, off: off };
       langkahKhusus(t[0], t[1]);
     }, true);
 
@@ -234,7 +267,7 @@
     window.addEventListener('pointercancel', selesai, true);
   }
 
-  // Aktifkan Fill, Soften, dan Smear di kolom alat kiri (tombol Draw sudah ada di tampilan dasar)
+  // Aktifkan Fill, Soften, Smear, dan Clone di kolom alat kiri (Mask belum ada)
   function pasangKolomAlat() {
     var tries = 0;
     var timer = setInterval(function () {
@@ -245,7 +278,7 @@
         tombol.forEach(function (b) {
           var img = b.querySelector('img');
           var nama = img ? img.alt : '';
-          if (nama === 'Fill' || nama === 'Soften' || nama === 'Smear') {
+          if (nama === 'Fill' || nama === 'Soften' || nama === 'Smear' || nama === 'Clone') {
             b.disabled = false;
             b.title = nama;
           }
