@@ -209,7 +209,7 @@
     var s = document.createElement('style');
     s.id = 'tp-style';
     s.textContent =
-      '#texture-mode-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:6px 8px;}' +
+      '#texture-mode-bar.visible{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:6px 8px;}' +
       '#texture-mode-bar .tp-kuas{display:flex;gap:4px;flex-wrap:wrap;}' +
       '#texture-mode-bar .tp-btn-kuas{min-width:44px;min-height:44px;padding:4px;border:none;border-radius:4px;background:#3d3d3d;color:#ddd;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}' +
       '#texture-mode-bar .tp-btn-kuas.aktif{background:#4772b3;color:#fff;}' +
