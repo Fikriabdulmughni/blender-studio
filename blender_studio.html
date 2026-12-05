@@ -549,7 +549,8 @@
       background: #1d314d;
       color: #e96a00;
     }
-    .outliner-row.editing { background: #4772b3; color: #fff; font-weight: 600; }
+    /* Baris yang sedang diganti nama/diseret = warna baris aktif Blender */
+    .outliner-row.editing { background: #334d80; color: #ffaf29; font-weight: 600; }
     .outliner-row.drop { outline: 1px dashed #60a5fa; outline-offset: -1px; }
     .outliner-name-input { width: 100%; font: inherit; font-size: 10px; background: #1d1d1d; color: #fff; border: 1px solid #4772b3; border-radius: 3px; padding: 1px 3px; }
     #outliner-multi-btn.active { background: #4772b3; color: #fff; }
@@ -22140,6 +22141,20 @@ function bevelEdges(mesh, pairs, w, segs) {
           editHighlightHelper.renderOrder = 10;
           scene.add(editHighlightHelper);
         }
+        // Edge terpilih: garis oranye Blender (#ffa000), dari pasangan vertex yang disimpan saat pilih Edge
+        if (editEdgeHelper) { scene.remove(editEdgeHelper); editEdgeHelper.geometry.dispose(); editEdgeHelper.material.dispose(); editEdgeHelper = null; }
+        const ev = [];
+        (state.editSelection.edges || []).forEach(pair => {
+          if (!pair || pair.length < 2) return;
+          [pair[0], pair[1]].forEach(vi => { const w = new THREE.Vector3(...poly.verts[vi]).applyMatrix4(mw); ev.push(w.x, w.y, w.z); });
+        });
+        if (ev.length) {
+          const eg = new THREE.BufferGeometry();
+          eg.setAttribute('position', new THREE.Float32BufferAttribute(ev, 3));
+          editEdgeHelper = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xffa000, depthTest: false }));
+          editEdgeHelper.renderOrder = 9;
+          scene.add(editEdgeHelper);
+        }
         if (editFaceOverlay) { scene.remove(editFaceOverlay); editFaceOverlay.geometry.dispose(); editFaceOverlay.material.dispose(); editFaceOverlay = null; }
         const fv = [];
         polySelectedFaces(obj).forEach(fi => {
@@ -24090,6 +24105,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       // EDIT MODE (VERTEX / EDGE / FACE SELECTION & GIZMO DEFORMATION)
       // ----------------------------------------------------------------------
       let editHighlightHelper = null;
+      let editEdgeHelper = null; // sorotan edge terpilih (Blender: #ffa000)
       let lastEditAnchorPos = new THREE.Vector3();
       let lastEditAnchorQuat = new THREE.Quaternion();
       let lastEditAnchorScale = new THREE.Vector3(1, 1, 1);
@@ -24100,11 +24116,13 @@ function bevelEdges(mesh, pairs, w, segs) {
         scene.children.forEach(c => {
           const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
           const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
-          if (isFaceOverlay || isVertHighlight) dead.push(c);
+          const isEdgeHighlight = c.isLineSegments && c.material && c.material.color && c.material.color.getHex() === 0xffa000;
+          if (isFaceOverlay || isVertHighlight || isEdgeHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
         editFaceOverlay = null;
         editHighlightHelper = null;
+        editEdgeHelper = null;
       }
 
       let seamOverlay = null;
@@ -25602,7 +25620,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 1bd904e' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio fced363' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
