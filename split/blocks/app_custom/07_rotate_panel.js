@@ -59,10 +59,7 @@ function onDragChanged(e) {
         const pq = m.parent.getWorldQuaternion(new THREE.Quaternion());
         want.copy(pq.clone().invert().multiply(want));
       }
-      const rotSebelum = m.rotation.clone();
       m.quaternion.copy(want);
-      // Sumbu rotasi yang terkunci tetap (seperti Blender)
-      if (root.studioTransformLock) root.studioTransformLock.keepAxes(st.obj, 'rot', rotSebelum);
       m.updateMatrixWorld(true);
       applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();

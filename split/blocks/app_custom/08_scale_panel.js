@@ -43,9 +43,10 @@ function onDragChanged(e) {
     id: 'scale',
     rerun: function (opts) {
       const mm = st.obj.mesh;
-      // Sumbu terkunci (gembok skala) tetap: faktornya 1, seperti protectedSizeBits di Blender
-      const kl = root.studioTransformLock ? root.studioTransformLock.lockedOf(st.obj) : [false, false, false];
-      mm.scale.set(st.scale0.x * (kl[0] ? 1 : opts.sx), st.scale0.y * (kl[1] ? 1 : opts.sy), st.scale0.z * (kl[2] ? 1 : opts.sz));
+      const sebelum = mm.scale.clone();
+      mm.scale.set(st.scale0.x * opts.sx, st.scale0.y * opts.sy, st.scale0.z * opts.sz);
+      // Gembok rasio skala: sumbu lain ikut menyesuaikan perbandingannya
+      if (root.studioTransformLock) root.studioTransformLock.keepAxes(st.obj, 'scl', [sebelum.x, sebelum.y, sebelum.z]);
       mm.updateMatrixWorld(true);
       applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
