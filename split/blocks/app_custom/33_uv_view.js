@@ -1,6 +1,7 @@
 // ===== UV Editor: mode View (seperti SI_MODE_VIEW di Blender 3.4.1) =====
 // Di mode View, gambar hanya dilihat: tidak bisa menggambar, tidak bisa memilih atau menggeser UV.
-// Pan dengan tombol tengah dan zoom dengan roda tetap jalan. Toolbar UV disembunyikan.
+// Pan dengan tombol tengah dan zoom dengan roda tetap jalan.
+// Toolbar UV hanya tampil di mode UV Editor (di mode Paint dan View disembunyikan).
 // Mode View berlaku di dropdown mode panel UV (uv-mode-select).
 (function (root) {
   'use strict';
@@ -28,7 +29,8 @@
     if (op) { op.disabled = false; op.textContent = 'View'; }
     s.addEventListener('change', function () {
       var ut = document.getElementById('uv-toolbar');
-      if (ut) ut.style.display = s.value === 'view' ? 'none' : '';
+      // Toolbar UV hanya untuk mode UV Editor. Paint dan View menyembunyikannya.
+      if (ut) ut.style.display = s.value === 'uv' ? '' : 'none';
     });
     window.addEventListener('pointerdown', blokir, true);
     window.addEventListener('pointerup', blokir, true);
