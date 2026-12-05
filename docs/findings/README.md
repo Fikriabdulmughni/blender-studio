@@ -55,3 +55,4 @@ Satu langkah konkret.
 | 2026-12-05 | Tekstur di viewport 3D tidak ikut bergerak saat UV digeser (Issue #37) | sedang diperbaiki | [2026-12-05-uv-live-tekstur-3d.md](2026-12-05-uv-live-tekstur-3d.md) |
 | 2026-12-05 | Unwrap Core di app tidak sama dengan Node/Blender: triangulasi impor digabung (Issue #34) | sedang diperbaiki (pilihan B, regresi Issue #34 diterima) | [2026-12-05-unwrap-core-triangulasi-impor.md](2026-12-05-unwrap-core-triangulasi-impor.md) |
 | 2026-12-05 | Tombol P (Separate) tidak terlihat di bar keyboard (Issue #48) | sudah diperbaiki (commit 1269b4b, menunggu cek HP) | [2026-12-05-p-separate-tidak-terlihat.md](2026-12-05-p-separate-tidak-terlihat.md) |
+| 2026-12-05 | Ctrl+J membuat mesh hitam legam pada objek mirror (Issue #48) | sedang diperbaiki (menunggu cek HP) | [2026-12-05-ctrl-j-mesh-hitam.md](2026-12-05-ctrl-j-mesh-hitam.md) |
