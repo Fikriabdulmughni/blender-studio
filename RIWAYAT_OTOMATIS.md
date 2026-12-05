@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:51 WIB (`f19320c`) Mode Mask: titik bezier dengan handle dari drag (Refs #43)
+- 05 Dec 2026 16:49 WIB (`8be9daa`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:49 WIB (`7f3e954`) UV: kanvas UV muat di area panel, tidak tertutup viewport 3D (Refs #43, UV-7)
 - 05 Dec 2026 16:45 WIB (`8686377`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:45 WIB (`ed272e4`) Texture Paint: hook mask spline dari mode Mask (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 08:17 WIB (`df9a7dc`) uvcore: pasang flip_faces dan fill_boundaries ke core.js (19/21 tetap); HANDOFF diperbarui
 - 03 Dec 2026 08:09 WIB (`bbb2d99`) HANDOFF: keadaan kode yang jelas, langkah pasang flip dan fill yang berurutan, peringatan dokumen lama
 - 03 Dec 2026 08:07 WIB (`977dea4`) uvcore: snippet flip_faces (belum dipasang ke core.js), untuk sesi berikutnya
-- 03 Dec 2026 08:06 WIB (`e54313a`) HANDOFF: flip_faces sudah diuji di sandbox, uji flag split pasangan pinch (hasil belum cukup), langkah berikutnya
-- 03 Dec 2026 08:05 WIB (`ef11108`) HANDOFF: tambahkan catatan flip_faces (langkah solver yang belum dipasang) dan urutan langkah berikutnya
