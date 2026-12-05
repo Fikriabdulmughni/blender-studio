@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:44 WIB (`c6f0916`) Mode Mask panel UV: spline tertutup sebagai mask kuas Texture Paint (Refs #43)
+- 05 Dec 2026 16:42 WIB (`9cbec85`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:42 WIB (`1b988da`) Texture Paint slice 10: kuas stensil (Refs #43)
 - 05 Dec 2026 16:34 WIB (`2f76179`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:34 WIB (`a4eccc6`) Texture Paint slice 9: blend Erase Alpha dan Add Alpha (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 07:58 WIB (`a761030`) HANDOFF: status terbaru (temuan loop batas chart 83, snippet fill, langkah urut berikutnya)
 - 03 Dec 2026 07:58 WIB (`c240baa`) uvcore: snippet pengisian lubang half-edge (belum dipasang ke core.js), untuk dipakai sesi berikutnya
 - 03 Dec 2026 07:53 WIB (`b6f52af`) HANDOFF: berkas uvcore sudah di repo, langkah verifikasi pipeline dari klon bersih, daftar berkas diperbarui
-- 03 Dec 2026 07:52 WIB (`bfe1fd5`) Tambah partdiff2.py: analisis partisi salinan per titik (path relatif, siap dipakai sesi lain)
-- 03 Dec 2026 07:52 WIB (`a8ffb93`) Tambah make_seams.py: buat 197 seam Blender dari acuan oracle (pengganti seams_loader.json)
