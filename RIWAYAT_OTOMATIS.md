@@ -2,6 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 20:44 WIB (`7fb3695`) Issue #48 HP: Shift dari bar keyboard dipakai untuk seleksi ganda di viewport (tanpa Shift fisik)
+- 05 Dec 2026 20:41 WIB (`954db5c`) Daftar temuan: tambah baris Ctrl+J material hilang (Issue #48)
+- 05 Dec 2026 20:41 WIB (`9b19ace`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 20:41 WIB (`51636d0`) Issue #48: Ctrl+J menggabungkan poly per objek dengan material ikut (faceMat dan slot), warna tidak hitam
 - 05 Dec 2026 20:40 WIB (`29a23f8`) Temuan: Ctrl+J menghilangkan material per face dan slot (Issue #48)
 - 05 Dec 2026 20:32 WIB (`499aa35`) Daftar temuan: tambah baris Ctrl+J mesh hitam (Issue #48)
@@ -79,6 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:18 WIB (`c5a3157`) UV-1: penyelidikan PVERT_SPLIT lanjutan; empat definisi split dicoba, belum cocok
 - 02 Dec 2026 16:16 WIB (`809c111`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 16:16 WIB (`c6d2e8b`) UV-3: Average Islands Scale (ikut Blender 3.4.1, Scale UV, tanpa Shear) lewat menu UV; belum dites di browser
-- 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
-- 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
-- 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]

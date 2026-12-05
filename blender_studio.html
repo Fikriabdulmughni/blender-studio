@@ -25849,7 +25849,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 51636d0' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 7fb3695' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27536,10 +27536,11 @@ function writeGLTF(model, asBinary) {
             ray.setFromCamera(ndc, activeCamera);
             const meshes = state.objects.filter(o => o.visible).map(o => o.mesh);
             const hits = ray.intersectObjects(meshes, false);
+            const shiftTap = e.shiftKey || !!(window.StudioKeys && window.StudioKeys.consumeMod('Shift'));
             if (hits.length) {
               const found = state.objects.find(o => o.mesh === hits[0].object);
               if (found) {
-                if (e.shiftKey) {
+                if (shiftTap) {
                   if (outlinerSel.has(found.id) && state.selectedId === found.id) {
                     outlinerSel.delete(found.id);
                     const rest = [...outlinerSel].filter(id => state.objects.some(o => o.id === id));
@@ -33089,7 +33090,7 @@ function writeGLTF(model, asBinary) {
     { id: 'num-0', label: 'Num 0', key: '0', title: 'Camera View (Numpad 0)' }
   ].forEach(register);
 
-  window.StudioKeys = { register, press, list, dispatch };
+  window.StudioKeys = { register, press, list, dispatch, consumeMod: (m) => { const on = modState[m] > 0; if (modState[m] === 1) { modState[m] = 0; renderMods(); } return on; } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
