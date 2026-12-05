@@ -1,10 +1,12 @@
-// ===== Texture Paint (Issue #43), slice 1 =====
+// ===== Texture Paint (Issue #43), slice 1 dan 2 =====
 // Mode "Texture Paint" di header viewport. Kuas Draw di UV mesh objek terpilih:
 // warna, radius, dan strength dari bar kecil. Sapuan langsung terlihat di viewport.
-// Belum ada (lihat Issue #43): kuas lain (Soften, Smear, Clone, Fill, Mask), undo sapuan, simpan gambar.
+// Ctrl+Z di mode ini membatalkan sapuan terakhir (maks 10 langkah per objek).
+// Belum ada (lihat Issue #43): kuas lain (Soften, Smear, Clone, Fill, Mask), simpan gambar.
 (function (root) {
   'use strict';
   var bar = null;
+  var BATAS_UNDO = 10;
 
   function canvasWebGL() {
     var cs = document.querySelectorAll('canvas');
@@ -30,6 +32,30 @@
     m.map = new THREE.CanvasTexture(c);
     m.needsUpdate = true;
     return c;
+  }
+
+  // Simpan salinan canvas sebelum satu sapuan dimulai
+  function catatUndo(o) {
+    var c = o.paintCanvas;
+    var salinan = document.createElement('canvas');
+    salinan.width = c.width; salinan.height = c.height;
+    salinan.getContext('2d').drawImage(c, 0, 0);
+    o.paintUndo = o.paintUndo || [];
+    o.paintUndo.push(salinan);
+    if (o.paintUndo.length > BATAS_UNDO) o.paintUndo.shift();
+  }
+
+  // Kembalikan canvas ke kondisi sebelum sapuan terakhir. Mengembalikan false kalau tidak ada yang bisa di-undo.
+  function undoSapuan() {
+    var o = root.studio.getSelectedObject();
+    if (!o || !o.paintCanvas || !o.paintUndo || !o.paintUndo.length) return false;
+    var c = o.paintCanvas;
+    var ctx = c.getContext('2d');
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(o.paintUndo.pop(), 0, 0);
+    o.pbrMaterial.map.needsUpdate = true;
+    return true;
   }
 
   function hitUV(clientX, clientY) {
@@ -84,6 +110,7 @@
       e.stopImmediatePropagation();
       if (!h) return;
       siapkanTekstur(h.o);
+      catatUndo(h.o);
       sedangSapu = true;
       titikAkhir = sapu(h.o, h.uv.x, h.uv.y, null);
     }, true);
@@ -104,6 +131,16 @@
     gl.addEventListener('pointercancel', selesai, true);
   }
 
+  // Ctrl+Z hanya diambil alih saat mode Texture Paint dan ada sapuan yang bisa di-undo
+  function pasangUndoKey() {
+    window.addEventListener('keydown', function (e) {
+      if (root.studio.state.interactionMode !== 'texture') return;
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+      if ((e.key || '').toLowerCase() !== 'z') return;
+      if (undoSapuan()) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  }
+
   function pasangBar() {
     bar = document.getElementById('texture-mode-bar');
     var reset = document.getElementById('tp-reset');
@@ -115,6 +152,7 @@
       o.mesh.material.map = o.paintOriginal;
       o.paintCanvas = null;
       o.paintOriginal = null;
+      o.paintUndo = null;
     });
   }
 
@@ -127,4 +165,5 @@
 
   pasangBar();
   pasangPointer();
+  pasangUndoKey();
 })(typeof window !== 'undefined' ? window : globalThis);
