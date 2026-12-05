@@ -1,16 +1,17 @@
-// ===== Gembok rasio Transform (Issue #38) =====
-// Satu gembok per grup: Lokasi, Rotasi, Skala. Saat aktif, sumbu-sumbu grup itu terikat:
-// mengubah satu nilai juga mengubah dua lainnya dengan perbandingan yang sama.
-// Contoh (Issue #38): skala (2, 1, 1), X diubah ke 4 -> (4, 2, 2).
-// Jika nilai sumbu yang diubah sebelumnya 0, perbandingan tidak bisa dihitung, jadi hanya sumbu itu yang berubah.
-// Berlaku untuk input field (ketik dan geser angka, real-time), gizmo, dan panel Adjust Last Operation.
+// ===== Gembok transformasi per sumbu (Issue #38) =====
+// Meniru Blender 3.4.1. Acuan:
+// - properties_object.py dan view3d_buttons.c: lock_location, lock_rotation, lock_scale, satu gembok per sumbu
+// - rna_object.c: sumbu terkunci tidak bisa diedit (*_editable)
+// - transform_mode.c (protectedSizeBits) dan BKE_object_tfm_protected_restore: sumbu terkunci dikembalikan
+//   ke nilai sebelum transformasi, baik dari gizmo maupun dari panel Adjust Last Operation.
+// Tiap objek punya tiga grup gembok (lokasi, rotasi, skala), masing-masing X, Y, Z.
 (function (root) {
   'use strict';
   var AXES = ['x', 'y', 'z'];
   var GRUP = {
-    loc: { kunci: 'lokasiTerkunci', field: ['pos-x', 'pos-y', 'pos-z'], tombol: 'lock-loc', teks: 'Lokasi' },
-    rot: { kunci: 'rotasiTerkunci', field: ['rot-x', 'rot-y', 'rot-z'], tombol: 'lock-rot', teks: 'Rotasi' },
-    scl: { kunci: 'skalaTerkunci', field: ['scl-x', 'scl-y', 'scl-z'], tombol: 'lock-scl', teks: 'Skala' }
+    loc: { kunci: 'locLock', field: ['pos-x', 'pos-y', 'pos-z'], tombol: ['lock-loc-x', 'lock-loc-y', 'lock-loc-z'], teks: 'Lokasi' },
+    rot: { kunci: 'rotLock', field: ['rot-x', 'rot-y', 'rot-z'], tombol: ['lock-rot-x', 'lock-rot-y', 'lock-rot-z'], teks: 'Rotasi' },
+    scl: { kunci: 'scaleLock', field: ['scl-x', 'scl-y', 'scl-z'], tombol: ['lock-scl-x', 'lock-scl-y', 'lock-scl-z'], teks: 'Skala' }
   };
   var SVG_TERKUNCI = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   var SVG_TERBUKA = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -20,123 +21,126 @@
     var o = s && s.getSelectedObject ? s.getSelectedObject() : null;
     return o && o.mesh ? o : null;
   }
-  function terkunci(o, g) { return !!(o && o[GRUP[g].kunci]); }
-
-  // Nilai grup dalam satuan panel: posisi, derajat (sama dengan field), atau skala.
-  function nilai(o, g) {
-    var m = o.mesh, s = root.studio;
-    if (g === 'loc') return [m.position.x, m.position.y, m.position.z];
-    if (g === 'rot') return s.panelRotDeg(o);
-    return [m.scale.x, m.scale.y, m.scale.z];
+  function kunci(o, g) {
+    var a = o && o[GRUP[g].kunci];
+    return a ? a.slice() : [false, false, false];
   }
-  function tulis(o, g, v) {
-    var m = o.mesh, s = root.studio;
-    if (g === 'loc') m.position.set(v[0], v[1], v[2]);
-    else if (g === 'rot') s.setRotFromPanelDeg(o, v);
-    else m.scale.set(Math.max(0.01, v[0]), Math.max(0.01, v[1]), Math.max(0.01, v[2]));
-    m.updateMatrixWorld(true);
+  function adaKunci(o) {
+    return ['loc', 'rot', 'scl'].some(function (g) { var k = kunci(o, g); return k[0] || k[1] || k[2]; });
   }
-  function sumbuTerbesar(base, cur) {
-    var best = 0;
-    for (var i = 1; i < 3; i++) {
-      if (Math.abs(cur[i] - base[i]) > Math.abs(cur[best] - base[best])) best = i;
-    }
-    return best;
-  }
-  // Perbandingan dijaga: sumbu i diganti cur[i], dua sumbu lain dikali rasio cur[i] / base[i].
-  function tautkan(base, cur, i) {
-    var b = base[i];
-    if (Math.abs(b) < 1e-9) return cur.slice();
-    var r = cur[i] / b;
-    return base.map(function (v, j) { return j === i ? cur[i] : v * r; });
+  function setKunci(o, g, i, v) {
+    var k = kunci(o, g);
+    k[i] = !!v;
+    o[GRUP[g].kunci] = k;
   }
 
-  // Snapshot nilai sebelum perubahan. Dipakai sebagai dasar perbandingan.
+  // Snapshot nilai exact (bukan nilai field yang dibulatkan), dipakai untuk mengembalikan sumbu terkunci.
   var snap = null;
   function ambilSnap(o) {
-    snap = (o && o.mesh) ? { loc: nilai(o, 'loc'), rot: nilai(o, 'rot'), scl: nilai(o, 'scl') } : null;
+    if (!o || !o.mesh) { snap = null; return; }
+    snap = { loc: o.mesh.position.clone(), rot: o.mesh.rotation.clone(), scl: o.mesh.scale.clone() };
+  }
+  function kembalikan(o, g, nilai) {
+    if (!o || !nilai) return;
+    var k = kunci(o, g);
+    var tujuan = g === 'loc' ? o.mesh.position : (g === 'rot' ? o.mesh.rotation : o.mesh.scale);
+    for (var i = 0; i < 3; i++) {
+      if (k[i]) tujuan[AXES[i]] = nilai[AXES[i]];
+    }
   }
 
-  function bacaField(g) {
-    return GRUP[g].field.map(function (id, i) {
-      var v = parseFloat(document.getElementById(id).value);
-      return isNaN(v) ? (g === 'scl' ? 1 : 0) : v;
-    });
-  }
-  function tampilkanField(g, skip, nilaiBaru) {
-    GRUP[g].field.forEach(function (id, i) {
-      if (i === skip) return;
-      var f = document.getElementById(id);
-      if (!f) return;
-      f.value = g === 'rot' ? String(Math.round(nilaiBaru[i])) : nilaiBaru[i].toFixed(2);
-    });
-  }
-
-  // Sinkronkan tombol dengan objek terpilih.
+  // Sinkronkan tombol dan status field dengan objek terpilih.
   function refresh() {
     var o = obyek();
     ['loc', 'rot', 'scl'].forEach(function (g) {
-      var b = document.getElementById(GRUP[g].tombol);
-      if (!b) return;
-      var k = terkunci(o, g);
-      b.innerHTML = k ? SVG_TERKUNCI : SVG_TERBUKA;
-      b.classList.toggle('active', k);
-      b.setAttribute('aria-pressed', k ? 'true' : 'false');
-      b.title = (k ? 'Buka' : 'Kunci') + ' rasio ' + GRUP[g].teks.toLowerCase();
-      b.disabled = !o;
+      var k = kunci(o, g), cfg = GRUP[g];
+      for (var i = 0; i < 3; i++) {
+        var b = document.getElementById(cfg.tombol[i]);
+        var f = document.getElementById(cfg.field[i]);
+        if (b) {
+          b.innerHTML = k[i] ? SVG_TERKUNCI : SVG_TERBUKA;
+          b.classList.toggle('active', k[i]);
+          b.setAttribute('aria-pressed', k[i] ? 'true' : 'false');
+          b.title = (k[i] ? 'Buka' : 'Kunci') + ' ' + cfg.teks.toLowerCase() + ' sumbu ' + AXES[i].toUpperCase();
+          b.disabled = !o;
+        }
+        if (f) {
+          f.disabled = !!(o && k[i]);
+          // Field sumbu terkunci menampilkan nilai objek, ketikan yang ditolak tidak tertinggal
+          if (o && k[i] && g !== 'rot') {
+            var v = g === 'loc' ? o.mesh.position[AXES[i]] : o.mesh.scale[AXES[i]];
+            f.value = v.toFixed(2);
+          }
+        }
+      }
     });
     ambilSnap(o);
   }
 
-  // Dipanggil saat field grup g diubah (input real-time). i = sumbu yang sedang diubah.
-  function liveApply(o, g, i) {
-    if (!o || !o.mesh || !root.studio) return;
-    var cur = bacaField(g);
-    if (!snap) ambilSnap(o);
-    var base = snap[g];
-    var out = cur;
-    if (terkunci(o, g)) {
-      out = tautkan(base, cur, i);
-      tampilkanField(g, i, out);
+  // Real-time: dipanggil tiap 'input' (ketik atau geser angka). Tidak mengubah snapshot,
+  // jadi sumbu terkunci tetap pada nilai sebelum geseran dimulai. Undo dicatat sekali di 'change'.
+  function liveApply(o) {
+    var s = root.studio;
+    if (!o || !o.mesh || !s || !s.setRotFromPanelDeg) return;
+    var m = o.mesh;
+    var fv = function (id) { return parseFloat(document.getElementById(id).value); };
+    m.position.set(fv('pos-x') || 0, fv('pos-y') || 0, fv('pos-z') || 0);
+    s.setRotFromPanelDeg(o, [fv('rot-x') || 0, fv('rot-y') || 0, fv('rot-z') || 0]);
+    m.scale.set(Math.max(0.01, fv('scl-x') || 1), Math.max(0.01, fv('scl-y') || 1), Math.max(0.01, fv('scl-z') || 1));
+    if (snap) {
+      kembalikan(o, 'loc', snap.loc);
+      kembalikan(o, 'rot', snap.rot);
+      kembalikan(o, 'scl', snap.scl);
     }
-    tulis(o, g, out);
-    if (root.studio.refreshSelectionOutlines) root.studio.refreshSelectionOutlines();
+    m.updateMatrixWorld(true);
+    if (s.refreshSelectionOutlines) s.refreshSelectionOutlines();
   }
 
-  // Dipanggil dari handler change Transform (app_main/10.js). Nilai sudah ditulis dari field.
+  // Dipanggil dari handler change Transform (app_main/10.js) setelah posisi dan rotasi ditulis dari field.
+  // Sumbu terkunci dikembalikan ke nilai sebelum perubahan; sumbu lain diambil dari field.
   function terapkanField(o) {
     if (!o || !o.mesh) return;
+    var k = kunci(o, 'scl');
+    var s = o.mesh.scale;
+    var nilai = [0, 1, 2].map(function (i) {
+      if (k[i]) return s[AXES[i]];
+      return Math.max(0.01, parseFloat(document.getElementById(GRUP.scl.field[i]).value) || 1);
+    });
+    s.set(nilai[0], nilai[1], nilai[2]);
+    if (snap) { kembalikan(o, 'loc', snap.loc); kembalikan(o, 'rot', snap.rot); }
     refresh();
   }
 
   function pasangTombol() {
     var semua = true;
     ['loc', 'rot', 'scl'].forEach(function (g) {
-      var b = document.getElementById(GRUP[g].tombol);
-      if (!b) { semua = false; return; }
-      if (!b.dataset.kunci) {
+      GRUP[g].tombol.forEach(function (id, i) {
+        var b = document.getElementById(id);
+        if (!b) { semua = false; return; }
+        if (b.dataset.kunci) return;
         b.dataset.kunci = '1';
         b.addEventListener('click', function () {
           var o = obyek();
           if (!o) return;
-          o[GRUP[g].kunci] = !terkunci(o, g);
+          setKunci(o, g, i, !kunci(o, g)[i]);
           refresh();
         });
-      }
-      GRUP[g].field.forEach(function (id, i) {
+      });
+      GRUP[g].field.forEach(function (id) {
         var f = document.getElementById(id);
         if (!f || f.dataset.kunci) return;
         f.dataset.kunci = '1';
+        // Ambil snapshot sebelum pengguna mengubah nilai (ketik atau geser angka)
         f.addEventListener('focus', function () { ambilSnap(obyek()); });
         f.addEventListener('pointerdown', function () { ambilSnap(obyek()); });
-        f.addEventListener('input', function () { liveApply(obyek(), g, i); });
+        f.addEventListener('input', function () { liveApply(obyek()); });
       });
     });
     if (!semua) { setTimeout(pasangTombol, 200); return; }
     refresh();
   }
 
-  // Gizmo: awal drag dicatat; saat berubah, grup terkunci ditautkan dari sumbu yang berubah.
+  // Gizmo: awal drag dicatat, setiap perubahan mengembalikan sumbu terkunci, selesai drag mengambil snapshot baru.
   function pasangGizmo() {
     var s = root.studio;
     if (!s || !s.gizmo) { setTimeout(pasangGizmo, 50); return; }
@@ -144,41 +148,33 @@
     s.gizmo.addEventListener('dragging-changed', function (e) {
       var o = obyek();
       if (e.value) {
-        awal = (o && (terkunci(o, 'loc') || terkunci(o, 'rot') || terkunci(o, 'scl')))
-          ? { loc: nilai(o, 'loc'), rot: nilai(o, 'rot'), scl: nilai(o, 'scl') } : null;
+        awal = (o && adaKunci(o)) ? { loc: o.mesh.position.clone(), rot: o.mesh.rotation.clone(), scl: o.mesh.scale.clone() } : null;
       } else {
         awal = null;
+        ambilSnap(o);
         refresh();
       }
     });
     s.gizmo.addEventListener('change', function () {
       var o = obyek();
       if (!awal || !o) return;
-      ['loc', 'rot', 'scl'].forEach(function (g) {
-        if (!terkunci(o, g)) return;
-        var cur = nilai(o, g), b = awal[g];
-        var i = sumbuTerbesar(b, cur);
-        if (Math.abs(cur[i] - b[i]) < 1e-9) return;
-        tulis(o, g, tautkan(b, cur, i));
-      });
+      kembalikan(o, 'loc', awal.loc);
+      kembalikan(o, 'rot', awal.rot);
+      kembalikan(o, 'scl', awal.scl);
     });
   }
 
-  // Dipakai panel Adjust Last Operation (Move, Scale) saat dijalankan ulang.
-  // before: nilai grup sebelum dijalankan ulang (array tiga angka, satuan sama dengan nilai(o, g)).
-  function keepAxes(o, g, before) {
-    if (!o || !o.mesh || !terkunci(o, g) || !before) return;
-    var cur = nilai(o, g);
-    var i = sumbuTerbesar(before, cur);
-    if (Math.abs(cur[i] - before[i]) < 1e-9) return;
-    tulis(o, g, tautkan(before, cur, i));
+  // Dipakai panel Adjust Last Operation (Move, Rotate, Scale) saat dijalankan ulang.
+  // g: 'loc' | 'rot' | 'scl'; nilai: posisi, rotasi, atau skala sebelum dijalankan ulang.
+  function keepAxes(o, g, nilai) {
+    kembalikan(o, g, nilai);
   }
 
   root.studioTransformLock = {
     refresh: refresh,
     terapkanField: terapkanField,
-    keepAxes: keepAxes,
-    terkunci: function (o, g) { return terkunci(o, g); }
+    lockedOf: function (o) { return kunci(o, 'scl'); },
+    keepAxes: keepAxes
   };
 
   pasangTombol();
