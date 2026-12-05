@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 15:29 WIB (`18a4556`) Texture Paint: bar hanya tampil di mode Texture Paint (bug fix, Refs #43)
+- 05 Dec 2026 15:23 WIB (`f01faf1`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:22 WIB (`c760a9b`) Texture Paint slice 4: bar mirip Blender 3.4.1, ikon kuas dari repo Blender, ramah HP (Refs #43)
 - 05 Dec 2026 15:14 WIB (`1a0d52d`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:14 WIB (`c9c2349`) Texture Paint slice 3: kuas Draw meniru Blender 3.4.1 (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
-- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
