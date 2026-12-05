@@ -90,7 +90,7 @@ class PolyMesh {
   }
 
   // Bangun ulang PolyMesh dari triangle soup (array posisi datar, 9 angka per segitiga).
-  // Vertex dilas berdasarkan posisi. Segitiga yang bertetangga dan satu bidang digabung jadi polygon.
+  // Vertex dilas berdasarkan posisi. Pasangan segitiga yang bertetangga dan satu bidang digabung jadi quad (Issue #34).
   // uvs (opsional): 6 angka per segitiga (u,v untuk tiap dari 3 sudut), searah dengan positions
   // joinCoplanar = false: segitiga dibiarkan tetap segitiga (seperti Blender saat impor GLB/FBX)
   static fromTriangleSoup(positions, eps = 1e-5, uvs = null, joinCoplanar = true) {
@@ -141,7 +141,11 @@ class PolyMesh {
     // Gabung segitiga yang berbagi edge dan normalnya sama (satu bidang)
     const parent = triIdx.map((_, i) => i);
     const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-    const union = (i, j) => { parent[find(i)] = find(j); };
+    // Gabung area koplanar yang bersebelahan, selama hasilnya tetap satu loop yang cembung.
+    // Area cembung (mis. sisi atap persegi) jadi satu face seperti di Blender/Prisma; bentuk cekung tetap segitiga.
+    const gid = triIdx.map((_, i) => i);
+    const members = new Map(triIdx.map((_, i) => [i, [i]]));
+    const pairs = [];
     const edgeOwner = new Map();
     triIdx.forEach((tri, ti) => {
       for (let i = 0; i < 3; i++) {
@@ -150,20 +154,23 @@ class PolyMesh {
         if (edgeOwner.has(k)) {
           const tj = edgeOwner.get(k);
           const d = normals[ti][0] * normals[tj][0] + normals[ti][1] * normals[tj][1] + normals[ti][2] * normals[tj][2];
-          if (joinCoplanar && d > 0.9999) union(ti, tj);
+          if (joinCoplanar && d > 0.9999) pairs.push([ti, tj]);
         } else {
           edgeOwner.set(k, ti);
         }
       }
     });
-
-    // Kumpulkan indeks segitiga per grup
-    const groups = new Map();
-    triIdx.forEach((tri, ti) => {
-      const r = find(ti);
-      if (!groups.has(r)) groups.set(r, []);
-      groups.get(r).push(ti);
-    });
+    for (const [ti, tj] of pairs) {
+      const gi = gid[ti], gj = gid[tj];
+      if (gi === gj) continue;
+      const merged = members.get(gi).concat(members.get(gj));
+      const loops = traceLoops(merged.map(id => triIdx[id]));
+      if (!loops || loops.length !== 1 || !isConvexLoop(loops[0], m.verts)) continue;
+      for (const id of members.get(gj)) gid[id] = gi;
+      members.set(gi, merged);
+      members.delete(gj);
+    }
+    const groups = members;
 
     // Untuk tiap grup: ambil edge batas (dipakai sekali di dalam grup), susun jadi loop
     for (const ids of groups.values()) {
