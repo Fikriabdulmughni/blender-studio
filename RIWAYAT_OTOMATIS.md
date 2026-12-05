@@ -2,21 +2,23 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 05 Dec 2026 09:49 WIB (`9758dd2`) Seleksi Edit Mode ala Blender 3.4.1 dan overlay muka tanpa z-fighting (Issue #32)
-- 05 Dec 2026 09:27 WIB (`e24ccfe`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 09:26 WIB (`63ef5c8`) Issue #32: sorotan edge 2 px selalu menghadap kamera, warna Object Mode seperti Blender
-- 05 Dec 2026 09:21 WIB (`32a07ad`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 09:21 WIB (`fced363`) Edit Mode: sorotan edge #ffa000, Outliner rename/drag seperti Blender (Issue #32)
-- 04 Dec 2026 20:42 WIB (`d4ebe7b`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:41 WIB (`1bd904e`) Solid: sisi kubus rata (Phong flat, bukan Lambert), warna Edit Mode dan Outliner seperti Blender 3.4.1 (Issue #32)
-- 04 Dec 2026 20:30 WIB (`9c6cb84`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:30 WIB (`8022315`) Viewport: sumbu, grid, dan warna seleksi seperti Blender 3.4.1 (Issue #32)
-- 04 Dec 2026 20:28 WIB (`086d326`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:28 WIB (`7518576`) Seleksi: outline siluet seperti Blender (Issue #32)
-- 04 Dec 2026 20:26 WIB (`aee903d`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:25 WIB (`9c504f7`) Solid & seleksi seperti Blender (Issue #32)
-- 04 Dec 2026 20:24 WIB (`9e1eceb`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:23 WIB (`fbfeaea`) Solid: cahaya diredupkan (skala 0.45) supaya sisi kubus terbaca (Issue #32)
+- 05 Dec 2026 12:49 WIB (`a1236ed`) UV: menu Seam acuan Object_7 memasang 197 seam acuan tanpa berkas JSON (Issue #37)
+- 05 Dec 2026 12:41 WIB (`fb564bf`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 12:41 WIB (`b96c1e3`) UV: menu Muat seam (JSON) untuk memuat seam acuan Blender (Issue #37)
+- 05 Dec 2026 12:23 WIB (`b944adc`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 12:23 WIB (`ed1264a`) Unwrap Core: vertex di-weld seperti remove doubles Blender (Issue #37)
+- 05 Dec 2026 11:45 WIB (`6abb78b`) Catat temuan: unwrap Core dan triangulasi impor (Issue #37, pilihan B)
+- 05 Dec 2026 11:45 WIB (`e211f54`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 11:45 WIB (`074ddc2`) Catat temuan unwrap Core: triangulasi impor (Issue #37, pilihan B)
+- 05 Dec 2026 11:45 WIB (`5057ab5`) Unwrap Core default, impor tidak menggabungkan segitiga, muka duplikat dibuang (Issue #37, pilihan B)
+- 05 Dec 2026 11:03 WIB (`41c5b20`) Tambah temuan: tekstur 3D tidak ikut saat UV digeser (Issue #37)
+- 05 Dec 2026 11:03 WIB (`c9d8f9b`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 11:03 WIB (`a8edfc9`) Catat temuan Issue #37: tekstur 3D tidak ikut saat UV digeser (daftar temuan)
+- 05 Dec 2026 11:02 WIB (`8c7deac`) UV live: tekstur di viewport 3D ikut bergerak saat UV digeser; Open Image juga memasang tekstur (Issue #37)
+- 05 Dec 2026 10:53 WIB (`2bfecab`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 10:52 WIB (`58f6da5`) Open Image di UV Editor juga memasang tekstur ke objek yang diedit (Issue #37)
+- 05 Dec 2026 10:36 WIB (`36cea5c`) Robot/34 (#36)
+- 05 Dec 2026 09:58 WIB (`28f6e05`) Robot/32 (#33)
 - 04 Dec 2026 20:15 WIB (`c4e0a56`) Robot/29 (#31)
 - 04 Dec 2026 14:46 WIB (`35405c9`) Robot/28 (#30)
 - 04 Dec 2026 14:11 WIB (`9c8a4c2`) Robot/25 (#27)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
 - 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
-- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan

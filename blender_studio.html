@@ -19160,7 +19160,7 @@ class PolyMesh {
   }
 
   // Bangun ulang PolyMesh dari triangle soup (array posisi datar, 9 angka per segitiga).
-  // Vertex dilas berdasarkan posisi. Segitiga yang bertetangga dan satu bidang digabung jadi polygon.
+  // Vertex dilas berdasarkan posisi. Pasangan segitiga yang bertetangga dan satu bidang digabung jadi quad (Issue #34).
   // uvs (opsional): 6 angka per segitiga (u,v untuk tiap dari 3 sudut), searah dengan positions
   // joinCoplanar = false: segitiga dibiarkan tetap segitiga (seperti Blender saat impor GLB/FBX)
   static fromTriangleSoup(positions, eps = 1e-5, uvs = null, joinCoplanar = true) {
@@ -19211,7 +19211,11 @@ class PolyMesh {
     // Gabung segitiga yang berbagi edge dan normalnya sama (satu bidang)
     const parent = triIdx.map((_, i) => i);
     const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-    const union = (i, j) => { parent[find(i)] = find(j); };
+    // Gabung area koplanar yang bersebelahan, selama hasilnya tetap satu loop yang cembung.
+    // Area cembung (mis. sisi atap persegi) jadi satu face seperti di Blender/Prisma; bentuk cekung tetap segitiga.
+    const gid = triIdx.map((_, i) => i);
+    const members = new Map(triIdx.map((_, i) => [i, [i]]));
+    const pairs = [];
     const edgeOwner = new Map();
     triIdx.forEach((tri, ti) => {
       for (let i = 0; i < 3; i++) {
@@ -19220,20 +19224,23 @@ class PolyMesh {
         if (edgeOwner.has(k)) {
           const tj = edgeOwner.get(k);
           const d = normals[ti][0] * normals[tj][0] + normals[ti][1] * normals[tj][1] + normals[ti][2] * normals[tj][2];
-          if (joinCoplanar && d > 0.9999) union(ti, tj);
+          if (joinCoplanar && d > 0.9999) pairs.push([ti, tj]);
         } else {
           edgeOwner.set(k, ti);
         }
       }
     });
-
-    // Kumpulkan indeks segitiga per grup
-    const groups = new Map();
-    triIdx.forEach((tri, ti) => {
-      const r = find(ti);
-      if (!groups.has(r)) groups.set(r, []);
-      groups.get(r).push(ti);
-    });
+    for (const [ti, tj] of pairs) {
+      const gi = gid[ti], gj = gid[tj];
+      if (gi === gj) continue;
+      const merged = members.get(gi).concat(members.get(gj));
+      const loops = traceLoops(merged.map(id => triIdx[id]));
+      if (!loops || loops.length !== 1 || !isConvexLoop(loops[0], m.verts)) continue;
+      for (const id of members.get(gj)) gid[id] = gi;
+      members.set(gi, merged);
+      members.delete(gj);
+    }
+    const groups = members;
 
     // Untuk tiap grup: ambil edge batas (dipakai sekali di dalam grup), susun jadi loop
     for (const ids of groups.values()) {
@@ -21801,6 +21808,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       // Geometri GPU indexed dari model polygon. Titik unik = kombinasi (posisi, UV). Tanpa UV, dipakai UV proyeksi box.
       function polyToIndexedGeometry(poly) {
         const map = new Map(), pos = [], uvs = [], index = [], gpuVi = [];
+        const cornerGi = poly.faces.map(f => new Int32Array(f.length));
         const corner = (fi, k) => {
           const vi = poly.faces[fi][k];
           const p = poly.verts[vi];
@@ -21814,6 +21822,7 @@ function bevelEdges(mesh, pairs, w, segs) {
             uvs.push(uv[0], uv[1]);
             gpuVi.push(vi);
           }
+          cornerGi[fi][k] = gi;
           return gi;
         };
         const fmat = (poly.faceMat && poly.faceMat.length === poly.faces.length) ? poly.faceMat : null;
@@ -21833,6 +21842,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         groups.forEach(([st, cnt, mi]) => g.addGroup(st, cnt, mi));
         g.computeVertexNormals();
         g.userData.polyVi = gpuVi; // titik GPU -> indeks titik polygon (untuk tulis balik posisi)
+        g.userData.cornerGi = cornerGi; // sudut polygon -> titik GPU (untuk UV live saat digeser)
         return g;
       }
 
@@ -21900,8 +21910,9 @@ function bevelEdges(mesh, pairs, w, segs) {
       function getPoly(obj) {
         const g = obj.mesh.geometry;
         if (!obj.poly || obj.polyGeoId !== g.uuid) {
-          // Objek hasil impor: segitiga asli dipertahankan (diagonal quad sama dengan file, seperti Blender)
-          obj.poly = buildPlainPolyFromGeometry(g, obj.type === 'imported');
+          // Semua objek termasuk hasil impor: segitiga koplanar yang bersebelahan digabung jadi satu face
+          // (Issue #34), supaya dinding persegi di file tidak terpotong jadi beberapa face
+          obj.poly = buildPlainPolyFromGeometry(g, !!obj.imported);
           // Mesh ber-skin yang data skin-nya belum dipasang (masih di tengah impor): jangan ganti geometrinya,
           // karena geometri baru akan kehilangan skinIndex/skinWeight dan mesh terlepas dari tulang
           if (!obj.skin && g.attributes.skinIndex) { obj.polyGeoId = g.uuid; return obj.poly; }
@@ -23838,7 +23849,7 @@ function bevelEdges(mesh, pairs, w, segs) {
           if (!geo.attributes.normal) geo.computeVertexNormals();
           if (!geo.attributes.uv) computeBoxUVs(geo);
           if (allowIndex && !geo.attributes.skinIndex) {
-            polyInit = buildPlainPolyFromGeometry(geo, type === 'imported');
+            polyInit = buildPlainPolyFromGeometry(geo);
             geo = polyToIndexedGeometry(polyInit);
           }
 
@@ -25835,7 +25846,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9758dd2' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio a1236ed' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -26607,6 +26618,7 @@ function writeGLTF(model, asBinary) {
             if (matRough !== null) created.pbrMaterial.roughness = matRough;
             if (matMetal !== null) created.pbrMaterial.metalness = matMetal;
           }
+          created.imported = true; // impor: segitiga asli dipertahankan untuk unwrap (seperti Blender)
           created.mesh.position.copy(node.position);
           created.mesh.quaternion.copy(node.quaternion);
           created.mesh.scale.copy(node.scale);
@@ -28164,6 +28176,7 @@ function writeGLTF(model, asBinary) {
           if (!d.started) { pushHistory('Move UV'); d.started = true; }
           const [u0, v0] = uvFromCanvas(canvas, d.x, d.y), [u1, v1] = uvFromCanvas(canvas, x, y);
           uvMoveSelection(poly, u1 - u0, v1 - v0);
+          uvLiveSync(o, poly); // tekstur di viewport 3D ikut bergerak real-time (Issue #37)
           d.x = x; d.y = y;
           drawUVPreview();
         });
@@ -28206,6 +28219,20 @@ function writeGLTF(model, asBinary) {
         return out;
       }
       // Sinkron: vertex 3D = vertex dari sudut UV yang terpilih
+      // UV live: saat digeser, tulis UV sudut ke atribut uv geometri yang sudah ada (tanpa membangun ulang), supaya tekstur di viewport 3D ikut bergerak
+      function uvLiveSync(o, poly) {
+        const g = o.mesh && o.mesh.geometry;
+        if (!g || !g.userData || !g.userData.cornerGi || !g.attributes.uv) return;
+        if (o.modifiers && o.modifiers.length) return; // dengan modifier, geometri berbeda dari poly: tunggu sinkron saat dilepas
+        const cg = g.userData.cornerGi, ua = g.attributes.uv.array;
+        poly.faces.forEach((f, fi) => f.forEach((_, k) => {
+          const uv = poly.faceUV[fi] && poly.faceUV[fi][k];
+          if (!uv) return;
+          const gi = cg[fi][k];
+          ua[gi * 2] = uv[0]; ua[gi * 2 + 1] = uv[1];
+        }));
+        g.attributes.uv.needsUpdate = true;
+      }
       function uvSyncOut(o, poly) {
         if (!uvEd.sync) return;
         const vs = new Set();
@@ -28444,10 +28471,21 @@ function writeGLTF(model, asBinary) {
           const f = e.target.files && e.target.files[0];
           e.target.value = '';
           if (!f) return;
-          const img = new Image();
-          img.onload = () => { uvEd.bg = img; drawUVPreview(); };
-          img.onerror = () => showToast('Image could not be opened');
-          img.src = URL.createObjectURL(f);
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = ev.target.result;
+            const img = new Image();
+            img.onload = () => {
+              uvEd.bg = img;
+              drawUVPreview();
+              // Open Image juga memasang gambar sebagai tekstur objek yang sedang diedit (Issue #37)
+              const o = uvEditObj();
+              if (o) { pushHistory('Open Image'); applyImageDataUrlToObject(o, dataUrl, true); }
+            };
+            img.onerror = () => showToast('Image could not be opened');
+            img.src = dataUrl;
+          };
+          reader.readAsDataURL(f);
         });
         const alpha = document.getElementById('uv-bg-alpha');
         if (alpha) alpha.addEventListener('input', () => { uvEd.bgAlpha = parseFloat(alpha.value); drawUVPreview(); });
@@ -35714,6 +35752,8 @@ function unwrapSemua() {
   var h = H(); if (!h) return false;
   var o = h.uvEditObj(); if (!o) return false;
   var poly = h.getPoly(o);
+  // Default: Unwrap Core (port uv_parametrizer.cc Blender 3.4.1, seam ikut Blender). Solver lama di bawah hanya cadangan.
+  if (typeof window.uvCoreUnwrap === 'function' && window.uvCoreUnwrap(h, poly)) return true;
   var pos = poly.verts;
   var pemetaan = kumpulChart(h, poly);
   var sal = salinanSemua(h, poly, pemetaan);   // salinan vertex per chart (seperti Blender)
@@ -36483,20 +36523,38 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { unwrapTr
 // ---- penghubung ke model aplikasi (poly, seams, uvHelp) ----
 function uvCoreUnwrap(h, poly) {
   if (typeof window.unwrapTriangles !== 'function') return false;
-  var tris = [], trisOfFace = poly.faces.map(function () { return []; });
+  // las vertex duplikat (pembulatan 1e-5), seperti remove doubles di oracle Blender
+  var keyOf = {}, wpos = [];
+  var wIdx = poly.verts.map(function (p) {
+    var k = Math.round(p[0] * 1e5) + ',' + Math.round(p[1] * 1e5) + ',' + Math.round(p[2] * 1e5);
+    if (!(k in keyOf)) { keyOf[k] = wpos.length; wpos.push(p); }
+    return keyOf[k];
+  });
+  var wseams = new Set();
+  if (poly.seams) poly.seams.forEach(function (key) {
+    var p = String(key).split('|').map(Number), a = wIdx[p[0]], b = wIdx[p[1]];
+    if (a !== b) wseams.add(a < b ? a + '|' + b : b + '|' + a);
+  });
+  // muka degenerate dan muka duplikat dibuang (UV-nya tetap [0,0] / dari muka pertama)
+  var tris = [], trisOfFace = poly.faces.map(function () { return []; }), seenFace = {};
   poly.faces.forEach(function (f, fi) {
-    for (var k = 1; k + 1 < f.length; k++) {
+    var w = f.map(function (v) { return wIdx[v]; });
+    if (new Set(w).size < w.length) return;
+    var key = w.slice().sort(function (x, y) { return x - y; }).join(',');
+    if (seenFace[key]) return;
+    seenFace[key] = true;
+    for (var k = 1; k + 1 < w.length; k++) {
       trisOfFace[fi].push(tris.length);
-      tris.push([f[0], f[k], f[k + 1]]);
+      tris.push([w[0], w[k], w[k + 1]]);
     }
   });
-  var out = window.unwrapTriangles(poly.verts, tris, poly.seams || new Set());
+  var out = window.unwrapTriangles(wpos, tris, wseams);
   poly.faces.forEach(function (f, fi) {
     var arr = h.uvEnsure(poly, fi);
     for (var k = 0; k < f.length; k++) {
-      var uv = [0, 0];
+      var uv = [0, 0], wv = wIdx[f[k]];
       for (var j = 0; j < trisOfFace[fi].length; j++) {
-        var t = trisOfFace[fi][j], p = tris[t].indexOf(f[k]);
+        var t = trisOfFace[fi][j], p = tris[t].indexOf(wv);
         if (p >= 0) { uv = out[t][p].slice(); break; }
       }
       arr[k] = uv;
@@ -36522,6 +36580,273 @@ window.uvCoreUnwrap = uvCoreUnwrap;
     var h = window.uvHelp; if (!h) return;
     var o = h.uvEditObj(); if (!o) return;
     uvCoreUnwrap(h, h.getPoly(o));
+  });
+  drop.appendChild(d);
+
+  // Muat seam dari berkas JSON (daftar tepi "a|b" dalam koordinat 3D, seperti acuan Blender)
+  var s = document.createElement('div');
+  s.textContent = 'Muat seam (JSON)';
+  s.style.cssText = 'padding:5px 10px;cursor:pointer;';
+  s.addEventListener('click', function (ev) {
+    ev.stopPropagation(); drop.style.display = 'none';
+    var h = window.uvHelp; if (!h) return;
+    var o = h.uvEditObj(); if (!o) return;
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = function () {
+      var file = inp.files && inp.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var list = JSON.parse(reader.result);
+          if (!Array.isArray(list)) throw new Error('bukan daftar');
+          var poly = h.getPoly(o);
+          poly.seams = uvSeamsFromKeys(poly, list);
+          h.drawUVPreview();
+          h.showToast('Seam dimuat: ' + poly.seams.size);
+        } catch (e) { h.showToast('Seam gagal: ' + e.message); }
+      };
+      reader.readAsText(file);
+    };
+    inp.click();
+  });
+  drop.appendChild(s);
+})();
+
+// daftar kunci seam 3D ("x,y,z|x,y,z" dalam 1e-5) -> seam per indeks vertex poly
+function uvSeamsFromKeys(poly, keys) {
+  var pk = function (p) { return Math.round(p[0] * 1e5) + ',' + Math.round(p[1] * 1e5) + ',' + Math.round(p[2] * 1e5); };
+  var want = new Set(keys), seams = new Set();
+  poly.faces.forEach(function (f) {
+    for (var k = 0; k < f.length; k++) {
+      var a = f[k], b = f[(k + 1) % f.length];
+      var pa = pk(poly.verts[a]), pb = pk(poly.verts[b]);
+      var ek = pa < pb ? pa + '|' + pb : pb + '|' + pa;
+      if (want.has(ek)) seams.add(a < b ? a + '|' + b : b + '|' + a);
+    }
+  });
+  return seams;
+}
+// Seam acuan Blender 3.4.1 untuk Object_7 (rok_smk_v16.glb), 197 tepi.
+// Sumber: REFERENSI/oracle/seam_object7_197.json. Dipakai lewat menu UV -> "Seam acuan Object_7".
+var SEAM_ACUAN_OBJECT7 = [
+  "-10586,89032,-15486|-15859,90278,-7825",
+  "-10586,89032,-15486|0,85757,-14502",
+  "-10699,32188,-8448|-14110,9350,-8337",
+  "-10699,32188,-8448|-9500,47065,-4784",
+  "-11753,135778,-14965|-12850,129843,-9558",
+  "-11753,135778,-14965|-14070,142833,-13459",
+  "-12442,119655,-6929|-12850,129843,-9558",
+  "-12442,119655,-6929|-9726,110159,-4800",
+  "-12850,129843,-9558|-14186,136945,-3736",
+  "-12850,129843,-9558|-21515,122616,-10302",
+  "-13041,-40,-10340|-13944,-40,-1842",
+  "-13041,-40,-10340|-16878,-40,-12696",
+  "-13809,96106,-7574|-15859,90278,-7825",
+  "-13944,-40,-1842|-14780,-40,6186",
+  "-14070,142833,-13459|-15243,141938,-7464",
+  "-14070,142833,-13459|-4358,145272,-10402",
+  "-14110,9350,-8337|-14288,9406,-4286",
+  "-14186,136945,-3736|-15243,141938,-7464",
+  "-14288,9406,-4286|-17990,9103,-3001",
+  "-14780,-40,6186|-15231,-40,11163",
+  "-15222,1974,11107|-15231,-40,11163",
+  "-15231,-40,11163|-20504,-40,10874",
+  "-15859,90278,-7825|-16772,91398,1898",
+  "-16772,91398,1898|-7708,88163,5339",
+  "-16878,-40,-12696|-20716,-40,-11274",
+  "-1696,155435,2969|-792,158683,2167",
+  "-1696,155435,2969|0,154580,3957",
+  "-1696,155435,2969|0,155834,5433",
+  "-17990,9103,-3001|-20925,9329,-5233",
+  "-19705,9481,-8949|-20925,9329,-5233",
+  "-20504,-40,10874|-24501,-40,6193",
+  "-20716,-40,-11274|-21875,-40,-4446",
+  "-20925,9329,-5233|-23292,2976,3690",
+  "-21515,122616,-10302|-28779,115393,-10396",
+  "-21875,-40,-4446|-24048,-40,3477",
+  "-23292,2976,3690|-23806,2399,6284",
+  "-23806,2399,6284|-24501,-40,6193",
+  "-24048,-40,3477|-24501,-40,6193",
+  "-28779,115393,-10396|-31038,113753,-10614",
+  "-31038,113753,-10614|-47757,102151,-2510",
+  "-3505,76522,-7385|-8971,50368,-4651",
+  "-3505,76522,-7385|0,81467,-8895",
+  "-4137,144213,-5799|-4358,145272,-10402",
+  "-4137,144213,-5799|0,141766,-2566",
+  "-4358,145272,-10402|0,145314,-11783",
+  "-47260,99499,885|-47844,102059,-2405",
+  "-47260,99499,885|-48148,97411,3189",
+  "-47757,102151,-2510|-50612,103163,-4420",
+  "-47844,102059,-2405|-48170,104404,183",
+  "-47844,102059,-2405|-50696,103081,-4348",
+  "-48148,97411,3189|-48628,95361,5290",
+  "-48170,104404,183|-50076,105796,-877",
+  "-48628,95361,5290|-50209,92757,6605",
+  "-49688,92889,7568|-50209,92757,6605",
+  "-49738,98363,4027|-49940,96283,5686",
+  "-49738,98363,4027|-52756,98751,5880",
+  "-49940,96283,5686|-51002,93315,6782",
+  "-49999,105892,-945|-51107,105351,-2736",
+  "-50076,105796,-877|-51177,105258,-2676",
+  "-50209,92757,6605|-51002,93315,6782",
+  "-50612,103163,-4420|-51107,105351,-2736",
+  "-50627,93529,7757|-51002,93315,6782",
+  "-50696,103081,-4348|-51177,105258,-2676",
+  "-50696,103081,-4348|-52192,101045,-4182",
+  "-52192,101045,-4182|-54879,96611,-1880",
+  "-52756,98751,5880|-55189,97280,7583",
+  "-54016,98356,4305|-56070,97049,6266",
+  "-54016,98356,4305|-56475,96056,5824",
+  "-54879,96611,-1880|-56670,94436,-819",
+  "-55189,97280,7583|-56543,95327,8699",
+  "-56070,97049,6266|-57302,95125,7586",
+  "-56475,96056,5824|-57667,93929,6887",
+  "-56543,95327,8699|-57506,93007,9555",
+  "-56670,94436,-819|-57319,92974,-135",
+  "-56772,90568,816|-57319,92974,-135",
+  "-56772,90568,816|-57550,90868,2984",
+  "-56772,90568,816|-57602,90365,833",
+  "-57302,95125,7586|-58065,92862,8731",
+  "-57506,93007,9555|-58015,93347,9891",
+  "-57506,93007,9555|-58065,92862,8731",
+  "-5752,154669,-4750|-5971,155947,-7156",
+  "-57550,90868,2984|-58500,91383,6067",
+  "-57667,93929,6887|-58360,91784,7851",
+  "-58065,92862,8731|-58630,93186,8986",
+  "-58360,91784,7851|-58500,91383,6067",
+  "-58360,91784,7851|-59063,91907,8054",
+  "-5971,155947,-7156|-6442,159980,-7482",
+  "-6393,159322,-4555|-6442,159980,-7482",
+  "-7708,88163,5339|0,82257,1327",
+  "-792,158683,2167|0,155834,5433",
+  "-792,158683,2167|0,158889,2810",
+  "-8971,50368,-4651|-9500,47065,-4784",
+  "0,141766,-2566|4137,144213,-5799",
+  "0,145314,-11783|0,152391,-11162",
+  "0,145314,-11783|4358,145272,-10402",
+  "0,152391,-11162|0,156837,-13166",
+  "0,154580,3957|0,155834,5433",
+  "0,154580,3957|1696,155435,2969",
+  "0,155834,5433|0,158889,2810",
+  "0,155834,5433|1696,155435,2969",
+  "0,155834,5433|792,158683,2167",
+  "0,156837,-13166|0,161684,-14455",
+  "0,158889,2810|792,158683,2167",
+  "0,161684,-14455|0,166588,-13220",
+  "0,165381,2742|0,168902,536",
+  "0,166588,-13220|0,169676,-9951",
+  "0,168902,536|0,170510,-3997",
+  "0,169676,-9951|0,170510,-3997",
+  "0,81467,-8895|0,82257,1327",
+  "0,81467,-8895|0,85757,-14502",
+  "0,81467,-8895|3505,76522,-7385",
+  "0,82257,1327|7708,88163,5339",
+  "0,85757,-14502|10586,89032,-15486",
+  "10586,89032,-15486|15859,90278,-7825",
+  "10699,32188,-8448|14110,9350,-8337",
+  "10699,32188,-8448|9500,47065,-4784",
+  "11753,135778,-14965|12850,129843,-9558",
+  "11753,135778,-14965|14070,142833,-13459",
+  "12442,119655,-6929|12850,129843,-9558",
+  "12442,119655,-6929|9726,110159,-4800",
+  "12850,129843,-9558|14186,136945,-3736",
+  "12850,129843,-9558|21515,122616,-10302",
+  "13041,-40,-10340|13944,-40,-1842",
+  "13041,-40,-10340|16878,-40,-12696",
+  "13809,96106,-7574|15859,90278,-7825",
+  "13944,-40,-1842|14780,-40,6186",
+  "14070,142833,-13459|15243,141938,-7464",
+  "14070,142833,-13459|4358,145272,-10402",
+  "14110,9350,-8337|14288,9406,-4286",
+  "14186,136945,-3736|15243,141938,-7464",
+  "14288,9406,-4286|17990,9103,-3001",
+  "14780,-40,6186|15231,-40,11163",
+  "15231,-40,11163|20504,-40,10874",
+  "15859,90278,-7825|16772,91398,1898",
+  "16772,91398,1898|7708,88163,5339",
+  "16878,-40,-12696|20716,-40,-11274",
+  "1696,155435,2969|792,158683,2167",
+  "17990,9103,-3001|20925,9329,-5233",
+  "19705,9481,-8949|20925,9329,-5233",
+  "20504,-40,10874|24501,-40,6193",
+  "20716,-40,-11274|21875,-40,-4446",
+  "20925,9329,-5233|23292,2976,3690",
+  "21515,122616,-10302|28779,115393,-10396",
+  "21875,-40,-4446|24048,-40,3477",
+  "23292,2976,3690|23806,2399,6284",
+  "23806,2399,6284|24501,-40,6193",
+  "24048,-40,3477|24501,-40,6193",
+  "28779,115393,-10396|31038,113753,-10614",
+  "31038,113753,-10614|47757,102151,-2510",
+  "3505,76522,-7385|8971,50368,-4651",
+  "4137,144213,-5799|4358,145272,-10402",
+  "47260,99499,885|47844,102059,-2405",
+  "47260,99499,885|48148,97411,3189",
+  "47757,102151,-2510|48080,104527,91",
+  "47757,102151,-2510|50612,103163,-4420",
+  "47844,102059,-2405|48170,104404,183",
+  "47844,102059,-2405|50696,103081,-4348",
+  "48080,104527,91|49999,105892,-945",
+  "48148,97411,3189|48628,95361,5290",
+  "48170,104404,183|50076,105796,-877",
+  "48628,95361,5290|50209,92757,6605",
+  "49688,92889,7568|50209,92757,6605",
+  "49738,98363,4027|49940,96283,5686",
+  "49738,98363,4027|52756,98751,5880",
+  "49940,96283,5686|51002,93315,6782",
+  "49999,105892,-945|51107,105351,-2736",
+  "50076,105796,-877|51177,105258,-2676",
+  "50209,92757,6605|51002,93315,6782",
+  "50612,103163,-4420|51107,105351,-2736",
+  "50627,93529,7757|51002,93315,6782",
+  "50696,103081,-4348|51177,105258,-2676",
+  "50696,103081,-4348|52192,101045,-4182",
+  "52192,101045,-4182|54879,96611,-1880",
+  "52756,98751,5880|55189,97280,7583",
+  "54016,98356,4305|56070,97049,6266",
+  "54016,98356,4305|56475,96056,5824",
+  "54879,96611,-1880|56670,94436,-819",
+  "55189,97280,7583|56543,95327,8699",
+  "56070,97049,6266|57302,95125,7586",
+  "56475,96056,5824|57667,93929,6887",
+  "56543,95327,8699|57506,93007,9555",
+  "56670,94436,-819|57319,92974,-135",
+  "56772,90568,816|57319,92974,-135",
+  "56772,90568,816|57550,90868,2984",
+  "56772,90568,816|57602,90365,833",
+  "57302,95125,7586|58065,92862,8731",
+  "57506,93007,9555|58015,93347,9891",
+  "57506,93007,9555|58065,92862,8731",
+  "5752,154669,-4750|5971,155947,-7156",
+  "57550,90868,2984|58500,91383,6067",
+  "57667,93929,6887|58360,91784,7851",
+  "58065,92862,8731|58630,93186,8986",
+  "58360,91784,7851|58500,91383,6067",
+  "58360,91784,7851|59063,91907,8054",
+  "5971,155947,-7156|6442,159980,-7482",
+  "6393,159322,-4555|6442,159980,-7482",
+  "8971,50368,-4651|9500,47065,-4784"
+];
+(function tambahMenuSeamAcuan() {
+  var bar = document.getElementById('uv-menubar');
+  var t = bar && Array.prototype.find.call(bar.querySelectorAll('button'), function (b) { return b.textContent.trim() === 'UV'; });
+  if (!t || !t.nextElementSibling) { setTimeout(tambahMenuSeamAcuan, 250); return; }
+  if (bar.__seamAcuanMenu) return;
+  bar.__seamAcuanMenu = true;
+  var drop = t.nextElementSibling;
+  var d = document.createElement('div');
+  d.textContent = 'Seam acuan Object_7';
+  d.style.cssText = 'padding:5px 10px;cursor:pointer;';
+  d.addEventListener('click', function (ev) {
+    ev.stopPropagation(); drop.style.display = 'none';
+    var h = window.uvHelp; if (!h) return;
+    var o = h.uvEditObj(); if (!o) return;
+    if (o.name !== 'Object_7') { h.showToast('Seam acuan hanya untuk Object_7'); return; }
+    var poly = h.getPoly(o);
+    poly.seams = uvSeamsFromKeys(poly, SEAM_ACUAN_OBJECT7);
+    h.drawUVPreview();
+    h.showToast('Seam acuan dipasang: ' + poly.seams.size);
   });
   drop.appendChild(d);
 })();
