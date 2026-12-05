@@ -2,21 +2,9 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 05 Dec 2026 09:49 WIB (`9758dd2`) Seleksi Edit Mode ala Blender 3.4.1 dan overlay muka tanpa z-fighting (Issue #32)
-- 05 Dec 2026 09:27 WIB (`e24ccfe`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 09:26 WIB (`63ef5c8`) Issue #32: sorotan edge 2 px selalu menghadap kamera, warna Object Mode seperti Blender
-- 05 Dec 2026 09:21 WIB (`32a07ad`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 09:21 WIB (`fced363`) Edit Mode: sorotan edge #ffa000, Outliner rename/drag seperti Blender (Issue #32)
-- 04 Dec 2026 20:42 WIB (`d4ebe7b`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:41 WIB (`1bd904e`) Solid: sisi kubus rata (Phong flat, bukan Lambert), warna Edit Mode dan Outliner seperti Blender 3.4.1 (Issue #32)
-- 04 Dec 2026 20:30 WIB (`9c6cb84`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:30 WIB (`8022315`) Viewport: sumbu, grid, dan warna seleksi seperti Blender 3.4.1 (Issue #32)
-- 04 Dec 2026 20:28 WIB (`086d326`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:28 WIB (`7518576`) Seleksi: outline siluet seperti Blender (Issue #32)
-- 04 Dec 2026 20:26 WIB (`aee903d`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:25 WIB (`9c504f7`) Solid & seleksi seperti Blender (Issue #32)
-- 04 Dec 2026 20:24 WIB (`9e1eceb`) Build otomatis blender_studio.html [skip ci]
-- 04 Dec 2026 20:23 WIB (`fbfeaea`) Solid: cahaya diredupkan (skala 0.45) supaya sisi kubus terbaca (Issue #32)
+- 05 Dec 2026 10:52 WIB (`58f6da5`) Open Image di UV Editor juga memasang tekstur ke objek yang diedit (Issue #37)
+- 05 Dec 2026 10:36 WIB (`36cea5c`) Robot/34 (#36)
+- 05 Dec 2026 09:58 WIB (`28f6e05`) Robot/32 (#33)
 - 04 Dec 2026 20:15 WIB (`c4e0a56`) Robot/29 (#31)
 - 04 Dec 2026 14:46 WIB (`35405c9`) Robot/28 (#30)
 - 04 Dec 2026 14:11 WIB (`9c8a4c2`) Robot/25 (#27)
@@ -82,3 +70,15 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
+- 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
+- 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
+- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
+- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
+- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
+- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
+- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
+- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
+- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
+- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
+- 02 Dec 2026 14:41 WIB (`9771a5a`) Acuan UV: hasil CI disimpan ke repo dan skrip perbandingan
+- 02 Dec 2026 14:09 WIB (`03d5b36`) Docs: UV-1 catat koreksi topologi acuan, menunggu artifact baru
