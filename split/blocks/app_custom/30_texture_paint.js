@@ -1,4 +1,4 @@
-// ===== Texture Paint (Issue #43), slice 1 sampai 9 =====
+// ===== Texture Paint (Issue #43), slice 1 sampai 10 =====
 // Mode "Texture Paint" di header viewport. Kuas Draw di UV mesh objek terpilih:
 // warna, radius, strength, dan blend dari bar kecil. Sapuan langsung terlihat di viewport.
 // Meniru Blender 3.4.1 (paint_image_proj.c, paint_stroke.c, imbuf/intern/rectop.c):
@@ -11,15 +11,18 @@
 // Slice 8: blend mode untuk kuas Draw.
 // Slice 9: blend Erase Alpha dan Add Alpha. Rumus alpha sama dengan blend_color_erase_alpha_byte
 //   dan blend_color_add_alpha_byte (blenlib/intern/math_color_blend_inline.c, Blender 3.4.1).
+// Slice 10: kuas stensil. Gambar mask diunggah dari bar, dipetakan tetap ke seluruh kanvas (seperti
+//   MTEX_MAP_MODE_STENCIL di paint_image_2d.c). Nilai luminans * alpha mask mengalikan kekuatan dab.
 // Bar: ikon brush diambil dari repo Blender 3.4.1 saat runtime (butuh internet).
 // Ctrl+Z membatalkan goresan terakhir (maks 10 langkah per objek), baik di viewport maupun di UV Editor.
-// Belum ada (lihat Issue #43): kuas Mask (stensil), mode Mask.
+// Belum ada (lihat Issue #43): mode Mask (editor spline, Blender SI_MODE_MASK).
 (function (root) {
   'use strict';
   var bar = null;
   var BATAS_UNDO = 10;
   var SPACING = 10 / 50;   // persen dari diameter, sama dengan default Blender
   var goresan = null;      // state satu goresan aktif
+  var stensilImg = null;   // gambar stensil dari bar (null = tanpa stensil)
   var IKON_BASE = 'https://raw.githubusercontent.com/blender/blender/v3.4.1/release/datafiles/brushicons/';
   var KUAS = [
     { id: 'draw',   label: 'Draw',   img: 'draw.png',   aktif: true },
@@ -132,7 +135,22 @@
     var ctx = c.getContext('2d');
     var W = c.width, H = c.height;
     var work = ctx.getImageData(0, 0, W, H);
+    var stensil = null;
+    if (stensilImg) {
+      // Stensil dipetakan ke seluruh kanvas. Nilai = luminans * alpha, 0..1
+      var tmp = document.createElement('canvas');
+      tmp.width = W; tmp.height = H;
+      var tctx = tmp.getContext('2d');
+      tctx.drawImage(stensilImg, 0, 0, W, H);
+      var sd = tctx.getImageData(0, 0, W, H).data;
+      stensil = new Float32Array(W * H);
+      for (var si = 0; si < W * H; si++) {
+        var q = si * 4;
+        stensil[si] = ((0.299 * sd[q] + 0.587 * sd[q + 1] + 0.114 * sd[q + 2]) / 255) * (sd[q + 3] / 255);
+      }
+    }
     goresan = {
+      stensil: stensil,
       o: o, ctx: ctx, W: W, H: H,
       work: work,
       start: work.data.slice(),
@@ -156,8 +174,9 @@
         var jarak = Math.hypot(px + 0.5 - x, py + 0.5 - y);
         if (jarak >= r) continue;
         var p = 1 - jarak / r;
-        var mv = str * (3 * p * p - 2 * p * p * p);
         var idx = py * W + px;
+        var mv = str * (3 * p * p - 2 * p * p * p);
+        if (g.stensil) mv *= g.stensil[idx];
         if (mv <= m[idx]) continue;
         m[idx] = mv;
         var k = idx * 4;
@@ -485,6 +504,33 @@
     grupStrength.appendChild(labelS);
     grupStrength.appendChild(strength);
     bar.appendChild(grupStrength);
+
+    var grupStensil = document.createElement('div');
+    grupStensil.className = 'tp-grup';
+    var labelT = document.createElement('span');
+    labelT.className = 'tp-label';
+    labelT.textContent = 'Stensil';
+    var fileStensil = document.createElement('input');
+    fileStensil.type = 'file'; fileStensil.id = 'tp-stencil-file'; fileStensil.accept = 'image/*';
+    fileStensil.style.maxWidth = '120px';
+    var hapusStensil = document.createElement('button');
+    hapusStensil.id = 'tp-stencil-clear'; hapusStensil.className = 'ctx-pill-btn';
+    hapusStensil.textContent = 'x'; hapusStensil.title = 'Hapus stensil';
+    grupStensil.appendChild(labelT);
+    grupStensil.appendChild(fileStensil);
+    grupStensil.appendChild(hapusStensil);
+    bar.appendChild(grupStensil);
+    fileStensil.addEventListener('change', function () {
+      var f = fileStensil.files && fileStensil.files[0];
+      if (!f) return;
+      var img = new Image();
+      img.onload = function () { stensilImg = img; };
+      img.src = URL.createObjectURL(f);
+    });
+    hapusStensil.addEventListener('click', function () {
+      stensilImg = null;
+      fileStensil.value = '';
+    });
 
     var reset = document.createElement('button');
     reset.className = 'ctx-pill-btn';
