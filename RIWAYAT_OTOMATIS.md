@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 14:36 WIB (`f546e84`) Gembok per sumbu seperti Blender 3.4.1 untuk Lokasi, Rotasi, Skala (Issue #38)
+- 05 Dec 2026 14:33 WIB (`1726fc4`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 14:33 WIB (`4499b92`) Gembok rasio per grup Lokasi, Rotasi, Skala (Issue #38)
 - 05 Dec 2026 14:28 WIB (`598e41c`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 14:27 WIB (`b3b7c57`) Transform real-time: viewport ikut berubah saat geser atau ketik (Issue #38)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
 - 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
-- 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
