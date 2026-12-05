@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 12:23 WIB (`ed1264a`) Unwrap Core: vertex di-weld seperti remove doubles Blender (Issue #37)
+- 05 Dec 2026 11:45 WIB (`6abb78b`) Catat temuan: unwrap Core dan triangulasi impor (Issue #37, pilihan B)
+- 05 Dec 2026 11:45 WIB (`e211f54`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 11:45 WIB (`074ddc2`) Catat temuan unwrap Core: triangulasi impor (Issue #37, pilihan B)
 - 05 Dec 2026 11:45 WIB (`5057ab5`) Unwrap Core default, impor tidak menggabungkan segitiga, muka duplikat dibuang (Issue #37, pilihan B)
 - 05 Dec 2026 11:03 WIB (`41c5b20`) Tambah temuan: tekstur 3D tidak ikut saat UV digeser (Issue #37)
 - 05 Dec 2026 11:03 WIB (`c9d8f9b`) Build otomatis blender_studio.html [skip ci]
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
 - 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
-- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)

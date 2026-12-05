@@ -1,9 +1,9 @@
 Dibangun otomatis oleh GitHub Actions (workflow: Build HTML)
-Commit sumber (split/): 5057ab5dcd12cf6e39e64aeb4dc2bdf1482f416a
+Commit sumber (split/): ed1264aade78ee8c057a94193a796b7c5f4fbe59
 Branch: robot/37
-md5 blender_studio.html: f0d05c51cd5768837b1ffae588a39047
-Ukuran: 2098495 byte
-Waktu build: 05 Dec 2026 11:45 WIB
+md5 blender_studio.html: 671778992ddfacc848c311b8b7cc636f
+Ukuran: 2099201 byte
+Waktu build: 05 Dec 2026 12:23 WIB
 Sintaks JS: OK
 Fitur FBX (tulang tanpa bobot + dedupe): permanen di 08.js
 Tes Node tests/bridge_edge_test.js: LULUS
