@@ -559,4 +559,48 @@ window.uvCoreUnwrap = uvCoreUnwrap;
     uvCoreUnwrap(h, h.getPoly(o));
   });
   drop.appendChild(d);
+
+  // Muat seam dari berkas JSON (daftar tepi "a|b" dalam koordinat 3D, seperti acuan Blender)
+  var s = document.createElement('div');
+  s.textContent = 'Muat seam (JSON)';
+  s.style.cssText = 'padding:5px 10px;cursor:pointer;';
+  s.addEventListener('click', function (ev) {
+    ev.stopPropagation(); drop.style.display = 'none';
+    var h = window.uvHelp; if (!h) return;
+    var o = h.uvEditObj(); if (!o) return;
+    var inp = document.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json';
+    inp.onchange = function () {
+      var file = inp.files && inp.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var list = JSON.parse(reader.result);
+          if (!Array.isArray(list)) throw new Error('bukan daftar');
+          var poly = h.getPoly(o);
+          poly.seams = uvSeamsFromKeys(poly, list);
+          h.drawUVPreview();
+          h.showToast('Seam dimuat: ' + poly.seams.size);
+        } catch (e) { h.showToast('Seam gagal: ' + e.message); }
+      };
+      reader.readAsText(file);
+    };
+    inp.click();
+  });
+  drop.appendChild(s);
 })();
+
+// daftar kunci seam 3D ("x,y,z|x,y,z" dalam 1e-5) -> seam per indeks vertex poly
+function uvSeamsFromKeys(poly, keys) {
+  var pk = function (p) { return Math.round(p[0] * 1e5) + ',' + Math.round(p[1] * 1e5) + ',' + Math.round(p[2] * 1e5); };
+  var want = new Set(keys), seams = new Set();
+  poly.faces.forEach(function (f) {
+    for (var k = 0; k < f.length; k++) {
+      var a = f[k], b = f[(k + 1) % f.length];
+      var pa = pk(poly.verts[a]), pb = pk(poly.verts[b]);
+      var ek = pa < pb ? pa + '|' + pb : pb + '|' + pa;
+      if (want.has(ek)) seams.add(a < b ? a + '|' + b : b + '|' + a);
+    }
+  });
+  return seams;
+}
