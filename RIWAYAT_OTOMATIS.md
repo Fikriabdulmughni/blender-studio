@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 10:13 WIB (`7cbc287`) Impor: gabungkan hanya pasangan segitiga jadi quad, bukan n-gon besar (Issue #34)
+- 05 Dec 2026 10:06 WIB (`a4abf16`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 10:06 WIB (`d2e7f21`) Impor glTF: gabungkan segitiga koplanar jadi satu face (Issue #34)
 - 05 Dec 2026 09:49 WIB (`9758dd2`) Seleksi Edit Mode ala Blender 3.4.1 dan overlay muka tanpa z-fighting (Issue #32)
 - 05 Dec 2026 09:27 WIB (`e24ccfe`) Build otomatis blender_studio.html [skip ci]
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:16 WIB (`c6d2e8b`) UV-3: Average Islands Scale (ikut Blender 3.4.1, Scale UV, tanpa Shear) lewat menu UV; belum dites di browser
 - 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
-- 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
