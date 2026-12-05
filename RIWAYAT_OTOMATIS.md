@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:49 WIB (`7f3e954`) UV: kanvas UV muat di area panel, tidak tertutup viewport 3D (Refs #43, UV-7)
+- 05 Dec 2026 16:45 WIB (`8686377`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:45 WIB (`ed272e4`) Texture Paint: hook mask spline dari mode Mask (Refs #43)
 - 05 Dec 2026 16:44 WIB (`1f95e4e`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:44 WIB (`c6f0916`) Mode Mask panel UV: spline tertutup sebagai mask kuas Texture Paint (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 08:07 WIB (`977dea4`) uvcore: snippet flip_faces (belum dipasang ke core.js), untuk sesi berikutnya
 - 03 Dec 2026 08:06 WIB (`e54313a`) HANDOFF: flip_faces sudah diuji di sandbox, uji flag split pasangan pinch (hasil belum cukup), langkah berikutnya
 - 03 Dec 2026 08:05 WIB (`ef11108`) HANDOFF: tambahkan catatan flip_faces (langkah solver yang belum dipasang) dan urutan langkah berikutnya
-- 03 Dec 2026 08:01 WIB (`ded8570`) HANDOFF: koreksi dugaan chart 83 (loop batas sama dengan Blender), sapuan titik awal gagal, sensitivitas flag split pada copy 797/806/320/655
-- 03 Dec 2026 07:58 WIB (`a761030`) HANDOFF: status terbaru (temuan loop batas chart 83, snippet fill, langkah urut berikutnya)
