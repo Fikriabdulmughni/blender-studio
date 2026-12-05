@@ -17,8 +17,9 @@ Pengguna menyetujui penggabungan koplanar untuk semua impor. Konsekuensinya: jum
 
 ## Perbaikan
 - Revisi 1 (commit `d2e7f21`): semua segitiga koplanar digabung. Hasilnya `Kelas` 244 face, tetapi ada n-gon 6, 8, dan 10 sisi (12 face). Bentuk itu terlihat aneh di Edit Mode, dan di HP terasa "jink" dibanding Prisma 3D.
-- Revisi 2: penggabungan dibatasi pada pasangan segitiga koplanar (seperti Tris to Quads di Blender). Hasil `Kelas`: 175 quad, tanpa n-gon besar.
-- `split/blocks/app_polylib/01.js`, `fromTriangleSoup`: penggabungan dibatasi pada pasangan (ukuran grup maksimal 2).
+- Revisi 2: penggabungan dibatasi pada pasangan segitiga koplanar (seperti Tris to Quads di Blender). Hasil `Kelas`: 175 quad, tanpa n-gon besar. Tetapi sisi atap `Genteng2` terbagi jadi beberapa quad, dan garis di antaranya tampil sebagai potongan di HP (Prisma menampilkan satu face).
+- Revisi 3: area koplanar yang bersebelahan digabung bertahap, selama hasil gabungannya satu loop yang cembung. `Genteng2` turun dari 15 face menjadi 11. Impor sekitar 0,75 detik.
+- `split/blocks/app_polylib/01.js`, `fromTriangleSoup`: penggabungan bertahap per grup koplanar, hanya jika hasilnya satu loop cembung.
 - `split/blocks/app_main/03.js`, `getPoly`: objek impor tidak lagi memakai `keepTris`, jadi segitiga koplanar digabung.
 - `split/patches.json`: patch Issue #28 yang memaksa `keepTris` di jalur `createMeshObject` (`05.js`) dihapus. Patch itu tadinya menimpa hasil penggabungan saat build.
 

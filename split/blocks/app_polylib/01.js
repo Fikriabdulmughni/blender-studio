@@ -141,8 +141,11 @@ class PolyMesh {
     // Gabung segitiga yang berbagi edge dan normalnya sama (satu bidang)
     const parent = triIdx.map((_, i) => i);
     const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-    // Hanya pasangan segitiga yang digabung (seperti Tris to Quads di Blender): hasilnya quad, bukan n-gon besar
-    const size = triIdx.map(() => 1);
+    // Gabung area koplanar yang bersebelahan, selama hasilnya tetap satu loop yang cembung.
+    // Area cembung (mis. sisi atap persegi) jadi satu face seperti di Blender/Prisma; bentuk cekung tetap segitiga.
+    const gid = triIdx.map((_, i) => i);
+    const members = new Map(triIdx.map((_, i) => [i, [i]]));
+    const pairs = [];
     const edgeOwner = new Map();
     triIdx.forEach((tri, ti) => {
       for (let i = 0; i < 3; i++) {
@@ -151,23 +154,23 @@ class PolyMesh {
         if (edgeOwner.has(k)) {
           const tj = edgeOwner.get(k);
           const d = normals[ti][0] * normals[tj][0] + normals[ti][1] * normals[tj][1] + normals[ti][2] * normals[tj][2];
-          if (joinCoplanar && d > 0.9999) {
-            const ri = find(ti), rj = find(tj);
-            if (ri !== rj && size[ri] === 1 && size[rj] === 1) { parent[rj] = ri; size[ri] = 2; }
-          }
+          if (joinCoplanar && d > 0.9999) pairs.push([ti, tj]);
         } else {
           edgeOwner.set(k, ti);
         }
       }
     });
-
-    // Kumpulkan indeks segitiga per grup
-    const groups = new Map();
-    triIdx.forEach((tri, ti) => {
-      const r = find(ti);
-      if (!groups.has(r)) groups.set(r, []);
-      groups.get(r).push(ti);
-    });
+    for (const [ti, tj] of pairs) {
+      const gi = gid[ti], gj = gid[tj];
+      if (gi === gj) continue;
+      const merged = members.get(gi).concat(members.get(gj));
+      const loops = traceLoops(merged.map(id => triIdx[id]));
+      if (!loops || loops.length !== 1 || !isConvexLoop(loops[0], m.verts)) continue;
+      for (const id of members.get(gj)) gid[id] = gi;
+      members.set(gi, merged);
+      members.delete(gj);
+    }
+    const groups = members;
 
     // Untuk tiap grup: ambil edge batas (dipakai sekali di dalam grup), susun jadi loop
     for (const ids of groups.values()) {
