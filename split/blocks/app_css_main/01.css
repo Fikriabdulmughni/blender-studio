@@ -534,7 +534,8 @@
       background: #1d314d;
       color: #e96a00;
     }
-    .outliner-row.editing { background: #4772b3; color: #fff; font-weight: 600; }
+    /* Baris yang sedang diganti nama/diseret = warna baris aktif Blender */
+    .outliner-row.editing { background: #334d80; color: #ffaf29; font-weight: 600; }
     .outliner-row.drop { outline: 1px dashed #60a5fa; outline-offset: -1px; }
     .outliner-name-input { width: 100%; font: inherit; font-size: 10px; background: #1d1d1d; color: #fff; border: 1px solid #4772b3; border-radius: 3px; padding: 1px 3px; }
     #outliner-multi-btn.active { background: #4772b3; color: #fff; }

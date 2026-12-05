@@ -410,6 +410,20 @@
           editHighlightHelper.renderOrder = 10;
           scene.add(editHighlightHelper);
         }
+        // Edge terpilih: garis oranye Blender (#ffa000), dari pasangan vertex yang disimpan saat pilih Edge
+        if (editEdgeHelper) { scene.remove(editEdgeHelper); editEdgeHelper.geometry.dispose(); editEdgeHelper.material.dispose(); editEdgeHelper = null; }
+        const ev = [];
+        (state.editSelection.edges || []).forEach(pair => {
+          if (!pair || pair.length < 2) return;
+          [pair[0], pair[1]].forEach(vi => { const w = new THREE.Vector3(...poly.verts[vi]).applyMatrix4(mw); ev.push(w.x, w.y, w.z); });
+        });
+        if (ev.length) {
+          const eg = new THREE.BufferGeometry();
+          eg.setAttribute('position', new THREE.Float32BufferAttribute(ev, 3));
+          editEdgeHelper = new THREE.LineSegments(eg, new THREE.LineBasicMaterial({ color: 0xffa000, depthTest: false }));
+          editEdgeHelper.renderOrder = 9;
+          scene.add(editEdgeHelper);
+        }
         if (editFaceOverlay) { scene.remove(editFaceOverlay); editFaceOverlay.geometry.dispose(); editFaceOverlay.material.dispose(); editFaceOverlay = null; }
         const fv = [];
         polySelectedFaces(obj).forEach(fi => {

@@ -691,6 +691,7 @@
       // EDIT MODE (VERTEX / EDGE / FACE SELECTION & GIZMO DEFORMATION)
       // ----------------------------------------------------------------------
       let editHighlightHelper = null;
+      let editEdgeHelper = null; // sorotan edge terpilih (Blender: #ffa000)
       let lastEditAnchorPos = new THREE.Vector3();
       let lastEditAnchorQuat = new THREE.Quaternion();
       let lastEditAnchorScale = new THREE.Vector3(1, 1, 1);
@@ -701,11 +702,13 @@
         scene.children.forEach(c => {
           const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
           const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
-          if (isFaceOverlay || isVertHighlight) dead.push(c);
+          const isEdgeHighlight = c.isLineSegments && c.material && c.material.color && c.material.color.getHex() === 0xffa000;
+          if (isFaceOverlay || isVertHighlight || isEdgeHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
         editFaceOverlay = null;
         editHighlightHelper = null;
+        editEdgeHelper = null;
       }
 
       let seamOverlay = null;

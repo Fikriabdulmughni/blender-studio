@@ -1,7 +1,7 @@
 # Gradasi gelap di sisi kubus pada mode Solid
 
 - **Tanggal:** 2026-12-04
-- **Status:** sudah diperbaiki (commit akan diisi setelah push)
+- **Status:** sudah diperbaiki (commit 1bd904e)
 
 ## Gejala
 Di mode Solid, sisi kanan kubus default tampak bergradasi dari terang ke gelap, padahal Blender Solid menampilkan sisi rata dengan warna seragam. Flat shading dan menyembunyikan lampu scene tidak menghilangkannya.
