@@ -5,12 +5,20 @@
 // Area di dalam spline (even-odd) mengalikan kekuatan kuas Texture Paint, mirip stensil.
 // Layer blend (MaskLayer.blend di DNA_mask_types.h): tiap layer punya blend, alpha, dan invert.
 // Layer digabung berurutan seperti BKE_maskrasterize (mask_rasterize.c): nilai awal 0, di-clamp 0..1 per layer.
+// Feather (MSK-2): tiap titik punya lebar feather w (satuan UV, >= 0) ke arah luar spline. Nilai turun linear dari 1 di
+// tepi spline ke 0 pada jarak w, lalu dibentuk falloff layer (Smooth/Sphere/Root/Sharp/Linear/Inverse Square).
+// Bobot antartitik diinterpolasi ease (default weight_interp Blender). Feather ke dalam (bobot negatif) belum ada.
 (function (root) {
   'use strict';
   // Urutan sama dengan enum MASK_BLEND_* di Blender 3.4.1 (indeks = nilai enum)
   var BLEND = ['Add', 'Subtract', 'Lighten', 'Darken', 'Multiply', 'Replace', 'Difference', 'Merge Add', 'Merge Subtract'];
   var B_REPLACE = 5;
   var B_MERGE_ADD = 7;  // bawaan layer baru di Blender (BKE_mask_layer_new)
+  // Urutan sama dengan PROP_* di DNA_scene_types.h; Blender tidak memakai Constant/Random untuk falloff mask
+  var FALLOFF = [
+    { n: 'Smooth', v: 0 }, { n: 'Sphere', v: 1 }, { n: 'Root', v: 2 },
+    { n: 'Sharp', v: 3 }, { n: 'Linear', v: 4 }, { n: 'Inverse Square', v: 7 }
+  ];
   var layers = [];      // {titik, tertutup, blend, alpha, invert}; titik = [{p:[u,v], hi:[u,v], ho:[u,v]}] dalam UV 0..1
   var idx = 0;          // layer aktif
   var aktif = false;    // mode Mask dipilih di dropdown panel UV
@@ -20,7 +28,7 @@
   var ui = null;        // elemen kontrol layer, diisi pasang()
 
   function layerBaru() {
-    return { titik: [], tertutup: false, blend: B_MERGE_ADD, alpha: 1, invert: false };
+    return { titik: [], tertutup: false, blend: B_MERGE_ADD, alpha: 1, invert: false, falloff: 0 };
   }
   layers.push(layerBaru());
   function L() { return layers[idx]; }
@@ -37,23 +45,25 @@
   }
 
   // Sampel spline sebuah layer menjadi polyline UV. Segmen bezier kubik: p_i -> ho_i, hi_{i+1} -> p_{i+1}
-  function sampel(lay) {
+  // Argumen ws (opsional): array diisi lebar feather per sampel, sejajar dengan hasil
+  function sampel(lay, ws) {
     lay = lay || L();
     var tt = lay.titik, n = tt.length, out = [];
-    if (n < 2) return n ? [tt[0].p] : out;
+    if (n < 2) { if (n && ws) ws.push(tt[0].w || 0); return n ? [tt[0].p] : out; }
     var segs = lay.tertutup ? n : n - 1;
     for (var s = 0; s < segs; s++) {
       var a = tt[s], b = tt[(s + 1) % n];
       for (var k = 0; k < LANGKAH; k++) {
         var t = k / LANGKAH, mt = 1 - t;
         var b0 = mt * mt * mt, b1 = 3 * mt * mt * t, b2 = 3 * mt * t * t, b3 = t * t * t;
+        if (ws) ws.push((a.w || 0) + ((b.w || 0) - (a.w || 0)) * (3 * t * t - 2 * t * t * t));
         out.push([
           b0 * a.p[0] + b1 * a.ho[0] + b2 * b.hi[0] + b3 * b.p[0],
           b0 * a.p[1] + b1 * a.ho[1] + b2 * b.hi[1] + b3 * b.p[1]
         ]);
       }
     }
-    if (!lay.tertutup) out.push(tt[n - 1].p);
+    if (!lay.tertutup) { out.push(tt[n - 1].p); if (ws) ws.push(tt[n - 1].w || 0); }
     return out;
   }
 
@@ -123,19 +133,62 @@
     return nilai < 0 ? 0 : (nilai > 1 ? 1 : nilai);
   }
 
+  // Bentuk nilai feather linear (0..1) dengan falloff layer. Rumus dari mask_rasterize.c (Blender 3.4.1)
+  function falloff(x, mode) {
+    switch (mode) {
+      case 0: return 3 * x * x - 2 * x * x * x;      // Smooth
+      case 1: return Math.sqrt(2 * x - x * x);       // Sphere
+      case 2: return Math.sqrt(x);                   // Root
+      case 3: return x * x;                          // Sharp
+      case 7: return x * (2 - x);                    // Inverse Square
+      default: return x;                             // Linear
+    }
+  }
+
+  // Siapkan layer untuk raster: polyline, bobot feather per sampel, dan kotak batas yang diperluas feather
+  function siapkan(lay) {
+    var ws = [], poli = sampel(lay, ws), n = poli.length, mx = 0;
+    var x0 = 9, y0 = 9, x1 = -9, y1 = -9;
+    for (var i = 0; i < n; i++) {
+      if (ws[i] > mx) mx = ws[i];
+      if (poli[i][0] < x0) x0 = poli[i][0]; if (poli[i][0] > x1) x1 = poli[i][0];
+      if (poli[i][1] < y0) y0 = poli[i][1]; if (poli[i][1] > y1) y1 = poli[i][1];
+    }
+    return { poli: poli, ws: ws, mx: mx, x0: x0 - mx, y0: y0 - mx, x1: x1 + mx, y1: y1 + mx, falloff: lay.falloff };
+  }
+
+  // Nilai feather di luar spline: maks dari (1 - jarak/lebar) atas semua sisi, lebar diinterpolasi ke titik terdekat
+  function feather(P, u, v) {
+    if (P.mx <= 0 || u < P.x0 || u > P.x1 || v < P.y0 || v > P.y1) return 0;
+    var poli = P.poli, ws = P.ws, n = poli.length, best = 0;
+    for (var i = 0, j = n - 1; i < n; j = i++) {
+      var ax = poli[j][0], ay = poli[j][1], bx = poli[i][0], by = poli[i][1];
+      var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+      var t = l2 > 0 ? ((u - ax) * dx + (v - ay) * dy) / l2 : 0;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      var w = ws[j] + (ws[i] - ws[j]) * t;
+      if (w <= 0) continue;
+      var ex = u - (ax + dx * t), ey = v - (ay + dy * t);
+      var d = Math.sqrt(ex * ex + ey * ey);
+      if (d < w) { var f = 1 - d / w; if (f > best) best = f; }
+    }
+    return best > 0 ? falloff(best, P.falloff) : 0;
+  }
+
   // Raster mask ke ukuran kanvas paint, nilai 0..1. Sumbu sama dengan sapu() di 30_texture_paint.js.
   // Layer yang belum tertutup (kurang dari 3 titik) dilewati. Tidak ada layer tertutup: null.
   function raster(W, H) {
     var pakai = layers.filter(function (lay) { return lay.tertutup && lay.titik.length >= 3; });
     if (!pakai.length) return null;
-    var poli = pakai.map(function (lay) { return sampel(lay); });
+    var P = pakai.map(siapkan);
     var r = new Float32Array(W * H);
     for (var py = 0; py < H; py++) {
       var v = 1 - (py + 0.5) / H;
       for (var px = 0; px < W; px++) {
         var u = (px + 0.5) / W, nilai = 0;
         for (var li = 0; li < pakai.length; li++) {
-          nilai = gabung(nilai, dalam(poli[li], u, v) ? 1 : 0, pakai[li]);
+          var vl = dalam(P[li].poli, u, v) ? 1 : feather(P[li], u, v);
+          nilai = gabung(nilai, vl, pakai[li]);
         }
         r[py * W + px] = nilai;
       }
@@ -146,7 +199,7 @@
   // Tambah titik. Handle awal nol (lurus); drag mengatur handle keluar, handle masuk dicerminkan
   function tambahTitik(u, v) {
     if (L().tertutup) return null;
-    var t = { p: [u, v], hi: [u, v], ho: [u, v] };
+    var t = { p: [u, v], hi: [u, v], ho: [u, v], w: 0 };
     L().titik.push(t);
     gambar();
     return t;
@@ -154,7 +207,7 @@
   // Titik dengan handle eksplisit (dipakai uji dan drag)
   function tambahTitikBezier(p, hi, ho) {
     if (L().tertutup) return;
-    L().titik.push({ p: p, hi: hi, ho: ho });
+    L().titik.push({ p: p, hi: hi, ho: ho, w: 0 });
     gambar();
   }
   function aturHandle(t, u, v) {
@@ -183,6 +236,9 @@
     ui.blend.value = String(L().blend);
     ui.alpha.value = String(L().alpha);
     ui.invert.checked = !!L().invert;
+    ui.falloff.value = String(L().falloff);
+    var tt = L().titik, w0 = tt.length ? (tt[0].w || 0) : 0;
+    ui.feather.value = String(Math.round(w0 * 1000) / 1000);
   }
   function tambahLayer() {
     layers.push(layerBaru());
@@ -198,6 +254,15 @@
   function aturBlend(b) { L().blend = b; segarkanUI(); }
   function aturAlpha(a) { L().alpha = Math.max(0, Math.min(1, a)); segarkanUI(); }
   function aturInvert(v) { L().invert = !!v; segarkanUI(); }
+  function aturFalloff(f) { L().falloff = f; segarkanUI(); }
+  // Lebar feather satu titik (indeks) atau semua titik layer aktif (tanpa indeks), satuan UV, minimum 0
+  function aturFeather(w, i) {
+    w = Math.max(0, +w || 0);
+    var tt = L().titik;
+    if (i === undefined) tt.forEach(function (t) { t.w = w; });
+    else if (tt[i]) tt[i].w = w;
+    segarkanUI();
+  }
 
   root.studioTextureMask = {
     raster: raster,
@@ -217,9 +282,12 @@
     setBlend: aturBlend,
     setAlpha: aturAlpha,
     setInvert: aturInvert,
+    setFalloff: aturFalloff,
+    setFeather: aturFeather,
+    falloffNames: FALLOFF.map(function (f) { return f.n; }),
     layerInfo: function () {
       return layers.map(function (lay) {
-        return { blend: lay.blend, alpha: lay.alpha, invert: lay.invert, closed: lay.tertutup, points: lay.titik.length };
+        return { blend: lay.blend, alpha: lay.alpha, invert: lay.invert, falloff: lay.falloff, closed: lay.tertutup, points: lay.titik.length, feather: lay.titik.map(function (t) { return t.w || 0; }) };
       });
     }
   };
@@ -268,6 +336,22 @@
     cbInv.addEventListener('change', function () { aturInvert(cbInv.checked); });
     lbl.appendChild(cbInv); lbl.appendChild(document.createTextNode('Inv'));
 
+    var inFeather = document.createElement('input');
+    inFeather.id = 'uv-mask-feather'; inFeather.type = 'number';
+    inFeather.min = '0'; inFeather.max = '0.5'; inFeather.step = '0.01';
+    inFeather.style.width = '56px'; inFeather.title = 'Feather (satuan UV, semua titik layer)';
+    inFeather.addEventListener('change', function () {
+      var w = parseFloat(inFeather.value);
+      aturFeather(isNaN(w) ? 0 : w);
+    });
+    var selFall = document.createElement('select');
+    selFall.id = 'uv-mask-falloff'; selFall.title = 'Falloff feather';
+    FALLOFF.forEach(function (f) {
+      var o = document.createElement('option');
+      o.value = String(f.v); o.textContent = f.n; selFall.appendChild(o);
+    });
+    selFall.addEventListener('change', function () { aturFalloff(parseInt(selFall.value, 10)); });
+
     grup.appendChild(tombol('Tutup', tutup));
     grup.appendChild(tombol('Hapus', hapus));
     grup.appendChild(selLayer);
@@ -275,8 +359,10 @@
     grup.appendChild(selBlend);
     grup.appendChild(inAlpha);
     grup.appendChild(lbl);
+    grup.appendChild(inFeather);
+    grup.appendChild(selFall);
     menubar.appendChild(grup);
-    ui = { layer: selLayer, blend: selBlend, alpha: inAlpha, invert: cbInv };
+    ui = { layer: selLayer, blend: selBlend, alpha: inAlpha, invert: cbInv, feather: inFeather, falloff: selFall };
     segarkanUI();
 
     pilih.addEventListener('change', function () {
