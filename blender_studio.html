@@ -25861,7 +25861,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 891d288' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 8ad81d4' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -39124,27 +39124,57 @@ var tries = 0;
   }, 250);
 })(typeof window !== 'undefined' ? window : globalThis);
 // ===== Kanvas UV muat di area panel (Issue #43 / UV-7) =====
-// Kanvas UV dibuat persegi dengan sisi terbesar yang muat di area panel, dikurangi menu UV.
-// Tanpa ini, kanvas 392 px meluap ke bawah dan tertutup viewport 3D di layar HP.
+// Di mode Paint, panel UV memuat menu, bar Texture Paint, mode bar, lalu kanvas. Tanpa ini
+// kanvas meluap keluar dari area dan bagian bawahnya jatuh ke viewport 3D.
+// Perbaikan: bar Texture Paint di panel UV jadi satu baris yang bisa digeser, duplikat
+// context-floating-bar di panel UV disembunyikan, dan kanvas dibuat persegi sesuai sisa ruang.
 (function () {
   'use strict';
+  function gayaUv() {
+    if (document.getElementById('uv-overlap-style')) return;
+    var s = document.createElement('style');
+    s.id = 'uv-overlap-style';
+    s.textContent =
+      '#drawer-uv-content #texture-mode-bar{flex-wrap:nowrap !important;overflow-x:auto;max-height:44px;height:44px;align-items:center;}' +
+      '#drawer-uv-content #texture-mode-bar > *{flex:0 0 auto;}';
+    document.head.appendChild(s);
+  }
+  function sembunyikanDuplikat() {
+    var d = document.getElementById('drawer-uv-content');
+    if (!d) return;
+    var cf = d.querySelector('#context-floating-bar');
+    if (cf) cf.style.display = 'none';
+  }
   function pasang() {
     var kanvas = document.getElementById('uv-preview-canvas');
-    var menu = document.getElementById('uv-menubar');
-    if (!kanvas || !menu) return false;
+    if (!kanvas) return false;
     var area = kanvas.closest('.area-body') || (kanvas.parentElement && kanvas.parentElement.parentElement);
     if (!area) return false;
+    gayaUv();
 
     function sesuaikan() {
-      var tinggi = area.clientHeight - menu.offsetHeight - 8;
-      var lebar = kanvas.parentElement.clientWidth;
+      sembunyikanDuplikat();
+      var ar = area.getBoundingClientRect();
+      var kr = kanvas.getBoundingClientRect();
+      var diAtas = Math.max(0, kr.top - ar.top);
+      var tinggi = area.clientHeight - diAtas - 8;
+      // Kolom alat kiri (uv-toolbar, tp-uv-tools) berada di kiri kanvas. Kanvas digeser ke kanan
+      // supaya kolom itu tidak menutupi kanvas dan memakan klik.
+      kanvas.style.marginLeft = '56px';
+      var lebar = kanvas.parentElement.clientWidth - 56;
       var sisi = Math.max(120, Math.floor(Math.min(tinggi, lebar)));
       kanvas.style.width = sisi + 'px';
       kanvas.style.height = sisi + 'px';
     }
     sesuaikan();
     window.addEventListener('resize', sesuaikan);
-    if (window.ResizeObserver) new ResizeObserver(sesuaikan).observe(area);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(sesuaikan);
+      ro.observe(area);
+      ro.observe(kanvas.parentElement);
+    }
+    var pilih = document.getElementById('uv-mode-select');
+    if (pilih) pilih.addEventListener('change', function () { setTimeout(sesuaikan, 0); });
     return true;
   }
   var tries = 0;

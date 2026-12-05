@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 17:27 WIB (`8ad81d4`) UV: kontrol tidak lagi menutupi kanvas UV di mode Paint (Refs #43, UV-7)
+- 05 Dec 2026 17:02 WIB (`1d9e222`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 17:02 WIB (`891d288`) Texture Paint: Fill dan Clone memakai blend kuas (Refs #43)
 - 05 Dec 2026 16:54 WIB (`73e1e6b`) docs/issues: tambah TP-1 sampai TP-3 dan MSK-1 sampai MSK-2 (Issue #43), tandai UV-7 diperbaiki
 - 05 Dec 2026 16:53 WIB (`fbd17c5`) docs/findings: daftar temuan kanvas UV tertutup viewport (UV-7, Issue #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 09:01 WIB (`6be0cde`) Dokumen UV: catatan split/README dan REFERENSI untuk UV Core di HP
 - 03 Dec 2026 09:01 WIB (`152936c`) Dokumen UV: status UV Core di HP, HANDOFF UV-1 diperbarui
 - 03 Dec 2026 08:53 WIB (`37ab62b`) Build otomatis blender_studio.html [skip ci]
-- 03 Dec 2026 08:53 WIB (`eec3949`) UV Core (opsional): unwrap port Blender lewat menu 'Unwrap (Core)'; mode lama tidak berubah
-- 03 Dec 2026 08:28 WIB (`51e30f1`) uvcore: perbarui HANDOFF (phash sudah terpasang, chart 83 belum)
