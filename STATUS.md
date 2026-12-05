@@ -77,8 +77,8 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 <!-- AUTO:START -->
 ## Status otomatis (build terakhir)
 - Branch: `robot/43`
-- Commit sumber: `b7d08e5`
+- Commit sumber: `f76136b`
 - Hasil: build dan tes lulus
-- Waktu: 05 Dec 2026 15:57 WIB
+- Waktu: 05 Dec 2026 16:00 WIB
 - HTML: https://github.com/Fikriabdulmughni/blender-studio/blob/robot/43/blender_studio.html
 <!-- AUTO:END -->

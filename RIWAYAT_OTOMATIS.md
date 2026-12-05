@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:00 WIB (`f76136b`) Texture Paint: kuas Fill (bucket fill) di UV Editor mode Paint (Refs #43)
+- 05 Dec 2026 15:57 WIB (`4d9a033`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:57 WIB (`b7d08e5`) Texture Paint: simpan gambar paint sebagai PNG (Refs #43)
 - 05 Dec 2026 15:49 WIB (`1e10be6`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:49 WIB (`e6e133c`) Texture Paint slice 7: dropdown di kiri header UV, kolom alat kiri kuas (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:27 WIB (`bc2efe6`) Prompt sesi berikutnya: catat langkah 1 UV-1 (temuan PVERT_SPLIT dari kode Blender 3.4.1) dan patch global 51b4ab3, belum dites browser
 - 02 Dec 2026 16:27 WIB (`9487e30`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 16:27 WIB (`51b4ab3`) UV-1: PVERT_SPLIT global seperti Blender 3.4.1 (titik split jika punya salinan >1 di chart mana pun); belum dites browser
-- 02 Dec 2026 16:22 WIB (`b8bea4a`) Serah terima: status sesi 02 Des 2026, tugas berikutnya UV Unwrap (pin simetri PVERT_SPLIT)
-- 02 Dec 2026 16:18 WIB (`c5a3157`) UV-1: penyelidikan PVERT_SPLIT lanjutan; empat definisi split dicoba, belum cocok
