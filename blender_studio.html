@@ -21912,7 +21912,7 @@ function bevelEdges(mesh, pairs, w, segs) {
         if (!obj.poly || obj.polyGeoId !== g.uuid) {
           // Semua objek termasuk hasil impor: segitiga koplanar yang bersebelahan digabung jadi satu face
           // (Issue #34), supaya dinding persegi di file tidak terpotong jadi beberapa face
-          obj.poly = buildPlainPolyFromGeometry(g);
+          obj.poly = buildPlainPolyFromGeometry(g, !!obj.imported);
           // Mesh ber-skin yang data skin-nya belum dipasang (masih di tengah impor): jangan ganti geometrinya,
           // karena geometri baru akan kehilangan skinIndex/skinWeight dan mesh terlepas dari tulang
           if (!obj.skin && g.attributes.skinIndex) { obj.polyGeoId = g.uuid; return obj.poly; }
@@ -25846,7 +25846,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 8c7deac' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 5057ab5' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -26618,6 +26618,7 @@ function writeGLTF(model, asBinary) {
             if (matRough !== null) created.pbrMaterial.roughness = matRough;
             if (matMetal !== null) created.pbrMaterial.metalness = matMetal;
           }
+          created.imported = true; // impor: segitiga asli dipertahankan untuk unwrap (seperti Blender)
           created.mesh.position.copy(node.position);
           created.mesh.quaternion.copy(node.quaternion);
           created.mesh.scale.copy(node.scale);
@@ -35751,6 +35752,8 @@ function unwrapSemua() {
   var h = H(); if (!h) return false;
   var o = h.uvEditObj(); if (!o) return false;
   var poly = h.getPoly(o);
+  // Default: Unwrap Core (port uv_parametrizer.cc Blender 3.4.1, seam ikut Blender). Solver lama di bawah hanya cadangan.
+  if (typeof window.uvCoreUnwrap === 'function' && window.uvCoreUnwrap(h, poly)) return true;
   var pos = poly.verts;
   var pemetaan = kumpulChart(h, poly);
   var sal = salinanSemua(h, poly, pemetaan);   // salinan vertex per chart (seperti Blender)
@@ -36521,10 +36524,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { unwrapTr
 function uvCoreUnwrap(h, poly) {
   if (typeof window.unwrapTriangles !== 'function') return false;
   var tris = [], trisOfFace = poly.faces.map(function () { return []; });
+  var kunciTri = {};
   poly.faces.forEach(function (f, fi) {
     for (var k = 1; k + 1 < f.length; k++) {
-      trisOfFace[fi].push(tris.length);
-      tris.push([f[0], f[k], f[k + 1]]);
+      var kunci = [f[0], f[k], f[k + 1]].slice().sort(function (a, b) { return a - b; }).join(',');
+      if (kunciTri[kunci] === undefined) { kunciTri[kunci] = tris.length; tris.push([f[0], f[k], f[k + 1]]); }
+      trisOfFace[fi].push(kunciTri[kunci]);
     }
   });
   var out = window.unwrapTriangles(poly.verts, tris, poly.seams || new Set());

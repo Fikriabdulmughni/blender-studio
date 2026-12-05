@@ -2,6 +2,10 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 11:45 WIB (`5057ab5`) Unwrap Core default, impor tidak menggabungkan segitiga, muka duplikat dibuang (Issue #37, pilihan B)
+- 05 Dec 2026 11:03 WIB (`41c5b20`) Tambah temuan: tekstur 3D tidak ikut saat UV digeser (Issue #37)
+- 05 Dec 2026 11:03 WIB (`c9d8f9b`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 11:03 WIB (`a8edfc9`) Catat temuan Issue #37: tekstur 3D tidak ikut saat UV digeser (daftar temuan)
 - 05 Dec 2026 11:02 WIB (`8c7deac`) UV live: tekstur di viewport 3D ikut bergerak saat UV digeser; Open Image juga memasang tekstur (Issue #37)
 - 05 Dec 2026 10:53 WIB (`2bfecab`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 10:52 WIB (`58f6da5`) Open Image di UV Editor juga memasang tekstur ke objek yang diedit (Issue #37)
@@ -78,7 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
-- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan
