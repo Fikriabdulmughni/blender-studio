@@ -500,20 +500,38 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { unwrapTr
 // ---- penghubung ke model aplikasi (poly, seams, uvHelp) ----
 function uvCoreUnwrap(h, poly) {
   if (typeof window.unwrapTriangles !== 'function') return false;
-  var tris = [], trisOfFace = poly.faces.map(function () { return []; });
+  // las vertex duplikat (pembulatan 1e-5), seperti remove doubles di oracle Blender
+  var keyOf = {}, wpos = [];
+  var wIdx = poly.verts.map(function (p) {
+    var k = Math.round(p[0] * 1e5) + ',' + Math.round(p[1] * 1e5) + ',' + Math.round(p[2] * 1e5);
+    if (!(k in keyOf)) { keyOf[k] = wpos.length; wpos.push(p); }
+    return keyOf[k];
+  });
+  var wseams = new Set();
+  if (poly.seams) poly.seams.forEach(function (key) {
+    var p = String(key).split('|').map(Number), a = wIdx[p[0]], b = wIdx[p[1]];
+    if (a !== b) wseams.add(a < b ? a + '|' + b : b + '|' + a);
+  });
+  // muka degenerate dan muka duplikat dibuang (UV-nya tetap [0,0] / dari muka pertama)
+  var tris = [], trisOfFace = poly.faces.map(function () { return []; }), seenFace = {};
   poly.faces.forEach(function (f, fi) {
-    for (var k = 1; k + 1 < f.length; k++) {
+    var w = f.map(function (v) { return wIdx[v]; });
+    if (new Set(w).size < w.length) return;
+    var key = w.slice().sort(function (x, y) { return x - y; }).join(',');
+    if (seenFace[key]) return;
+    seenFace[key] = true;
+    for (var k = 1; k + 1 < w.length; k++) {
       trisOfFace[fi].push(tris.length);
-      tris.push([f[0], f[k], f[k + 1]]);
+      tris.push([w[0], w[k], w[k + 1]]);
     }
   });
-  var out = window.unwrapTriangles(poly.verts, tris, poly.seams || new Set());
+  var out = window.unwrapTriangles(wpos, tris, wseams);
   poly.faces.forEach(function (f, fi) {
     var arr = h.uvEnsure(poly, fi);
     for (var k = 0; k < f.length; k++) {
-      var uv = [0, 0];
+      var uv = [0, 0], wv = wIdx[f[k]];
       for (var j = 0; j < trisOfFace[fi].length; j++) {
-        var t = trisOfFace[fi][j], p = tris[t].indexOf(f[k]);
+        var t = trisOfFace[fi][j], p = tris[t].indexOf(wv);
         if (p >= 0) { uv = out[t][p].slice(); break; }
       }
       arr[k] = uv;
