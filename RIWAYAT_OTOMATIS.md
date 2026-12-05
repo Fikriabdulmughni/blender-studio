@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 14:24 WIB (`be7ad6c`) Gembok per sumbu untuk Lokasi, Rotasi, dan Skala di panel Transform, seperti Blender (Issue #38)
+- 05 Dec 2026 14:20 WIB (`19d4bdf`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 14:20 WIB (`0307331`) Ikon gembok skala tanpa kotak, seperti ikon gembok Blender (Issue #38)
 - 05 Dec 2026 14:17 WIB (`65d3b2a`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 14:17 WIB (`73f79f5`) Gembok skala per sumbu seperti Blender 3.4.1 (Issue #38)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)

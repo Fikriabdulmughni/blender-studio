@@ -1251,33 +1251,55 @@
 
               <div class="prop-section">
                 <div class="prop-section-title">Transform</div>
-                <div class="prop-row">
-                  <span class="prop-label">Location</span>
-                  <div class="xyz-grid">
-                    <input type="number" step="0.1" id="pos-x" class="blender-input" />
-                    <input type="number" step="0.1" id="pos-y" class="blender-input" />
-                    <input type="number" step="0.1" id="pos-z" class="blender-input" />
+                <div class="prop-row" style="align-items:flex-start;">
+                  <span class="prop-label" style="padding-top:6px;">Location</span>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="0.1" id="pos-x" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-loc-x" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="0.1" id="pos-y" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-loc-y" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="0.1" id="pos-z" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-loc-z" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
                   </div>
                 </div>
-                <div class="prop-row">
-                  <span class="prop-label">Rotation</span>
-                  <div class="xyz-grid">
-                    <input type="number" step="5" id="rot-x" class="blender-input" />
-                    <input type="number" step="5" id="rot-y" class="blender-input" />
-                    <input type="number" step="5" id="rot-z" class="blender-input" />
+                <div class="prop-row" style="align-items:flex-start;">
+                  <span class="prop-label" style="padding-top:6px;">Rotation</span>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="5" id="rot-x" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-rot-x" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="5" id="rot-y" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-rot-y" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="5" id="rot-z" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-rot-z" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
                   </div>
                 </div>
-                <div class="prop-row">
-                  <span class="prop-label">Scale</span>
-                  <div class="xyz-grid">
-                    <input type="number" step="0.1" id="scl-x" class="blender-input" />
-                    <input type="number" step="0.1" id="scl-y" class="blender-input" />
-                    <input type="number" step="0.1" id="scl-z" class="blender-input" />
-                  </div>
-                  <div class="scl-locks" style="display:flex;gap:4px;margin-left:6px;align-items:center;">
-                    <button id="scl-lock-x" class="scl-lock-btn" aria-pressed="false" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;"></button>
-                    <button id="scl-lock-y" class="scl-lock-btn" aria-pressed="false" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;"></button>
-                    <button id="scl-lock-z" class="scl-lock-btn" aria-pressed="false" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;"></button>
+                <div class="prop-row" style="align-items:flex-start;">
+                  <span class="prop-label" style="padding-top:6px;">Scale</span>
+                  <div style="flex:1;display:flex;flex-direction:column;gap:4px;min-width:0;">
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="0.1" id="scl-x" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-scl-x" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="0.1" id="scl-y" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-scl-y" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <input type="number" step="0.1" id="scl-z" class="blender-input" style="flex:1;min-width:0;" />
+                      <button id="lock-scl-z" class="scl-lock-btn" aria-pressed="false" title="" style="background:none;border:none;padding:0;width:18px;height:18px;min-width:0;color:#c3c3c3;display:flex;align-items:center;justify-content:center;flex:none;"></button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -25851,7 +25873,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 0307331' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio be7ad6c' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -27854,7 +27876,7 @@ function writeGLTF(model, asBinary) {
         document.getElementById('scl-x').value = obj.mesh.scale.x.toFixed(2);
         document.getElementById('scl-y').value = obj.mesh.scale.y.toFixed(2);
         document.getElementById('scl-z').value = obj.mesh.scale.z.toFixed(2);
-        if (window.studioScaleLock) window.studioScaleLock.refresh();
+        if (window.studioTransformLock) window.studioTransformLock.refresh();
 
         if (!obj.isLight && !obj.isEmpty && !obj.isArmature) {
           document.getElementById('mat-color').value = '#' + obj.pbrMaterial.color.getHexString();
@@ -28861,8 +28883,8 @@ function writeGLTF(model, asBinary) {
           );
           // Urutan Euler seperti Blender (XYZ Blender = ZYX di three.js), supaya hasil rotasi sama
           setRotFromPanelDeg(obj, [parseFloat(document.getElementById('rot-x').value) || 0, parseFloat(document.getElementById('rot-y').value) || 0, parseFloat(document.getElementById('rot-z').value) || 0]);
-          // Skala: sumbu yang terkunci tidak berubah (app_custom/08b_scale_lock.js)
-          if (window.studioScaleLock) window.studioScaleLock.terapkanField(obj);
+          // Gembok per sumbu (lokasi, rotasi, skala) seperti Blender: app_custom/08b_transform_lock.js
+          if (window.studioTransformLock) window.studioTransformLock.terapkanField(obj);
           else obj.mesh.scale.set(
             Math.max(0.01, parseFloat(document.getElementById('scl-x').value) || 1),
             Math.max(0.01, parseFloat(document.getElementById('scl-y').value) || 1),
@@ -34167,7 +34189,10 @@ function onDragChanged(e) {
       const m = st.obj.mesh;
       const want = st.world0.clone().add(new THREE.Vector3(opts.x, opts.y, opts.z));
       if (m.parent) { m.parent.updateMatrixWorld(true); want.applyMatrix4(new THREE.Matrix4().copy(m.parent.matrixWorld).invert()); }
+      const sebelum = m.position.clone();
       m.position.copy(want);
+      // Sumbu lokasi yang terkunci tetap (seperti Blender)
+      if (root.studioTransformLock) root.studioTransformLock.keepAxes(st.obj, 'loc', sebelum);
       m.updateMatrixWorld(true);
       applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
@@ -34250,7 +34275,10 @@ function onDragChanged(e) {
         const pq = m.parent.getWorldQuaternion(new THREE.Quaternion());
         want.copy(pq.clone().invert().multiply(want));
       }
+      const rotSebelum = m.rotation.clone();
       m.quaternion.copy(want);
+      // Sumbu rotasi yang terkunci tetap (seperti Blender)
+      if (root.studioTransformLock) root.studioTransformLock.keepAxes(st.obj, 'rot', rotSebelum);
       m.updateMatrixWorld(true);
       applied = root.OpLastPanel.sig(m);
       s.syncPropertiesFromSelected();
@@ -34317,7 +34345,7 @@ function onDragChanged(e) {
     rerun: function (opts) {
       const mm = st.obj.mesh;
       // Sumbu terkunci (gembok skala) tetap: faktornya 1, seperti protectedSizeBits di Blender
-      const kl = root.studioScaleLock ? root.studioScaleLock.lockedOf(st.obj) : [false, false, false];
+      const kl = root.studioTransformLock ? root.studioTransformLock.lockedOf(st.obj) : [false, false, false];
       mm.scale.set(st.scale0.x * (kl[0] ? 1 : opts.sx), st.scale0.y * (kl[1] ? 1 : opts.sy), st.scale0.z * (kl[2] ? 1 : opts.sz));
       mm.updateMatrixWorld(true);
       applied = root.OpLastPanel.sig(m);
@@ -34339,19 +34367,21 @@ function hook() {
 }
 hook();
 })(typeof window !== 'undefined' ? window : globalThis);
-// ===== Kunci skala per sumbu (Issue #38) =====
+// ===== Gembok transformasi per sumbu (Issue #38) =====
 // Meniru Blender 3.4.1. Acuan:
-// - release/scripts/startup/bl_ui/properties_object.py (lock_scale, satu gembok per sumbu)
-// - source/blender/makesrna/intern/rna_object.c (rna_Object_scale_editable: sumbu terkunci tidak bisa diedit)
-// - source/blender/editors/transform/transform_mode.c (protectedSizeBits: sumbu terkunci tetap, faktor 1)
-// Setiap objek punya tiga gembok (X, Y, Z). Sumbu yang terkunci:
-// - field Scale di panel Transform tidak bisa diedit;
-// - transformasi skala (gizmo satu sumbu, gizmo uniform, dan panel Resize) tidak mengubah sumbu itu.
+// - properties_object.py dan view3d_buttons.c: lock_location, lock_rotation, lock_scale, satu gembok per sumbu
+// - rna_object.c: sumbu terkunci tidak bisa diedit (*_editable)
+// - transform_mode.c (protectedSizeBits) dan BKE_object_tfm_protected_restore: sumbu terkunci dikembalikan
+//   ke nilai sebelum transformasi, baik dari gizmo maupun dari panel Adjust Last Operation.
+// Tiap objek punya tiga grup gembok (lokasi, rotasi, skala), masing-masing X, Y, Z.
 (function (root) {
   'use strict';
   var AXES = ['x', 'y', 'z'];
-  var FIELD = ['scl-x', 'scl-y', 'scl-z'];
-  var BTN = ['scl-lock-x', 'scl-lock-y', 'scl-lock-z'];
+  var GRUP = {
+    loc: { kunci: 'locLock', field: ['pos-x', 'pos-y', 'pos-z'], tombol: ['lock-loc-x', 'lock-loc-y', 'lock-loc-z'], teks: 'Lokasi' },
+    rot: { kunci: 'rotLock', field: ['rot-x', 'rot-y', 'rot-z'], tombol: ['lock-rot-x', 'lock-rot-y', 'lock-rot-z'], teks: 'Rotasi' },
+    scl: { kunci: 'scaleLock', field: ['scl-x', 'scl-y', 'scl-z'], tombol: ['lock-scl-x', 'lock-scl-y', 'lock-scl-z'], teks: 'Skala' }
+  };
   var SVG_TERKUNCI = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
   var SVG_TERBUKA = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.2" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
 
@@ -34360,98 +34390,140 @@ hook();
     var o = s && s.getSelectedObject ? s.getSelectedObject() : null;
     return o && o.mesh ? o : null;
   }
-  function kunciOf(o) {
-    return o && o.scaleLock ? o.scaleLock.slice() : [false, false, false];
+  function kunci(o, g) {
+    var a = o && o[GRUP[g].kunci];
+    return a ? a.slice() : [false, false, false];
   }
   function adaKunci(o) {
-    var k = kunciOf(o);
-    return k[0] || k[1] || k[2];
+    return ['loc', 'rot', 'scl'].some(function (g) { var k = kunci(o, g); return k[0] || k[1] || k[2]; });
   }
-  function setKunci(o, i, v) {
-    if (!o) return;
-    var k = kunciOf(o);
+  function setKunci(o, g, i, v) {
+    var k = kunci(o, g);
     k[i] = !!v;
-    o.scaleLock = k;
+    o[GRUP[g].kunci] = k;
   }
 
-  // Sinkronkan tombol gembok dan status field dengan objek yang terpilih.
-  function refresh() {
-    var o = obyek();
-    var k = kunciOf(o);
+  // Snapshot nilai exact (bukan nilai field yang dibulatkan), dipakai untuk mengembalikan sumbu terkunci.
+  var snap = null;
+  function ambilSnap(o) {
+    if (!o || !o.mesh) { snap = null; return; }
+    snap = { loc: o.mesh.position.clone(), rot: o.mesh.rotation.clone(), scl: o.mesh.scale.clone() };
+  }
+  function kembalikan(o, g, nilai) {
+    if (!o || !nilai) return;
+    var k = kunci(o, g);
+    var tujuan = g === 'loc' ? o.mesh.position : (g === 'rot' ? o.mesh.rotation : o.mesh.scale);
     for (var i = 0; i < 3; i++) {
-      var b = document.getElementById(BTN[i]);
-      var f = document.getElementById(FIELD[i]);
-      if (b) {
-        b.innerHTML = k[i] ? SVG_TERKUNCI : SVG_TERBUKA;
-        b.classList.toggle('active', k[i]);
-        b.setAttribute('aria-pressed', k[i] ? 'true' : 'false');
-        b.title = (k[i] ? 'Buka' : 'Kunci') + ' skala sumbu ' + AXES[i].toUpperCase();
-        b.disabled = !o;
-      }
-      if (f) {
-        f.disabled = !!(o && k[i]);
-        // Sumbu terkunci menampilkan nilai objek; ketikan yang ditolak tidak tertinggal di field
-        if (o && k[i]) f.value = o.mesh.scale[AXES[i]].toFixed(2);
-      }
+      if (k[i]) tujuan[AXES[i]] = nilai[AXES[i]];
     }
   }
 
-  // Dipanggil dari handler input Transform (app_main/10.js), menggantikan scale.set.
-  // Sumbu terkunci mempertahankan nilai objek, bukan nilai field yang sudah dibulatkan.
+  // Sinkronkan tombol dan status field dengan objek terpilih.
+  function refresh() {
+    var o = obyek();
+    ['loc', 'rot', 'scl'].forEach(function (g) {
+      var k = kunci(o, g), cfg = GRUP[g];
+      for (var i = 0; i < 3; i++) {
+        var b = document.getElementById(cfg.tombol[i]);
+        var f = document.getElementById(cfg.field[i]);
+        if (b) {
+          b.innerHTML = k[i] ? SVG_TERKUNCI : SVG_TERBUKA;
+          b.classList.toggle('active', k[i]);
+          b.setAttribute('aria-pressed', k[i] ? 'true' : 'false');
+          b.title = (k[i] ? 'Buka' : 'Kunci') + ' ' + cfg.teks.toLowerCase() + ' sumbu ' + AXES[i].toUpperCase();
+          b.disabled = !o;
+        }
+        if (f) {
+          f.disabled = !!(o && k[i]);
+          // Field sumbu terkunci menampilkan nilai objek, ketikan yang ditolak tidak tertinggal
+          if (o && k[i] && g !== 'rot') {
+            var v = g === 'loc' ? o.mesh.position[AXES[i]] : o.mesh.scale[AXES[i]];
+            f.value = v.toFixed(2);
+          }
+        }
+      }
+    });
+    ambilSnap(o);
+  }
+
+  // Dipanggil dari handler input Transform (app_main/10.js) setelah posisi dan rotasi ditulis dari field.
+  // Sumbu terkunci dikembalikan ke nilai sebelum perubahan; sumbu lain diambil dari field.
   function terapkanField(o) {
     if (!o || !o.mesh) return;
-    var k = kunciOf(o);
+    var k = kunci(o, 'scl');
     var s = o.mesh.scale;
     var nilai = [0, 1, 2].map(function (i) {
       if (k[i]) return s[AXES[i]];
-      return Math.max(0.01, parseFloat(document.getElementById(FIELD[i]).value) || 1);
+      return Math.max(0.01, parseFloat(document.getElementById(GRUP.scl.field[i]).value) || 1);
     });
     s.set(nilai[0], nilai[1], nilai[2]);
+    if (snap) { kembalikan(o, 'loc', snap.loc); kembalikan(o, 'rot', snap.rot); }
     refresh();
   }
 
   function pasangTombol() {
     var semua = true;
-    BTN.forEach(function (id, i) {
-      var b = document.getElementById(id);
-      if (!b) { semua = false; return; }
-      if (b.dataset.kunci) return; // sudah terpasang
-      b.dataset.kunci = '1';
-      b.addEventListener('click', function () {
-        var o = obyek();
-        if (!o) return;
-        setKunci(o, i, !kunciOf(o)[i]);
-        refresh();
+    ['loc', 'rot', 'scl'].forEach(function (g) {
+      GRUP[g].tombol.forEach(function (id, i) {
+        var b = document.getElementById(id);
+        if (!b) { semua = false; return; }
+        if (b.dataset.kunci) return;
+        b.dataset.kunci = '1';
+        b.addEventListener('click', function () {
+          var o = obyek();
+          if (!o) return;
+          setKunci(o, g, i, !kunci(o, g)[i]);
+          refresh();
+        });
+      });
+      GRUP[g].field.forEach(function (id) {
+        var f = document.getElementById(id);
+        if (!f || f.dataset.kunci) return;
+        f.dataset.kunci = '1';
+        // Ambil snapshot sebelum pengguna mengubah nilai (ketik atau geser angka)
+        f.addEventListener('focus', function () { ambilSnap(obyek()); });
+        f.addEventListener('pointerdown', function () { ambilSnap(obyek()); });
       });
     });
     if (!semua) { setTimeout(pasangTombol, 200); return; }
     refresh();
   }
 
-  // Gizmo Scale: setelah tiap perubahan, sumbu terkunci dikembalikan ke nilai awal drag.
-  // Setara dengan protectedSizeBits di Blender (faktor 1 untuk sumbu terkunci).
+  // Gizmo: awal drag dicatat, setiap perubahan mengembalikan sumbu terkunci, selesai drag mengambil snapshot baru.
   function pasangGizmo() {
     var s = root.studio;
     if (!s || !s.gizmo) { setTimeout(pasangGizmo, 50); return; }
     var awal = null;
     s.gizmo.addEventListener('dragging-changed', function (e) {
       var o = obyek();
-      awal = (e.value && s.state.tool === 'scale' && o && adaKunci(o)) ? o.mesh.scale.clone() : null;
+      if (e.value) {
+        awal = (o && adaKunci(o)) ? { loc: o.mesh.position.clone(), rot: o.mesh.rotation.clone(), scl: o.mesh.scale.clone() } : null;
+      } else {
+        awal = null;
+        ambilSnap(o);
+        refresh();
+      }
     });
     s.gizmo.addEventListener('change', function () {
       var o = obyek();
       if (!awal || !o) return;
-      var k = kunciOf(o);
-      for (var i = 0; i < 3; i++) {
-        if (k[i]) o.mesh.scale[AXES[i]] = awal[AXES[i]];
-      }
+      kembalikan(o, 'loc', awal.loc);
+      kembalikan(o, 'rot', awal.rot);
+      kembalikan(o, 'scl', awal.scl);
     });
   }
 
-  root.studioScaleLock = {
+  // Dipakai panel Adjust Last Operation (Move, Rotate, Scale) saat dijalankan ulang.
+  // g: 'loc' | 'rot' | 'scl'; nilai: posisi, rotasi, atau skala sebelum dijalankan ulang.
+  function keepAxes(o, g, nilai) {
+    kembalikan(o, g, nilai);
+  }
+
+  root.studioTransformLock = {
     refresh: refresh,
     terapkanField: terapkanField,
-    lockedOf: kunciOf
+    lockedOf: function (o) { return kunci(o, 'scl'); },
+    keepAxes: keepAxes
   };
 
   pasangTombol();
