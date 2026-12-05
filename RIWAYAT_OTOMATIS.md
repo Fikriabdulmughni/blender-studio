@@ -2,6 +2,11 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 17:02 WIB (`891d288`) Texture Paint: Fill dan Clone memakai blend kuas (Refs #43)
+- 05 Dec 2026 16:54 WIB (`73e1e6b`) docs/issues: tambah TP-1 sampai TP-3 dan MSK-1 sampai MSK-2 (Issue #43), tandai UV-7 diperbaiki
+- 05 Dec 2026 16:53 WIB (`fbd17c5`) docs/findings: daftar temuan kanvas UV tertutup viewport (UV-7, Issue #43)
+- 05 Dec 2026 16:52 WIB (`dc317a1`) docs/findings: kanvas UV tertutup viewport 3D (UV-7)
+- 05 Dec 2026 16:51 WIB (`67ddeec`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:51 WIB (`f19320c`) Mode Mask: titik bezier dengan handle dari drag (Refs #43)
 - 05 Dec 2026 16:49 WIB (`8be9daa`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:49 WIB (`7f3e954`) UV: kanvas UV muat di area panel, tidak tertutup viewport 3D (Refs #43, UV-7)
@@ -77,8 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 08:53 WIB (`37ab62b`) Build otomatis blender_studio.html [skip ci]
 - 03 Dec 2026 08:53 WIB (`eec3949`) UV Core (opsional): unwrap port Blender lewat menu 'Unwrap (Core)'; mode lama tidak berubah
 - 03 Dec 2026 08:28 WIB (`51e30f1`) uvcore: perbarui HANDOFF (phash sudah terpasang, chart 83 belum)
-- 03 Dec 2026 08:28 WIB (`415ea30`) uvcore: urutan muka seperti phash Blender (connect dan split); 19/21 tetap, chart 43/40/12 RMS 0
-- 03 Dec 2026 08:17 WIB (`6f3547e`) uvcore: perbarui HANDOFF (flip_faces dan fill_boundaries sudah terpasang, 19/21 tetap)
-- 03 Dec 2026 08:17 WIB (`df9a7dc`) uvcore: pasang flip_faces dan fill_boundaries ke core.js (19/21 tetap); HANDOFF diperbarui
-- 03 Dec 2026 08:09 WIB (`bbb2d99`) HANDOFF: keadaan kode yang jelas, langkah pasang flip dan fill yang berurutan, peringatan dokumen lama
-- 03 Dec 2026 08:07 WIB (`977dea4`) uvcore: snippet flip_faces (belum dipasang ke core.js), untuk sesi berikutnya

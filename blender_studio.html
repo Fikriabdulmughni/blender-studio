@@ -25861,7 +25861,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio f19320c' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 891d288' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -38488,6 +38488,7 @@ var tries = 0;
 // Smear: warna diambil dari posisi sebelumnya sepanjang arah gerak (paint_image_2d.c, paint_2d_lift_smear).
 // Clone: warna diambil dari sumber (pos - offset), offset diset dengan Ctrl+klik di sumber
 //        (paint_image_2d.c, PAINT_TOOL_CLONE: liftpos = pos - offset).
+// Blend: Fill dan Clone memakai blend kuas dari tp-blend (seperti Blender). Soften dan Smear selalu Interpolate.
 // Hanya aktif di mode Paint panel UV. Alat aktif dibaca dari tombol yang punya kelas "aktif" di kolom alat.
 // Ctrl+Z ikut bekerja karena memakai riwayat undo yang sama (o.paintUndo) dengan kuas Draw.
 // Belum ada: kuas Mask (stensil), mode View dan Mask di dropdown.
@@ -38548,6 +38549,27 @@ var tries = 0;
     return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   }
 
+  // Blend RGB per kanal, sama dengan 30_texture_paint.js (IMB_BLEND_* Blender 3.4.1)
+  function campurKanal(a, b, mode) {
+    switch (mode) {
+      case 'darken':     return a < b ? a : b;
+      case 'lighten':    return a > b ? a : b;
+      case 'multiply':   return a * b / 255;
+      case 'screen':     return 255 - (255 - a) * (255 - b) / 255;
+      case 'add':        return Math.min(a + b, 255);
+      case 'subtract':   return Math.max(a - b, 0);
+      case 'difference': return Math.abs(a - b);
+      default:           return b;   // mix
+    }
+  }
+  function alphaErase(mode) { return mode === 'erase_alpha'; }
+  function alphaMode(mode) { return mode === 'erase_alpha' || mode === 'add_alpha'; }
+  // Alpha baru untuk mode Erase/Add Alpha, sumber alpha = a2 (0..255), sama dengan blend_color_*_alpha_byte
+  function alphaBaru(a1, a2, mode) {
+    var da = Math.round(a2 * a2 / 255);
+    return alphaErase(mode) ? Math.max(a1 - da, 0) : Math.min(a1 + da, 255);
+  }
+
   function segarUV(o) {
     if (!o || !o.paintCanvas || !root.uvEd || !root.uvHelp) return;
     var img = new Image();
@@ -38586,6 +38608,7 @@ var tries = 0;
     var tr = d[awal], tg = d[awal + 1], tb = d[awal + 2];
     var rgb = hexKeRgb(document.getElementById('tp-color').value);
     var str = parseFloat(document.getElementById('tp-strength').value);
+    var mode = document.getElementById('tp-blend').value;
     var sudah = new Uint8Array(W * H);
     var tumpukan = [y * W + x];
     sudah[y * W + x] = 1;
@@ -38594,9 +38617,14 @@ var tries = 0;
       var p = tumpukan.pop();
       var k = p * 4;
       if (Math.abs(d[k] - tr) + Math.abs(d[k + 1] - tg) + Math.abs(d[k + 2] - tb) > TOLERANSI) continue;
-      d[k]     = d[k]     + (rgb[0] - d[k])     * str;
-      d[k + 1] = d[k + 1] + (rgb[1] - d[k + 1]) * str;
-      d[k + 2] = d[k + 2] + (rgb[2] - d[k + 2]) * str;
+      if (alphaMode(mode)) {
+        d[k + 3] = alphaBaru(d[k + 3], Math.round(str * 255), mode);
+      } else {
+        var bR = campurKanal(d[k], rgb[0], mode), bG = campurKanal(d[k + 1], rgb[1], mode), bB = campurKanal(d[k + 2], rgb[2], mode);
+        d[k]     = d[k]     + (bR - d[k])     * str;
+        d[k + 1] = d[k + 1] + (bG - d[k + 1]) * str;
+        d[k + 2] = d[k + 2] + (bB - d[k + 2]) * str;
+      }
       var px = p % W, py = (p - px) / W;
       if (px > 0 && !sudah[p - 1])     { sudah[p - 1] = 1; tumpukan.push(p - 1); }
       if (px < W - 1 && !sudah[p + 1]) { sudah[p + 1] = 1; tumpukan.push(p + 1); }
@@ -38638,6 +38666,11 @@ var tries = 0;
         var lx = px - bx0, ly = py - by0;
         var k4 = (ly * w + lx) * 4;
         var sr, sg, sb;
+        var mode = document.getElementById('tp-blend').value;
+        if (nama === 'Clone' && alphaMode(mode)) {
+          out[k4 + 3] = alphaBaru(s[k4 + 3], Math.round(mv * 255), mode);
+          continue;
+        }
         if (nama === 'Smear') {
           var sx = Math.round(px - dx) - bx0, sy = Math.round(py - dy) - by0;
           if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
@@ -38660,9 +38693,17 @@ var tries = 0;
           }
           sr = ar / n; sg = ag / n; sb = ab / n;
         }
-        out[k4]     = s[k4]     + (sr - s[k4])     * mv;
-        out[k4 + 1] = s[k4 + 1] + (sg - s[k4 + 1]) * mv;
-        out[k4 + 2] = s[k4 + 2] + (sb - s[k4 + 2]) * mv;
+        if (nama === 'Clone') {
+          // Clone memakai blend kuas: hasil = blend(awal, sumber), dicampur dengan mask
+          var cR = campurKanal(s[k4], sr, mode), cG = campurKanal(s[k4 + 1], sg, mode), cB = campurKanal(s[k4 + 2], sb, mode);
+          out[k4]     = s[k4]     + (cR - s[k4])     * mv;
+          out[k4 + 1] = s[k4 + 1] + (cG - s[k4 + 1]) * mv;
+          out[k4 + 2] = s[k4 + 2] + (cB - s[k4 + 2]) * mv;
+        } else {
+          out[k4]     = s[k4]     + (sr - s[k4])     * mv;
+          out[k4 + 1] = s[k4 + 1] + (sg - s[k4 + 1]) * mv;
+          out[k4 + 2] = s[k4 + 2] + (sb - s[k4 + 2]) * mv;
+        }
       }
     }
     snap.data.set(out);
