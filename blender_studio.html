@@ -19160,7 +19160,7 @@ class PolyMesh {
   }
 
   // Bangun ulang PolyMesh dari triangle soup (array posisi datar, 9 angka per segitiga).
-  // Vertex dilas berdasarkan posisi. Pasangan segitiga yang bertetangga dan satu bidang digabung jadi quad (Issue #34).
+  // Vertex dilas berdasarkan posisi. Segitiga yang bertetangga dan satu bidang digabung jadi polygon.
   // uvs (opsional): 6 angka per segitiga (u,v untuk tiap dari 3 sudut), searah dengan positions
   // joinCoplanar = false: segitiga dibiarkan tetap segitiga (seperti Blender saat impor GLB/FBX)
   static fromTriangleSoup(positions, eps = 1e-5, uvs = null, joinCoplanar = true) {
@@ -19211,11 +19211,7 @@ class PolyMesh {
     // Gabung segitiga yang berbagi edge dan normalnya sama (satu bidang)
     const parent = triIdx.map((_, i) => i);
     const find = (i) => (parent[i] === i ? i : (parent[i] = find(parent[i])));
-    // Gabung area koplanar yang bersebelahan, selama hasilnya tetap satu loop yang cembung.
-    // Area cembung (mis. sisi atap persegi) jadi satu face seperti di Blender/Prisma; bentuk cekung tetap segitiga.
-    const gid = triIdx.map((_, i) => i);
-    const members = new Map(triIdx.map((_, i) => [i, [i]]));
-    const pairs = [];
+    const union = (i, j) => { parent[find(i)] = find(j); };
     const edgeOwner = new Map();
     triIdx.forEach((tri, ti) => {
       for (let i = 0; i < 3; i++) {
@@ -19224,23 +19220,20 @@ class PolyMesh {
         if (edgeOwner.has(k)) {
           const tj = edgeOwner.get(k);
           const d = normals[ti][0] * normals[tj][0] + normals[ti][1] * normals[tj][1] + normals[ti][2] * normals[tj][2];
-          if (joinCoplanar && d > 0.9999) pairs.push([ti, tj]);
+          if (joinCoplanar && d > 0.9999) union(ti, tj);
         } else {
           edgeOwner.set(k, ti);
         }
       }
     });
-    for (const [ti, tj] of pairs) {
-      const gi = gid[ti], gj = gid[tj];
-      if (gi === gj) continue;
-      const merged = members.get(gi).concat(members.get(gj));
-      const loops = traceLoops(merged.map(id => triIdx[id]));
-      if (!loops || loops.length !== 1 || !isConvexLoop(loops[0], m.verts)) continue;
-      for (const id of members.get(gj)) gid[id] = gi;
-      members.set(gi, merged);
-      members.delete(gj);
-    }
-    const groups = members;
+
+    // Kumpulkan indeks segitiga per grup
+    const groups = new Map();
+    triIdx.forEach((tri, ti) => {
+      const r = find(ti);
+      if (!groups.has(r)) groups.set(r, []);
+      groups.get(r).push(ti);
+    });
 
     // Untuk tiap grup: ambil edge batas (dipakai sekali di dalam grup), susun jadi loop
     for (const ids of groups.values()) {
@@ -21907,9 +21900,8 @@ function bevelEdges(mesh, pairs, w, segs) {
       function getPoly(obj) {
         const g = obj.mesh.geometry;
         if (!obj.poly || obj.polyGeoId !== g.uuid) {
-          // Semua objek termasuk hasil impor: segitiga koplanar yang bersebelahan digabung jadi satu face
-          // (Issue #34), supaya dinding persegi di file tidak terpotong jadi beberapa face
-          obj.poly = buildPlainPolyFromGeometry(g);
+          // Objek hasil impor: segitiga asli dipertahankan (diagonal quad sama dengan file, seperti Blender)
+          obj.poly = buildPlainPolyFromGeometry(g, obj.type === 'imported');
           // Mesh ber-skin yang data skin-nya belum dipasang (masih di tengah impor): jangan ganti geometrinya,
           // karena geometri baru akan kehilangan skinIndex/skinWeight dan mesh terlepas dari tulang
           if (!obj.skin && g.attributes.skinIndex) { obj.polyGeoId = g.uuid; return obj.poly; }
@@ -23846,7 +23838,7 @@ function bevelEdges(mesh, pairs, w, segs) {
           if (!geo.attributes.normal) geo.computeVertexNormals();
           if (!geo.attributes.uv) computeBoxUVs(geo);
           if (allowIndex && !geo.attributes.skinIndex) {
-            polyInit = buildPlainPolyFromGeometry(geo);
+            polyInit = buildPlainPolyFromGeometry(geo, type === 'imported');
             geo = polyToIndexedGeometry(polyInit);
           }
 
@@ -25843,7 +25835,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 04ca19e' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 9758dd2' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
