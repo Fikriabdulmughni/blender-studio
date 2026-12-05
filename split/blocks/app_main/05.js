@@ -692,6 +692,7 @@
       // ----------------------------------------------------------------------
       let editHighlightHelper = null;
       let editEdgeHelper = null; // pita sorotan edge terpilih (Blender: #ffa000), mesh tipis 2 px
+      let editActiveHelper = null; // titik vertex aktif (Blender: #ffffff)
       let edgeRibbonSegs = [];   // [A, B] tiap edge terpilih, koordinat dunia
       let lastEditAnchorPos = new THREE.Vector3();
       let lastEditAnchorQuat = new THREE.Quaternion();
@@ -704,12 +705,14 @@
           const isFaceOverlay = c.isMesh && c.material && c.material.opacity === 0.18 && c.material.transparent;
           const isVertHighlight = c.isPoints && c.material && c.material.color && c.material.color.getHex() === 0xff7a00;
           const isEdgeHighlight = !!(c.userData && c.userData.editEdge);
-          if (isFaceOverlay || isVertHighlight || isEdgeHighlight) dead.push(c);
+          const isActiveHighlight = c.isPoints && c.renderOrder === 11;
+          if (isFaceOverlay || isVertHighlight || isEdgeHighlight || isActiveHighlight) dead.push(c);
         });
         dead.forEach(c => { scene.remove(c); if (c.geometry) c.geometry.dispose(); if (c.material) c.material.dispose(); });
         editFaceOverlay = null;
         editHighlightHelper = null;
         editEdgeHelper = null;
+        editActiveHelper = null;
         edgeRibbonSegs = [];
       }
 
@@ -736,6 +739,7 @@
         purgeEditOverlays();
         refreshSeamOverlay(null);
         state.editSelection = null;
+        state.editActive = null;
         if (editHighlightHelper) {
           scene.remove(editHighlightHelper);
           editHighlightHelper.geometry.dispose();

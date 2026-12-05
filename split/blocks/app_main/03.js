@@ -315,51 +315,209 @@
         return Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) || 1;
       }
 
-      window.addEventListener('pointerdown', (e) => { window.__altDown = e.altKey; }, true);
+      window.addEventListener('pointerdown', (e) => {
+        window.__altDown = e.altKey;
+        window.__pickMods = { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey };
+      }, true);
 
-      // Klik di viewport: pilih vertex, edge, atau face pada model polygon
+      // ---- Seleksi edit mode ala Blender 3.4 (editmesh_select.cc) ----
+      const PICK_PX = 75; // ED_view3d_select_dist_px
+
+      function polyEdgeKey(a, b) { return a < b ? a + ',' + b : b + ',' + a; }
+
+      // Daftar edge unik dari semua face, dengan urutan pasangan asli
+      function polyEdgeList(poly) {
+        const seen = new Map();
+        poly.faces.forEach(f => {
+          for (let i = 0; i < f.length; i++) {
+            const a = f[i], b = f[(i + 1) % f.length];
+            const k = polyEdgeKey(a, b);
+            if (!seen.has(k)) seen.set(k, [a, b]);
+          }
+        });
+        return [...seen.values()];
+      }
+
+      // Seleksi dalam bentuk set: S.v (vertex), S.e (kunci edge), S.f (index face)
+      function polySelFromState(sel) {
+        return {
+          v: new Set(sel && sel.vertIndices || []),
+          f: new Set(sel && sel.faceIndices || []),
+          e: new Set((sel && sel.edges || []).filter(p => p && p.length >= 2).map(p => polyEdgeKey(p[0], p[1])))
+        };
+      }
+
+      // Flush seleksi sesuai mode (BM_mesh_select_flush): elemen yang tergantung ikut terpilih atau gugur
+      function polyFlushSelection(poly, mode, S) {
+        if (mode === 'vertex') {
+          S.e = new Set();
+          polyEdgeList(poly).forEach(([a, b]) => { if (S.v.has(a) && S.v.has(b)) S.e.add(polyEdgeKey(a, b)); });
+          S.f = new Set();
+          poly.faces.forEach((f, i) => { if (f.length && f.every(v => S.v.has(v))) S.f.add(i); });
+        } else if (mode === 'edge') {
+          S.v = new Set();
+          S.e.forEach(k => { const [a, b] = k.split(',').map(Number); S.v.add(a); S.v.add(b); });
+          S.f = new Set();
+          poly.faces.forEach((f, i) => {
+            if (f.length && f.every((v, j) => S.e.has(polyEdgeKey(v, f[(j + 1) % f.length])))) S.f.add(i);
+          });
+        } else {
+          S.v = new Set();
+          S.e = new Set();
+          S.f.forEach(i => {
+            const f = poly.faces[i];
+            f.forEach((v, j) => { S.v.add(v); S.e.add(polyEdgeKey(v, f[(j + 1) % f.length])); });
+          });
+        }
+      }
+
+      // Konversi seleksi saat ganti mode (EDBM_selectmode_convert)
+      function polyConvertSelection(poly, from, to, S) {
+        if (from === to) return;
+        if (from === 'vertex') {
+          if (to === 'edge') {
+            S.e = new Set();
+            polyEdgeList(poly).forEach(([a, b]) => { if (S.v.has(a) || S.v.has(b)) S.e.add(polyEdgeKey(a, b)); });
+          } else {
+            S.f = new Set();
+            poly.faces.forEach((f, i) => { if (f.some(v => S.v.has(v))) S.f.add(i); });
+          }
+        } else if (from === 'edge') {
+          if (to === 'face') {
+            S.f = new Set();
+            poly.faces.forEach((f, i) => { if (f.some((v, j) => S.e.has(polyEdgeKey(v, f[(j + 1) % f.length])))) S.f.add(i); });
+          } else {
+            const cnt = new Map(), sel = new Map();
+            polyEdgeList(poly).forEach(([a, b]) => {
+              const k = polyEdgeKey(a, b);
+              [a, b].forEach(v => { cnt.set(v, (cnt.get(v) || 0) + 1); if (S.e.has(k)) sel.set(v, (sel.get(v) || 0) + 1); });
+            });
+            S.v = new Set([...cnt.keys()].filter(v => sel.get(v) === cnt.get(v)));
+          }
+        } else {
+          if (to === 'edge') {
+            S.e = new Set();
+            S.f.forEach(i => { const f = poly.faces[i]; f.forEach((v, j) => S.e.add(polyEdgeKey(v, f[(j + 1) % f.length]))); });
+          } else {
+            S.v = new Set();
+            S.f.forEach(i => poly.faces[i].forEach(v => S.v.add(v)));
+          }
+        }
+        polyFlushSelection(poly, to, S);
+      }
+
+      // Ganti sub-mode Vertex/Edge/Face sambil membawa seleksi (hanya untuk model poly)
+      function polySwitchSubMode(newMode) {
+        const old = state.editSubMode;
+        state.editSubMode = newMode;
+        const obj = getSelectedObject();
+        if (!obj || !isPolyObj(obj) || !state.editSelection || state.editSelection.objId !== obj.id) return;
+        const S = polySelFromState(state.editSelection);
+        polyConvertSelection(getPoly(obj), old, newMode, S);
+        state.editSelection = polySelectionFromSets(obj, S);
+        if (!state.editSelection.vertIndices.length && !state.editSelection.faceIndices.length) clearEditSelection();
+        else attachGizmoToEditSelection();
+      }
+
+      function polySelectionFromSets(obj, S) {
+        return {
+          objId: obj.id,
+          vertIndices: [...S.v],
+          faceIndices: [...S.f],
+          poly: true,
+          edges: state.editSubMode === 'edge' ? [...S.e].map(k => k.split(',').map(Number)) : undefined
+        };
+      }
+
+      // Klik di viewport: pilih vertex, edge, atau face pada model polygon (Blender 3.4)
       function polyPick(obj, clientX, clientY) {
         const poly = getPoly(obj);
+        const mods = window.__pickMods || {};
         const rect = renderer.domElement.getBoundingClientRect();
-        const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+        const mode = state.editSubMode;
+        obj.mesh.updateMatrixWorld(true);
+        const mw = obj.mesh.matrixWorld;
+        const toNdc = (x, y) => new THREE.Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+        const toScreen = (wp) => {
+          const p = wp.clone().project(activeCamera);
+          return { x: rect.left + (p.x + 1) / 2 * rect.width, y: rect.top + (1 - p.y) / 2 * rect.height };
+        };
         const ray = new THREE.Raycaster();
-        ray.setFromCamera(ndc, activeCamera);
-        const hits = ray.intersectObject(obj.mesh, false);
-        if (!hits.length) { if (!state.editMultiSelect) clearEditSelection(); return; }
-        const hit = hits[0];
-        const triFace = polyTriFaceMap(poly);
-        const fi = triFace[hit.faceIndex];
-        if (fi === undefined) return;
-        const local = obj.mesh.worldToLocal(hit.point.clone());
-        const f = poly.faces[fi];
-        let verts = [];
-        let edgesPicked = null; // pasangan edge yang dipilih di mode edge (null = bukan mode edge)
-        if (state.editSubMode === 'vertex') {
-          let best = f[0], bd = Infinity;
-          f.forEach(vi => { const d = new THREE.Vector3(...poly.verts[vi]).distanceTo(local); if (d < bd) { bd = d; best = vi; } });
-          verts = [best];
-        } else if (state.editSubMode === 'edge') {
-          let bestPair = [f[0], f[1]], bd = Infinity;
-          for (let i = 0; i < f.length; i++) {
-            const a = new THREE.Vector3(...poly.verts[f[i]]), b = new THREE.Vector3(...poly.verts[f[(i + 1) % f.length]]);
-            const ab = b.clone().sub(a), t = THREE.MathUtils.clamp(local.clone().sub(a).dot(ab) / (ab.lengthSq() || 1), 0, 1);
-            const d = a.clone().add(ab.multiplyScalar(t)).distanceTo(local);
-            if (d < bd) { bd = d; bestPair = [f[i], f[(i + 1) % f.length]]; }
-          }
-          verts = bestPair;
-          edgesPicked = [bestPair];
-          if (window.__altDown) { const lp = PL.edgeLoop(poly, bestPair[0], bestPair[1]); edgesPicked = lp; verts = [...new Set(lp.flat())]; }
+        ray.setFromCamera(toNdc(clientX, clientY), activeCamera);
+        const eps = polySize(poly) * 0.002;
+        // Elemen terlihat bila tidak terhalangi permukaan mesh ini (pengganti pemilihan buffer Blender)
+        const visibleAt = (wp) => {
+          const s = toScreen(wp);
+          ray.setFromCamera(toNdc(s.x, s.y), activeCamera);
+          const h = ray.intersectObject(obj.mesh, false);
+          if (!h.length) return true;
+          const dPt = wp.clone().sub(ray.ray.origin).dot(ray.ray.direction);
+          return h[0].distance >= dPt - eps;
+        };
+        const wpos = poly.verts.map(v => new THREE.Vector3(...v).applyMatrix4(mw));
+        const cur = (state.editSelection && state.editSelection.objId === obj.id) ? state.editSelection : null;
+        const S = polySelFromState(cur);
+        const clickScr = { x: clientX, y: clientY };
+
+        // Cari elemen yang dipilih
+        let pick = null;
+        if (mode === 'face') {
+          const hits = ray.intersectObject(obj.mesh, false);
+          const fi = hits.length ? polyTriFaceMap(poly)[hits[0].faceIndex] : undefined;
+          if (fi !== undefined) pick = { t: 'f', id: fi };
+        } else if (mode === 'vertex') {
+          const cands = [];
+          wpos.forEach((wp, vi) => {
+            const s = toScreen(wp), d = Math.hypot(s.x - clickScr.x, s.y - clickScr.y);
+            if (d <= PICK_PX) cands.push({ d, vi, wp });
+          });
+          cands.sort((a, b) => a.d - b.d);
+          const c = cands.find(c => visibleAt(c.wp));
+          if (c) pick = { t: 'v', id: c.vi };
         } else {
-          verts = f.slice();
+          const cands = [];
+          polyEdgeList(poly).forEach(([a, b]) => {
+            const sa = toScreen(wpos[a]), sb = toScreen(wpos[b]);
+            const dx = sb.x - sa.x, dy = sb.y - sa.y, l2 = dx * dx + dy * dy || 1;
+            const t = THREE.MathUtils.clamp(((clickScr.x - sa.x) * dx + (clickScr.y - sa.y) * dy) / l2, 0, 1);
+            const d = Math.hypot(sa.x + dx * t - clickScr.x, sa.y + dy * t - clickScr.y);
+            if (d <= PICK_PX) cands.push({ d, a, b, wp: wpos[a].clone().add(wpos[b]).multiplyScalar(0.5) });
+          });
+          cands.sort((x, y) => x.d - y.d);
+          const c = cands.find(c => visibleAt(c.wp));
+          if (c) pick = { t: 'e', id: polyEdgeKey(c.a, c.b), pair: [c.a, c.b] };
         }
-        const prev = (state.editMultiSelect && state.editSelection && state.editSelection.poly) ? state.editSelection : null;
-        const vs = new Set(prev ? prev.vertIndices : []);
-        // Edge yang terpilih disimpan terpisah (dipakai Bridge agar hanya edge yang dipilih yang dihitung)
-        const edgesOut = state.editSubMode === 'edge' ? ((prev && prev.edges ? prev.edges : []).concat(edgesPicked || [])) : undefined;
-        verts.forEach(v => vs.add(v));
-        const fs = new Set(prev && prev.faceIndices ? prev.faceIndices : []);
-        if (state.editSubMode === 'face') fs.add(fi);
-        state.editSelection = { objId: obj.id, vertIndices: [...vs], faceIndices: state.editSubMode === 'face' ? [...fs] : [], poly: true, edges: edgesOut };
+
+        // Operasi seleksi: shift = tambah, shift+ctrl = toggle, lainnya = ganti (SEL_OP_*)
+        const editMulti = !!state.editMultiSelect;
+        const op = (mods.shiftKey && (mods.ctrlKey || mods.metaKey)) ? 'xor' : ((mods.shiftKey || editMulti) ? 'add' : 'set');
+        const has = (p) => p.t === 'v' ? S.v.has(p.id) : p.t === 'e' ? S.e.has(p.id) : S.f.has(p.id);
+        const setOn = (p, on) => {
+          const set = p.t === 'v' ? S.v : p.t === 'e' ? S.e : S.f;
+          if (on) set.add(p.id); else set.delete(p.id);
+        };
+        if (!pick) {
+          // Ketuk area kosong: tutup panel operasi (Issue #14)
+          if (window.OpLastPanel) window.OpLastPanel.close();
+          if (op === 'set') { S.v.clear(); S.e.clear(); S.f.clear(); }
+        } else {
+          const selected = has(pick);
+          const active = state.editActive && state.editActive.t === pick.t && state.editActive.id === pick.id;
+          if (op === 'set') {
+            if (!selected) { S.v.clear(); S.e.clear(); S.f.clear(); setOn(pick, true); }
+            state.editActive = { t: pick.t, id: pick.id };
+          } else if (op === 'add') {
+            if (!selected) { setOn(pick, true); state.editActive = { t: pick.t, id: pick.id }; }
+            else if (!active) state.editActive = { t: pick.t, id: pick.id };
+            else { setOn(pick, false); state.editActive = null; }
+          } else {
+            if (selected) { setOn(pick, false); state.editActive = null; }
+            else { setOn(pick, true); state.editActive = { t: pick.t, id: pick.id }; }
+          }
+        }
+        polyFlushSelection(poly, mode, S);
+        if (!S.v.size && !S.f.size && !S.e.size) { clearEditSelection(); return; }
+        state.editSelection = polySelectionFromSets(obj, S);
         attachGizmoToEditSelection();
       }
 
@@ -441,9 +599,21 @@
         if (fv.length) {
           const fg = new THREE.BufferGeometry();
           fg.setAttribute('position', new THREE.Float32BufferAttribute(fv, 3));
-          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+          // polygonOffset: overlay didorong sedikit ke depan agar tidak bersaing (z-fighting) dengan permukaan asli
+          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
+        }
+        // Vertex aktif: titik putih (vertex_active Blender)
+        if (editActiveHelper) { scene.remove(editActiveHelper); editActiveHelper.geometry.dispose(); editActiveHelper.material.dispose(); editActiveHelper = null; }
+        const act = state.editActive;
+        if (act && act.t === 'v' && state.editSubMode === 'vertex' && state.editSelection.vertIndices.includes(act.id)) {
+          const aw = new THREE.Vector3(...poly.verts[act.id]).applyMatrix4(mw);
+          const ag = new THREE.BufferGeometry();
+          ag.setAttribute('position', new THREE.Float32BufferAttribute([aw.x, aw.y, aw.z], 3));
+          editActiveHelper = new THREE.Points(ag, new THREE.PointsMaterial({ color: 0xffffff, size: 9, sizeAttenuation: false, depthTest: false }));
+          editActiveHelper.renderOrder = 11;
+          scene.add(editActiveHelper);
         }
       }
 

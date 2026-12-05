@@ -57,7 +57,7 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 - Rincian ada di `docs/uv-editor.md` bagian 4 dan `docs/references.md` bagian 10.
 
 ## Sedang menunggu (menunggu pengguna)
-- **Cek di HP (Issue #32):** sisi kubus Solid rata, warna Edit Mode, Object Mode dan Outliner, sorotan edge 2 px. Lihat HP-9 di `docs/issues.md`.
+- **Cek di HP (Issue #32):** sisi kubus Solid rata, warna Edit Mode, Object Mode dan Outliner, sorotan edge 2 px, seleksi Edit Mode ala Blender (klik, shift, ctrl+shift, konversi mode), dan muka terpilih pada `Kelas.gltf` tanpa kedip. Lihat HP-9 di `docs/issues.md`.
 - **Cek di HP:** layout UV (42% dan 40%), toolbar kiri berikon dan pegangan titik enam, lebar minimum saat geser, header UV satu baris, tombol maksimalkan, dan baris mode seleksi (Sisi dan Pulau) termasuk dua jari. Buka HTML dari branch `blend-multiversion-reader`, pilih UV Editing, lalu kabari.
 - **Tes browser Unwrap:** butuh persetujuan pengguna. Setelah 21 dari 21 chart cocok di Node dan core sudah diintegrasikan.
 - **Ctrl+Z setelah New Scene:** pengguna perlu mencoba dan memberi tahu hasilnya. Jika tidak kembali, impor ulang dari `rok_smk_v16.glb`.

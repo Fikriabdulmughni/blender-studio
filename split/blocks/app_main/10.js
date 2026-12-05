@@ -402,7 +402,7 @@
 
       document.querySelectorAll('[data-submode]').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.editSubMode = btn.dataset.submode;
+          polySwitchSubMode(btn.dataset.submode);
           document.querySelectorAll('[data-submode]').forEach(b => b.classList.toggle('active', b === btn));
           state.objects.forEach(applyShadingToObject);
         });

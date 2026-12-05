@@ -144,7 +144,7 @@
         if (faceVerts.length) {
           const fg = new THREE.BufferGeometry();
           fg.setAttribute('position', new THREE.Float32BufferAttribute(faceVerts, 3));
-          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
+          editFaceOverlay = new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ color: 0xffa552, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
           editFaceOverlay.renderOrder = 5;
           scene.add(editFaceOverlay);
         }
