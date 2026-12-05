@@ -52,3 +52,4 @@ Satu langkah konkret.
 | 2026-12-05 | Warna kuning berkedip (z-fighting) saat muka terpilih pada model impor (Issue #32) | sedang diperbaiki | [2026-12-05-face-overlay-z-fighting.md](2026-12-05-face-overlay-z-fighting.md) |
 | 2026-12-05 | Impor glTF: dinding persegi terpotong jadi segitiga, face tidak seperti aslinya (Issue #34) | sedang diperbaiki | [2026-12-05-impor-gltf-face-terpotong.md](2026-12-05-impor-gltf-face-terpotong.md) |
 | 2026-12-05 | Tekstur di viewport 3D tidak ikut bergerak saat UV digeser (Issue #37) | sedang diperbaiki | [2026-12-05-uv-live-tekstur-3d.md](2026-12-05-uv-live-tekstur-3d.md) |
+| 2026-12-05 | Unwrap Core di app tidak sama dengan Node/Blender: triangulasi impor digabung (Issue #34) | sedang diperbaiki (pilihan B, regresi Issue #34 diterima) | [2026-12-05-unwrap-core-triangulasi-impor.md](2026-12-05-unwrap-core-triangulasi-impor.md) |
