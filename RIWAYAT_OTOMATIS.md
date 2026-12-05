@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 16:24 WIB (`b95697c`) Texture Paint slice 8: blend mode untuk kuas Draw (Refs #43)
+- 05 Dec 2026 16:22 WIB (`51a5b25`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:21 WIB (`86e3e15`) UV Editor: toolbar UV hanya tampil di mode UV Editor (Refs #43)
 - 05 Dec 2026 16:21 WIB (`4c6a98a`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 16:20 WIB (`7d57228`) Texture Paint: bar di panel UV, baris kuas disembunyikan, kolom alat di bawah bar (Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 03 Dec 2026 07:49 WIB (`8e52802`) UV_EDITOR: koreksi daftar fungsi UV yang sudah ada, status rencana bertahap, dan peta file app_custom
 - 03 Dec 2026 07:49 WIB (`a79297f`) STATUS: koreksi bagian Unwrap (acuan Blender 3.4.1, 19/21 chart di Node, klaim lama tidak valid)
 - 03 Dec 2026 07:48 WIB (`e9ddf80`) MODULES: baris UV Unwrap diperbarui ke status port Node 19/21 dan tanggal 03 Des
-- 03 Dec 2026 07:48 WIB (`cb3fff1`) ISU: UV-1 diperbarui ke status port Node 19/21, langkah berikutnya, dan tanggal
-- 03 Dec 2026 07:47 WIB (`1427226`) REFERENSI: catat hasil port Blender di Node (19/21 chart), koreksi seam 197 vs 214, dan hal yang sudah diuji
