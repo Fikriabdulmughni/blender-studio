@@ -50,3 +50,4 @@ Satu langkah konkret.
 | 2026-12-04 | Impor glTF: triangulasi ulang mengubah jumlah triangle (Issue #28) | sudah diperbaiki (commit 94bc84a) | [2026-12-04-gltf-triangulasi-ulang.md](2026-12-04-gltf-triangulasi-ulang.md) |
 | 2026-12-04 | Gradasi gelap di sisi kubus pada mode Solid (Issue #32) | sudah diperbaiki (commit 1bd904e) | [2026-12-04-solid-gradasi-sisi-kubus.md](2026-12-04-solid-gradasi-sisi-kubus.md) |
 | 2026-12-05 | Warna kuning berkedip (z-fighting) saat muka terpilih pada model impor (Issue #32) | sedang diperbaiki | [2026-12-05-face-overlay-z-fighting.md](2026-12-05-face-overlay-z-fighting.md) |
+| 2026-12-05 | Impor glTF: dinding persegi terpotong jadi segitiga, face tidak seperti aslinya (Issue #34) | sedang diperbaiki | [2026-12-05-impor-gltf-face-terpotong.md](2026-12-05-impor-gltf-face-terpotong.md) |

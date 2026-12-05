@@ -169,8 +169,9 @@
       function getPoly(obj) {
         const g = obj.mesh.geometry;
         if (!obj.poly || obj.polyGeoId !== g.uuid) {
-          // Objek hasil impor: segitiga asli dipertahankan (diagonal quad sama dengan file, seperti Blender)
-          obj.poly = buildPlainPolyFromGeometry(g, obj.type === 'imported');
+          // Semua objek termasuk hasil impor: segitiga koplanar yang bersebelahan digabung jadi satu face
+          // (Issue #34), supaya dinding persegi di file tidak terpotong jadi beberapa face
+          obj.poly = buildPlainPolyFromGeometry(g);
           // Mesh ber-skin yang data skin-nya belum dipasang (masih di tengah impor): jangan ganti geometrinya,
           // karena geometri baru akan kehilangan skinIndex/skinWeight dan mesh terlepas dari tulang
           if (!obj.skin && g.attributes.skinIndex) { obj.polyGeoId = g.uuid; return obj.poly; }
