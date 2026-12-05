@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 09:26 WIB (`63ef5c8`) Issue #32: sorotan edge 2 px selalu menghadap kamera, warna Object Mode seperti Blender
+- 05 Dec 2026 09:21 WIB (`32a07ad`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 09:21 WIB (`fced363`) Edit Mode: sorotan edge #ffa000, Outliner rename/drag seperti Blender (Issue #32)
 - 04 Dec 2026 20:42 WIB (`d4ebe7b`) Build otomatis blender_studio.html [skip ci]
 - 04 Dec 2026 20:41 WIB (`1bd904e`) Solid: sisi kubus rata (Phong flat, bukan Lambert), warna Edit Mode dan Outliner seperti Blender 3.4.1 (Issue #32)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:19 WIB (`10fbe9c`) UV-1: temuan salinan vertex per chart (PVERT_SPLIT) di acuan Blender; skrip penyelidikan pin dan hole filling disimpan
 - 02 Dec 2026 15:07 WIB (`172f6f1`) UV-1: tes ulang setelah impor mempertahankan segitiga: 874/874 muka cocok, 15 dari 21 chart, flip 118 (acuan 4)
 - 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
-- 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
