@@ -1,11 +1,11 @@
 # INDEX
 
-Dibuat otomatis oleh build pada 05 Des 2026 15:36 WIB. Jangan diedit manual.
+Dibuat otomatis oleh build pada 05 Des 2026 15:47 WIB. Jangan diedit manual.
 
 ## Ringkasan
 
 - Total dokumen: 14
-- Total ukuran: 121 KB
+- Total ukuran: 120 KB
 - Perlu dicek (tidak diubah 30 hari atau lebih): 0
 
 ## Root
@@ -14,8 +14,8 @@ Dibuat otomatis oleh build pada 05 Des 2026 15:36 WIB. Jangan diedit manual.
 |---|---|---|---|---|
 | FLOW | `FLOW.md` | 5 KB | 03 Des 2026 14:12 WIB | `477cb23` Tutup Issue otomatis lewat workflow saat PR di-merge (chore) |
 | blender-studio | `README.md` | 0 KB | 29 Nov 2026 17:35 WIB | `8663a50` Initial commit |
-| RIWAYAT OTOMATIS | `RIWAYAT_OTOMATIS.md` | 8 KB | 05 Des 2026 15:29 WIB | `b144be9` Build otomatis blender_studio.html [skip ci] |
-| STATUS TERBARU | `STATUS.md` | 9 KB | 05 Des 2026 15:29 WIB | `b144be9` Build otomatis blender_studio.html [skip ci] |
+| RIWAYAT OTOMATIS | `RIWAYAT_OTOMATIS.md` | 8 KB | 05 Des 2026 15:36 WIB | `8cc7f85` Build otomatis blender_studio.html [skip ci] |
+| STATUS TERBARU | `STATUS.md` | 9 KB | 05 Des 2026 15:36 WIB | `8cc7f85` Build otomatis blender_studio.html [skip ci] |
 
 ## docs/
 

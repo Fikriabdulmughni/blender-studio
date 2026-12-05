@@ -25861,7 +25861,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio eb31cb8' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 55d7882' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
@@ -37840,19 +37840,21 @@ var tries = 0;
     } else if (++tries > 120) clearInterval(timer);
   }, 250);
 })();
-// ===== Texture Paint (Issue #43), slice 1 sampai 5 =====
+// ===== Texture Paint (Issue #43), slice 1 sampai 6 =====
 // Mode "Texture Paint" di header viewport. Kuas Draw di UV mesh objek terpilih:
 // warna, radius, dan strength dari bar kecil. Sapuan langsung terlihat di viewport.
-// Slice 5: tombol "Paint" di menubar UV Editor. Saat aktif, sapuan digambar langsung di gambar UV
-// (seperti Image Editor > Paint di Blender), dan kanvas UV diperbarui setelah setiap goresan.
 // Meniru Blender 3.4.1 (paint_image_proj.c dan paint_stroke.c):
 //   - falloff smooth 3p^2 - 2p^3, p = 1 - jarak/radius
 //   - tanpa akumulasi: mask tiap piksel = maksimum selama satu goresan, warna = lerp(awal, warna, mask)
 //   - spacing 10% dari diameter (radius * 10 / 50)
+// Slice 5: gambar langsung di gambar UV (Image Editor > Paint, Blender 3.4.1).
+// Slice 6: dropdown mode di panel UV (UV Editor / Paint), seperti dropdown mode Image Editor
+//          di Blender 3.4.1 (SI_MODE_VIEW, SI_MODE_PAINT, SI_MODE_MASK, SI_MODE_UV).
+//          View dan Mask ditampilkan tapi belum tersedia.
 // Bar: ikon brush diambil dari repo Blender 3.4.1 saat runtime (butuh internet).
 //      Kalau ikon gagal dimuat, tampil teks sebagai pengganti.
 // Ctrl+Z membatalkan goresan terakhir (maks 10 langkah per objek), baik di viewport maupun di UV Editor.
-// Belum ada (lihat Issue #43): kuas Soften, Smear, Clone, Fill, Mask, blend mode selain Mix, simpan gambar.
+// Belum ada (lihat Issue #43): kuas Soften, Smear, Clone, Fill, Mask, mode View dan Mask, blend mode selain Mix, simpan gambar.
 (function (root) {
   'use strict';
   var bar = null;
@@ -38039,7 +38041,7 @@ var tries = 0;
   }
 
   // ---- UV Editor: gambar langsung di gambar UV ----
-  var uvAktifFlag = false;   // tombol Paint di menubar UV Editor
+  var uvAktifFlag = false;   // mode Paint dipilih di dropdown panel UV
   var uvJalan = false;       // sedang ada goresan dari UV Editor
   var uvObj = null;
   var uvTitikAkhir = null;
@@ -38065,19 +38067,29 @@ var tries = 0;
     img.src = o.paintCanvas.toDataURL('image/png');
   }
 
-  function tombolUvPaint(menubar) {
-    if (document.getElementById('uv-paint-toggle')) return;
-    var b = document.createElement('button');
-    b.id = 'uv-paint-toggle';
-    b.textContent = 'Paint';
-    b.title = 'Gambar langsung di gambar UV (seperti Image Editor > Paint di Blender)';
-    b.style.cssText = 'background:none;border:none;color:#ddd;padding:3px 6px;font:11px sans-serif;border-radius:3px;';
-    b.addEventListener('click', function () {
-      uvAktifFlag = !uvAktifFlag;
-      b.style.background = uvAktifFlag ? '#4772b3' : 'none';
-      b.style.color = uvAktifFlag ? '#fff' : '#ddd';
+  // Dropdown mode panel UV, seperti dropdown mode Image Editor di Blender 3.4.1.
+  // UV Editor dan Paint berfungsi. View dan Mask belum ada, jadi nonaktif.
+  function dropdownModeUv(menubar) {
+    if (document.getElementById('uv-mode-select')) return;
+    var pilih = document.createElement('select');
+    pilih.id = 'uv-mode-select';
+    pilih.title = 'Mode (seperti Image Editor di Blender)';
+    pilih.style.cssText = 'background:#2b2b2b;color:#ddd;border:1px solid #111;font:11px sans-serif;padding:2px 4px;border-radius:3px;margin-left:auto;';
+    [
+      { v: 'uv', t: 'UV Editor', on: true },
+      { v: 'paint', t: 'Paint', on: true },
+      { v: 'view', t: 'View (belum ada)', on: false },
+      { v: 'mask', t: 'Mask (belum ada)', on: false }
+    ].forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = o.v; op.textContent = o.t; op.disabled = !o.on;
+      pilih.appendChild(op);
     });
-    menubar.appendChild(b);
+    pilih.value = 'uv';
+    pilih.addEventListener('change', function () {
+      uvAktifFlag = pilih.value === 'paint';
+    });
+    menubar.appendChild(pilih);
   }
 
   function pasangUvPaint() {
@@ -38087,7 +38099,7 @@ var tries = 0;
       var menubar = document.getElementById('uv-menubar');
       if (canvas && menubar && root.uvHelp && root.uvEd) {
         clearInterval(timer);
-        tombolUvPaint(menubar);
+        dropdownModeUv(menubar);
         // Pasang di wadah kanvas (capture), supaya event bisa dihentikan sebelum sampai ke handler pilih/geser UV
         canvas.parentElement.addEventListener('pointerdown', function (e) {
           if (!uvAktifFlag || e.button !== 0) return;
@@ -38123,7 +38135,7 @@ var tries = 0;
     }, 250);
   }
 
-  // Ctrl+Z: aktif saat mode Texture Paint atau tombol Paint di UV Editor aktif, dan ada goresan yang bisa di-undo
+  // Ctrl+Z: aktif saat mode Texture Paint atau mode Paint di panel UV, dan ada goresan yang bisa di-undo
   function pasangUndoKey() {
     window.addEventListener('keydown', function (e) {
       var dimode = root.studio.state.interactionMode === 'texture' || uvAktifFlag;

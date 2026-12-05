@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 05 Dec 2026 15:47 WIB (`55d7882`) Texture Paint slice 6: dropdown mode di panel UV (UV Editor / Paint), Refs #43
+- 05 Dec 2026 15:36 WIB (`8cc7f85`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:36 WIB (`eb31cb8`) Texture Paint slice 5: gambar langsung di gambar UV (tombol Paint di UV Editor, Refs #43)
 - 05 Dec 2026 15:29 WIB (`b144be9`) Build otomatis blender_studio.html [skip ci]
 - 05 Dec 2026 15:29 WIB (`18a4556`) Texture Paint: bar hanya tampil di mode Texture Paint (bug fix, Refs #43)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:16 WIB (`c6d2e8b`) UV-3: Average Islands Scale (ikut Blender 3.4.1, Scale UV, tanpa Shear) lewat menu UV; belum dites di browser
 - 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
 - 02 Dec 2026 16:12 WIB (`c7403fc`) UV-1: tes ulang setelah salinan per chart: 16/21 chart cocok, 6 persis, flip 3 (acuan 4)
-- 02 Dec 2026 15:41 WIB (`c09cba2`) Build otomatis blender_studio.html [skip ci]
-- 02 Dec 2026 15:41 WIB (`a757c28`) UV Unwrap: salinan vertex per chart (PVERT_SPLIT), isi lubang ala Blender (sudut batas terkecil), pin simetri memakai salinan
