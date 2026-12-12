@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 12 Dec 2026 23:20 WIB (`3a9deba`) Preferences gaya Blender: navigasi kategori kiri, tab Add-ons dengan cari, filter kategori, dan detail (Issue #51)
+- 12 Dec 2026 23:17 WIB (`4414297`) Build otomatis blender_studio.html [skip ci]
 - 12 Dec 2026 23:16 WIB (`ede4334`) Sistem add-on di Preferences: registry, saklar nyala/mati, lima kerangka bawaan (Issue #51)
 - 05 Dec 2026 13:49 WIB (`54d5d59`) Acuan UV Blender 3.4.1 untuk hair_blonde tanpa seam (#41)
 - 05 Dec 2026 13:45 WIB (`7b8f946`) Unwrap Core: weld vertex, seam acuan Object_7, hair cocok Blender (Issue #37) (#40)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
 - 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
 - 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU
-- 02 Dec 2026 14:49 WIB (`6265084`) Acuan UV: hasil Blender 3.4.1 otomatis [skip ci]
-- 02 Dec 2026 14:49 WIB (`3f6b6de`) Acuan UV: picu ulang CI setelah penambahan skrip perbandingan

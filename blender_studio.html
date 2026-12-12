@@ -1820,26 +1820,67 @@
   <input type="file" id="import-image-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;" />
 
   <!-- PREFERENSI -->
+  <style>
+    .prefs-win { width: min(600px, 96vw); height: min(78vh, 560px); display: flex; flex-direction: column; }
+    .prefs-body { flex: 1; display: flex; min-height: 0; }
+    .prefs-nav { width: 150px; flex-shrink: 0; overflow-y: auto; border-right: 1px solid rgba(255,255,255,0.1); padding: 4px 0; }
+    .prefs-nav button { display: block; width: 100%; text-align: left; background: transparent; border: 0; color: inherit; padding: 6px 10px; font-size: 12px; cursor: pointer; }
+    .prefs-nav button.active { background: rgba(255,170,60,0.18); }
+    .prefs-content { flex: 1; min-width: 0; overflow-y: auto; padding: 8px 10px; font-size: 11px; }
+    .prefs-sec[hidden] { display: none; }
+    .prefs-empty { opacity: 0.6; padding: 8px 0; }
+    @media (max-width: 480px) {
+      .prefs-body { flex-direction: column; }
+      .prefs-nav { width: auto; display: flex; overflow-x: auto; overflow-y: hidden; border-right: 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+      .prefs-nav button { width: auto; white-space: nowrap; }
+    }
+  </style>
   <div id="prefs-modal" class="modal-backdrop">
-    <div class="modal-card" style="width: 320px;">
+    <div class="modal-card prefs-win">
       <div class="panel-header-bar">
         <span>Preferences</span>
         <button id="btn-close-prefs" style="background: transparent; border: none; color: #fff; cursor: pointer;">&#10005;</button>
       </div>
-      <div style="padding: 8px; font-size: 11px;">
-        <div class="prop-section-title">Menu konteks (tahan jari)</div>
-        <label style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-          <input type="checkbox" id="pref-ctx-enable" />
-          Aktifkan tahan jari untuk membuka menu
-        </label>
-        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
-          <input type="range" id="pref-ctx-hold" min="0.3" max="3" step="0.1" value="0.5" class="blender-slider" />
-          <span id="pref-ctx-hold-val" style="font-family: var(--font-mono); min-width: 44px;">0.5 s</span>
+      <div class="prefs-body">
+        <nav class="prefs-nav" id="prefs-nav">
+          <button type="button" data-target="interface">Interface</button>
+          <button type="button" data-target="themes">Themes</button>
+          <button type="button" data-target="viewport">Viewport</button>
+          <button type="button" data-target="editing">Editing</button>
+          <button type="button" data-target="animation">Animation</button>
+          <button type="button" data-target="input" class="active">Input</button>
+          <button type="button" data-target="navigation">Navigation</button>
+          <button type="button" data-target="keymap">Keymap</button>
+          <button type="button" data-target="system">System</button>
+          <button type="button" data-target="save-load">Save &amp; Load</button>
+          <button type="button" data-target="file-paths">File Paths</button>
+          <button type="button" data-target="experimental">Experimental</button>
+          <button type="button" data-target="addons">Add-ons</button>
+        </nav>
+        <div class="prefs-content">
+          <section class="prefs-sec" data-cat="input">
+            <div class="prop-section-title">Menu konteks (tahan jari)</div>
+            <label style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+              <input type="checkbox" id="pref-ctx-enable" />
+              Aktifkan tahan jari untuk membuka menu
+            </label>
+            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 8px;">
+              <input type="range" id="pref-ctx-hold" min="0.3" max="3" step="0.1" value="0.5" class="blender-slider" />
+              <span id="pref-ctx-hold-val" style="font-family: var(--font-mono); min-width: 44px;">0.5 s</span>
+            </div>
+            <div class="prop-section-title">Item pie menu (maks. 8)</div>
+            <div id="pref-pie-list"></div>
+          </section>
+          <section class="prefs-sec" data-cat="addons" hidden>
+            <div style="display: flex; gap: 4px; margin-bottom: 6px;">
+              <input type="search" id="pref-addon-search" class="blender-input" placeholder="Cari add-on" style="flex: 1; min-width: 0;" />
+              <select id="pref-addon-cat" class="blender-input"></select>
+            </div>
+            <button type="button" class="blender-btn" id="pref-addon-install" disabled title="Belum tersedia">Install from Disk</button>
+            <div id="pref-addon-list" style="margin-top: 6px;"></div>
+          </section>
+          <p class="prefs-empty prefs-sec" data-cat="other" hidden>Belum ada pengaturan di kategori ini.</p>
         </div>
-        <div class="prop-section-title">Item pie menu (maks. 8)</div>
-        <div id="pref-pie-list" style="max-height: 50vh; overflow-y: auto;"></div>
-        <div class="prop-section-title">Add-on</div>
-        <div id="pref-addon-list" style="max-height: 40vh; overflow-y: auto;"></div>
       </div>
     </div>
   </div>
@@ -20045,6 +20086,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       id: def.id,
       name: String(def.name || def.id),
       desc: String(def.desc || ''),
+      category: String(def.category || 'Lainnya'),
       setup: def.setup,
       enabled: false,
       teardown: null,
@@ -20064,12 +20106,12 @@ function bevelEdges(mesh, pairs, w, segs) {
     list: function () {
       return order.map(function (id) {
         var a = addons[id];
-        return { id: a.id, name: a.name, desc: a.desc, enabled: a.enabled, error: a.error };
+        return { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error };
       });
     },
     get: function (id) {
       var a = addons[id];
-      return a ? { id: a.id, name: a.name, desc: a.desc, enabled: a.enabled, error: a.error } : null;
+      return a ? { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error } : null;
     }
   };
 })();
@@ -20089,6 +20131,7 @@ function bevelEdges(mesh, pairs, w, segs) {
 
   window.Addons.register({
     id: 'impor-pmx',
+    category: 'Import-Export',
     name: 'Impor model PMX',
     desc: 'Impor model PMX dan PMD (tulang, mesh, material). Kerangka.',
     defaultOn: false,
@@ -20096,6 +20139,7 @@ function bevelEdges(mesh, pairs, w, segs) {
   });
   window.Addons.register({
     id: 'animasi-vmd',
+    category: 'Animation',
     name: 'Animasi VMD',
     desc: 'Impor gerakan VMD dan putar ke tulang yang namanya cocok, termasuk IK. Kerangka.',
     defaultOn: false,
@@ -20103,6 +20147,7 @@ function bevelEdges(mesh, pairs, w, segs) {
   });
   window.Addons.register({
     id: 'fisika-spring',
+    category: 'Physics',
     name: 'Fisika spring bone',
     desc: 'Simulasi tulang dengan stiffness, drag, dan gravity. Terhubung ke tab Physics. Kerangka.',
     defaultOn: false,
@@ -20110,6 +20155,7 @@ function bevelEdges(mesh, pairs, w, segs) {
   });
   window.Addons.register({
     id: 'pencahayaan',
+    category: 'Lighting',
     name: 'Pencahayaan',
     desc: 'Pengaturan lampu untuk scene. Kerangka.',
     defaultOn: false,
@@ -20117,59 +20163,150 @@ function bevelEdges(mesh, pairs, w, segs) {
   });
   window.Addons.register({
     id: 'shading-toon',
+    category: 'Material',
     name: 'Shading toon dan outline',
     desc: 'Shader toon dengan outline untuk tampilan gaya MMD. Kerangka.',
     defaultOn: false,
     setup: kerangka('Shading toon')
   });
 })();
-// Daftar add-on di jendela Preferences (Issue #51).
-// Dirender ulang setiap jendela Preferences dibuka, supaya status selalu sesuai.
+// Tab Add-ons di Preferences, gaya Blender (Issue #51).
+// Ada pencarian, filter kategori, saklar nyala/mati, dan baris yang bisa dibuka untuk
+// melihat deskripsi. Dirender ulang setiap jendela Preferences dibuka.
 (function () {
   'use strict';
   if (!window.Addons) return;
 
+  var expanded = {}; // id add-on -> true kalau baris sedang dibuka
+
+  function el(tag, css, teks) {
+    var e = document.createElement(tag);
+    if (css) e.style.cssText = css;
+    if (teks != null) e.textContent = teks;
+    return e;
+  }
+
+  function isiFilterKategori(daftar) {
+    var sel = document.getElementById('pref-addon-cat');
+    if (!sel) return;
+    var nilai = sel.value || 'Semua';
+    var kats = ['Semua'];
+    daftar.forEach(function (a) { if (kats.indexOf(a.category) < 0) kats.push(a.category); });
+    sel.innerHTML = '';
+    kats.forEach(function (k) {
+      var o = document.createElement('option');
+      o.value = k;
+      o.textContent = k;
+      sel.appendChild(o);
+    });
+    sel.value = kats.indexOf(nilai) >= 0 ? nilai : 'Semua';
+  }
+
   function render() {
     var wadah = document.getElementById('pref-addon-list');
     if (!wadah) return;
-    wadah.innerHTML = '';
-    window.Addons.list().forEach(function (a) {
-      var baris = document.createElement('div');
-      baris.style.cssText = 'padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.08);';
+    var semua = window.Addons.list();
+    isiFilterKategori(semua);
 
-      var lab = document.createElement('label');
-      lab.style.cssText = 'display: flex; align-items: center; gap: 6px; cursor: pointer;';
+    var cari = (document.getElementById('pref-addon-search').value || '').trim().toLowerCase();
+    var kat = document.getElementById('pref-addon-cat').value || 'Semua';
+
+    var tampil = semua.filter(function (a) {
+      if (kat !== 'Semua' && a.category !== kat) return false;
+      if (!cari) return true;
+      return (a.name + ' ' + a.desc + ' ' + a.category).toLowerCase().indexOf(cari) >= 0;
+    });
+
+    wadah.innerHTML = '';
+    if (!tampil.length) {
+      wadah.appendChild(el('div', 'opacity: 0.6; padding: 8px 0;', 'Tidak ada add-on yang cocok.'));
+      return;
+    }
+
+    tampil.forEach(function (a) {
+      var baris = el('div', 'border-bottom: 1px solid rgba(255,255,255,0.08); padding: 4px 0;');
+
+      var atas = el('div', 'display: flex; align-items: center; gap: 6px;');
       var cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = a.enabled;
+      cb.title = a.enabled ? 'Matikan add-on' : 'Nyalakan add-on';
       cb.addEventListener('change', function () {
         window.Addons.setEnabled(a.id, cb.checked);
         render();
       });
-      var nama = document.createElement('span');
-      nama.textContent = a.name;
-      lab.appendChild(cb);
-      lab.appendChild(nama);
-      baris.appendChild(lab);
 
-      var ket = document.createElement('div');
-      ket.style.cssText = 'font-size: 10px; opacity: 0.7; padding-left: 20px;';
-      ket.textContent = a.desc;
-      baris.appendChild(ket);
+      var nama = el('span', 'flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;', a.name);
+      nama.title = a.category;
 
-      if (a.error) {
-        var err = document.createElement('div');
-        err.style.cssText = 'font-size: 10px; color: #ff7a7a; padding-left: 20px;';
-        err.textContent = 'Gagal: ' + a.error;
-        baris.appendChild(err);
+      var panah = el('button', 'background: transparent; border: 0; color: inherit; cursor: pointer; font-size: 12px; padding: 2px 4px;', expanded[a.id] ? '▾' : '▸');
+      panah.type = 'button';
+      panah.title = 'Lihat detail';
+      panah.addEventListener('click', function () {
+        expanded[a.id] = !expanded[a.id];
+        render();
+      });
+
+      atas.appendChild(cb);
+      atas.appendChild(nama);
+      atas.appendChild(panah);
+      baris.appendChild(atas);
+
+      if (expanded[a.id]) {
+        var detail = el('div', 'font-size: 10px; opacity: 0.75; padding: 4px 0 2px 24px;');
+        detail.appendChild(el('div', '', 'Kategori: ' + a.category));
+        detail.appendChild(el('div', 'margin-top: 2px;', a.desc));
+        if (a.error) detail.appendChild(el('div', 'color: #ff7a7a; margin-top: 2px;', 'Gagal: ' + a.error));
+        baris.appendChild(detail);
       }
       wadah.appendChild(baris);
     });
   }
 
+  document.getElementById('pref-addon-search').addEventListener('input', render);
+  document.getElementById('pref-addon-cat').addEventListener('change', render);
+
   var tombol = document.getElementById('btn-open-prefs');
   if (tombol) tombol.addEventListener('click', render);
   window.Addons.renderList = render;
+})();
+// Navigasi kiri jendela Preferences, gaya Blender (Issue #51).
+// Klik kategori menampilkan bagiannya. Kategori tanpa pengaturan menampilkan pesan kosong.
+(function () {
+  'use strict';
+
+  var nav = document.getElementById('prefs-nav');
+  if (!nav) return;
+  var secs = document.querySelectorAll('.prefs-content .prefs-sec');
+  var kosong = document.querySelector('.prefs-content .prefs-empty');
+
+  function pilih(target) {
+    var tombol = nav.querySelectorAll('button');
+    Array.prototype.forEach.call(tombol, function (b) {
+      b.classList.toggle('active', b.getAttribute('data-target') === target);
+    });
+    var adaBagian = false;
+    Array.prototype.forEach.call(secs, function (s) {
+      var cocok = s.getAttribute('data-cat') === target;
+      s.hidden = !cocok;
+      if (cocok) adaBagian = true;
+    });
+    if (kosong) kosong.hidden = adaBagian;
+  }
+
+  nav.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-target]');
+    if (!b) return;
+    pilih(b.getAttribute('data-target'));
+  });
+
+  // Input dan Add-ons punya bagian sendiri, sisanya memakai pesan kosong.
+  var tombolBuka = document.getElementById('btn-open-prefs');
+  if (tombolBuka) tombolBuka.addEventListener('click', function () {
+    var aktif = nav.querySelector('button.active');
+    pilih(aktif ? aktif.getAttribute('data-target') : 'input');
+  });
+  pilih('input');
 })();
   </script>
   <script>
@@ -26042,7 +26179,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio ede4334' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 3a9deba' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
