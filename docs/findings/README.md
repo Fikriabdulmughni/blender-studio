@@ -54,3 +54,7 @@ Satu langkah konkret.
 | 2026-12-05 | UV hair_blonde tanpa seam berbeda dengan Blender 3.4.1 (acuan hair) | belum diperbaiki | [2026-12-05-uv-hair-tanpa-seam-beda-blender.md](2026-12-05-uv-hair-tanpa-seam-beda-blender.md) |
 | 2026-12-05 | Tekstur di viewport 3D tidak ikut bergerak saat UV digeser (Issue #37) | sedang diperbaiki | [2026-12-05-uv-live-tekstur-3d.md](2026-12-05-uv-live-tekstur-3d.md) |
 | 2026-12-05 | Unwrap Core di app tidak sama dengan Node/Blender: triangulasi impor digabung (Issue #34) | sedang diperbaiki (pilihan B, regresi Issue #34 diterima) | [2026-12-05-unwrap-core-triangulasi-impor.md](2026-12-05-unwrap-core-triangulasi-impor.md) |
+| 2026-12-05 | Tombol P (Separate) tidak terlihat di bar keyboard (Issue #48) | sudah diperbaiki (commit 1269b4b, menunggu cek HP) | [2026-12-05-p-separate-tidak-terlihat.md](2026-12-05-p-separate-tidak-terlihat.md) |
+| 2026-12-05 | Ctrl+J membuat mesh hitam legam pada objek mirror (Issue #48) | sedang diperbaiki (menunggu cek HP) | [2026-12-05-ctrl-j-mesh-hitam.md](2026-12-05-ctrl-j-mesh-hitam.md) |
+| 2026-12-05 | Ctrl+J menghilangkan material per face dan slot, warna dasar hitam (Issue #48) | sedang diperbaiki (commit 51636d0, menunggu cek HP) | [2026-12-05-ctrl-j-material-hilang.md](2026-12-05-ctrl-j-material-hilang.md) |
+| 2026-12-05 | Seleksi ganda viewport tidak jalan di HP, tidak ada tombol Shift fisik (Issue #48) | sedang diperbaiki (commit 7fb3695, menunggu cek HP) | [2026-12-05-shift-viewport-hp.md](2026-12-05-shift-viewport-hp.md) |

@@ -1,0 +1,17 @@
+[
+  {
+    "nama": "Issue #48 HP: StudioKeys punya consumeMod, Shift sekali-pakai habis setelah satu ketukan, Shift terkunci tetap aktif",
+    "old": "  window.StudioKeys = { register, press, list, dispatch };",
+    "new": "  window.StudioKeys = { register, press, list, dispatch, consumeMod: (m) => { const on = modState[m] > 0; if (modState[m] === 1) { modState[m] = 0; renderMods(); } return on; } };"
+  },
+  {
+    "nama": "Issue #48 HP: ketuk viewport Object Mode membaca Shift dari bar keyboard (karena di HP tidak ada tombol Shift fisik)",
+    "old": "            const hits = ray.intersectObjects(meshes, false);",
+    "new": "            const hits = ray.intersectObjects(meshes, false);\n            const shiftTap = e.shiftKey || !!(window.StudioKeys && window.StudioKeys.consumeMod('Shift'));"
+  },
+  {
+    "nama": "Issue #48 HP: pakai shiftTap (bukan e.shiftKey saja) untuk seleksi ganda di viewport",
+    "old": "if (found) {\n                if (e.shiftKey) {",
+    "new": "if (found) {\n                if (shiftTap) {"
+  }
+]

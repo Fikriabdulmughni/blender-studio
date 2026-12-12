@@ -2,21 +2,22 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
-- 05 Dec 2026 15:00 WIB (`993df77`) Kembali ke gembok rasio per grup (Issue #38)
-- 05 Dec 2026 14:36 WIB (`0f3074e`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 14:36 WIB (`f546e84`) Gembok per sumbu seperti Blender 3.4.1 untuk Lokasi, Rotasi, Skala (Issue #38)
-- 05 Dec 2026 14:33 WIB (`1726fc4`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 14:33 WIB (`4499b92`) Gembok rasio per grup Lokasi, Rotasi, Skala (Issue #38)
-- 05 Dec 2026 14:28 WIB (`598e41c`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 14:27 WIB (`b3b7c57`) Transform real-time: viewport ikut berubah saat geser atau ketik (Issue #38)
-- 05 Dec 2026 14:25 WIB (`a09ef21`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 14:24 WIB (`be7ad6c`) Gembok per sumbu untuk Lokasi, Rotasi, dan Skala di panel Transform, seperti Blender (Issue #38)
-- 05 Dec 2026 14:20 WIB (`19d4bdf`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 14:20 WIB (`0307331`) Ikon gembok skala tanpa kotak, seperti ikon gembok Blender (Issue #38)
-- 05 Dec 2026 14:17 WIB (`65d3b2a`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 14:17 WIB (`73f79f5`) Gembok skala per sumbu seperti Blender 3.4.1 (Issue #38)
-- 05 Dec 2026 14:05 WIB (`0cc7e97`) Build otomatis blender_studio.html [skip ci]
-- 05 Dec 2026 14:04 WIB (`b992fb2`) Gembok rasio skala seperti Blender dan Godot (Issue #38)
+- 05 Dec 2026 20:44 WIB (`7fb3695`) Issue #48 HP: Shift dari bar keyboard dipakai untuk seleksi ganda di viewport (tanpa Shift fisik)
+- 05 Dec 2026 20:41 WIB (`954db5c`) Daftar temuan: tambah baris Ctrl+J material hilang (Issue #48)
+- 05 Dec 2026 20:41 WIB (`9b19ace`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 20:41 WIB (`51636d0`) Issue #48: Ctrl+J menggabungkan poly per objek dengan material ikut (faceMat dan slot), warna tidak hitam
+- 05 Dec 2026 20:40 WIB (`29a23f8`) Temuan: Ctrl+J menghilangkan material per face dan slot (Issue #48)
+- 05 Dec 2026 20:32 WIB (`499aa35`) Daftar temuan: tambah baris Ctrl+J mesh hitam (Issue #48)
+- 05 Dec 2026 20:32 WIB (`6f84491`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 20:32 WIB (`d2595f8`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 20:32 WIB (`56c904d`) Issue #48: Ctrl+J tidak hitam, hanya objek terpilih, dan Shift+klik seleksi ganda di viewport
+- 05 Dec 2026 20:32 WIB (`ef418a5`) build.py: baca juga patches_*.json (patch per topik, Issue #48)
+- 05 Dec 2026 20:32 WIB (`14e1196`) Temuan: Ctrl+J membuat mesh hitam (objek mirror, Issue #48)
+- 05 Dec 2026 20:30 WIB (`b092ce9`) Daftar temuan: tambah baris tombol P tidak terlihat (Issue #48)
+- 05 Dec 2026 20:30 WIB (`3a5bdd9`) Build otomatis blender_studio.html [skip ci]
+- 05 Dec 2026 20:30 WIB (`a6bb98d`) Temuan: tombol P tidak terlihat di bar keyboard (Issue #48)
+- 05 Dec 2026 20:30 WIB (`1269b4b`) Tombol P (Separate) tampil di bar keyboard: grup Edit diganti Lainnya (Issue #48)
+- 05 Dec 2026 15:04 WIB (`5a6c2a2`) Robot/38 (#47)
 - 05 Dec 2026 13:49 WIB (`54d5d59`) Acuan UV Blender 3.4.1 untuk hair_blonde tanpa seam (#41)
 - 05 Dec 2026 13:45 WIB (`7b8f946`) Unwrap Core: weld vertex, seam acuan Object_7, hair cocok Blender (Issue #37) (#40)
 - 05 Dec 2026 10:36 WIB (`36cea5c`) Robot/34 (#36)
@@ -81,4 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 16:18 WIB (`c5a3157`) UV-1: penyelidikan PVERT_SPLIT lanjutan; empat definisi split dicoba, belum cocok
 - 02 Dec 2026 16:16 WIB (`809c111`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 16:16 WIB (`c6d2e8b`) UV-3: Average Islands Scale (ikut Blender 3.4.1, Scale UV, tanpa Shear) lewat menu UV; belum dites di browser
-- 02 Dec 2026 16:14 WIB (`c623d4d`) UV-1: catatan penyelidikan pin simetri (varian yang dicoba, belum selesai)
