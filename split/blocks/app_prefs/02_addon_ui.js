@@ -46,6 +46,10 @@
     });
 
     wadah.innerHTML = '';
+    var galat = window.Addons.fileErrors ? window.Addons.fileErrors() : {};
+    Object.keys(galat).forEach(function (k) {
+      wadah.appendChild(el('div', 'color: #ff7a7a; font-size: 10px; padding: 4px 0;', 'File gagal dimuat: ' + k + ' (' + galat[k] + ')'));
+    });
     if (!tampil.length) {
       wadah.appendChild(el('div', 'opacity: 0.6; padding: 8px 0;', 'Tidak ada add-on yang cocok.'));
       return;
@@ -85,6 +89,15 @@
         detail.appendChild(el('div', '', 'Kategori: ' + a.category));
         detail.appendChild(el('div', 'margin-top: 2px;', a.desc));
         if (a.error) detail.appendChild(el('div', 'color: #ff7a7a; margin-top: 2px;', 'Gagal: ' + a.error));
+        if (a.source) {
+          var hapus = el('button', 'margin-top: 6px; font-size: 11px; padding: 3px 8px;', 'Hapus add-on (file ' + a.source + ')');
+          hapus.type = 'button';
+          hapus.className = 'blender-btn';
+          hapus.addEventListener('click', function () {
+            if (window.confirm('Hapus file add-on "' + a.source + '"?')) window.Addons.removeFile(a.source);
+          });
+          detail.appendChild(hapus);
+        }
         baris.appendChild(detail);
       }
       wadah.appendChild(baris);

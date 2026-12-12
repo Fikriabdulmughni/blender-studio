@@ -13,9 +13,16 @@
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
   }
   function writeState() {
-    var s = {};
+    var s = readState(); // gabung: add-on yang belum dimuat tidak ikut terhapus
     order.forEach(function (id) { s[id] = !!addons[id].enabled; });
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) { /* abaikan */ }
+  }
+
+  var owner = null; // kunci file add-on yang sedang dimuat (null = bawaan)
+  function withOwner(key, fn) {
+    var prev = owner;
+    owner = key;
+    try { return fn(); } finally { owner = prev; }
   }
 
   function enable(id) {
@@ -65,6 +72,7 @@
       name: String(def.name || def.id),
       desc: String(def.desc || ''),
       category: String(def.category || 'Lainnya'),
+      source: owner,
       setup: def.setup,
       enabled: false,
       teardown: null,
@@ -76,20 +84,37 @@
     return addons[def.id];
   }
 
+  function unregister(id) {
+    var a = addons[id];
+    if (!a) return false;
+    disable(id);
+    delete addons[id];
+    var i = order.indexOf(id);
+    if (i >= 0) order.splice(i, 1);
+    writeState();
+    return true;
+  }
+
+  function info(a) {
+    return { id: a.id, name: a.name, desc: a.desc, category: a.category, source: a.source, enabled: a.enabled, error: a.error };
+  }
+
   window.Addons = {
     register: register,
+    unregister: unregister,
+    withOwner: withOwner,
     enable: enable,
     disable: disable,
     setEnabled: function (id, on) { return on ? enable(id) : disable(id); },
     list: function () {
       return order.map(function (id) {
         var a = addons[id];
-        return { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error };
+        return info(a);
       });
     },
     get: function (id) {
       var a = addons[id];
-      return a ? { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error } : null;
+      return a ? info(a) : null;
     }
   };
 })();
