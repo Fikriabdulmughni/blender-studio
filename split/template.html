@@ -989,7 +989,7 @@
               <select id="pref-addon-cat" class="blender-input"></select>
             </div>
             <button type="button" class="blender-btn" id="pref-addon-install" disabled title="Belum tersedia">Install from Disk</button>
-            <input type="file" id="pref-addon-file" accept=".js,text/javascript" hidden />
+            <input type="file" id="pref-addon-file" accept=".js,.zip,text/javascript,application/zip" hidden />
             <div id="pref-addon-list" style="margin-top: 6px;"></div>
           </section>
           <p class="prefs-empty prefs-sec" data-cat="other" hidden>Belum ada pengaturan di kategori ini.</p>
@@ -1036,6 +1036,9 @@
 @@BLOCK app_polylib@@
 </script>
 
+  <script>
+@@BLOCK vendor_jszip@@
+  </script>
   <script>
 @@BLOCK app_prefs@@
   </script>

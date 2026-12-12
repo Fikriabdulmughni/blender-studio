@@ -77,10 +77,30 @@
     delete errors[key];
   }
 
+  // Zip berisi satu addon.js: di akar, atau di dalam satu folder teratas.
+  // JSZip 3.10.1 sudah ikut di HTML (vendor_jszip), jadi berfungsi tanpa internet.
+  function muatJsZip() {
+    return window.JSZip ? Promise.resolve(window.JSZip) : Promise.reject(new Error('JSZip tidak tersedia'));
+  }
+
+  function ambilAddonDariZip(buf) {
+    return muatJsZip().then(function (JSZip) {
+      return JSZip.loadAsync(buf);
+    }).then(function (zip) {
+      var cocok = Object.keys(zip.files).filter(function (n) {
+        return !zip.files[n].dir && /(^|\/)addon\.js$/.test(n) && n.split('/').length <= 2;
+      });
+      if (cocok.length !== 1) throw new Error('zip harus berisi addon.js di akar atau di satu folder');
+      return zip.files[cocok[0]].async('string');
+    });
+  }
+
   function pasang(file) {
-    if (!/\.js$/i.test(file.name)) { pesan('File add-on harus berakhiran .js'); return; }
+    var isJs = /\.js$/i.test(file.name), isZip = /\.zip$/i.test(file.name);
+    if (!isJs && !isZip) { pesan('Pilih file .js atau .zip'); return; }
     if (!window.confirm('Pasang add-on "' + file.name + '"?\n\nKode add-on berjalan di aplikasi ini. Pasang hanya file yang Anda percaya.')) return;
-    file.text().then(function (teks) {
+    var ambil = isZip ? file.arrayBuffer().then(ambilAddonDariZip) : file.text();
+    ambil.then(function (teks) {
       var rec = { key: file.name, name: file.name, text: teks, savedAt: Date.now() };
       lepasFile(rec.key); // ganti: lepas versi lama dulu
       if (!jalankan(rec)) {
