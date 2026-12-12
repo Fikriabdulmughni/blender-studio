@@ -1838,6 +1838,8 @@
         </div>
         <div class="prop-section-title">Item pie menu (maks. 8)</div>
         <div id="pref-pie-list" style="max-height: 50vh; overflow-y: auto;"></div>
+        <div class="prop-section-title">Add-on</div>
+        <div id="pref-addon-list" style="max-height: 40vh; overflow-y: auto;"></div>
       </div>
     </div>
   </div>
@@ -19977,6 +19979,200 @@ function bevelEdges(mesh, pairs, w, segs) {
 </script>
 
   <script>
+// Sistem add-on (Issue #51). Dimuat sebelum modul lain.
+// Add-on mendaftar lewat window.Addons.register({ id, name, desc, defaultOn, setup }).
+// setup(api) boleh mengembalikan fungsi teardown, dipanggil saat add-on dimatikan.
+// Error di setup/teardown ditangkap: aplikasi tetap jalan, add-on ditandai gagal.
+(function () {
+  'use strict';
+  var STORE_KEY = 'studio.addons.v1';
+  var ID_RE = /^[a-z0-9_-]{1,40}$/;
+  var addons = {};
+  var order = [];
+
+  function readState() {
+    try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function writeState() {
+    var s = {};
+    order.forEach(function (id) { s[id] = !!addons[id].enabled; });
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) { /* abaikan */ }
+  }
+
+  function enable(id) {
+    var a = addons[id];
+    if (!a) return false;
+    if (a.enabled) return true;
+    try {
+      var td = a.setup(a.api);
+      a.teardown = typeof td === 'function' ? td : null;
+      a.enabled = true;
+      a.error = null;
+    } catch (e) {
+      a.teardown = null;
+      a.enabled = false;
+      a.error = String((e && e.message) || e);
+      console.error('Add-on gagal dinyalakan: ' + id, e);
+    }
+    writeState();
+    return a.enabled;
+  }
+
+  function disable(id) {
+    var a = addons[id];
+    if (!a) return false;
+    if (a.enabled && a.teardown) {
+      try { a.teardown(); } catch (e) { console.error('Add-on gagal dimatikan: ' + id, e); }
+    }
+    a.teardown = null;
+    a.enabled = false;
+    a.error = null;
+    writeState();
+    return true;
+  }
+
+  function register(def) {
+    if (!def || typeof def.id !== 'string' || !ID_RE.test(def.id)) {
+      throw new Error('id add-on tidak valid');
+    }
+    if (typeof def.setup !== 'function') {
+      throw new Error('setup add-on harus berupa fungsi: ' + def.id);
+    }
+    if (addons[def.id]) disable(def.id); // daftar ulang: lepas dulu, lalu ganti definisi
+    var saved = readState();
+    var wantOn = (def.id in saved) ? !!saved[def.id] : !!def.defaultOn;
+    addons[def.id] = {
+      id: def.id,
+      name: String(def.name || def.id),
+      desc: String(def.desc || ''),
+      setup: def.setup,
+      enabled: false,
+      teardown: null,
+      error: null,
+      api: { id: def.id, log: function (msg) { console.log('[add-on ' + def.id + '] ' + msg); } }
+    };
+    if (order.indexOf(def.id) < 0) order.push(def.id);
+    if (wantOn) enable(def.id);
+    return addons[def.id];
+  }
+
+  window.Addons = {
+    register: register,
+    enable: enable,
+    disable: disable,
+    setEnabled: function (id, on) { return on ? enable(id) : disable(id); },
+    list: function () {
+      return order.map(function (id) {
+        var a = addons[id];
+        return { id: a.id, name: a.name, desc: a.desc, enabled: a.enabled, error: a.error };
+      });
+    },
+    get: function (id) {
+      var a = addons[id];
+      return a ? { id: a.id, name: a.name, desc: a.desc, enabled: a.enabled, error: a.error } : null;
+    }
+  };
+})();
+// Lima add-on bawaan untuk animasi karakter (Issue #51).
+// Saat ini masih kerangka: nyala/mati dan daftar di Preferences sudah jalan,
+// fiturnya belum diisi. Setiap add-on default mati, supaya perilaku aplikasi tidak berubah.
+(function () {
+  'use strict';
+  if (!window.Addons) return;
+
+  function kerangka(nama) {
+    return function (api) {
+      api.log(nama + ' dinyalakan (kerangka, belum ada fitur)');
+      return function () { api.log(nama + ' dimatikan'); };
+    };
+  }
+
+  window.Addons.register({
+    id: 'impor-pmx',
+    name: 'Impor model PMX',
+    desc: 'Impor model PMX dan PMD (tulang, mesh, material). Kerangka.',
+    defaultOn: false,
+    setup: kerangka('Impor PMX')
+  });
+  window.Addons.register({
+    id: 'animasi-vmd',
+    name: 'Animasi VMD',
+    desc: 'Impor gerakan VMD dan putar ke tulang yang namanya cocok, termasuk IK. Kerangka.',
+    defaultOn: false,
+    setup: kerangka('Animasi VMD')
+  });
+  window.Addons.register({
+    id: 'fisika-spring',
+    name: 'Fisika spring bone',
+    desc: 'Simulasi tulang dengan stiffness, drag, dan gravity. Terhubung ke tab Physics. Kerangka.',
+    defaultOn: false,
+    setup: kerangka('Fisika spring bone')
+  });
+  window.Addons.register({
+    id: 'pencahayaan',
+    name: 'Pencahayaan',
+    desc: 'Pengaturan lampu untuk scene. Kerangka.',
+    defaultOn: false,
+    setup: kerangka('Pencahayaan')
+  });
+  window.Addons.register({
+    id: 'shading-toon',
+    name: 'Shading toon dan outline',
+    desc: 'Shader toon dengan outline untuk tampilan gaya MMD. Kerangka.',
+    defaultOn: false,
+    setup: kerangka('Shading toon')
+  });
+})();
+// Daftar add-on di jendela Preferences (Issue #51).
+// Dirender ulang setiap jendela Preferences dibuka, supaya status selalu sesuai.
+(function () {
+  'use strict';
+  if (!window.Addons) return;
+
+  function render() {
+    var wadah = document.getElementById('pref-addon-list');
+    if (!wadah) return;
+    wadah.innerHTML = '';
+    window.Addons.list().forEach(function (a) {
+      var baris = document.createElement('div');
+      baris.style.cssText = 'padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.08);';
+
+      var lab = document.createElement('label');
+      lab.style.cssText = 'display: flex; align-items: center; gap: 6px; cursor: pointer;';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = a.enabled;
+      cb.addEventListener('change', function () {
+        window.Addons.setEnabled(a.id, cb.checked);
+        render();
+      });
+      var nama = document.createElement('span');
+      nama.textContent = a.name;
+      lab.appendChild(cb);
+      lab.appendChild(nama);
+      baris.appendChild(lab);
+
+      var ket = document.createElement('div');
+      ket.style.cssText = 'font-size: 10px; opacity: 0.7; padding-left: 20px;';
+      ket.textContent = a.desc;
+      baris.appendChild(ket);
+
+      if (a.error) {
+        var err = document.createElement('div');
+        err.style.cssText = 'font-size: 10px; color: #ff7a7a; padding-left: 20px;';
+        err.textContent = 'Gagal: ' + a.error;
+        baris.appendChild(err);
+      }
+      wadah.appendChild(baris);
+    });
+  }
+
+  var tombol = document.getElementById('btn-open-prefs');
+  if (tombol) tombol.addEventListener('click', render);
+  window.Addons.renderList = render;
+})();
+  </script>
+  <script>
     window.addEventListener('DOMContentLoaded', () => {
       const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
       const toastEl = document.getElementById('toast-msg');
@@ -25846,7 +26042,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 768b8c6' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio ede4334' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView

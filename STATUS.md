@@ -76,9 +76,9 @@ Riwayat lengkap: `RIWAYAT_OTOMATIS.md`. Info build: `build-info.txt`. Acuan UV: 
 
 <!-- AUTO:START -->
 ## Status otomatis (build terakhir)
-- Branch: `chore/acuan-hair`
-- Commit sumber: `768b8c6`
+- Branch: `robot/51`
+- Commit sumber: `ede4334`
 - Hasil: build dan tes lulus
-- Waktu: 05 Dec 2026 13:47 WIB
-- HTML: https://github.com/Fikriabdulmughni/blender-studio/blob/chore/acuan-hair/blender_studio.html
+- Waktu: 12 Dec 2026 23:17 WIB
+- HTML: https://github.com/Fikriabdulmughni/blender-studio/blob/robot/51/blender_studio.html
 <!-- AUTO:END -->

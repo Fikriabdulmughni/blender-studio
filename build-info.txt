@@ -1,9 +1,9 @@
 Dibangun otomatis oleh GitHub Actions (workflow: Build HTML)
-Commit sumber (split/): 768b8c6970594fb54e911c1f6ba9b447707c84a0
-Branch: chore/acuan-hair
-md5 blender_studio.html: 215fc1e9e9d22f3c58a3cd9cf4710477
-Ukuran: 2110127 byte
-Waktu build: 05 Dec 2026 13:47 WIB
+Commit sumber (split/): ede4334faa9cd2589ef9bca7202ca38987d70f4a
+Branch: robot/51
+md5 blender_studio.html: 17a264140cf7bafb1b51e6704f4b4fcc
+Ukuran: 2116603 byte
+Waktu build: 12 Dec 2026 23:17 WIB
 Sintaks JS: OK
 Fitur FBX (tulang tanpa bobot + dedupe): permanen di 08.js
 Tes Node tests/bridge_edge_test.js: LULUS
