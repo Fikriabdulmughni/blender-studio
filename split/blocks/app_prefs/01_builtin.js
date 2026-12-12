@@ -14,6 +14,7 @@
 
   window.Addons.register({
     id: 'impor-pmx',
+    category: 'Import-Export',
     name: 'Impor model PMX',
     desc: 'Impor model PMX dan PMD (tulang, mesh, material). Kerangka.',
     defaultOn: false,
@@ -21,6 +22,7 @@
   });
   window.Addons.register({
     id: 'animasi-vmd',
+    category: 'Animation',
     name: 'Animasi VMD',
     desc: 'Impor gerakan VMD dan putar ke tulang yang namanya cocok, termasuk IK. Kerangka.',
     defaultOn: false,
@@ -28,6 +30,7 @@
   });
   window.Addons.register({
     id: 'fisika-spring',
+    category: 'Physics',
     name: 'Fisika spring bone',
     desc: 'Simulasi tulang dengan stiffness, drag, dan gravity. Terhubung ke tab Physics. Kerangka.',
     defaultOn: false,
@@ -35,6 +38,7 @@
   });
   window.Addons.register({
     id: 'pencahayaan',
+    category: 'Lighting',
     name: 'Pencahayaan',
     desc: 'Pengaturan lampu untuk scene. Kerangka.',
     defaultOn: false,
@@ -42,6 +46,7 @@
   });
   window.Addons.register({
     id: 'shading-toon',
+    category: 'Material',
     name: 'Shading toon dan outline',
     desc: 'Shader toon dengan outline untuk tampilan gaya MMD. Kerangka.',
     defaultOn: false,

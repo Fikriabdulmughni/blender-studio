@@ -64,6 +64,7 @@
       id: def.id,
       name: String(def.name || def.id),
       desc: String(def.desc || ''),
+      category: String(def.category || 'Lainnya'),
       setup: def.setup,
       enabled: false,
       teardown: null,
@@ -83,12 +84,12 @@
     list: function () {
       return order.map(function (id) {
         var a = addons[id];
-        return { id: a.id, name: a.name, desc: a.desc, enabled: a.enabled, error: a.error };
+        return { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error };
       });
     },
     get: function (id) {
       var a = addons[id];
-      return a ? { id: a.id, name: a.name, desc: a.desc, enabled: a.enabled, error: a.error } : null;
+      return a ? { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error } : null;
     }
   };
 })();
