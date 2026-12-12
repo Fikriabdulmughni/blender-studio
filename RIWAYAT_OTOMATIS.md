@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 13 Dec 2026 00:12 WIB (`d98b5a7`) Pasang add-on dari .zip berisi addon.js: JSZip 3.10.1 di-vendor ke HTML, tanpa internet (Issue #51)
+- 12 Dec 2026 23:24 WIB (`7b14f0c`) Build otomatis blender_studio.html [skip ci]
 - 12 Dec 2026 23:23 WIB (`49c2f04`) Pasang add-on dari file .js (Install from Disk): disimpan di IndexedDB, dimuat saat dibuka, bisa dihapus (Issue #51)
 - 12 Dec 2026 23:20 WIB (`5e17c9d`) Build otomatis blender_studio.html [skip ci]
 - 12 Dec 2026 23:20 WIB (`3a9deba`) Preferences gaya Blender: navigasi kategori kiri, tab Add-ons dengan cari, filter kategori, dan detail (Issue #51)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:05 WIB (`9029a46`) Build otomatis blender_studio.html [skip ci]
 - 02 Dec 2026 15:04 WIB (`a730d7a`) Impor GLB/FBX: segitiga asli dipertahankan (tidak digabung jadi quad), seperti Blender; fromTriangleSoup punya opsi joinCoplanar
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
-- 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
-- 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
