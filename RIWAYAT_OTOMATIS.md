@@ -2,6 +2,8 @@
 
 Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat ulang setiap build.
 
+- 12 Dec 2026 23:23 WIB (`49c2f04`) Pasang add-on dari file .js (Install from Disk): disimpan di IndexedDB, dimuat saat dibuka, bisa dihapus (Issue #51)
+- 12 Dec 2026 23:20 WIB (`5e17c9d`) Build otomatis blender_studio.html [skip ci]
 - 12 Dec 2026 23:20 WIB (`3a9deba`) Preferences gaya Blender: navigasi kategori kiri, tab Add-ons dengan cari, filter kategori, dan detail (Issue #51)
 - 12 Dec 2026 23:17 WIB (`4414297`) Build otomatis blender_studio.html [skip ci]
 - 12 Dec 2026 23:16 WIB (`ede4334`) Sistem add-on di Preferences: registry, saklar nyala/mati, lima kerangka bawaan (Issue #51)
@@ -80,5 +82,3 @@ Dibuat otomatis oleh GitHub Actions dari git log. Jangan diedit manual. Dibuat u
 - 02 Dec 2026 15:01 WIB (`c9204f5`) UV-1: penyebab selisih: impor menggabungkan segitiga jadi quad, unwrap pakai diagonal fan yang beda (25 dari 47 quad)
 - 02 Dec 2026 15:00 WIB (`baaf692`) UV-1: hasil tes unwrap aplikasi vs acuan Blender 3.4.1 (rok_smk_v16); 802 muka cocok, 11 dari 21 chart, 110 flip (acuan 4)
 - 02 Dec 2026 14:57 WIB (`c73eb22`) ISU: UV-1 temuan, perbandingan acuan harus memakai rok_smk_v16.glb sebagai topologi (874 muka cocok 1:1)
-- 02 Dec 2026 14:53 WIB (`825d5c7`) Docs: prompt sesi berikutnya memuat sistem acuan UV otomatis
-- 02 Dec 2026 14:52 WIB (`56137eb`) Acuan UV: simpan laporan perbandingan awal dan catat temuan di ISU

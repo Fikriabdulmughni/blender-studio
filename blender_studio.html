@@ -1877,6 +1877,7 @@
               <select id="pref-addon-cat" class="blender-input"></select>
             </div>
             <button type="button" class="blender-btn" id="pref-addon-install" disabled title="Belum tersedia">Install from Disk</button>
+            <input type="file" id="pref-addon-file" accept=".js,text/javascript" hidden />
             <div id="pref-addon-list" style="margin-top: 6px;"></div>
           </section>
           <p class="prefs-empty prefs-sec" data-cat="other" hidden>Belum ada pengaturan di kategori ini.</p>
@@ -20035,9 +20036,16 @@ function bevelEdges(mesh, pairs, w, segs) {
     try { return JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch (e) { return {}; }
   }
   function writeState() {
-    var s = {};
+    var s = readState(); // gabung: add-on yang belum dimuat tidak ikut terhapus
     order.forEach(function (id) { s[id] = !!addons[id].enabled; });
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) { /* abaikan */ }
+  }
+
+  var owner = null; // kunci file add-on yang sedang dimuat (null = bawaan)
+  function withOwner(key, fn) {
+    var prev = owner;
+    owner = key;
+    try { return fn(); } finally { owner = prev; }
   }
 
   function enable(id) {
@@ -20087,6 +20095,7 @@ function bevelEdges(mesh, pairs, w, segs) {
       name: String(def.name || def.id),
       desc: String(def.desc || ''),
       category: String(def.category || 'Lainnya'),
+      source: owner,
       setup: def.setup,
       enabled: false,
       teardown: null,
@@ -20098,20 +20107,37 @@ function bevelEdges(mesh, pairs, w, segs) {
     return addons[def.id];
   }
 
+  function unregister(id) {
+    var a = addons[id];
+    if (!a) return false;
+    disable(id);
+    delete addons[id];
+    var i = order.indexOf(id);
+    if (i >= 0) order.splice(i, 1);
+    writeState();
+    return true;
+  }
+
+  function info(a) {
+    return { id: a.id, name: a.name, desc: a.desc, category: a.category, source: a.source, enabled: a.enabled, error: a.error };
+  }
+
   window.Addons = {
     register: register,
+    unregister: unregister,
+    withOwner: withOwner,
     enable: enable,
     disable: disable,
     setEnabled: function (id, on) { return on ? enable(id) : disable(id); },
     list: function () {
       return order.map(function (id) {
         var a = addons[id];
-        return { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error };
+        return info(a);
       });
     },
     get: function (id) {
       var a = addons[id];
-      return a ? { id: a.id, name: a.name, desc: a.desc, category: a.category, enabled: a.enabled, error: a.error } : null;
+      return a ? info(a) : null;
     }
   };
 })();
@@ -20218,6 +20244,10 @@ function bevelEdges(mesh, pairs, w, segs) {
     });
 
     wadah.innerHTML = '';
+    var galat = window.Addons.fileErrors ? window.Addons.fileErrors() : {};
+    Object.keys(galat).forEach(function (k) {
+      wadah.appendChild(el('div', 'color: #ff7a7a; font-size: 10px; padding: 4px 0;', 'File gagal dimuat: ' + k + ' (' + galat[k] + ')'));
+    });
     if (!tampil.length) {
       wadah.appendChild(el('div', 'opacity: 0.6; padding: 8px 0;', 'Tidak ada add-on yang cocok.'));
       return;
@@ -20257,6 +20287,15 @@ function bevelEdges(mesh, pairs, w, segs) {
         detail.appendChild(el('div', '', 'Kategori: ' + a.category));
         detail.appendChild(el('div', 'margin-top: 2px;', a.desc));
         if (a.error) detail.appendChild(el('div', 'color: #ff7a7a; margin-top: 2px;', 'Gagal: ' + a.error));
+        if (a.source) {
+          var hapus = el('button', 'margin-top: 6px; font-size: 11px; padding: 3px 8px;', 'Hapus add-on (file ' + a.source + ')');
+          hapus.type = 'button';
+          hapus.className = 'blender-btn';
+          hapus.addEventListener('click', function () {
+            if (window.confirm('Hapus file add-on "' + a.source + '"?')) window.Addons.removeFile(a.source);
+          });
+          detail.appendChild(hapus);
+        }
         baris.appendChild(detail);
       }
       wadah.appendChild(baris);
@@ -20307,6 +20346,139 @@ function bevelEdges(mesh, pairs, w, segs) {
     pilih(aktif ? aktif.getAttribute('data-target') : 'input');
   });
   pilih('input');
+})();
+// Pasang add-on dari file .js (Issue #51), seperti "Install from Disk" di Blender.
+// File disimpan di IndexedDB dan dimuat ulang saat aplikasi dibuka.
+// Peringatan: add-on berjalan sebagai kode di halaman. Pasang hanya file yang dipercaya.
+(function () {
+  'use strict';
+  if (!window.Addons) return;
+
+  var DB_NAME = 'blender-studio-addons';
+  var STORE = 'files';
+  var memFiles = {};   // cadangan kalau IndexedDB tidak tersedia
+  var errors = {};     // kunci file -> pesan error terakhir
+
+  function pesan(msg) {
+    if (typeof showToast === 'function') showToast(msg);
+    else console.log(msg);
+  }
+
+  function bukaDb() {
+    return new Promise(function (resolve, reject) {
+      if (!window.indexedDB) return reject(new Error('IndexedDB tidak tersedia'));
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore(STORE, { keyPath: 'key' }); };
+      req.onsuccess = function () { resolve(req.result); };
+      req.onerror = function () { reject(req.error); };
+    });
+  }
+
+  function jalankanDb(mode, kerja) {
+    return bukaDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, mode);
+        var st = tx.objectStore(STORE);
+        var hasil = kerja(st);
+        tx.oncomplete = function () { db.close(); resolve(hasil && hasil.result); };
+        tx.onerror = function () { db.close(); reject(tx.error); };
+      });
+    });
+  }
+
+  function simpanFile(rec) {
+    memFiles[rec.key] = rec;
+    return jalankanDb('readwrite', function (st) { return st.put(rec); }).catch(function () { /* cadangan memori */ });
+  }
+
+  function hapusFileDb(key) {
+    delete memFiles[key];
+    return jalankanDb('readwrite', function (st) { return st.delete(key); }).catch(function () { /* abaikan */ });
+  }
+
+  function semuaFile() {
+    return jalankanDb('readonly', function (st) { return st.getAll(); })
+      .then(function (daftar) { return daftar || []; })
+      .catch(function () { return Object.keys(memFiles).map(function (k) { return memFiles[k]; }); });
+  }
+
+  // Jalankan kode add-on. Semua add-on yang didaftarkan selama kode ini dicatat sebagai milik file.
+  function jalankan(rec) {
+    try {
+      window.Addons.withOwner(rec.key, function () {
+        (new Function(rec.text))();
+      });
+      var punya = window.Addons.list().filter(function (a) { return a.source === rec.key; });
+      if (!punya.length) throw new Error('file tidak mendaftarkan add-on');
+      delete errors[rec.key];
+      return true;
+    } catch (e) {
+      errors[rec.key] = String((e && e.message) || e);
+      console.error('Add-on file gagal: ' + rec.key, e);
+      return false;
+    }
+  }
+
+  function lepasFile(key) {
+    window.Addons.list().forEach(function (a) {
+      if (a.source === key) window.Addons.unregister(a.id);
+    });
+    delete errors[key];
+  }
+
+  function pasang(file) {
+    if (!/\.js$/i.test(file.name)) { pesan('File add-on harus berakhiran .js'); return; }
+    if (!window.confirm('Pasang add-on "' + file.name + '"?\n\nKode add-on berjalan di aplikasi ini. Pasang hanya file yang Anda percaya.')) return;
+    file.text().then(function (teks) {
+      var rec = { key: file.name, name: file.name, text: teks, savedAt: Date.now() };
+      lepasFile(rec.key); // ganti: lepas versi lama dulu
+      if (!jalankan(rec)) {
+        // gagal: add-on yang sempat terdaftar dilepas, pesan error tetap ditampilkan
+        var pesanGagal = errors[rec.key];
+        window.Addons.list().forEach(function (a) { if (a.source === rec.key) window.Addons.unregister(a.id); });
+        errors[rec.key] = pesanGagal;
+        pesan('Add-on gagal: ' + pesanGagal);
+      } else {
+        simpanFile(rec);
+        pesan('Add-on terpasang: ' + file.name);
+      }
+      render();
+    }).catch(function (e) { pesan('Gagal membaca file: ' + e.message); });
+  }
+
+  function hapus(key) {
+    lepasFile(key);
+    hapusFileDb(key);
+    render();
+  }
+
+  function render() {
+    if (window.Addons.renderList) window.Addons.renderList();
+  }
+
+  // Muat semua file tersimpan saat aplikasi dibuka.
+  semuaFile().then(function (daftar) {
+    daftar.forEach(function (rec) {
+      jalankan(rec);
+    });
+    render();
+  });
+
+  var input = document.getElementById('pref-addon-file');
+  var tombol = document.getElementById('pref-addon-install');
+  if (input && tombol) {
+    tombol.disabled = false;
+    tombol.removeAttribute('title');
+    tombol.addEventListener('click', function () { input.click(); });
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0];
+      input.value = '';
+      if (f) pasang(f);
+    });
+  }
+
+  window.Addons.removeFile = hapus;
+  window.Addons.fileErrors = function () { return Object.assign({}, errors); };
 })();
   </script>
   <script>
@@ -26179,7 +26351,7 @@ function writeGLTF(model, asBinary) {
     return accessors.length - 1;
   };
 
-  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 3a9deba' }, scene: 0, scenes: [{ nodes: [] }],
+  const gltf = { asset: { version: '2.0', generator: 'Blender Web Studio 49c2f04' }, scene: 0, scenes: [{ nodes: [] }],
     nodes: [], meshes: [], skins: [], materials: [], textures: [], images: [], samplers: [{}] };
 
   // Gambar tekstur (PNG) -> bufferView
